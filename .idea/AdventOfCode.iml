@@ -8,8 +8,17 @@
       <excludeFolder url="file://$MODULE_DIR$/src/aoc2016" />
       <excludeFolder url="file://$MODULE_DIR$/src/aoc2017" />
       <excludeFolder url="file://$MODULE_DIR$/venv" />
+      <excludeFolder url="file://$MODULE_DIR$/src/2015" />
+      <excludeFolder url="file://$MODULE_DIR$/src/2016" />
+      <excludeFolder url="file://$MODULE_DIR$/src/2017" />
+      <excludeFolder url="file://$MODULE_DIR$/src/2018" />
+      <excludeFolder url="file://$MODULE_DIR$/src/2019" />
+      <excludeFolder url="file://$MODULE_DIR$/src/2020" />
+      <excludeFolder url="file://$MODULE_DIR$/src/2021" />
+      <excludeFolder url="file://$MODULE_DIR$/src/2022" />
+      <excludeFolder url="file://$MODULE_DIR$/venv3" />
     </content>
-    <orderEntry type="jdk" jdkName="Python 3.12" jdkType="Python SDK" />
+    <orderEntry type="jdk" jdkName="Python 3.10 (adventofcode)" jdkType="Python SDK" />
     <orderEntry type="sourceFolder" forTests="false" />
     <orderEntry type="library" name="KotlinJavaRuntime" level="project" />
     <orderEntry type="module-library">
