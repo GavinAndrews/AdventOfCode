@@ -73,5 +73,5 @@ for g in games:
     if g.possible(constraints):
         sum += g.game_id
 
-print(sum)
-print(psum)
+print(f"Sum {sum}")
+print(f"Power {psum}")
