@@ -1,12 +1,13 @@
 import fileinput
 
+
 class Point:
-    def __init__(self,x,y) -> None:
+    def __init__(self, x, y) -> None:
         self.x = x
         self.y = y
 
     def __hash__(self) -> int:
-        return self.x * 1000000 + self.y
+        return self.x * 1024 + self.y
 
     def __eq__(self, o: object) -> bool:
         return o.x == self.x and o.y == self.y
@@ -20,24 +21,26 @@ class PartNumber:
     def __init__(self, value, x, y) -> None:
         super().__init__()
         self.value = value
-        self.p = Point(x,y)
+        self.p = Point(x, y)
+
+        neighbours = set()
+        for x in range(self.p.x, self.p.x + len(self.value)):
+            neighbours.add(Point(x, self.p.y))
+            neighbours.add(Point(x - 1, self.p.y))
+            neighbours.add(Point(x + 1, self.p.y))
+            neighbours.add(Point(x, self.p.y - 1))
+            neighbours.add(Point(x, self.p.y + 1))
+            neighbours.add(Point(x - 1, self.p.y - 1))
+            neighbours.add(Point(x - 1, self.p.y + 1))
+            neighbours.add(Point(x + 1, self.p.y - 1))
+            neighbours.add(Point(x + 1, self.p.y + 1))
+        self.neighbours = neighbours
 
     def __str__(self) -> str:
         return f"PN# {self.value} at {self.p.x},{self.p.y}"
 
     def neigbours(self):
-        neighbours = set()
-        for x in range(self.p.x, self.p.x+len(self.value)):
-            neighbours.add(Point(x, self.p.y))
-            neighbours.add(Point(x-1, self.p.y))
-            neighbours.add(Point(x+1, self.p.y))
-            neighbours.add(Point(x, self.p.y - 1))
-            neighbours.add(Point(x, self.p.y + 1))
-            neighbours.add(Point(x-1, self.p.y - 1 ))
-            neighbours.add(Point(x-1, self.p.y + 1 ))
-            neighbours.add(Point(x+1, self.p.y - 1 ))
-            neighbours.add(Point(x+1, self.p.y + 1 ))
-        return neighbours
+        return self.neighbours
 
 
 class Symbol:
@@ -45,12 +48,10 @@ class Symbol:
     def __init__(self, value, x, y) -> None:
         super().__init__()
         self.value = value
-        self.p = Point(x,y)
+        self.p = Point(x, y)
 
     def __str__(self) -> str:
         return f"SYMBOL {self.value} at {self.p.x},{self.p.y}"
-
-
 
 
 lines = list(fileinput.input(files="input.txt"))
@@ -74,13 +75,9 @@ for y, l in enumerate(lines):
 
         x += 1
 
-for p in part_numbers:
-    print(p)
-
 symbol_map = dict()
 for s in symbols:
     symbol_map[s.p] = s
-
 
 sum = 0
 for p in part_numbers:
@@ -90,11 +87,10 @@ for p in part_numbers:
         if pp in symbol_map:
             found = True
             break
-    print(f"{p} {found}")
     if found:
         sum += int(p.value)
 
-print(sum)
+print(f"PartSum = {sum}")
 
 psum = 0
 for s in symbols:
@@ -105,11 +101,9 @@ for s in symbols:
     for p in part_numbers:
         n = p.neigbours()
         if s.p in n:
-            print(f"{s} near {p}")
             count += 1
             product *= int(p.value)
     if count == 2:
-        print(f"Product {product}")
         psum += product
 
-print(f"Psum {psum}")
+print(f"ProductSum = {psum}")
