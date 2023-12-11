@@ -4,13 +4,13 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="1060afb2-691c-4104-8831-25bf487b6343" name="Changes" comment="2023 Day 9">
-      <change afterPath="$PROJECT_DIR$/src/2023/day10/day10.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/2023/day10/day10.txt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/2023/day10/input.txt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/2023/day10/test.txt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/2023/day10/test2.txt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/2023/day10/test3.txt" afterDir="false" />
+    <list default="true" id="1060afb2-691c-4104-8831-25bf487b6343" name="Changes" comment="2023 Day 10">
+      <change afterPath="$PROJECT_DIR$/src/2023/day11/day11.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/2023/day11/day11.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/2023/day11/input.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/2023/day11/test.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/2023/day11/test2.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/2023/day11/test3.txt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -45,6 +45,7 @@
     "Python.day08.executor": "Run",
     "Python.day09.executor": "Run",
     "Python.day10.executor": "Run",
+    "Python.day11.executor": "Run",
     "RunOnceActivity.OpenProjectViewOnStart": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "last_opened_file_path": "C:/Users/Gavin/Documents/Projects/software/adventofcode/src/2023",
@@ -63,30 +64,7 @@
       <recent name="E:\Users\Gavin\Documents\Projects\software\adventofcode\src\2023" />
     </key>
   </component>
-  <component name="RunManager" selected="Python.day10">
-    <configuration name="day06" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
-      <module name="AdventOfCode" />
-      <option name="ENV_FILES" value="" />
-      <option name="INTERPRETER_OPTIONS" value="" />
-      <option name="PARENT_ENVS" value="true" />
-      <envs>
-        <env name="PYTHONUNBUFFERED" value="1" />
-      </envs>
-      <option name="SDK_HOME" value="" />
-      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/src/2023/day06" />
-      <option name="IS_MODULE_SDK" value="true" />
-      <option name="ADD_CONTENT_ROOTS" value="true" />
-      <option name="ADD_SOURCE_ROOTS" value="true" />
-      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
-      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/src/2023/day06/day06.py" />
-      <option name="PARAMETERS" value="" />
-      <option name="SHOW_COMMAND_LINE" value="false" />
-      <option name="EMULATE_TERMINAL" value="false" />
-      <option name="MODULE_MODE" value="false" />
-      <option name="REDIRECT_INPUT" value="false" />
-      <option name="INPUT_FILE" value="" />
-      <method v="2" />
-    </configuration>
+  <component name="RunManager" selected="Python.day11">
     <configuration name="day07" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="AdventOfCode" />
       <option name="ENV_FILES" value="" />
@@ -170,7 +148,30 @@
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
       <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
-      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/src/2023/day10/day10.py" />
+      <option name="SCRIPT_NAME" value="C:\Users\Gavin\Documents\Projects\software\adventofcode\src\2023\day10\day10.py" />
+      <option name="PARAMETERS" value="" />
+      <option name="SHOW_COMMAND_LINE" value="false" />
+      <option name="EMULATE_TERMINAL" value="false" />
+      <option name="MODULE_MODE" value="false" />
+      <option name="REDIRECT_INPUT" value="false" />
+      <option name="INPUT_FILE" value="" />
+      <method v="2" />
+    </configuration>
+    <configuration name="day11" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+      <module name="AdventOfCode" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
+      <option name="SDK_HOME" value="" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/src/2023/day11" />
+      <option name="IS_MODULE_SDK" value="true" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/src/2023/day11/day11.py" />
       <option name="PARAMETERS" value="" />
       <option name="SHOW_COMMAND_LINE" value="false" />
       <option name="EMULATE_TERMINAL" value="false" />
@@ -181,11 +182,11 @@
     </configuration>
     <recent_temporary>
       <list>
+        <item itemvalue="Python.day11" />
         <item itemvalue="Python.day10" />
         <item itemvalue="Python.day09" />
         <item itemvalue="Python.day08" />
         <item itemvalue="Python.day07" />
-        <item itemvalue="Python.day06" />
       </list>
     </recent_temporary>
   </component>
@@ -225,7 +226,8 @@
       <workItem from="1702046672401" duration="6000" />
       <workItem from="1702047176286" duration="4182000" />
       <workItem from="1702139455333" duration="2158000" />
-      <workItem from="1702224182180" duration="577000" />
+      <workItem from="1702224182180" duration="701000" />
+      <workItem from="1702299268604" duration="3187000" />
     </task>
     <task id="LOCAL-00001" summary="Get going again in 2023">
       <created>1698011992798</created>
@@ -298,7 +300,15 @@
       <option name="project" value="LOCAL" />
       <updated>1702141768816</updated>
     </task>
-    <option name="localTasksCounter" value="11" />
+    <task id="LOCAL-00011" summary="2023 Day 10">
+      <option name="closed" value="true" />
+      <created>1702224834333</created>
+      <option name="number" value="00011" />
+      <option name="presentableId" value="LOCAL-00011" />
+      <option name="project" value="LOCAL" />
+      <updated>1702224834333</updated>
+    </task>
+    <option name="localTasksCounter" value="12" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -323,7 +333,8 @@
     <MESSAGE value="2023 Day 4" />
     <MESSAGE value="2023 Day 7" />
     <MESSAGE value="2023 Day 9" />
-    <option name="LAST_COMMIT_MESSAGE" value="2023 Day 9" />
+    <MESSAGE value="2023 Day 10" />
+    <option name="LAST_COMMIT_MESSAGE" value="2023 Day 10" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
@@ -342,16 +353,17 @@
     </breakpoint-manager>
   </component>
   <component name="com.intellij.coverage.CoverageDataManagerImpl">
-    <SUITE FILE_PATH="coverage/adventofcode$day03.coverage" NAME="day03 Coverage Results" MODIFIED="1701624114929" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/src/2023/day03" />
+    <SUITE FILE_PATH="coverage/adventofcode$day11.coverage" NAME="day11 Coverage Results" MODIFIED="1702324883694" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/src/2023/day11" />
     <SUITE FILE_PATH="coverage/adventofcode$day01.coverage" NAME="day01 Coverage Results" MODIFIED="1701459588804" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/src/2023/day01" />
     <SUITE FILE_PATH="coverage/adventofcode$day07.coverage" NAME="day07 Coverage Results" MODIFIED="1702047757143" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/src/2023/day07" />
-    <SUITE FILE_PATH="coverage/adventofcode$day01__2_.coverage" NAME="day01 (2) Coverage Results" MODIFIED="1701449557700" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/src/2023/day01" />
-    <SUITE FILE_PATH="coverage/adventofcode$day09.coverage" NAME="day09 Coverage Results" MODIFIED="1702140661074" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/src/2023/day09" />
     <SUITE FILE_PATH="coverage/adventofcode$day02.coverage" NAME="day02 Coverage Results" MODIFIED="1701618207846" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/src/2023/day02" />
     <SUITE FILE_PATH="coverage/adventofcode$day01__1_.coverage" NAME="day01 (1) Coverage Results" MODIFIED="1701448138011" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/src/2022/day01" />
+    <SUITE FILE_PATH="coverage/adventofcode$day06.coverage" NAME="day06 Coverage Results" MODIFIED="1701877712768" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/src/2023/day06" />
+    <SUITE FILE_PATH="coverage/adventofcode$day03.coverage" NAME="day03 Coverage Results" MODIFIED="1701624114929" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/src/2023/day03" />
+    <SUITE FILE_PATH="coverage/adventofcode$day01__2_.coverage" NAME="day01 (2) Coverage Results" MODIFIED="1701449557700" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/src/2023/day01" />
+    <SUITE FILE_PATH="coverage/adventofcode$day09.coverage" NAME="day09 Coverage Results" MODIFIED="1702140661074" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/src/2023/day09" />
     <SUITE FILE_PATH="coverage/adventofcode$day10.coverage" NAME="day10 Coverage Results" MODIFIED="1702224736962" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/src/2023/day10" />
     <SUITE FILE_PATH="coverage/adventofcode$day04.coverage" NAME="day04 Coverage Results" MODIFIED="1701698413837" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/src/2023/day04" />
-    <SUITE FILE_PATH="coverage/adventofcode$day06.coverage" NAME="day06 Coverage Results" MODIFIED="1701877712768" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/src/2023/day06" />
     <SUITE FILE_PATH="coverage/adventofcode$day08.coverage" NAME="day08 Coverage Results" MODIFIED="1702050919709" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/src/2023/day08" />
   </component>
 </project>
