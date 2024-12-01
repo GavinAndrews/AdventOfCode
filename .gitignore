@@ -1,3 +1,6 @@
 out/
 /venv2/
 .idea/
+/.idea/
+*.iml
+
