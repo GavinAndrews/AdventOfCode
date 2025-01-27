@@ -1,19 +1,39 @@
-with open("input.txt") as f:
-    ls = f.read().strip().split("\n")
+import fileinput
+import re
 
-parts = ls[0].split(",")
+lines = list(fileinput.input(files="input.txt"))
 
-def checksum(s):
-    sum = 0
-    for c in s:
-        sum += ord(c)
-        sum *= 17
-        sum = sum % 256
-    return sum
+parts = lines[0].split(",")
+
+print(parts)
 
 
-total = 0
-for p in parts:
-    total += checksum(p)
+def special_hash(p):
+    value = 0
+    for c in p:
+        value += ord(c)
+        value *= 17
+        value %= 256
+    return value
 
-print(total)
+
+def part1():
+    print(f"Part 1: {sum(special_hash(x) for x in parts)}")
+
+
+def part2():
+    boxes = [{} for _ in range(256)]
+    for x in lines[0].split(','):
+        label = re.match(r'^[a-z]+', x).group(0)
+        box = boxes[special_hash(label)]
+        if '=' in x:
+            box[label] = int(x.split('=')[1])
+        else:
+            box.pop(label, None)
+    print("Part 2:", sum((k + 1) * (i + 1) * v
+                         for k, v in enumerate(boxes)
+                         for i, v in enumerate(v.values())))
+
+
+part1()
+part2()

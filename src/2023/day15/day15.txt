@@ -1,106 +1,160 @@
-Advent of Code[About][Events][Shop][Settings][Log Out]GavinAndrews 24*
- {'year':2023}[Calendar][AoC++][Sponsors][Leaderboard][Stats]
+Advent of Code[About][Events][Shop][Settings][Log Out]GavinAndrews 30*
+  0.0.0.0:2023[Calendar][AoC++][Sponsors][Leaderboard][Stats]
 Our sponsors help make Advent of Code possible:
-Sony Interactive Entertainment - Pushing the boundaries of Play! A O X #
---- Day 12: Hot Springs ---
-You finally reach the hot springs! You can see steam rising from secluded areas attached to the primary, ornate building.
+Optiver - Ready to solve puzzles for a living? We’re hiring C++, C# and Python experts to code sub-nanosecond trading systems. Get ready for problem solving, continuous learning and the freedom to bring your software solutions to life
+--- Day 15: Lens Library ---
+The newly-focused parabolic reflector dish is sending all of the collected light to a point on the side of yet another mountain - the largest mountain on Lava Island. As you approach the mountain, you find that the light is being collected by the wall of a large facility embedded in the mountainside.
 
-As you turn to enter, the researcher stops you. "Wait - I thought you were looking for the hot springs, weren't you?" You indicate that this definitely looks like hot springs to you.
+You find a door under a large sign that says "Lava Production Facility" and next to a smaller sign that says "Danger - Personal Protective Equipment required beyond this point".
 
-"Oh, sorry, common mistake! This is actually the onsen! The hot springs are next door."
+As you step inside, you are immediately greeted by a somewhat panicked reindeer wearing goggles and a loose-fitting hard hat. The reindeer leads you to a shelf of goggles and hard hats (you quickly find some that fit) and then further into the facility. At one point, you pass a button with a faint snout mark and the label "PUSH FOR HELP". No wonder you were loaded into that trebuchet so quickly!
 
-You look in the direction the researcher is pointing and suddenly notice the massive metal helixes towering overhead. "This way!"
+You pass through a final set of doors surrounded with even more warning signs and into what must be the room that collects all of the light from outside. As you admire the large assortment of lenses available to further focus the light, the reindeer brings you a book titled "Initialization Manual".
 
-It only takes you a few more steps to reach the main gate of the massive fenced-off area containing the springs. You go through the gate and into a small administrative building.
+"Hello!", the book cheerfully begins, apparently unaware of the concerned reindeer reading over your shoulder. "This procedure will let you bring the Lava Production Facility online - all without burning or melting anything unintended!"
 
-"Hello! What brings you to the hot springs today? Sorry they're not very hot right now; we're having a lava shortage at the moment." You ask about the missing machine parts for Desert Island.
+"Before you begin, please be prepared to use the Holiday ASCII String Helper algorithm (appendix 1A)." You turn to appendix 1A. The reindeer leans closer with interest.
 
-"Oh, all of Gear Island is currently offline! Nothing is being manufactured at the moment, not until we get more lava to heat our forges. And our springs. The springs aren't very springy unless they're hot!"
+The HASH algorithm is a way to turn any string of characters into a single number in the range 0 to 255. To run the HASH algorithm on a string, start with a current value of 0. Then, for each character in the string starting from the beginning:
 
-"Say, could you go up and see why the lava stopped flowing? The springs are too cold for normal operation, but we should be able to find one springy enough to launch you up there!"
+Determine the ASCII code for the current character of the string.
+Increase the current value by the ASCII code you just determined.
+Set the current value to itself multiplied by 17.
+Set the current value to the remainder of dividing itself by 256.
+After following these steps for each character in the string in order, the current value is the output of the HASH algorithm.
 
-There's just one problem - many of the springs have fallen into disrepair, so they're not actually sure which springs would even be safe to use! Worse yet, their condition records of which springs are damaged (your puzzle input) are also damaged! You'll need to help them repair the damaged records.
+So, to find the result of running the HASH algorithm on the string HASH:
 
-In the giant field just outside, the springs are arranged into rows. For each row, the condition records show every spring and whether it is operational (.) or damaged (#). This is the part of the condition records that is itself damaged; for some springs, it is simply unknown (?) whether the spring is operational or damaged.
+The current value starts at 0.
+The first character is H; its ASCII code is 72.
+The current value increases to 72.
+The current value is multiplied by 17 to become 1224.
+The current value becomes 200 (the remainder of 1224 divided by 256).
+The next character is A; its ASCII code is 65.
+The current value increases to 265.
+The current value is multiplied by 17 to become 4505.
+The current value becomes 153 (the remainder of 4505 divided by 256).
+The next character is S; its ASCII code is 83.
+The current value increases to 236.
+The current value is multiplied by 17 to become 4012.
+The current value becomes 172 (the remainder of 4012 divided by 256).
+The next character is H; its ASCII code is 72.
+The current value increases to 244.
+The current value is multiplied by 17 to become 4148.
+The current value becomes 52 (the remainder of 4148 divided by 256).
+So, the result of running the HASH algorithm on the string HASH is 52.
 
-However, the engineer that produced the condition records also duplicated some of this information in a different format! After the list of springs for a given row, the size of each contiguous group of damaged springs is listed in the order those groups appear in the row. This list always accounts for every damaged spring, and each number is the entire size of its contiguous group (that is, groups are always separated by at least one operational spring: #### would always be 4, never 2,2).
+The initialization sequence (your puzzle input) is a comma-separated list of steps to start the Lava Production Facility. Ignore newline characters when parsing the initialization sequence. To verify that your HASH algorithm is working, the book offers the sum of the result of running the HASH algorithm on each step in the initialization sequence.
 
-So, condition records with no unknown spring conditions might look like this:
+For example:
 
-#.#.### 1,1,3
-.#...#....###. 1,1,3
-.#.###.#.###### 1,3,1,6
-####.#...#... 4,1,1
-#....######..#####. 1,6,5
-.###.##....# 3,2,1
-However, the condition records are partially damaged; some of the springs' conditions are actually unknown (?). For example:
+rn=1,cm-,qp=3,cm=2,qp-,pc=4,ot=9,ab=5,pc-,pc=6,ot=7
+This initialization sequence specifies 11 individual steps; the result of running the HASH algorithm on each of the steps is as follows:
 
-???.### 1,1,3
-.??..??...?##. 1,1,3
-?#?#?#?#?#?#?#? 1,3,1,6
-????.#...#... 4,1,1
-????.######..#####. 1,6,5
-?###???????? 3,2,1
-Equipped with this information, it is your job to figure out how many different arrangements of operational and broken springs fit the given criteria in each row.
+rn=1 becomes 30.
+cm- becomes 253.
+qp=3 becomes 97.
+cm=2 becomes 47.
+qp- becomes 14.
+pc=4 becomes 180.
+ot=9 becomes 9.
+ab=5 becomes 197.
+pc- becomes 48.
+pc=6 becomes 214.
+ot=7 becomes 231.
+In this example, the sum of these results is 1320. Unfortunately, the reindeer has stolen the page containing the expected verification number and is currently running around the facility with it excitedly.
 
-In the first line (???.### 1,1,3), there is exactly one way separate groups of one, one, and three broken springs (in that order) can appear in that row: the first three unknown springs must be broken, then operational, then broken (#.#), making the whole row #.#.###.
+Run the HASH algorithm on each step in the initialization sequence. What is the sum of the results? (The initialization sequence is one long line; be careful when copy-pasting it.)
 
-The second line is more interesting: .??..??...?##. 1,1,3 could be a total of four different arrangements. The last ? must always be broken (to satisfy the final contiguous group of three broken springs), and each ?? must hide exactly one of the two broken springs. (Neither ?? could be both broken springs or they would form a single contiguous group of two; if that were true, the numbers afterward would have been 2,3 instead.) Since each ?? can either be #. or .#, there are four possible arrangements of springs.
-
-The last line is actually consistent with ten different arrangements! Because the first number is 3, the first and second ? must both be . (if either were #, the first number would have to be 4 or higher). However, the remaining run of unknown spring conditions have many different ways they could hold groups of two and one broken springs:
-
-?###???????? 3,2,1
-.###.##.#...
-.###.##..#..
-.###.##...#.
-.###.##....#
-.###..##.#..
-.###..##..#.
-.###..##...#
-.###...##.#.
-.###...##..#
-.###....##.#
-In this example, the number of possible arrangements for each row is:
-
-???.### 1,1,3 - 1 arrangement
-.??..??...?##. 1,1,3 - 4 arrangements
-?#?#?#?#?#?#?#? 1,3,1,6 - 1 arrangement
-????.#...#... 4,1,1 - 1 arrangement
-????.######..#####. 1,6,5 - 4 arrangements
-?###???????? 3,2,1 - 10 arrangements
-Adding all of the possible arrangement counts together produces a total of 21 arrangements.
-
-For each row, count all of the different arrangements of operational and broken springs that meet the given criteria. What is the sum of those counts?
-
-Your puzzle answer was 8022.
+Your puzzle answer was 512950.
 
 --- Part Two ---
-As you look out at the field of springs, you feel like there are way more springs than the condition records list. When you examine the records, you discover that they were actually folded up this whole time!
+You convince the reindeer to bring you the page; the page confirms that your HASH algorithm is working.
 
-To unfold the records, on each row, replace the list of spring conditions with five copies of itself (separated by ?) and replace the list of contiguous groups of damaged springs with five copies of itself (separated by ,).
+The book goes on to describe a series of 256 boxes numbered 0 through 255. The boxes are arranged in a line starting from the point where light enters the facility. The boxes have holes that allow light to pass from one box to the next all the way down the line.
 
-So, this row:
+      +-----+  +-----+         +-----+
+Light | Box |  | Box |   ...   | Box |
+----------------------------------------->
+      |  0  |  |  1  |   ...   | 255 |
+      +-----+  +-----+         +-----+
+Inside each box, there are several lens slots that will keep a lens correctly positioned to focus light passing through the box. The side of each box has a panel that opens to allow you to insert or remove lenses as necessary.
 
-.# 1
-Would become:
+Along the wall running parallel to the boxes is a large library containing lenses organized by focal length ranging from 1 through 9. The reindeer also brings you a small handheld label printer.
 
-.#?.#?.#?.#?.# 1,1,1,1,1
-The first line of the above example would become:
+The book goes on to explain how to perform each step in the initialization sequence, a process it calls the Holiday ASCII String Helper Manual Arrangement Procedure, or HASHMAP for short.
 
-???.###????.###????.###????.###????.### 1,1,3,1,1,3,1,1,3,1,1,3,1,1,3
-In the above example, after unfolding, the number of possible arrangements for some rows is now much larger:
+Each step begins with a sequence of letters that indicate the label of the lens on which the step operates. The result of running the HASH algorithm on the label indicates the correct box for that step.
 
-???.### 1,1,3 - 1 arrangement
-.??..??...?##. 1,1,3 - 16384 arrangements
-?#?#?#?#?#?#?#? 1,3,1,6 - 1 arrangement
-????.#...#... 4,1,1 - 16 arrangements
-????.######..#####. 1,6,5 - 2500 arrangements
-?###???????? 3,2,1 - 506250 arrangements
-After unfolding, adding all of the possible arrangement counts together produces 525152.
+The label will be immediately followed by a character that indicates the operation to perform: either an equals sign (=) or a dash (-).
 
-Unfold your condition records; what is the new sum of possible arrangement counts?
+If the operation character is a dash (-), go to the relevant box and remove the lens with the given label if it is present in the box. Then, move any remaining lenses as far forward in the box as they can go without changing their order, filling any space made by removing the indicated lens. (If no lens in that box has the given label, nothing happens.)
 
-Your puzzle answer was 4968620679637.
+If the operation character is an equals sign (=), it will be followed by a number indicating the focal length of the lens that needs to go into the relevant box; be sure to use the label maker to mark the lens with the label given in the beginning of the step so you can find it later. There are two possible situations:
+
+If there is already a lens in the box with the same label, replace the old lens with the new lens: remove the old lens and put the new lens in its place, not moving any other lenses in the box.
+If there is not already a lens in the box with the same label, add the lens to the box immediately behind any lenses already in the box. Don't move any of the other lenses when you do this. If there aren't any lenses in the box, the new lens goes all the way to the front of the box.
+Here is the contents of every box after each step in the example initialization sequence above:
+
+After "rn=1":
+Box 0: [rn 1]
+
+After "cm-":
+Box 0: [rn 1]
+
+After "qp=3":
+Box 0: [rn 1]
+Box 1: [qp 3]
+
+After "cm=2":
+Box 0: [rn 1] [cm 2]
+Box 1: [qp 3]
+
+After "qp-":
+Box 0: [rn 1] [cm 2]
+
+After "pc=4":
+Box 0: [rn 1] [cm 2]
+Box 3: [pc 4]
+
+After "ot=9":
+Box 0: [rn 1] [cm 2]
+Box 3: [pc 4] [ot 9]
+
+After "ab=5":
+Box 0: [rn 1] [cm 2]
+Box 3: [pc 4] [ot 9] [ab 5]
+
+After "pc-":
+Box 0: [rn 1] [cm 2]
+Box 3: [ot 9] [ab 5]
+
+After "pc=6":
+Box 0: [rn 1] [cm 2]
+Box 3: [ot 9] [ab 5] [pc 6]
+
+After "ot=7":
+Box 0: [rn 1] [cm 2]
+Box 3: [ot 7] [ab 5] [pc 6]
+All 256 boxes are always present; only the boxes that contain any lenses are shown here. Within each box, lenses are listed from front to back; each lens is shown as its label and focal length in square brackets.
+
+To confirm that all of the lenses are installed correctly, add up the focusing power of all of the lenses. The focusing power of a single lens is the result of multiplying together:
+
+One plus the box number of the lens in question.
+The slot number of the lens within the box: 1 for the first lens, 2 for the second lens, and so on.
+The focal length of the lens.
+At the end of the above example, the focusing power of each lens is as follows:
+
+rn: 1 (box 0) * 1 (first slot) * 1 (focal length) = 1
+cm: 1 (box 0) * 2 (second slot) * 2 (focal length) = 4
+ot: 4 (box 3) * 1 (first slot) * 7 (focal length) = 28
+ab: 4 (box 3) * 2 (second slot) * 5 (focal length) = 40
+pc: 4 (box 3) * 3 (third slot) * 6 (focal length) = 72
+So, the above example ends up with a total focusing power of 145.
+
+With the help of an over-enthusiastic reindeer in a hard hat, follow the initialization sequence. What is the focusing power of the resulting lens configuration?
+
+Your puzzle answer was 247153.
 
 Both parts of this puzzle are complete! They provide two gold stars: **
 
