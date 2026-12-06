@@ -1,4 +1,4 @@
-Advent of Code[About][Events][Shop][Settings][Log Out]GavinAndrews (AoC++) 2*
+ Advent of Code[About][Events][Shop][Settings][Log Out]GavinAndrews (AoC++) 2*
    <y>2024</y>[Calendar][AoC++][Sponsors][Leaderboard][Stats]
 Our sponsors help make Advent of Code possible:
 Lightricks - Are you nerdy but also creative? Do you love AI, but truly believe the human hand doesn’t have six fingers? If you answered yes and want to help the future of creation, we’re hiring software engineers, developers, and more.

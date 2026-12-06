@@ -17,8 +17,9 @@
       <excludeFolder url="file://$MODULE_DIR$/src/2021" />
       <excludeFolder url="file://$MODULE_DIR$/src/2022" />
       <excludeFolder url="file://$MODULE_DIR$/venv3" />
+      <excludeFolder url="file://$MODULE_DIR$/.venv" />
     </content>
-    <orderEntry type="jdk" jdkName="Python 3.10" jdkType="Python SDK" />
+    <orderEntry type="jdk" jdkName="~\Documents\Projects\software\adventofcode\.venv" jdkType="Python SDK" />
     <orderEntry type="sourceFolder" forTests="false" />
     <orderEntry type="library" name="KotlinJavaRuntime" level="project" />
     <orderEntry type="module-library">
