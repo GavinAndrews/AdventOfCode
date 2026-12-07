@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lava Flows Equations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--pin:#f3d9b1;--x:#ff6a3d;--shovel:#4fc9b0;--t:var(--x)}
+body.g0{--t:var(--shovel)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1360px;margin:0 auto}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0 0 8px}
+h1 b{color:var(--t);white-space:nowrap}
+.lede{color:var(--mute);margin:0 0 20px;max-width:78ch}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);gap:clamp(18px,2.4vw,32px);align-items:start}
+.col{display:grid;gap:14px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--pin);outline-offset:2px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--t);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+.fig{position:relative;aspect-ratio:1/1;border:1px solid var(--edge);border-radius:6px;background:#181412}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+.play{display:grid;grid-template-columns:92px 1fr;gap:14px;align-items:center}
+.play button{min-height:44px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+.play button:hover{background:#28221f}
+input[type=range]{width:100%;min-height:44px;margin:0;accent-color:var(--t)}
+.status{margin:0;color:var(--mute);font-variant-numeric:tabular-nums}
+.status b{color:var(--ink);font-weight:600}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.detail{min-height:118px}
+.detail h2{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}
+.detail p{margin:0;color:var(--mute)}
+.detail p+p{margin-top:4px}
+.tools{display:grid;grid-template-columns:1fr auto;gap:10px 14px;align-items:center}
+.tools input[type=search]{width:100%;min-height:44px;padding:8px 12px;background:var(--bg);border:1px solid var(--edge);border-radius:6px}
+.tools label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+.tools input[type=checkbox]{width:18px;height:18px;accent-color:var(--t);margin:0}
+.list{position:relative;height:min(66vh,680px);overflow-y:auto;border:1px solid var(--edge);border-radius:6px;background:var(--panel)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+thead th{position:sticky;top:0;z-index:1;background:#28221f;color:var(--mute);font-weight:500;text-align:left;padding:8px 10px}
+td{padding:6px 10px;border-top:1px solid #2a2421}
+.n{text-align:right!important;white-space:nowrap}
+td:first-child{color:var(--mute)}
+tbody tr{cursor:pointer;opacity:.38}
+tbody tr.on{opacity:1}
+tbody tr:hover{background:#28221f}
+tbody tr.sel{background:#3a2d26;opacity:1}
+.nm{border:0;background:none;padding:0;color:var(--mute);font-weight:600}
+.nm:hover{text-decoration:underline}
+.nm.pin{color:var(--pin)}
+.nm.tg{color:var(--t)}
+.rhs{white-space:nowrap}
+.empty{padding:16px;color:var(--mute);margin:0}
+.note{color:var(--mute);font-size:15px;margin:0}
+.sum b{color:var(--t)}
+@media(max-width:960px){.main{grid-template-columns:minmax(0,1fr)}.list{height:60vh}}
+@media(max-width:520px){table{font-size:14px}td,thead th{padding:6px}}
+</style>
+</head>
+<body class="g1">
+<div class="band"><div class="wrap">
+  <h1><span id="hN"></span> is at <b id="hXY"></b></h1>
+  <p class="lede" id="lede"></p>
+  <div class="main">
+    <div class="col">
+      <div class="seg" role="group" aria-label="Which part">
+        <button type="button" id="b0" aria-pressed="false">Part 1: SHOVEL</button>
+        <button type="button" id="b1" aria-pressed="true">Part 2: X</button>
+      </div>
+      <div class="fig"><canvas id="cv" role="img" aria-label="Map of the locations pinned down so far"></canvas></div>
+      <div class="play">
+        <button type="button" id="play">Play</button>
+        <input type="range" id="step" min="0" aria-label="Input lines used">
+      </div>
+      <p class="status" id="status"></p>
+      <div class="card detail" id="detail" aria-live="polite"></div>
+    </div>
+    <div class="col">
+      <div class="tools">
+        <input type="search" id="q" placeholder="Find a location, e.g. HF" aria-label="Find a location" autocomplete="off">
+        <label><input type="checkbox" id="need"> <span id="needL"></span></label>
+      </div>
+      <div class="list" id="list" tabindex="0" aria-label="Equations. Use the up and down arrow keys to move.">
+        <table>
+          <thead><tr><th class="n">Line</th><th>Equation</th><th class="n">Multiply by</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <p class="empty" id="empty" hidden>No equations match.</p>
+      </div>
+      <p class="note sum" id="sum"></p>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const D=/*DATA*/null;
+const $=id=>document.getElementById(id),L=D.equations.length,MINUS='\u2212';
+const loc=D.locations,names=Object.keys(loc);
+const C={bg:'#181412',edge:'#3a322e',link:'#6b594e',pin:'#f3d9b1',mute:'#a89d95',t:['#4fc9b0','#ff6a3d']};
+const num=v=>String(v).replace('-',MINUS),xy=p=>num(p[0])+','+num(p[1]);
+const pt=n=>loc[n].length>1?[loc[n][1],loc[n][2]]:null;
+const pinnedAt=n=>loc[n].length>1?loc[n][3]:Infinity;
+const uses={};D.equations.forEach((e,i)=>Object.keys(e[1]).forEach(n=>(uses[n]??=[]).push(i)));
+const group=[0,1].map(g=>{
+  const ns=names.filter(n=>loc[n][0]===g),pins=ns.filter(pt),xs=pins.map(n=>pt(n)[0]),ys=pins.map(n=>pt(n)[1]);
+  const eq=D.equations.map((e,i)=>i).filter(i=>D.equations[i][0]===g);
+  return {ns,pins,eq,need:eq.filter(i=>D.equations[i][3]!=='0').length,box:[Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)]};
+});
+let g=1,step=L,selN=null,selE=-1,hov=null,raf=0,rowOf=new Map(),shown=[],spans=[];
+
+function eqHTML(e){
+  const t=D.targets[e[0]];
+  const left=Object.entries(e[1]).map(([n,c],k)=>(c<0?` ${MINUS} `:k?' + ':'')+(Math.abs(c)>1?Math.abs(c)+'\u00d7':'')+`<button type="button" tabindex="-1" class="nm${n===t?' tg':''}" data-n="${n}">${n}</button>`).join('');
+  return `${left} <span class="rhs">= ${xy(e[2])}</span>`;
+}
+function buildRows(){
+  const q=$('q').value.trim().toUpperCase(),only=$('need').checked;
+  shown=group[g].eq.filter(i=>(!only||D.equations[i][3]!=='0')&&(!q||Object.keys(D.equations[i][1]).some(n=>loc[q]?n===q:n.startsWith(q))));
+  $('rows').innerHTML=shown.map(i=>{const e=D.equations[i];
+    return `<tr data-i="${i}" title="${D.text[i]}"><td class="n">${i+1}</td><td>${eqHTML(e)}</td><td class="n">${e[3]==='0'?'not used':num(e[3])}</td></tr>`}).join('');
+  $('empty').hidden=shown.length>0;
+  rowOf=new Map([...$('rows').children].map(r=>[+r.dataset.i,r]));
+  spans=[...$('rows').querySelectorAll('.nm')].map(s=>[s,pinnedAt(s.dataset.n)]);
+  paintRows();
+}
+function paintRows(){
+  for(const [i,r] of rowOf){r.classList.toggle('on',i<step);r.classList.toggle('sel',i===selE);}
+  for(const [s,at] of spans)s.classList.toggle('pin',at<=step);
+}
+function reveal(i,mid){
+  const r=rowOf.get(i),b=$('list');if(!r)return;
+  if(mid||r.offsetTop<b.scrollTop+40||r.offsetTop+r.offsetHeight>b.scrollTop+b.clientHeight)b.scrollTop=r.offsetTop-b.clientHeight/2;
+}
+
+const cv=$('cv'),ctx=cv.getContext('2d');let W=0,H=0;
+function project(){
+  const [a,b,c,d]=group[g].box,p=44,k=Math.min((W-2*p)/(b-a),(H-2*p)/(d-c));
+  return q=>[W/2+k*(q[0]-(a+b)/2),H/2+k*(q[1]-(c+d)/2)];
+}
+function axes(P){
+  const [a,b,c,d]=group[g].box,s=500;
+  ctx.strokeStyle='#29221f';ctx.fillStyle=C.mute;ctx.lineWidth=1;ctx.font='600 13px "Barlow Condensed",sans-serif';
+  ctx.textAlign='center';ctx.textBaseline='top';
+  for(let v=Math.ceil(a/s)*s;v<=b;v+=s){const x=P([v,c])[0];ctx.beginPath();ctx.moveTo(x,24);ctx.lineTo(x,H);ctx.stroke();ctx.fillText(v,x,7);}
+  ctx.textAlign='left';ctx.textBaseline='middle';
+  for(let v=Math.ceil(c/s)*s;v<=d;v+=s){const y=P([a,v])[1];ctx.beginPath();ctx.moveTo(44,y);ctx.lineTo(W,y);ctx.stroke();ctx.fillText(v,7,y);}
+}
+function path(P,i){ // every equation joins its first location to each of the others
+  const [n,...rest]=Object.keys(D.equations[i][1]),a=P(pt(n));
+  for(const m of rest){const b=P(pt(m));ctx.moveTo(...a);ctx.lineTo(...b);}
+}
+const drawable=i=>i<step&&Object.keys(D.equations[i][1]).every(n=>pinnedAt(n)<=step);
+function label(P,n,col){
+  const [x,y]=P(pt(n)),left=x>W/2;
+  ctx.font='700 15px "Barlow Condensed",sans-serif';ctx.textAlign=left?'right':'left';ctx.textBaseline='bottom';
+  ctx.lineWidth=4;ctx.lineJoin='round';ctx.strokeStyle=C.bg;const tx=x+(left?-9:9),ty=y-5,s=n+' '+xy(pt(n));
+  ctx.strokeText(s,tx,ty);ctx.fillStyle=col;ctx.fillText(s,tx,ty);
+}
+function draw(){
+  if(!W)return;
+  const P=project(),T=D.targets[g],G=group[g];ctx.clearRect(0,0,W,H);axes(P);
+  ctx.strokeStyle=C.link;ctx.globalAlpha=.55;ctx.lineWidth=1;ctx.beginPath();for(const i of G.eq)if(drawable(i))path(P,i);ctx.stroke();ctx.globalAlpha=1;
+  for(const n of G.pins){
+    if(pinnedAt(n)>step||n===T)continue;const [x,y]=P(pt(n));
+    ctx.fillStyle=C.pin;ctx.beginPath();ctx.arc(x,y,2.6,0,7);ctx.fill();
+  }
+  const hot=new Set([selN,hov].filter(n=>n&&loc[n][0]===g&&pinnedAt(n)<=step));
+  if(selE>=0){
+    if(drawable(selE)){ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();path(P,selE);ctx.stroke();}
+    Object.keys(D.equations[selE][1]).forEach(n=>{if(pinnedAt(n)<=step)hot.add(n)});
+  }
+  if(pinnedAt(T)<=step){
+    const [x,y]=P(pt(T));ctx.strokeStyle=C.t[g];ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();
+    ctx.moveTo(x-7,y-7);ctx.lineTo(x+7,y+7);ctx.moveTo(x+7,y-7);ctx.lineTo(x-7,y+7);ctx.stroke();ctx.lineCap='butt';hot.add(T);
+  }
+  for(const n of hot)if(n!==T){const [x,y]=P(pt(n));ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.stroke();}
+  for(const n of hot)label(P,n,n===T?C.t[g]:'#fff');
+}
+function where(n){
+  if(!pt(n))return `${n} can't be pinned down, even with every line.`;
+  return pinnedAt(n)<=step?`${n} is at ${xy(pt(n))}.`:`${n} isn't known yet. Line ${pinnedAt(n)} pins it down.`;
+}
+function detail(){
+  const el=$('detail'),n=hov||selN;
+  if(n){
+    const k=uses[n].length,p=pt(n);
+    el.innerHTML=`<h2>${n}</h2><p>${where(n)}</p>`+(p?`<p>Pinned down at line ${pinnedAt(n)}, by combining ${loc[n][4]} equation${loc[n][4]>1?'s':''}.</p>`:`<p>It can still help, if it cancels out between equations.</p>`)+`<p>Appears in ${k} equation${k>1?'s':''}.</p>`;
+  }else if(selE>=0){
+    const e=D.equations[selE];
+    el.innerHTML=`<h2>Line ${selE+1}</h2><p>${D.text[selE]}</p>`+Object.keys(e[1]).map(n=>`<p>${where(n)}</p>`).join('');
+  }else el.innerHTML='<h2>Pick an equation or a location</h2><p>Click a row to see it on the map, or a name to see where that location is.</p>';
+}
+function status(){
+  const G=group[g],k=G.pins.filter(n=>pinnedAt(n)<=step).length,T=D.targets[g];
+  $('status').innerHTML=`Using the first <b>${step}</b> of ${L} input lines: <b>${k}</b> of the ${G.ns.length} locations in this group are pinned down. `+(pinnedAt(T)<=step?`${T} was pinned down at line ${pinnedAt(T)}.`:`${T} isn't known yet.`);
+}
+function setStep(s){step=s;$('step').value=s;paintRows();status();draw();detail();}
+function setGroup(k){
+  g=k;selN=null;selE=-1;hov=null;document.body.className='g'+g;$('q').value='';
+  const G=group[g],T=D.targets[g];
+  $('b0').setAttribute('aria-pressed',g===0);$('b1').setAttribute('aria-pressed',g===1);
+  $('hN').textContent=g?'X':'The SHOVEL';$('hXY').textContent=xy(pt(T));
+  $('lede').textContent=`Advent of Code 2026, day 7. Each line of the instructions is an equation. ${T} belongs to a group of ${G.eq.length} equations about ${G.ns.length} locations, and needs ${G.need===G.eq.length?'all':G.need} of them. `+(g?'No instruction says where X is, so they have to be solved together.':'Each location is described exactly once, so you can work backwards from SHOVEL.');
+  $('needL').textContent=`Only the ${G.need} that ${T} needs`;
+  $('sum').innerHTML=`Multiply each equation by the number on its right and add them all up. Every other location cancels out, leaving <b>${T} = ${xy(pt(T))}</b>.`;
+  buildRows();$('list').scrollTop=0;status();draw();detail();
+}
+function pickE(i){selE=i;selN=null;hov=null;paintRows();reveal(i);draw();detail();}
+function pickN(n){selN=n;selE=-1;hov=null;paintRows();draw();detail();}
+function stop(){cancelAnimationFrame(raf);raf=0;$('play').textContent='Play';}
+function play(){
+  if(raf){stop();return;}
+  const from=step>=L?0:step,t0=performance.now();$('play').textContent='Pause';
+  const tick=now=>{
+    const s=Math.min(L,from+Math.floor(Math.max(0,now-t0)/18));
+    if(s!==step){setStep(s);let i=s-1;while(i>=0&&!rowOf.has(i))i--;if(i>=0)reveal(i);}
+    if(s<L)raf=requestAnimationFrame(tick);else stop();
+  };
+  raf=requestAnimationFrame(tick);
+}
+function near(e){
+  const r=cv.getBoundingClientRect(),P=project(),x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=144;
+  for(const n of group[g].pins){if(pinnedAt(n)>step)continue;const p=P(pt(n)),q=(p[0]-x)**2+(p[1]-y)**2;if(q<bd){bd=q;best=n;}}
+  return best;
+}
+cv.addEventListener('pointermove',e=>{const n=near(e);if(n!==hov){hov=n;draw();detail();}});
+cv.addEventListener('pointerleave',()=>{hov=null;draw();detail();});
+cv.addEventListener('click',e=>{const n=near(e);if(n){$('q').value=n;buildRows();pickN(n);}});
+$('rows').addEventListener('click',e=>{const b=e.target.closest('.nm'),r=e.target.closest('tr');if(b)pickN(b.dataset.n);else if(r)pickE(+r.dataset.i);});
+$('list').addEventListener('keydown',e=>{
+  const d=e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0;if(!d||!shown.length)return;e.preventDefault();
+  const at=shown.indexOf(selE);pickE(shown[at<0?0:Math.max(0,Math.min(shown.length-1,at+d))]);
+});
+$('q').addEventListener('input',()=>{const q=$('q').value.trim().toUpperCase();if(loc[q]&&loc[q][0]!==g){setGroup(loc[q][0]);$('q').value=q;}buildRows();if(loc[q])pickN(q);else if(!q)pickN(null);});
+$('need').addEventListener('change',buildRows);
+$('step').max=L;$('step').addEventListener('input',e=>{stop();setStep(+e.target.value);});
+$('play').addEventListener('click',play);
+$('b0').addEventListener('click',()=>setGroup(0));$('b1').addEventListener('click',()=>setGroup(1));
+new ResizeObserver(()=>{const r=cv.getBoundingClientRect(),k=devicePixelRatio||1;W=r.width;H=r.height;cv.width=Math.round(W*k);cv.height=Math.round(H*k);ctx.setTransform(k,0,0,k,0,0);draw();}).observe(cv);
+if(document.fonts)document.fonts.ready.then(draw);
+$('step').value=L;setGroup(1);
+}
+</script>
+</body>
+</html>
