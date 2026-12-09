@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Peaceful Parlor Mainboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--intact:#b3a59b;--p1:#4fc9b0;--p2:#ff6a3d;--cut:#ff4d8d}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1360px;margin:0 auto}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0 0 8px}
+h1 b{color:var(--p2);white-space:nowrap}
+.lede{color:var(--mute);margin:0 0 20px;max-width:80ch}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:clamp(18px,2.4vw,32px);align-items:start}
+.col{display:grid;gap:14px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.fig{position:relative;border:1px solid var(--edge);border-radius:6px;background:#181412;overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+#ov{cursor:crosshair}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+.play{display:grid;grid-template-columns:92px 1fr;gap:14px;align-items:center}
+.play button{min-height:44px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+.play button:hover{background:#28221f}
+.track{position:relative}
+input[type=range]{width:100%;min-height:44px;margin:0;accent-color:var(--p2)}
+.ticks{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;margin-top:-6px}
+.status{margin:0;color:var(--mute);font-variant-numeric:tabular-nums}
+.status b{color:var(--ink);font-weight:600}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:4px}
+.card p b{color:var(--ink);font-weight:600}
+.detail{min-height:150px}
+.legend{display:grid;gap:8px;margin:0;padding:0;list-style:none;font-variant-numeric:tabular-nums}
+.legend li{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;color:var(--mute)}
+.legend li b{color:var(--ink);font-weight:600}
+.legend svg{display:block}
+.ramp{height:10px;border-radius:5px;background:linear-gradient(90deg,hsl(0 70% 62%),hsl(60 70% 62%),hsl(120 70% 62%),hsl(180 70% 62%),hsl(240 70% 62%),hsl(300 70% 62%),hsl(360 70% 62%))}
+.opts{display:flex;flex-wrap:wrap;gap:4px 18px}
+.opts label{display:flex;gap:8px;align-items:center;min-height:36px;cursor:pointer;color:var(--mute)}
+.opts input{width:18px;height:18px;accent-color:var(--p2);margin:0}
+.total{font:700 30px/1.1 "Barlow Condensed",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+@media(max-width:960px){.main{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1>Repairing the mainboard: <b id="hT"></b> µs</h1>
+  <p class="lede" id="lede"></p>
+  <div class="main">
+    <div class="col">
+      <div class="fig" id="fig"><canvas id="cv"></canvas><canvas id="cu"></canvas><canvas id="ov" role="img" aria-label="The mainboard, with the traces known so far"></canvas></div>
+      <div class="play">
+        <button type="button" id="play">Play</button>
+        <div class="track">
+          <input type="range" id="step" min="0" max="1000" aria-label="How far through the solve">
+          <div class="ticks"><span>Start</span><span>Part 1 deduction</span><span>Part 1 done</span><span>Loop rule</span><span>One loop</span></div>
+        </div>
+      </div>
+      <p class="status" id="status" aria-live="polite"></p>
+    </div>
+    <div class="col">
+      <div class="seg" role="group" aria-label="Colour the traces by">
+        <button type="button" id="mHow" aria-pressed="true">How it was found</button>
+        <button type="button" id="mLoop" aria-pressed="false">Along the loop</button>
+      </div>
+      <div class="card">
+        <ul class="legend" id="legend"></ul>
+        <div class="opts">
+          <label><input type="checkbox" id="showCuts" checked> Loop-rule cuts</label>
+          <label><input type="checkbox" id="lens" checked> Magnifier</label>
+        </div>
+      </div>
+      <div class="card">
+        <p>Print time of the traces known so far</p>
+        <div class="total" id="sofar"></div>
+        <p id="sofarNote"></p>
+      </div>
+      <div class="card detail" id="detail"></div>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const D=/*DATA*/null;
+const $=id=>document.getElementById(id),W=D.width,H=D.height,N=D.round.length,P1=D.part1End;
+const C={bg:'#181412',wall:'#2e2622',dot:'#54473f',intact:'#b3a59b',p1:'#4fc9b0',p2:'#ff6a3d',cut:'#ff4d8d',hi:'#ffffff'};
+const DIRS={'|':'UD','-':'LR','F':'DR','7':'DL','L':'UR','J':'UL'},OFF={U:[0,-1],D:[0,1],L:[-1,0],R:[1,0]};
+const NAME={'|':'vertical','-':'horizontal','F':'down and right','7':'down and left','L':'up and right','J':'up and left'};
+const fmt=n=>n.toLocaleString('en-GB'),cells=W*H,LOOP=D.loop.reduce((a,b)=>Math.max(a,b),0)+1;
+const tiles=[];for(let i=0;i<cells;i++)if(D.shape[i]!=='#')tiles.push(i);
+const seq=new Array(N);for(const i of tiles)if(D.when[i]>0)seq[D.when[i]-1]=i;
+const factor=i=>1+Math.floor(i/W)+1000*(i%W),cost=i=>D.cost[D.shape[i]]*factor(i);
+const prefix=new Array(N+1);prefix[0]=tiles.filter(i=>D.when[i]===0).reduce((s,i)=>s+cost(i),0);
+for(let k=0;k<N;k++)prefix[k+1]=prefix[k]+cost(seq[k]);
+const counts=[0,0,0];for(const i of tiles)counts[+D.how[i]]++;
+const HUES=90,hue=i=>Math.floor(D.loop[i]/LOOP*HUES);
+let k=N,mode='how',hov=-1,raf=0,S=6,ox=0,oy=0,ptr=null;
+
+// k = how many tiles have been worked out. The slider gives part 1 and part 2 half each,
+// because part 2 is the short, interesting end of the solve.
+const toK=v=>v<=500?Math.round(v/500*P1):P1+Math.round((v-500)/500*(N-P1));
+const toV=k=>k<=P1?k/P1*500:500+(k-P1)/(N-P1)*500;
+const known=i=>D.when[i]>=0&&D.when[i]<=k;
+
+function colourOf(i){
+  if(mode==='loop')return `hsl(${hue(i)*360/HUES} 70% 62%)`;
+  return [C.intact,C.p1,C.p2][+D.how[i]];
+}
+function trace(c,i,x,y,s){ // centre of the tile to the middle of each edge it connects through
+  const [a,b]=DIRS[D.shape[i]],cx=x+s/2,cy=y+s/2;
+  c.moveTo(cx+OFF[a][0]*s/2,cy+OFF[a][1]*s/2);c.lineTo(cx,cy);c.lineTo(cx+OFF[b][0]*s/2,cy+OFF[b][1]*s/2);
+}
+function cutBar(c,i,d,x,y,s){ // a bar across the edge the loop rule ruled out
+  const cx=x+s/2+OFF[d][0]*s/2,cy=y+s/2+OFF[d][1]*s/2,h=s*.38;
+  if(d==='U'||d==='D'){c.moveTo(cx-h,cy);c.lineTo(cx+h,cy);}else{c.moveTo(cx,cy-h);c.lineTo(cx,cy+h);}
+}
+// Draw the cells in columns c0..c1, rows r0..r1, cell i at (x(i), y(i)) with size s.
+function paint(c,s,c0,c1,r0,r1,X,Y){
+  const ins=Math.max(.5,s*.06);
+  c.fillStyle=C.wall;c.beginPath();
+  for(let r=r0;r<=r1;r++)for(let q=c0;q<=c1;q++){const i=r*W+q;if(D.shape[i]==='#')c.rect(X(q)+ins,Y(r)+ins,s-2*ins,s-2*ins);}
+  c.fill();
+  c.fillStyle=C.dot;c.beginPath();
+  for(let r=r0;r<=r1;r++)for(let q=c0;q<=c1;q++){const i=r*W+q;if(D.shape[i]!=='#'&&!known(i))c.rect(X(q)+s*.38,Y(r)+s*.38,s*.24,s*.24);}
+  c.fill();
+  const list=[];
+  for(let r=r0;r<=r1;r++)for(let q=c0;q<=c1;q++){const i=r*W+q;if(D.shape[i]!=='#'&&known(i))list.push([i,q,r]);}
+  strokeTiles(c,s,list,X,Y);
+}
+function strokeTiles(c,s,list,X,Y){ // list of [cell, column, row], drawn one path per colour
+  const groups=new Map();
+  for(const e of list){const key=mode==='loop'?hue(e[0]):+D.how[e[0]];(groups.get(key)??groups.set(key,[]).get(key)).push(e);}
+  c.lineWidth=s*.42;c.lineJoin='round';c.lineCap='butt';
+  for(const g of groups.values()){
+    c.strokeStyle=colourOf(g[0][0]);c.beginPath();for(const [i,q,r] of g)trace(c,i,X(q),Y(r),s);c.stroke();
+  }
+}
+function paintCuts(c,s,c0,c1,r0,r1,X,Y,from=-1){ // the cuts made after tile `from` and by tile k
+  if(!$('showCuts').checked)return;
+  c.strokeStyle=C.cut;c.lineWidth=Math.max(1.2,s*.16);c.lineCap='round';c.beginPath();
+  for(const [i,d,at] of D.cuts){
+    if(at>k||at<=from)continue;const q=i%W,r=Math.floor(i/W);
+    if(q>=c0-1&&q<=c1+1&&r>=r0-1&&r<=r1+1)cutBar(c,i,d,X(q),Y(r),s);
+  }
+  c.stroke();c.lineCap='butt';
+}
+
+// Three layers: the tiles, the loop-rule cuts, and the hover/magnifier overlay. While the
+// solve plays forwards only the newly solved tiles are drawn; each tile's trace covers the
+// dot that marked it as unknown, so nothing needs erasing. Anything else redraws in full.
+const cv=$('cv'),ctx=cv.getContext('2d'),cu=$('cu'),cctx=cu.getContext('2d'),ov=$('ov'),octx=ov.getContext('2d');
+let drawnK=-1;
+const X0=q=>ox+q*S,Y0=r=>oy+r*S;
+function draw(){
+  if(drawnK>=0&&k>=drawnK){
+    const list=[];for(let j=drawnK;j<k;j++){const i=seq[j];list.push([i,i%W,Math.floor(i/W)]);}
+    strokeTiles(ctx,S,list,X0,Y0);
+    paintCuts(cctx,S,0,W-1,0,H-1,X0,Y0,drawnK);
+  }else{
+    ctx.fillStyle=C.bg;ctx.fillRect(0,0,W*S+2*ox,H*S+2*oy);
+    paint(ctx,S,0,W-1,0,H-1,X0,Y0);
+    cctx.clearRect(0,0,W*S+2*ox,H*S+2*oy);
+    paintCuts(cctx,S,0,W-1,0,H-1,X0,Y0);
+  }
+  drawnK=k;
+  overlay();
+}
+function redraw(){drawnK=-1;draw();}
+function overlay(){
+  const w=ov.width,h=ov.height;octx.setTransform(1,0,0,1,0,0);octx.clearRect(0,0,w,h);
+  const k2=devicePixelRatio||1;octx.setTransform(k2,0,0,k2,0,0);
+  if(hov<0||!ptr)return;
+  const q=hov%W,r=Math.floor(hov/W);
+  if(!$('lens').checked){octx.strokeStyle=C.hi;octx.lineWidth=1.5;octx.strokeRect(ox+q*S-1,oy+r*S-1,S+2,S+2);return;}
+  // Magnifier: redraw the nearby cells at a bigger size, clipped to a circle.
+  const R=Math.min(110,Math.max(70,S*16)),Z=Math.max(26,S*3),[px,py]=ptr;
+  const u=(px-ox)/S,v=(py-oy)/S,span=Math.ceil(R/Z)+1;
+  octx.save();octx.beginPath();octx.arc(px,py,R,0,7);octx.clip();
+  octx.fillStyle=C.bg;octx.fillRect(px-R,py-R,2*R,2*R);
+  const box=[Math.max(0,Math.floor(u)-span),Math.min(W-1,Math.floor(u)+span),Math.max(0,Math.floor(v)-span),Math.min(H-1,Math.floor(v)+span),
+    qq=>px+(qq-u)*Z,rr=>py+(rr-v)*Z];
+  paint(octx,Z,...box);paintCuts(octx,Z,...box);
+  octx.strokeStyle=C.hi;octx.lineWidth=2;octx.strokeRect(px+(q-u)*Z,py+(r-v)*Z,Z,Z);
+  octx.restore();
+  octx.strokeStyle='#6b594e';octx.lineWidth=2;octx.beginPath();octx.arc(px,py,R,0,7);octx.stroke();
+}
+
+function phaseText(){
+  if(k===0)return `Before any deduction: only the <b>${fmt(counts[0])}</b> intact traces are known, out of ${fmt(tiles.length)} tiles.`;
+  if(k<P1)return `Part 1 deduction: <b>${fmt(k)}</b> of the ${fmt(P1)} tiles it can work out.`;
+  if(k===P1)return `Part 1 done: deduction alone gets <b>${fmt(counts[0]+P1)}</b> of the ${fmt(tiles.length)} tiles; <b>${fmt(N-P1)}</b> are still unknown.`;
+  if(k<N)return `Part 2, loop rule round <b>${D.round[k-1]}</b> of ${D.rounds}: <b>${fmt(k-P1)}</b> of the last ${fmt(N-P1)} tiles worked out, <b>${fmt(D.cuts.filter(c=>c[2]<=k).length)}</b> edges cut.`;
+  return `Done: every tile is known, and they form <b>one loop</b> through all ${fmt(tiles.length)} tiles. ${D.rounds} loop-rule rounds cut ${fmt(D.cuts.length)} edges, and no guessing was needed.`;
+}
+function status(){
+  $('status').innerHTML=phaseText();
+  $('sofar').textContent=fmt(prefix[k])+' µs';
+  $('sofarNote').innerHTML=k===P1?'This is the <b>part 1</b> answer.':k===N?'This is the <b>part 2</b> answer.':`Part 1 answer at the end of deduction, part 2 answer at the end.`;
+}
+function legend(){
+  const sw=c=>`<svg width="28" height="14" aria-hidden="true"><path d="M0 7H28" stroke="${c}" stroke-width="6"/></svg>`;
+  const rows=mode==='how'?[
+    [C.intact,'Intact in the input',counts[0]],[C.p1,'Worked out by part 1 deduction',counts[1]],[C.p2,'Worked out once the loop rule joined in',counts[2]]]:[];
+  let html=rows.map(([c,t,n])=>`<li>${sw(c)}<span>${t}</span><b>${fmt(n)}</b></li>`).join('');
+  if(mode==='loop')html+=`<li style="grid-template-columns:1fr"><span>Colour shows how far along the loop each tile is, starting at the top left</span></li><li style="grid-template-columns:1fr"><div class="ramp"></div></li>`;
+  html+=`<li>${`<svg width="28" height="14" aria-hidden="true"><path d="M14 1V13" stroke="${C.cut}" stroke-width="3" stroke-linecap="round"/></svg>`}<span>An edge the loop rule cut: joining here would close a loop too soon</span><b>${fmt(D.cuts.length)}</b></li>`;
+  html+=`<li><svg width="28" height="14" aria-hidden="true"><rect x="9" y="2" width="10" height="10" fill="${C.wall}"/></svg><span>Obstruction</span><b></b></li>`;
+  $('legend').innerHTML=html;
+}
+function detail(){
+  const el=$('detail');
+  if(hov<0){el.innerHTML='<h2>Point at a tile</h2><p>Move over the board to magnify it and see how each tile was worked out.</p>';return;}
+  const i=hov,q=i%W,r=Math.floor(i/W),ch=D.shape[i],inp=D.input[r][q];
+  let h=`<h2>Row ${r}, column ${q}</h2>`;
+  if(ch==='#'){el.innerHTML=h+'<p>An obstruction. Nothing connects into it.</p>';return;}
+  const how=+D.how[i],w=D.when[i];
+  const found=how===0?'Intact in the input.':how===1?`Worked out by part 1 deduction (tile ${fmt(w)} of ${fmt(P1)}).`:`Worked out in loop-rule round ${D.round[w-1]} (tile ${fmt(w-P1)} of the last ${fmt(N-P1)}).`;
+  h+=known(i)?`<p><b>${ch}</b>: connects ${NAME[ch]}.</p>`:`<p><b>Not known yet</b> at this point in the solve.</p>`;
+  h+=`<p>${inp==='.'?'Damaged in the input. ':''}${found}</p>`;
+  h+=`<p>Print time ${D.cost[ch]} × ${fmt(factor(i))} = <b>${fmt(cost(i))}</b> µs.</p>`;
+  h+=`<p>Tile ${fmt(D.loop[i]+1)} of ${fmt(LOOP)} along the loop.</p>`;
+  const cut=D.cuts.filter(c=>c[0]===i||c[0]+OFF[c[1]][0]+OFF[c[1]][1]*W===i);
+  if(cut.length)h+=`<p>${cut.length} of its edges ${cut.length>1?'were':'was'} cut by the loop rule.</p>`;
+  el.innerHTML=h;
+}
+function setK(v){k=Math.max(0,Math.min(N,v));$('step').value=toV(k);status();draw();detail();}
+function setMode(m){mode=m;$('mHow').setAttribute('aria-pressed',m==='how');$('mLoop').setAttribute('aria-pressed',m==='loop');legend();redraw();}
+function stop(){cancelAnimationFrame(raf);raf=0;$('play').textContent='Play';}
+function play(){
+  if(raf){stop();return;}
+  const v0=k>=N?0:toV(k),t0=performance.now();$('play').textContent='Pause';
+  const tick=()=>{ // 7 s for part 1, 7 s for part 2, with a pause between them
+    const t=(performance.now()-t0)/1000;let v=v0+t*500/7;
+    if(v0<500&&v>500)v=Math.max(500,v-500/7*.8);
+    v=Math.min(1000,v);const nk=toK(v);if(nk!==k)setK(nk);
+    if(v<1000)raf=requestAnimationFrame(tick);else stop();
+  };
+  raf=requestAnimationFrame(tick);
+}
+function cellAt(e){
+  const r=ov.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;ptr=[x,y];
+  const q=Math.floor((x-ox)/S),rr=Math.floor((y-oy)/S);
+  return q>=0&&q<W&&rr>=0&&rr<H?rr*W+q:-1;
+}
+ov.addEventListener('pointermove',e=>{const i=cellAt(e);if(i!==hov){hov=i;detail();}overlay();});
+ov.addEventListener('pointerleave',()=>{hov=-1;ptr=null;overlay();detail();});
+$('step').addEventListener('input',e=>{stop();setK(toK(+e.target.value));});
+$('play').addEventListener('click',play);
+$('mHow').addEventListener('click',()=>setMode('how'));$('mLoop').addEventListener('click',()=>setMode('loop'));
+$('showCuts').addEventListener('change',redraw);$('lens').addEventListener('change',overlay);
+
+const fig=$('fig');
+function layout(){
+  const avail=fig.parentElement.clientWidth;S=Math.max(3,Math.floor((avail-2)/W));
+  const w=W*S,h=H*S;fig.style.width=w+'px';fig.style.height=h+'px';ox=0;oy=0;
+  const k2=devicePixelRatio||1;
+  // The column's height changes with the status text; only a change of board size matters.
+  if(cv.width===Math.round(w*k2)&&cv.height===Math.round(h*k2))return;
+  for(const c of [cv,cu,ov]){c.width=Math.round(w*k2);c.height=Math.round(h*k2);}
+  ctx.setTransform(k2,0,0,k2,0,0);cctx.setTransform(k2,0,0,k2,0,0);
+  redraw();
+}
+new ResizeObserver(layout).observe(fig.parentElement);
+$('hT').textContent=fmt(D.totals[1]);
+$('lede').textContent=`Advent of Code 2026, day 9. ${fmt(tiles.length)} traces on a ${W} × ${H} board, ${fmt(tiles.length-counts[0])} of them damaged. Part 1's local deduction works out ${fmt(counts[1])} of the damaged ones. Part 2 adds one more rule (every trace must be on a single loop, so the two ends of a path must never join early) and that settles the last ${fmt(counts[2])} in ${D.rounds} rounds, without any guessing. Press Play to watch it happen.`;
+legend();status();detail();$('step').value=1000;
+}
+</script>
+</body>
+</html>
