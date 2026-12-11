@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sprawling Warehouse Locations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--set:#38b39b;--p1:#f0602f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1360px;margin:0 auto}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0 0 8px}
+h1 b{color:var(--set);white-space:nowrap}
+.lede{color:var(--mute);margin:0 0 20px;max-width:80ch}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:clamp(18px,2.4vw,32px);align-items:start}
+.col{display:grid;gap:14px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.fig{position:relative;border:1px solid var(--edge);border-radius:6px;background:#181412;overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+#ov{cursor:crosshair}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+.play{display:grid;grid-template-columns:92px 1fr;gap:14px;align-items:center}
+.play button{min-height:44px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+.play button:hover{background:#28221f}
+input[type=range]{width:100%;min-height:44px;margin:0;accent-color:var(--set)}
+.status{margin:0;color:var(--mute);font-variant-numeric:tabular-nums}
+.status b{color:var(--ink);font-weight:600}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:4px}
+.card p b{color:var(--ink);font-weight:600}
+.card code{font:500 14px ui-monospace,Consolas,monospace;color:var(--ink);overflow-wrap:anywhere}
+.detail{min-height:220px}
+.legend{display:grid;gap:8px;margin:0 0 6px;padding:0;list-style:none}
+.legend li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:center;color:var(--mute)}
+.legend svg{display:block}
+.opts{display:flex;flex-wrap:wrap;gap:4px 18px}
+.opts label{display:flex;gap:8px;align-items:center;min-height:36px;cursor:pointer;color:var(--mute)}
+.opts input{width:18px;height:18px;accent-color:var(--set);margin:0}
+.total{font:700 30px/1.1 "Barlow Condensed",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+@media(max-width:960px){.main{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1>Every location for item 2026: <b id="hT"></b></h1>
+  <p class="lede" id="lede"></p>
+  <div class="main">
+    <div class="col">
+      <div class="fig" id="fig"><canvas id="cv"></canvas><canvas id="ov" role="img" aria-label="For each program line, the set of values before it that end at 2026"></canvas></div>
+      <div class="play">
+        <button type="button" id="play">Play</button>
+        <input type="range" id="step" min="0" max="1" aria-label="How many lines have been undone, working up from the bottom">
+      </div>
+      <p class="status" id="status" aria-live="polite"></p>
+    </div>
+    <div class="col">
+      <div class="seg" role="group" aria-label="Horizontal scale">
+        <button type="button" id="mOwn" aria-pressed="false">Each line&rsquo;s own range</button>
+        <button type="button" id="mShared" aria-pressed="true">One shared scale</button>
+      </div>
+      <div class="card">
+        <ul class="legend" id="legend"></ul>
+        <div class="opts">
+          <label><input type="checkbox" id="showCuts" checked> Guard cuts</label>
+          <label><input type="checkbox" id="showP1"> Part 1&rsquo;s path</label>
+        </div>
+      </div>
+      <div class="card">
+        <p id="sizeLabel"></p>
+        <div class="total" id="size"></div>
+        <p id="sizeNote"></p>
+      </div>
+      <div class="card detail" id="detail"></div>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const D=/*DATA*/null;
+const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-GB');
+const B=D.bins,ROWS=D.rows.length,LINES=D.program.length;   // ROWS = LINES + 1
+const C={bg:'#181412',set:'#38b39b',p1:'#f0602f',hi:'#ffffff',cut:'rgba(240,235,231,.55)',mute:'#a89d95',grid:'#2b2420',bar:'#6b5d55'};
+const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const COVER={own:bytes(D.own),shared:bytes(D.shared)};
+const rows=D.rows.map(r=>({lo:BigInt(r.lo),hi:BigInt(r.hi),n:r.n,size:BigInt(r.size)}));
+const prog=D.program.map(([k,x,op,y])=>[k,BigInt(x),op,y===null?null:BigInt(y)]);
+const path=D.path.map(BigInt),maxN=Math.max(...rows.map(r=>r.n));
+const slog=v=>{const n=Number(v);return Math.sign(n)*Math.log10(1+Math.abs(n));};
+function forward(id){ // run a location ID through the program, keeping acc before every line
+  const out=[id];let a=id;
+  for(const [k,x,op,y] of prog){if(!(op==='<'&&!(a<y)||op==='>'&&!(a>y)))a=k==='+'?a+x:x-a;out.push(a);}
+  return out;
+}
+
+let mode='shared',u=LINES,hovRow=-1,trace=null,raf=0;
+// u = how many lines have been undone, working up from {2026} at the bottom. Rows ROWS-1-u ..
+// ROWS-1 are known.
+const top=()=>ROWS-1-u;
+
+// The picture: one row per line, values left to right. Gutters for line numbers and the bars.
+const cv=$('cv'),ctx=cv.getContext('2d'),ov=$('ov'),octx=ov.getContext('2d');
+const G={l:46,r:104,t:26,b:30,rh:4};
+let PW=600;
+const off={};
+function ramp(c){ // sequential, one hue: a little of the bin in the set -> all of it
+  const t=.25+.75*c/255,lo=[24,48,42],hi=[56,179,155]; // up to the validated #38b39b
+  return lo.map((v,i)=>Math.round(v+(hi[i]-v)*t));
+}
+for(const m of ['own','shared']){
+  const o=document.createElement('canvas');o.width=B;o.height=ROWS;const c=o.getContext('2d'),img=c.createImageData(B,ROWS);
+  COVER[m].forEach((v,i)=>{const [r,g,b]=v?ramp(v):[24,20,18];img.data.set([r,g,b,255],i*4);});
+  c.putImageData(img,0,0);off[m]=o;
+}
+const rowY=i=>G.t+i*G.rh;
+function xOf(i,v){ // where value v sits in row i
+  if(mode==='shared')return G.l+(slog(v)/D.tmax+1)/2*PW;
+  const r=rows[i],span=Number(r.hi-r.lo+1n);
+  return G.l+(span<=1?.5:(Number(v-r.lo)+.5)/span)*PW;
+}
+function draw(){
+  const w=G.l+PW+G.r,h=G.t+ROWS*G.rh+G.b;
+  ctx.fillStyle=C.bg;ctx.fillRect(0,0,w,h);
+  ctx.imageSmoothingEnabled=false;
+  const t0=top();
+  ctx.fillStyle='#1e1916';ctx.fillRect(G.l,rowY(0),PW,t0*G.rh);
+  ctx.drawImage(off[mode],0,t0,B,ROWS-t0,G.l,rowY(t0),PW,(ROWS-t0)*G.rh);
+  ctx.font='13px Barlow,sans-serif';ctx.fillStyle=C.mute;ctx.textBaseline='middle';ctx.textAlign='right';
+  for(let i=0;i<ROWS-10;i+=20)ctx.fillText(i<LINES?i+1:'end',G.l-8,rowY(i)+G.rh/2);
+  ctx.fillText('end',G.l-8,rowY(ROWS-1)+G.rh/2);
+  ctx.textAlign='left';ctx.textBaseline='alphabetic';
+  ctx.fillText('Line',4,G.t-9);
+  ctx.fillText(mode==='own'?'Values before the line, each row from its lowest to its highest':'Values before the line, symmetric log scale',G.l,G.t-9);
+  ctx.fillText('Intervals (log)',G.l+PW+12,G.t-9);
+  if(mode==='shared'){
+    ctx.textAlign='center';ctx.textBaseline='top';
+    for(const e of [-14,-10,-6,-3,0,3,6,10,14]){ // ticks at ±10^e
+      if(Math.abs(e)>D.tmax)continue;const x=G.l+(e/D.tmax+1)/2*PW,y=rowY(ROWS)+8;
+      if(e===0){ctx.fillText('0',x,y);continue;}
+      const base=(e<0?'−':'')+'10',bw=ctx.measureText(base).width;
+      ctx.textAlign='right';ctx.fillText(base,x+2,y);ctx.textAlign='left';ctx.font='10px Barlow,sans-serif';ctx.fillText(Math.abs(e),x+3,y-3);
+      ctx.font='13px Barlow,sans-serif';ctx.textAlign='center';
+    }
+  }
+  // Interval count per row, log scale: 1 interval is a dot.
+  ctx.fillStyle=C.bar;const bw=G.r-24,L=Math.log10(maxN);
+  for(let i=t0;i<ROWS;i++){const n=rows[i].n;ctx.fillRect(G.l+PW+12,rowY(i)+.5,Math.max(1.5,Math.log10(n)/L*bw),G.rh-1);}
+  if($('showCuts').checked){ // where each guard cuts the set before its line
+    ctx.strokeStyle=C.cut;ctx.lineWidth=1.5;ctx.beginPath();
+    for(let i=Math.max(t0,0);i<LINES;i++){const y=prog[i][3];if(y===null)continue;const r=rows[i];
+      if(mode==='own'&&(y<r.lo||y>r.hi))continue;const x=xOf(i,y);if(x<G.l||x>G.l+PW)continue;ctx.moveTo(x,rowY(i)-1);ctx.lineTo(x,rowY(i)+G.rh+1);}
+    ctx.stroke();
+  }
+  overlay();
+}
+function line(c,vals,col,lw,from){
+  c.strokeStyle=col;c.lineWidth=lw;c.lineJoin='round';c.beginPath();
+  for(let i=from;i<vals.length;i++){const x=xOf(i,vals[i]),y=rowY(i)+G.rh/2;i===from?c.moveTo(x,y):c.lineTo(x,y);}
+  c.stroke();
+}
+function overlay(){
+  const dpr=devicePixelRatio||1;octx.setTransform(1,0,0,1,0,0);octx.clearRect(0,0,ov.width,ov.height);octx.setTransform(dpr,0,0,dpr,0,0);
+  if(mode==='shared'&&$('showP1').checked)line(octx,path,C.p1,2,0);
+  if(trace&&u===LINES){line(octx,trace,C.hi,1.5,0);
+    const x=xOf(ROWS-1,trace[ROWS-1]);octx.fillStyle=C.hi;octx.beginPath();octx.arc(x,rowY(ROWS-1)+G.rh/2,4,0,7);octx.fill();}
+  if(hovRow>=0){octx.strokeStyle=C.hi;octx.lineWidth=1;octx.strokeRect(G.l-.5,rowY(hovRow)-.5,PW+1,G.rh+1);}
+}
+
+function legend(){
+  const sw=s=>`<svg width="28" height="14" aria-hidden="true">${s}</svg>`;
+  const [a,b]=[ramp(1),ramp(255)].map(c=>`rgb(${c})`);
+  const rows=[
+    [sw(`<defs><linearGradient id="g"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="28" height="10" y="2" fill="url(#g)"/>`),'Values in the set: dim where only a little of that slice is in it, bright where all of it is'],
+    [sw(`<path d="M14 0V14" stroke="${C.cut}" stroke-width="2"/>`),'Where the line’s guard cuts the set'],
+    [sw(`<rect y="3" width="20" height="8" fill="${C.bar}"/>`),'Number of separate intervals (log scale; a dot is one)'],
+    [sw(`<path d="M0 7H28" stroke="${C.hi}" stroke-width="2"/>`),'A real location ID, run forwards to 2026 (point at the picture)'],
+  ];
+  if(mode==='shared')rows.push([sw(`<path d="M0 7H28" stroke="${C.p1}" stroke-width="3"/>`),'Part 1: 2026 run forwards (it is not in these sets)']);
+  $('legend').innerHTML=rows.map(([s,t])=>`<li>${s}<span>${t}</span></li>`).join('');
+  $('showP1').parentElement.style.display=mode==='shared'?'':'none';
+}
+function status(){
+  const t=top(),r=rows[t];
+  $('status').innerHTML=u===0?`Start at the bottom: after the last line, acc must be <b>2026</b>. Press Play to undo the program one line at a time, working upwards.`
+    :u<LINES?`Undone <b>${u}</b> of ${LINES} lines. Before line ${t+1} the values that end at 2026 form <b>${fmt(r.n)}</b> interval${r.n>1?'s':''}, <b>${fmt(r.size)}</b> values in all.`
+    :`All ${LINES} lines undone. The location IDs that give 2026 form <b>${fmt(r.n)}</b> intervals: <b>${fmt(r.size)}</b> IDs, the part 2 answer.`;
+  $('sizeLabel').textContent=u===LINES?'Location IDs that give 2026':`Values before line ${t+1} that end at 2026`;
+  $('size').textContent=fmt(r.size);
+  $('sizeNote').innerHTML=`${fmt(r.n)} interval${r.n>1?'s':''}, from ${fmt(r.lo)} to ${fmt(r.hi)}.`;
+}
+const shortN=v=>{const a=v<0n?-v:v;return a<1000000n?fmt(v):Number(v).toExponential(2).replace('e+','e');};
+function detail(){
+  const el=$('detail');
+  if(hovRow<0){el.innerHTML=`<h2>Point at a row</h2><p>Each row is one program line, and shows the values that, arriving at that line, will end at 2026. The bottom row is just 2026. Working upwards undoes one line at a time: the set is one interval for the bottom ${singleFrom} lines, then shatters.</p><p>When every line is undone, pointing at the picture also runs a real location ID from the top row forwards: it always lands on 2026.</p>`;return;}
+  const i=hovRow,r=rows[i];let h;
+  if(i===LINES)h=`<h2>After the last line</h2><p>acc must be <b>2026</b>. This is where the backward pass starts.</p>`;
+  else{
+    const [k,x,op,y]=prog[i],[f,s]=D.split[i].map(BigInt);
+    h=`<h2>Line ${i+1}</h2><p><code>${D.lines[i]}</code></p>`;
+    h+=`<p>Before it: <b>${fmt(r.n)}</b> interval${r.n>1?'s':''}, <b>${fmt(r.size)}</b> values, ${shortN(r.lo)} to ${shortN(r.hi)}.</p>`;
+    h+=op===null?`<p>No guard: every value runs it, so the set below is just ${k==='+'?'shifted':'reflected'}.</p>`
+      :`<p><b>${fmt(f)}</b> of these run the line (acc ${op} ${fmt(y)}) and <b>${fmt(s)}</b> skip it; both routes land in the set below.</p>`;
+  }
+  if(i<=LINES)h+=`<p>Part 1&rsquo;s acc here: ${fmt(path[i])}.</p>`;
+  if(trace&&u===LINES)h+=`<p>Traced ID ${fmt(trace[0])}: acc here is <b>${fmt(trace[i])}</b>.</p>`;
+  el.innerHTML=h;
+}
+// How many lines at the bottom keep the set as one interval (rows minus the 'end' row).
+const singleFrom=(()=>{let i=ROWS-1;while(i>0&&rows[i-1].n===1)i--;return ROWS-1-i;})();
+
+function setU(v){u=Math.max(0,Math.min(LINES,v));$('step').value=u;status();draw();detail();}
+function stop(){cancelAnimationFrame(raf);raf=0;$('play').textContent='Play';}
+function play(){
+  if(raf){stop();return;}
+  if(u>=LINES)setU(0);
+  const u0=u,t0=performance.now();$('play').textContent='Pause';
+  const tick=()=>{const nu=Math.min(LINES,u0+Math.floor((performance.now()-t0)/1000*16));if(nu!==u)setU(nu);if(u<LINES)raf=requestAnimationFrame(tick);else stop();};
+  raf=requestAnimationFrame(tick);
+}
+function setMode(m){mode=m;$('mOwn').setAttribute('aria-pressed',m==='own');$('mShared').setAttribute('aria-pressed',m==='shared');trace=null;legend();draw();detail();}
+
+ov.addEventListener('pointermove',e=>{
+  const b=ov.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;
+  const i=Math.floor((y-G.t)/G.rh);hovRow=i>=0&&i<ROWS&&x>=G.l&&x<=G.l+PW?i:-1;
+  if(hovRow>=0&&u===LINES){ // nearest top-row bin with a real ID in it
+    const S=mode==='own'?D.samplesOwn:D.samplesShared,j=Math.max(0,Math.min(B-1,Math.floor((x-G.l)/PW*B)));
+    let best=-1;for(let d=0;d<B&&best<0;d++){if(S[j-d])best=j-d;else if(S[j+d])best=j+d;}
+    if(best>=0&&(!trace||trace[0]!==BigInt(S[best])))trace=forward(BigInt(S[best]));
+  }
+  overlay();detail();
+});
+ov.addEventListener('pointerleave',()=>{hovRow=-1;trace=null;overlay();detail();});
+$('step').max=LINES;
+$('step').addEventListener('input',e=>{stop();setU(+e.target.value);});
+$('play').addEventListener('click',play);
+$('mOwn').addEventListener('click',()=>setMode('own'));$('mShared').addEventListener('click',()=>setMode('shared'));
+$('showCuts').addEventListener('change',draw);$('showP1').addEventListener('change',overlay);
+
+const fig=$('fig');let lastW=0;
+function layout(){
+  const avail=fig.parentElement.clientWidth;if(avail===lastW)return;lastW=avail;
+  PW=Math.max(200,avail-2-G.l-G.r);const w=G.l+PW+G.r,h=G.t+ROWS*G.rh+G.b,dpr=devicePixelRatio||1;
+  fig.style.width=w+'px';fig.style.height=h+'px';
+  for(const c of [cv,ov]){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);}
+  ctx.setTransform(dpr,0,0,dpr,0,0);draw();
+}
+new ResizeObserver(layout).observe(fig.parentElement);
+$('hT').textContent=fmt(BigInt(D.answers[1]));
+$('lede').textContent=`Advent of Code 2026, day 11. A ${LINES}-line program of shifts (acc + X) and reflections (X − acc), most of them guarded. Part 1 runs 2026 forwards and gets ${fmt(BigInt(D.answers[0]))}. Part 2 asks for every location ID that comes out as 2026. Running forwards, the folds make the pieces double without end; running backwards only a set of values is needed, and overlapping intervals merge. Press Play to undo the program from the bottom up.`;
+legend();setU(LINES);
+}
+</script>
+</body>
+</html>

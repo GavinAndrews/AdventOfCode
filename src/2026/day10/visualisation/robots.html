@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Icy Expanse Robots</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--robot:#f0602f;--shelter:#38b39b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1360px;margin:0 auto}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0 0 8px}
+h1 b{color:var(--robot);white-space:nowrap}
+.lede{color:var(--mute);margin:0 0 20px;max-width:80ch}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:clamp(18px,2.4vw,32px);align-items:start}
+.col{display:grid;gap:14px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.fig{position:relative;border:1px solid var(--edge);border-radius:6px;background:#181412;overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+#ov{cursor:crosshair}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+.play{display:grid;grid-template-columns:92px 1fr;gap:14px;align-items:center}
+.play button{min-height:44px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+.play button:hover{background:#28221f}
+input[type=range]{width:100%;min-height:44px;margin:0;accent-color:var(--robot)}
+.status{margin:0;color:var(--mute);font-variant-numeric:tabular-nums}
+.status b{color:var(--ink);font-weight:600}
+.moves{font:500 14px/1.7 ui-monospace,Consolas,monospace;color:#6b5d55;word-break:break-all;margin:0;max-height:8.6em;overflow:auto}
+.moves .done{color:var(--mute)}
+.moves .now{background:var(--robot);color:#17110e;border-radius:2px}
+.moves .sep{color:var(--edge)}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:4px}
+.card p b{color:var(--ink);font-weight:600}
+.chart{position:relative;height:230px;margin-top:8px}
+.chart canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.detail{min-height:150px}
+.legend{display:grid;gap:8px;margin:0;padding:0;list-style:none;font-variant-numeric:tabular-nums}
+.legend li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:center;color:var(--mute)}
+.legend svg{display:block}
+.total{font:700 30px/1.1 "Barlow Condensed",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+@media(max-width:960px){.main{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1>Sheltering the robots: <b id="hT"></b></h1>
+  <p class="lede" id="lede"></p>
+  <div class="main">
+    <div class="col">
+      <div class="fig" id="fig"><canvas id="cv"></canvas><canvas id="ov" role="img" aria-label="The region: crystals, shelters and the robots' positions"></canvas></div>
+      <div class="play">
+        <button type="button" id="play">Play</button>
+        <input type="range" id="step" min="0" max="1" value="0" aria-label="How many instructions have been sent">
+      </div>
+      <p class="status" id="status" aria-live="polite"></p>
+      <p class="moves" id="moves" aria-label="The instruction sequence"></p>
+      <div class="card">
+        <h2>Distance to shelter after each instruction</h2>
+        <p id="chartNote"></p>
+        <div class="chart"><canvas id="ch" role="img" aria-label="Each robot's distance to its shelter over the instruction sequence"></canvas></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="seg" role="group" aria-label="Which part">
+        <button type="button" id="p1" aria-pressed="false">Part 1: one at a time</button>
+        <button type="button" id="p2" aria-pressed="true">Part 2: broadcast</button>
+      </div>
+      <div class="seg" role="group" aria-label="Region" id="regions"></div>
+      <div class="card">
+        <p>Instructions sent</p>
+        <div class="total" id="sofar"></div>
+        <p id="bound"></p>
+      </div>
+      <div class="card"><ul class="legend" id="legend"></ul></div>
+      <div class="card detail" id="detail"></div>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const DATA=[{"grid":["#################################","#@....#.#@......#@..#...#@......#","#.###.#.#######.#.#.###.#.#####.#","#.#.#...#...#...#.#.....#...#...#","#.#.###.#.#.#.###.#######.#.###.#","#.#.....#.#...#.#.#.....#.#...#.#","#.#######.#####.#.#.###.#####.#.#","#......S#......S#...#..S#.....#S#","#################################"],"routes":["DDDDDDRRRRRR","RRRRRRDDLLDDLLUULLDDDDRRRRRR","DDDDDDRRUURRRRDD","RRRRRRDDDDDD"],"moves":"RRRRRRDDDLUULDDLLUULDDLDDDDRRUURRRRDD","expanded":11405},{"grid":["#########################################################################","#@#...#@#...#@....#@....#@..#.#@#...#@....#@....#@#...#@..#.#@....#@....#","#.#.###.#.#.#.###.#####.#.#.#.#.#.#.#####.#####.#.###.#.#.#.#.#.###.###.#","#.#.#.#.#.#.#...#.#.....#.#.#.#.#.#.#...#.#...#.#...#.#.#...#.#...#.#...#","#.#.#.#.#.###.###.#.#######.#.#.#.#.#.#.#.###.#.#.###.#.#####.#####.#####","#....S#....S#.#..S#....S#....S#...#S#.#..S#....S#....S#....S#....S#....S#","#########################################################################"],"routes":["DDDDRRRR","DDDDRRRR","RRRRDDDD","RRRRDDLLLLDDRRRR","RRDDDDRR","DDDDRRUUUURRDDDD","RRRRDDDD","RRRRDDDD","DDDDRRRR","DDDDRRRR","DDDDRRRR","DDDDRRRR"],"moves":"DDDDRRRUUUURRRRDDLLLLDDRRRR","expanded":63360},{"grid":["#########################################","#@......#@....#.#@..#...#@#.#...#@......#","#####.#.###.#.#.#.###.###.#.#.#.#.###.###","#.....#.#...#...#...#...#.#.#.#.#.#.#...#","#######.#.#.#######.###.#.#.#.###.#.###.#","#.....#.#.#.#...#...#...#...#...#.....#.#","#.#.###.#.#####.#.###.#.#.#####.#####.#.#","#.#....S#......S#.....#S#......S#.....#S#","#########################################"],"routes":["RRRRRRDDDDDD","RRDDLLDDDDRRRRRR","DDRRDDLLDDRRRRUURRDD","DDDDDDRRRRRR","RRRRDDRRDDDD"],"moves":"RRDRRRRDLLDDRRDDLLDDRRRRUURRDD","expanded":33301},{"grid":["#################################################","#@..#.........#.#@..............#@..#...#.......#","#.#.###.#####.#.#.###.#####.###.#.###.#.#.#####.#","#.#...#.#...#.#.#.#.#.#.#...#.#.#.#...#...#.....#","#.###.#.#.###.#.###.#.#.#.###.#.#.#.#######.###.#","#.#.#...#.....#.#...#...#.#...#.#...#.....#.#...#","#.#.#####.#####.#.#######.#.###.#.###.#####.#####","#.#.....#...#...#.#.....#.#.....#.#.....#.#.....#","#.#.#.#####.###.#.###.#.#.#.#####.#.###.#.#####.#","#.#.#.....#.#...#.....#...#.....#.#.#...#...#...#","#.#.#####.#.#.#################.#.###.#.###.#.###","#.#.....#.#.#...#.........#.....#...#.#.#...#...#","#.#######.#.###.#.#########.#######.#.#.#.#####.#","#.#.......#.....#.#.....#...#...#.#...#.#.#...#.#","#.#.###########.#.#.###.#.###.#.#.#####.#.#.#.#.#","#.#............S#.....#.......#S#.......#...#..S#","#################################################"],"routes":["RRDDRRDDRRUUUURRRRRRDDDDLLLLDDRRDDDDDDRRRRDD","RRRRRRRRRRRRRRDDDDDDLLLLDDRRRRDDLLLLDDLLDDRRRRUURRDD","DDDDRRUURRUURRDDRRUURRRRRRDDLLLLDDDDRRRRDDLLDDRRDDDD"],"moves":"DDDDRRUURRRUURRDDRRDDRRUUUURRRRRDDRDDLDDLLLLDDDDRRRRDDLLLLDDLLDDRRRRUURDDRDD","expanded":35680},{"grid":["#################################################################################################","#@..................#.........#.................#@..#.................#...#.........#...#.......#","#.#.#################.#######.#.#.#############.#.#.#######.#####.###.#.#.#.###.#####.#.#.#.###.#","#.#...#.........#...#.#.....#.#.#.......#.....#.#.#.......#.#...#.#...#.#.#...#.......#...#...#.#","#.###.#.#######.#.###.#.#####.#.#######.###.#.#.#.#######.###.#.###.#.#.#.#####.#############.###","#.#...#...#...#.#.....#...#...#...#...#...#.#.#.#...#.........#.#...#.#.#.....#.#...#.......#...#","#.#.#.###.#.#.#.#########.#.#####.#.#####.###.#.#.#.###########.#.#.###.#####.#.#.###.#####.###.#","#.#.#...#.#.#.#.....#.....#.#...#...#...#...#...#.#.......#.......#.#.....#...#.#...#...#.#...#.#","#.#.#####.#.#.###.#.#.#.###.#.#.###.#.#.###.#.###.#######.###########.#####.###.###.###.#.###.#.#","#.#.......#.#...#.#.#.#.....#.#...#.#.#...#.#.#.#.......#.........#...#.#...#.........#.#.......#","#.#########.###.#.###.#######.###.#.#.###.#.#.#.#######.#########.#.###.#.###.#########.#######.#","#.#.......#...#.#...#...#...#...#...#.#.#.#.#...#.....#...#.....#.#.#...#...#.#.....#...#...#...#","#.#####.#.###.#.###.###.#.#.###.#####.#.#.#.###.#.###.###.#.#####.#.#.#.###.###.###.#.###.#.###.#","#.......#.....#.#.#.....#.#.#...#.#...#...#.#...#.#.....#.#.#...#...#.#...#...#.#.#.#.....#...#.#","###############.#.#######.###.###.#.#####.#.#.#####.#.###.#.#.#.#####.#.#####.#.#.#.#########.#.#","#.........#...#.#.#.....#.....#...#.....#...#...#...#.#...#.#.#.....#.#.....#...#.#...#.......#.#","#.#######.#.###.#.#.###.#.#####.#######.#######.#.#####.###.#.#.###.#.#####.#####.#####.#########","#.#.........#...#.#.#...#.......#.....#.......#.#.....#.#.....#.#...#.....#.#.........#.........#","#.#####.#####.###.#.#.#######.###.###.#.#####.###.###.#.#.#####.#.#######.#.#.#.#####.###.#####.#","#.....#.#.....#.....#.#.....#.#...#...#.....#...#...#.#.#.#.#...#.#...#...#...#...#.#...#.....#.#","#.###.###.#####.#####.#.###.#.#.###.#######.###.#####.#.#.#.#.#.###.#.#.#########.#.###.#######.#","#...#...#...#...#.....#.#.#.#.#.#.#.#.....#...#.#.....#.#...#.#.#...#...#.......#.#...#.#.....#.#","###.###.###.#.###.###.#.#.#.#.#.#.#.###.#.#####.#.#####.###.#.#.#.#######.#.###.#.#.###.#.###.#.#","#.#.#.#.....#.#...#...#.#.#...#.#.#.#...#.....#.#.....#...#.#.#.#.#.....#.#.#...#.#.#...#.#...#.#","#.#.#.#########.###.###.#.#####.#.#.#.#######.#.#.###.###.#.#.###.###.#.###.#####.#.#.###.###.#.#","#.#.......#.....#.....#.#.....#.#.....#.....#.#.#...#.....#.#.........#...#.#.....#.#.#.....#...#","#.#######.#.###########.###.###.#######.###.#.#.###.#####################.#.#.#####.#.#####.###.#","#.....#...#...#.......#...#...#.#.....#.#.#.#...#.#.......#...........#.....#...#.#...#.....#.#.#","#####.#.#####.#.#####.###.#.#.#.#.###.#.#.#.###.#.#######.#.#########.#####.###.#.#.###.#####.#.#","#.....#.#.....#.#.#...#...#.#.#...#...#...#...#.#.......#.#.....#.....#...#.#...#.......#.......#","#.###.#.#.#.###.#.#.###.#####.#####.#######.###.#.#####.#.#.###.#.#####.#.#.#.###.#########.#####","#.#...#.#.#.......#...#...#...#...#.#.....#.....#...#.#.#.#.#.#.#...#...#.#.#.#...#.......#.#...#","#.#####.#.#######.###.###.#.#.#.###.#.###.#.#######.#.#.#.#.#.#.###.###.#.###.#.###.#####.#.#.#.#","#...#...#.#...#.#.#.#.....#.#.#...#.....#.#.....#.#.#.#.#.#...#...#.....#...#.#.#...#.#...#.#.#.#","###.#.###.#.#.#.#.#.#######.#.###.#######.#####.#.#.#.#.#.###.###.#########.#.#.#.###.#.###.#.###","#...#...#.#.#.#.............#.....#.......#...#.#...#.#...#.#.#...#.......#.#.#.#...#.#.#.#.#...#","#.#####.#.#.#.#####.###############.#######.#.#.#.###.#####.#.#.###.###.###.#.#####.#.#.#.#.###.#","#.....#.#.#.#...#...#...#.....#.....#...#...#...#.#.........#.#...#...#.....#.......#.#.#.#...#.#","#.###.#.###.###.#####.#.#.###.#.#####.#.#.#######.#.#.#######.###.#########.###.#####.#.#.###.#.#","#...#.#.....#.#.......#...#...#...#...#.#.....#.#.#.#...#...#...#.........#...#...#...#.#.....#.#","#####.#######.#############.###.#.#.###.#####.#.#.#.###.#.#.#.#####.#####.###.###.#.###.#.#####.#","#...........#.....#.#.......#...#...#...#...#.#.#.#.#...#.#...#...#.....#.#.#...#...#...#.#.....#","#.#########.#.#.#.#.#.#########.#####.###.#.#.#.#.###.###.#####.#.#.#####.#.###.###.#.###.#.###.#","#.#...#...#.#.#.#...#.#.......#.....#.#...#.#...#...#.......#...#.#.#.....#...#.#...#...#...#.#.#","#.#.#.#.#.###.#.#####.#.#.###.#####.#.#.#######.###.#########.###.###.#####.#.#.#####.#.#####.#.#","#.#.#...#...#.#.....#.#.#...#.#.....#.#.#.....#.#.#.......#...#...#...#...#.#.#.....#.#...#.....#","#.#.#######.#.#####.#.#####.#.#######.#.#.#.###.#.#######.#.###.###.###.###.#.#####.#####.#.#####","#.........#.......#.........#.........#...#....S#...........#.......#.......#.............#....S#","#################################################################################################"],"routes":["DDDDDDDDDDDDRRRRRRUURRDDRRRRUULLUUUUUURRDDDDRRDDDDDDDDLLDDLLLLDDRRDDLLLLUULLUULLLLDDRRDDDDRRRRRRDDLLDDDDDDLLDDRRDDDDRRRRUUUUUURRDDDDRRDDRRRRRRUURRDDRRUURRRRDDLLDDLLLLLLDDDDDDRRRRRRUULLUURRRRDDDDRRRRRRRRUUUUUURRUUUULLDDLLDDLLUULLUURRRRUURRRRRRUUUULLLLDDLLUUUURRUULLLLDDLLUUUUUUUUUURRUURRRRDDLLDDDDDDRRUURRUURRDDRRRRDDDDRRDDDDLLLLDDRRRRDDDDLLUULLDDLLDDRRRRDDDDRRDDDD","DDDDDDDDRRRRRRDDRRDDDDLLDDDDDDDDRRDDLLLLUULLLLDDRRDDRRRRRRDDDDDDDDLLUUUUUULLLLLLDDRRDDDDLLDDDDDDDDRRDDRRRRRRDDRRUURRUURRUURRDDDDLLDDRRRRUURRUURRRRUUUULLLLLLLLUULLUURRUULLUUUULLLLUURRRRRRRRRRDDLLLLDDRRDDRRRRUUUURRDDDDRRDDDDDDRRDDRRDDDDRRRRDDRRRRRRUULLUULLUURRUUUUUUUURRUULLLLLLDDLLDDRRDDLLLLLLUUUUUUUURRUULLUURRRRUUUUUULLUURRRRRRDDRRDDDDLLDDDDLLDDRRRRUURRRRUULLUUUURRRRDDDDRRDDDDLLLLDDDDDDDDRRDDLLLLDDDDRRUURRRRDDDDLLLLDDRRRR"],"moves":"DDDDDDDDDDDDRRRRRRUURRDDRRRRUULLUUUUUURRDDDDRRDDDDLLDDDDLLDDLLLLDDRRDDLLLLUULLUULLLLDDRRDDDDRRRRRRDDDDDDDDLLUUUUUULLLLLLDDRRDDDDLLDDDDDDDDRRDDRRRRRRDDRRUURRUURRUUUURRDDDDLLDRRDDRRRRUURRUURRDDRRUUUULLLLLLLLUULLUURRUULLUUUULLLLUURRRRRRRRRRDDLLDDLLLLLLDDRRDDDDRRRRRRUUULLURURDDDDRRDDDDDDRRDDRRDDDDRRRRDDRRRRRRUULLUULLUURRUUUUUUUURRUULLLLLLDDLLDDRRDDLLUULLLLUURRRRUURRRRRRUUUULLLLDDLLUUUURRUULLLLDDLLUURRRRUUUUUULLUURRRRUURRDDRRDDDDLLDDDDLLDDRRUURRUURRDDRRUURLLUUUURRRRDDDDRRDDDDLLLLDDDDDDDDRRRRDDDDLLUULLDDLLDDRRUURRRRDDDDLLLLDDRRDDRDRD","expanded":153470}];
+const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-GB');
+const C={bg:'#181412',wall:'#3a322e',pocket:'#221c19',robot:'#f0602f',shelter:'#38b39b',hi:'#ffffff',line:'#6b5d55',grid:'#2b2420',ink:'#f0ebe7',mute:'#a89d95'};
+const OFF={U:[0,-1],D:[0,1],L:[-1,0],R:[1,0]},WORD={U:'up',D:'down',L:'left',R:'right'};
+
+// Everything the page needs about one region, worked out once.
+function prepare(reg){
+  const g=reg.grid,H=g.length,W=g[0].length,cells=H*W;
+  const open=i=>g[Math.floor(i/W)][i%W]!=='#';
+  const robots=[],shelters=[];
+  for(let i=0;i<cells;i++){const ch=g[Math.floor(i/W)][i%W];if(ch==='@')robots.push(i);if(ch==='S')shelters.push(i);}
+  const nb=i=>[i-W,i+W,i-1,i+1].filter(open);
+  const dist=new Int32Array(cells).fill(-1),q=[...shelters];for(const s of shelters)dist[s]=0;
+  for(let h=0;h<q.length;h++)for(const n of nb(q[h]))if(dist[n]<0){dist[n]=dist[q[h]]+1;q.push(n);}
+  const pocket=new Int16Array(cells).fill(-1); // which robot's sealed pocket each cell is in
+  robots.forEach((r,k)=>{const s=[r];pocket[r]=k;while(s.length){const i=s.pop();for(const n of nb(i))if(pocket[n]<0){pocket[n]=k;s.push(n);}}});
+  function sequence(part){
+    const steps=[];
+    if(part===1)reg.routes.forEach((rt,r)=>{for(const d of rt)steps.push({who:r,d});});
+    else for(const d of reg.moves)steps.push({who:-1,d});
+    const pos=[Int32Array.from(robots)],blocked=[[]];
+    for(const s of steps){
+      const p=pos[pos.length-1].slice(),b=[],[dx,dy]=OFF[s.d];
+      for(let r=0;r<robots.length;r++){
+        if(s.who>=0&&s.who!==r)continue;
+        const n=p[r]+dy*W+dx;if(open(n))p[r]=n;else b.push(r);
+      }
+      pos.push(p);blocked.push(b);
+    }
+    const far=pos.map(p=>Math.max(...Array.from(p,i=>dist[i]))),sum=pos.map(p=>Array.from(p,i=>dist[i]).reduce((a,b)=>a+b,0));
+    const ignored=robots.map((_,r)=>blocked.map((b,k)=>b.includes(r)?1:0));
+    return {steps,pos,blocked,far,sum,ignored,N:steps.length};
+  }
+  const seq={1:sequence(1),2:sequence(2)};
+  // Robots can move away from their shelters in part 2, so scale to the furthest ever.
+  return {...reg,g,H,W,open,robots,shelters,dist,pocket,seq,maxD:Math.max(...seq[1].far,...seq[2].far)};
+}
+const regions=DATA.map(prepare);
+const product=p=>regions.reduce((a,r)=>a*BigInt(r.seq[p].N),1n);
+
+let part=2,ri=0,k=0,hov=-1,hovStep=-1,raf=0,S=10;
+let R=regions[0],Q=R.seq[2];
+
+// The region.
+const cv=$('cv'),ctx=cv.getContext('2d'),ov=$('ov'),octx=ov.getContext('2d');
+const cx=i=>(i%R.W+.5)*S,cy=i=>(Math.floor(i/R.W)+.5)*S;
+function draw(){
+  const {W,H,g}=R;ctx.fillStyle=C.bg;ctx.fillRect(0,0,W*S,H*S);
+  const ins=Math.max(.5,S*.06);
+  ctx.fillStyle=C.wall;ctx.beginPath();
+  for(let r=0;r<H;r++)for(let c=0;c<W;c++)if(g[r][c]==='#')ctx.rect(c*S+ins,r*S+ins,S-2*ins,S-2*ins);
+  ctx.fill();
+  if(hov>=0){ctx.fillStyle=C.pocket;ctx.beginPath();for(let i=0;i<W*H;i++)if(R.pocket[i]===hov)ctx.rect(i%W*S,Math.floor(i/W)*S,S,S);ctx.fill();}
+  ctx.fillStyle=C.shelter;ctx.beginPath();
+  for(const s of R.shelters){const m=S*.14;ctx.roundRect(s%W*S+m,Math.floor(s/W)*S+m,S-2*m,S-2*m,S*.12);}
+  ctx.fill();
+  // Trails: where each robot has been so far.
+  ctx.strokeStyle=C.robot;ctx.globalAlpha=.45;ctx.lineWidth=Math.max(1.5,S*.16);ctx.lineJoin=ctx.lineCap='round';ctx.beginPath();
+  for(let r=0;r<R.robots.length;r++){let last=-1;for(let j=0;j<=k;j++){const i=Q.pos[j][r];if(i===last)continue;last<0?ctx.moveTo(cx(i),cy(i)):ctx.lineTo(cx(i),cy(i));last=i;}}
+  ctx.stroke();ctx.globalAlpha=1;
+  const p=Q.pos[k],rad=Math.max(4,S*.3);
+  for(let r=0;r<p.length;r++){
+    ctx.fillStyle=C.robot;ctx.beginPath();ctx.arc(cx(p[r]),cy(p[r]),rad,0,7);ctx.fill();
+    if(S>=18){ctx.fillStyle='#17110e';ctx.font=`600 ${Math.round(S*.4)}px Barlow,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(r+1,cx(p[r]),cy(p[r])+1);}
+  }
+  // A robot that was told to move but faced a crystal: a ring, and a bar on the side it hit.
+  if(k>0){
+    const d=Q.steps[k-1].d,[dx,dy]=OFF[d];ctx.strokeStyle=C.hi;ctx.lineWidth=Math.max(1.5,S*.1);ctx.beginPath();
+    for(const r of Q.blocked[k]){
+      const x=cx(p[r]),y=cy(p[r]);ctx.moveTo(x+rad+2,y);ctx.arc(x,y,rad+2,0,7);
+      const ex=x+dx*S/2,ey=y+dy*S/2,h=S*.32;
+      if(dx){ctx.moveTo(ex,ey-h);ctx.lineTo(ex,ey+h);}else{ctx.moveTo(ex-h,ey);ctx.lineTo(ex+h,ey);}
+    }
+    ctx.stroke();
+  }
+  if(hov>=0){const i=p[hov];ctx.strokeStyle=C.hi;ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx(i),cy(i),rad+(Q.blocked[k].includes(hov)?5:3),0,7);ctx.stroke();}
+}
+
+// The chart: one grey line per robot (its distance to shelter); in part 2 the furthest robot,
+// A*'s lower bound, is drawn on top in orange.
+const ch=$('ch'),cctx=ch.getContext('2d');
+const M={l:34,r:12,t:10,b:26};
+function chartGeom(){const w=ch.clientWidth,h=ch.clientHeight,N=Math.max(1,Q.N),top=Math.max(1,R.maxD);
+  return {w,h,X:j=>M.l+j/N*(w-M.l-M.r),Y:d=>M.t+(1-d/top)*(h-M.t-M.b),N,top};}
+function chart(){
+  const dpr=devicePixelRatio||1,w=ch.clientWidth,h=ch.clientHeight;
+  if(ch.width!==Math.round(w*dpr)||ch.height!==Math.round(h*dpr)){ch.width=Math.round(w*dpr);ch.height=Math.round(h*dpr);}
+  cctx.setTransform(dpr,0,0,dpr,0,0);cctx.clearRect(0,0,w,h);
+  const {X,Y,N,top}=chartGeom();
+  const step=[1,2,5,10,20,25,50,100,200,250,500].find(s=>top/s<=5)||1000;
+  cctx.font='13px Barlow,sans-serif';cctx.fillStyle=C.mute;cctx.strokeStyle=C.grid;cctx.lineWidth=1;cctx.textAlign='right';cctx.textBaseline='middle';
+  for(let v=0;v<=top;v+=step){cctx.beginPath();cctx.moveTo(M.l,Y(v));cctx.lineTo(w-M.r,Y(v));cctx.stroke();cctx.fillText(v,M.l-6,Y(v));}
+  cctx.textAlign='left';cctx.textBaseline='top';cctx.fillText('0',M.l,h-M.b+6);cctx.textAlign='right';cctx.fillText(fmt(N)+' instructions',w-M.r,h-M.b+6);
+  const line=(vals,col,lw)=>{cctx.strokeStyle=col;cctx.lineWidth=lw;cctx.lineJoin='round';cctx.beginPath();vals.forEach((v,j)=>j?cctx.lineTo(X(j),Y(v)):cctx.moveTo(X(j),Y(v)));cctx.stroke();};
+  const of=r=>Q.pos.map(p=>R.dist[p[r]]);
+  for(let r=0;r<R.robots.length;r++)if(r!==hov)line(of(r),C.line,2);
+  if(part===2)line(Q.far,C.robot,2.5);
+  if(hov>=0)line(of(hov),C.hi,2);
+  const j=hovStep>=0?hovStep:k;
+  cctx.strokeStyle='rgba(240,235,231,.55)';cctx.lineWidth=1;cctx.beginPath();cctx.moveTo(X(j),M.t);cctx.lineTo(X(j),h-M.b);cctx.stroke();
+  if(part===2){cctx.fillStyle=C.robot;cctx.strokeStyle=C.bg;cctx.lineWidth=2;cctx.beginPath();cctx.arc(X(j),Y(Q.far[j]),5,0,7);cctx.fill();cctx.stroke();}
+}
+function chartNote(){
+  const j=hovStep>=0?hovStep:k,pre=hovStep>=0?`After instruction ${fmt(j)}: `:'';
+  $('chartNote').innerHTML=part===2
+    ?`${pre}One grey line per robot. The orange line is the <b>furthest</b> robot: one instruction moves a robot at most one step, so it is a lower bound on what's left, and A*'s heuristic.${hovStep>=0?` Here it is <b>${Q.far[j]}</b>, so at least <b>${fmt(j+Q.far[j])}</b> instructions in total.`:''} Click or drag to jump.`
+    :`${pre}One line per robot. Robots move one at a time, so each line drops while its robot moves and is flat otherwise.${hovStep>=0?` Distance left, summed: <b>${fmt(Q.sum[j])}</b>.`:''} Click or drag to jump.`;
+}
+
+// Text.
+function status(){
+  const n=R.robots.length,p=Q.pos[k],inS=Array.from(p).filter(i=>R.dist[i]===0).length;
+  let t;
+  if(k===0)t=`Before any instruction: <b>${n}</b> robots, ${inS} in a shelter. The furthest is <b>${Q.far[0]}</b> steps from its shelter.`;
+  else{
+    const s=Q.steps[k-1],b=Q.blocked[k].length;
+    t=part===1?`Instruction <b>${fmt(k)}</b> of ${fmt(Q.N)}: robot <b>${s.who+1}</b> moves ${WORD[s.d]}. ${inS} of ${n} robots in shelters.`
+      :`Instruction <b>${fmt(k)}</b> of ${fmt(Q.N)}: everyone <b>${WORD[s.d]}</b>. ${n-b} moved, <b>${b}</b> faced a crystal and stayed put. ${inS} of ${n} in shelters.`;
+  }
+  if(k===Q.N)t+=part===1?` <b>Done</b>: each robot walked its own shortest route.`:` <b>Done</b>: all ${n} in shelters at the same moment. A* expanded ${fmt(R.expanded)} states to prove ${fmt(Q.N)} is the fewest.`;
+  $('status').innerHTML=t;
+  $('sofar').textContent=`${fmt(k)} of ${fmt(Q.N)}`;
+  $('bound').innerHTML=part===2
+    ?`Furthest robot: <b>${Q.far[k]}</b> away, so at least <b>${fmt(k+Q.far[k])}</b> in total (A*'s f = g + h).`
+    :`Steps left, summed over robots: <b>${fmt(Q.sum[k])}</b>. Sent + left is always ${fmt(Q.N)}: nothing is wasted.`;
+  const html=[];let j=0;
+  if(part===1)R.routes.forEach((rt,r)=>{if(r)html.push('<span class="sep">|</span>');for(const d of rt){html.push(cls(j,d));j++;}});
+  else for(const d of R.moves){html.push(cls(j,d));j++;}
+  $('moves').innerHTML=html.join('');
+  $('moves').querySelector('.now')?.scrollIntoView({block:'nearest'});
+}
+const cls=(j,d)=>`<span class="${j<k-1?'done':j===k-1?'now':''}">${d}</span>`;
+function legend(){
+  const sw=(svg)=>`<svg width="28" height="18" aria-hidden="true">${svg}</svg>`;
+  const rows=[
+    [sw(`<circle cx="14" cy="9" r="6" fill="${C.robot}"/>`),'Robot, with the path it has taken'],
+    [sw(`<rect x="7" y="2" width="14" height="14" rx="2" fill="${C.shelter}"/>`),'Shelter: one per robot'],
+    [sw(`<rect x="6" y="2" width="16" height="14" fill="${C.wall}"/>`),'Crystal'],
+  ];
+  if(part===2)rows.push([sw(`<circle cx="12" cy="9" r="6" fill="none" stroke="${C.hi}" stroke-width="2"/><path d="M22 3V15" stroke="${C.hi}" stroke-width="2"/>`),'Told to move but faced a crystal, so it stayed put. This is how broadcast lines robots up.']);
+  rows.push([sw(`<path d="M0 9H28" stroke="${C.line}" stroke-width="2"/>`),'Chart: one robot’s distance to its shelter']);
+  if(part===2)rows.push([sw(`<path d="M0 9H28" stroke="${C.robot}" stroke-width="3"/>`),'Chart: the furthest robot (A*’s lower bound)']);
+  $('legend').innerHTML=rows.map(([s,t])=>`<li>${s}<span>${t}</span></li>`).join('');
+}
+function detail(){
+  const el=$('detail');
+  if(hov<0){el.innerHTML=`<h2>Point at a robot’s area</h2><p>Each robot is sealed in its own pocket of the maze with exactly one shelter, so robots can never meet or block each other. Hover a pocket to follow its robot.</p>`;return;}
+  const i=Q.pos[k][hov],r=Math.floor(i/R.W),c=i%R.W,ign=Q.ignored[hov].slice(0,k+1).reduce((a,b)=>a+b,0);
+  let h=`<h2>Robot ${hov+1}</h2><p>At row ${r}, column ${c}, <b>${R.dist[i]}</b> steps from its shelter${R.dist[i]===0?' (in it)':''}.</p>`;
+  h+=`<p>Its own shortest route is <b>${R.routes[hov].length}</b> steps.</p>`;
+  if(part===2)h+=`<p>It has ignored <b>${ign}</b> of the ${fmt(k)} instructions so far by facing a crystal${ign?'':''}.</p>`;
+  el.innerHTML=h;
+}
+
+function setK(v){k=Math.max(0,Math.min(Q.N,v));$('step').value=k;status();draw();chart();detail();}
+function stop(){cancelAnimationFrame(raf);raf=0;$('play').textContent='Play';}
+function play(){
+  if(raf){stop();return;}
+  if(k>=Q.N)setK(0);
+  const k0=k,t0=performance.now(),rate=Math.max(4,Math.min(30,Q.N/12));$('play').textContent='Pause';
+  const tick=()=>{const nk=Math.min(Q.N,k0+Math.floor((performance.now()-t0)/1000*rate));if(nk!==k)setK(nk);if(k<Q.N)raf=requestAnimationFrame(tick);else stop();};
+  raf=requestAnimationFrame(tick);
+}
+function select(p,r){
+  stop();part=p;ri=r;R=regions[r];Q=R.seq[p];hov=-1;hovStep=-1;
+  $('p1').setAttribute('aria-pressed',p===1);$('p2').setAttribute('aria-pressed',p===2);
+  document.querySelectorAll('#regions button').forEach((b,j)=>b.setAttribute('aria-pressed',j===r));
+  $('step').max=Q.N;
+  const lens=regions.map(x=>x.seq[p].N);
+  $('hT').textContent=fmt(Number(product(p)));
+  $('lede').innerHTML=`Advent of Code 2026, day 10. Five regions of robots, each robot sealed in its own pocket with one shelter. `+(p===1
+    ?`Part 1 instructs one robot at a time, so each just walks its shortest route: ${lens.join(' × ')} = ${fmt(Number(product(1)))}.`
+    :`Part 2 broadcasts every instruction to all robots at once; a robot facing a crystal ignores it. A* over every robot’s position at once finds the fewest: ${lens.join(' × ')} = ${fmt(Number(product(2)))}.`)+` Region ${r+1}: ${R.W} × ${R.H}, ${R.robots.length} robots.`;
+  legend();layout(true);setK(0);chartNote();
+}
+
+function cellAt(e){const b=ov.getBoundingClientRect(),q=Math.floor((e.clientX-b.left)/S),r=Math.floor((e.clientY-b.top)/S);return q>=0&&q<R.W&&r>=0&&r<R.H?r*R.W+q:-1;}
+ov.addEventListener('pointermove',e=>{const i=cellAt(e),p=i>=0?R.pocket[i]:-1;if(p!==hov){hov=p;draw();chart();detail();}});
+ov.addEventListener('pointerleave',()=>{if(hov>=0){hov=-1;draw();chart();detail();}});
+const stepAt=e=>{const b=ch.getBoundingClientRect(),{X,N}=chartGeom();return Math.max(0,Math.min(N,Math.round((e.clientX-b.left-M.l)/(X(N)-M.l)*N)));};
+ch.addEventListener('pointermove',e=>{hovStep=stepAt(e);if(e.buttons&1){stop();setK(hovStep);}else chart();chartNote();});
+ch.addEventListener('pointerdown',e=>{stop();setK(stepAt(e));});
+ch.addEventListener('pointerleave',()=>{hovStep=-1;chart();chartNote();});
+$('step').addEventListener('input',e=>{stop();setK(+e.target.value);});
+$('play').addEventListener('click',play);
+$('p1').addEventListener('click',()=>select(1,ri));$('p2').addEventListener('click',()=>select(2,ri));
+$('regions').innerHTML=regions.map((_,j)=>`<button type="button" aria-pressed="false">Region ${j+1}</button>`).join('');
+document.querySelectorAll('#regions button').forEach((b,j)=>b.addEventListener('click',()=>select(part,j)));
+
+const fig=$('fig');let lastW=0;
+function layout(force){
+  const avail=fig.parentElement.clientWidth;
+  if(!force&&avail===lastW){chart();return;}
+  lastW=avail;S=Math.max(4,Math.min(36,Math.floor((avail-2)/R.W)));
+  const w=R.W*S,h=R.H*S,dpr=devicePixelRatio||1;fig.style.width=w+'px';fig.style.height=h+'px';
+  for(const c of [cv,ov]){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);}
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  if(!force){draw();chart();}
+}
+new ResizeObserver(()=>layout(false)).observe(fig.parentElement);
+select(2,0);
+}
+</script>
+</body>
+</html>
