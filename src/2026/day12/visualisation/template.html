@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unfathomable Workshop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--set:#38b39b;--p1:#f0602f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1360px;margin:0 auto}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0 0 8px}
+h1 b{color:var(--p1);white-space:nowrap}
+.lede{color:var(--mute);margin:0 0 20px;max-width:84ch}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:clamp(18px,2.4vw,32px);align-items:start}
+.col{display:grid;gap:14px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.fig{position:relative;aspect-ratio:1/1;max-height:84vh;border:1px solid var(--edge);border-radius:6px;background:#181412;overflow:hidden;touch-action:none}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+#ov{cursor:grab}
+#ov.drag{cursor:grabbing}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+.nav{display:grid;grid-template-columns:1fr 1fr 1fr 52px 52px;gap:8px}
+.nav button{min-height:44px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600;padding:0 8px}
+.nav button:hover{background:#28221f}
+.status{margin:0;color:var(--mute);font-variant-numeric:tabular-nums}
+.status b{color:var(--ink);font-weight:600}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:4px}
+.card p b{color:var(--ink);font-weight:600}
+.legend{display:grid;gap:8px;margin:0 0 6px;padding:0;list-style:none}
+.legend li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:center;color:var(--mute)}
+.legend svg{display:block}
+.opts{display:flex;flex-wrap:wrap;gap:4px 18px}
+.opts label{display:flex;gap:8px;align-items:center;min-height:36px;cursor:pointer;color:var(--mute)}
+.opts input{width:18px;height:18px;accent-color:var(--set);margin:0}
+.total{font:700 30px/1.1 "Barlow Condensed",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.detail{min-height:250px}
+.crumb{font:500 14px ui-monospace,Consolas,monospace;color:var(--ink);overflow-wrap:anywhere;margin:2px 0 8px}
+table.doors{border-collapse:collapse;margin:8px 0;font-variant-numeric:tabular-nums}
+table.doors th,table.doors td{padding:2px 9px;text-align:right;border-bottom:1px solid #2b2420}
+table.doors th{color:var(--mute);font-weight:500}
+table.doors td.none{color:#5f544d}
+.pass{color:var(--p1)!important}
+@media(max-width:960px){.main{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1>Across the workshop in <b id="hT"></b> steps</h1>
+  <p class="lede" id="lede"></p>
+  <div class="main">
+    <div class="col">
+      <div class="fig" id="fig"><canvas id="cv"></canvas><canvas id="ov" tabindex="0" role="img" aria-label="Zoomable map of the fully expanded workshop with the shortest path across it. Arrow keys pan, plus and minus zoom."></canvas></div>
+      <div class="nav">
+        <button type="button" id="bAll">Whole map</button>
+        <button type="button" id="bStart">Front door</button>
+        <button type="button" id="bEnd">Receiving</button>
+        <button type="button" id="bIn" aria-label="Zoom in">+</button>
+        <button type="button" id="bOut" aria-label="Zoom out">&minus;</button>
+      </div>
+      <p class="status" id="status" aria-live="polite"></p>
+    </div>
+    <div class="col">
+      <div class="seg" role="group" aria-label="Which schematic">
+        <button type="button" id="dIn" aria-pressed="true">Input</button>
+        <button type="button" id="dEx" aria-pressed="false">Example</button>
+      </div>
+      <div class="card">
+        <ul class="legend" id="legend"></ul>
+        <div class="opts">
+          <label><input type="checkbox" id="showPath" checked> Shortest path</label>
+          <label><input type="checkbox" id="showGrid" checked> Block edges</label>
+        </div>
+      </div>
+      <div class="card">
+        <p>Fewest steps, front door to receiving</p>
+        <div class="total" id="total"></div>
+        <p id="width"></p>
+      </div>
+      <div class="card detail" id="detail"></div>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const D=/*DATA*/null;
+const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-GB');
+const SIDES='LRUD',OPP=[1,0,3,2],STEP=[[0,-1],[0,1],[-1,0],[1,0]]; // [dr,dc] per side
+const C={bg:'#181412',wall:'#181412',deg:{0:'#2c2522',2:'#1d4a41',3:'#2a7d6d',4:'#38b39b'},
+         path:'#f0602f',halo:'rgba(10,8,7,.75)',edge:'rgba(240,235,231,',hi:'#ffffff'};
+const sup=k=>`<sup>${k}</sup>`;
+
+// ---- the current schematic ------------------------------------------------------------------
+let S,N,M,LV,side,memo,deg,img;
+function load(i){
+  S=D.sets[i];N=S.n;M=S.m;LV=S.tables.length-1;   // the whole workshop is one block of level LV
+  side=[];for(let k=0,v=M;k<=LV;k++,v*=N)side.push(v); // a level-k block is side[k] cells across
+  memo=new Map();deg=[];
+  for(const tb of S.tables){const d={};for(const t in tb){let c=0;for(let a=0;a<4;a++)for(let b=0;b<4;b++)if(a!==b&&tb[t][a*4+b]!==null){c++;break;}d[t]=c;}deg.push(d);}
+  img={};  // each mundane room pre-drawn at one pixel per cell, floor in its block colour
+  for(const t in S.rooms){
+    const cnv=document.createElement('canvas');cnv.width=cnv.height=M;const g=cnv.getContext('2d');
+    g.fillStyle=C.wall;g.fillRect(0,0,M,M);g.fillStyle=C.deg[deg[0][t]];
+    S.rooms[t].mun.forEach((row,r)=>{for(let c=0;c<M;c++)if(row[c]==='.')g.fillRect(c,r,1,1);});
+    img[t]=cnv;
+  }
+}
+
+// ---- the path inside a block, from door a to door b (memoised per room type and level) -----
+// Level 0: a BFS over the mundane cells, giving the list of cells.
+// Level k: Dijkstra over the middle doors of the n x n children, using the level k-1 tables,
+// giving the children the path crosses in order: {r, c, a, b, off} with off = steps before it.
+function seg(t,k,a,b){
+  const key=t+'|'+k+'|'+a+'|'+b;
+  if(memo.has(key))return memo.get(key);
+  let res;
+  if(k===0){
+    const g=S.rooms[t].mun,h=(M-1)/2,door=[[h,0],[h,M-1],[0,h],[M-1,h]];
+    const [sr,sc]=door[a],[er,ec]=door[b],prev=new Int32Array(M*M).fill(-2),q=[sr*M+sc];prev[q[0]]=-1;
+    for(let i=0;i<q.length;i++){const r=(q[i]/M)|0,c=q[i]%M;
+      for(const [dr,dc] of STEP){const nr=r+dr,nc=c+dc;
+        if(nr>=0&&nr<M&&nc>=0&&nc<M&&g[nr][nc]==='.'&&prev[nr*M+nc]===-2){prev[nr*M+nc]=q[i];q.push(nr*M+nc);}}}
+    const cells=[];for(let v=er*M+ec;v!==-1;v=prev[v])cells.push([(v/M)|0,v%M]);
+    res={cells:cells.reverse()};
+  }else{
+    const rec=S.rooms[t].rec,tb=S.tables[k-1],h=(N-1)/2,mid=[[h,0],[h,N-1],[0,h],[N-1,h]];
+    const id=(r,c,s)=>(r*N+c)*4+s,dist=new Float64Array(N*N*4).fill(Infinity),prev=new Int32Array(N*N*4).fill(-1);
+    const src=id(...mid[a],a),dst=id(...mid[b],b);dist[src]=0;
+    const heap=[[0,src]],push=x=>{heap.push(x);let i=heap.length-1;while(i){const p=(i-1)>>1;if(heap[p][0]<=heap[i][0])break;[heap[p],heap[i]]=[heap[i],heap[p]];i=p;}};
+    const pop=()=>{const top=heap[0],last=heap.pop();if(heap.length){heap[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;
+      if(l<heap.length&&heap[l][0]<heap[m][0])m=l;if(r<heap.length&&heap[r][0]<heap[m][0])m=r;if(m===i)break;[heap[m],heap[i]]=[heap[i],heap[m]];i=m;}}return top;};
+    while(heap.length){const [d,u]=pop();if(d>dist[u])continue;if(u===dst)break;
+      const s=u%4,cell=(u-s)/4,r=(cell/N)|0,c=cell%N,row=tb[rec[r][c]];
+      const relax=(v,w)=>{if(d+w<dist[v]){dist[v]=d+w;prev[v]=u;push([d+w,v]);}};
+      for(let o=0;o<4;o++)if(o!==s&&row[s*4+o]!==null)relax(id(r,c,o),row[s*4+o]);
+      const nr=r+STEP[s][0],nc=c+STEP[s][1];if(nr>=0&&nr<N&&nc>=0&&nc<N)relax(id(nr,nc,OPP[s]),1);}
+    const chain=[];for(let v=dst;v!==-1;v=prev[v])chain.push(v);chain.reverse();
+    const trav=[];
+    for(let i=0;i+1<chain.length;i++){const u=chain[i],v=chain[i+1];
+      if((u>>2)===(v>>2)){const cell=u>>2;trav.push({r:(cell/N)|0,c:cell%N,a:u%4,b:v%4,off:dist[u]});}}
+    if(dist[dst]!==S.tables[k][t][a*4+b])console.error('path length disagrees with table',key);
+    res={trav};
+  }
+  memo.set(key,res);return res;
+}
+
+// ---- the view: cell (x, y) is drawn at ((x - vx) * s, (y - vy) * s) ------------------------
+const fig=$('fig'),cv=$('cv'),ctx=cv.getContext('2d'),ov=$('ov'),octx=ov.getContext('2d');
+let W=600,H=600,vx=0,vy=0,s=1,raf=0,anim=0,mouse=null;
+const OPEN=5;           // open a block when its children would be at least this many pixels
+const CELLS=1.5;        // draw real cells once a cell is at least this many pixels
+const sFit=()=>Math.min(W,H)/side[LV]*0.96, sMax=()=>48;
+function fit(){s=sFit();vx=-(W/s-side[LV])/2;vy=-(H/s-side[LV])/2;}
+function requestDraw(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw();});}
+
+function drawBlock(t,k,x,y){
+  const sp=side[k]*s,sx=(x-vx)*s,sy=(y-vy)*s;
+  if(sx>W||sy>H||sx+sp<0||sy+sp<0)return;
+  if(k===0){
+    if(s>=CELLS){ctx.drawImage(img[t],sx,sy,sp,sp);}
+    else{ctx.fillStyle=C.deg[deg[0][t]];box(sx,sy,sp);}
+    return;
+  }
+  const cs=side[k-1];
+  if(cs*s<OPEN){ctx.fillStyle=C.deg[deg[k][t]];box(sx,sy,sp);return;}
+  const rec=S.rooms[t].rec;
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++)drawBlock(rec[r][c],k-1,x+c*cs,y+r*cs);
+  // edges only for blocks up to a few screens wide: bigger ones share their edges with their children
+  if(showGrid.checked&&sp>90&&sp<3*Math.max(W,H)){ctx.strokeStyle=C.edge+Math.min(.28,(sp-90)/900+.08)+')';ctx.lineWidth=1;ctx.strokeRect(Math.round(sx)+.5,Math.round(sy)+.5,Math.round(sp)-1,Math.round(sp)-1);}
+}
+function box(sx,sy,sp){const x1=Math.floor(sx),y1=Math.floor(sy);ctx.fillRect(x1,y1,Math.max(1,Math.floor(sx+sp)-x1),Math.max(1,Math.floor(sy+sp)-y1));}
+
+// Screen points of the path, in order. A block that is off screen or too small to open adds
+// its entry door, (its centre,) and its exit door; an open block hands over to its children.
+function doorPt(x,y,k,d){const n=side[k],h=(n-1)/2;
+  const [cx,cy]=[[x+.5,y+h+.5],[x+n-.5,y+h+.5],[x+h+.5,y+.5],[x+h+.5,y+n-.5]][d];return [(cx-vx)*s,(cy-vy)*s];}
+function pathPts(t,k,a,b,x,y,out){
+  const sp=side[k]*s,sx=(x-vx)*s,sy=(y-vy)*s;
+  if(sx>W||sy>H||sx+sp<0||sy+sp<0){out.push(doorPt(x,y,k,a),doorPt(x,y,k,b));return;}
+  if(k===0){
+    if(s>=CELLS){for(const [r,c] of seg(t,0,a,b).cells)out.push([(x+c+.5-vx)*s,(y+r+.5-vy)*s]);}
+    else out.push(doorPt(x,y,0,a),[sx+sp/2,sy+sp/2],doorPt(x,y,0,b));
+    return;
+  }
+  const cs=side[k-1];
+  if(cs*s<OPEN){out.push(doorPt(x,y,k,a),[sx+sp/2,sy+sp/2],doorPt(x,y,k,b));return;}
+  for(const tr of seg(t,k,a,b).trav)pathPts(S.rooms[t].rec[tr.r][tr.c],k-1,tr.a,tr.b,x+tr.c*cs,y+tr.r*cs,out);
+}
+
+function draw(){
+  ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+  ctx.imageSmoothingEnabled=false;
+  ctx.fillStyle=C.bg;ctx.fillRect(0,0,W,H);
+  drawBlock('T',LV,0,0);
+  if(showPath.checked){
+    const pts=[];pathPts('T',LV,0,1,0,0,pts);
+    ctx.lineJoin=ctx.lineCap='round';
+    const w=Math.max(2,Math.min(s*.45,6));
+    for(const [col,lw] of [[C.halo,w+3],[C.path,w]]){
+      ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.beginPath();pts.forEach(([px,py],i)=>i?ctx.lineTo(px,py):ctx.moveTo(px,py));ctx.stroke();}
+    for(const d of [0,1]){const [px,py]=doorPt(0,0,LV,d);ctx.fillStyle=C.path;ctx.strokeStyle=C.halo;ctx.lineWidth=2;
+      ctx.beginPath();ctx.arc(px,py,w+3,0,7);ctx.fill();ctx.stroke();}
+  }
+  status();drawOverlay();
+}
+
+// ---- what is under the cursor: walk down while blocks are open ------------------------------
+function locate(px,py){
+  const X=vx+px/s,Y=vy+py/s;
+  if(X<0||Y<0||X>=side[LV]||Y>=side[LV])return null;
+  let t='T',k=LV,x=0,y=0,addr=[],on=[{a:0,b:1,off:0}];
+  while(k>0&&side[k-1]*s>=OPEN){
+    const cs=side[k-1],c=Math.floor((X-x)/cs),r=Math.floor((Y-y)/cs);
+    const next=[];for(const p of on)for(const tr of seg(t,k,p.a,p.b).trav)if(tr.r===r&&tr.c===c)next.push({a:tr.a,b:tr.b,off:p.off+tr.off});
+    on=next;t=S.rooms[t].rec[r][c];k--;x+=c*cs;y+=r*cs;addr.push([r,c]);
+  }
+  let cell=null;
+  if(k===0&&s>=CELLS){const c=Math.floor(X-x),r=Math.floor(Y-y);cell={r,c,floor:S.rooms[t].mun[r][c]==='.'};}
+  return {t,k,x,y,addr,on,cell};
+}
+function drawOverlay(){
+  octx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);octx.clearRect(0,0,W,H);
+  const L=mouse&&locate(mouse[0],mouse[1]);detail(L);
+  if(!L)return;
+  const sp=side[L.k]*s,sx=(L.x-vx)*s,sy=(L.y-vy)*s;
+  octx.strokeStyle=C.hi;octx.lineWidth=2;octx.strokeRect(sx,sy,sp,sp);
+  if(L.cell){octx.lineWidth=1.5;octx.strokeRect(sx+L.cell.c*s,sy+L.cell.r*s,s,s);}
+}
+
+// ---- words ----------------------------------------------------------------------------------
+const big=v=>v<1e6?fmt(Math.round(v)):v.toExponential(2).replace('e+','×10^').replace(/\^(\d+)/,(_,e)=>sup(e));
+function status(){
+  let k=0;while(k<LV&&side[k]*s<OPEN)k++;    // smallest blocks drawn
+  const per=1/s;
+  $('status').innerHTML=s>=CELLS?`Zoomed to single cells: <b>${s.toFixed(1)} px</b> per cell, inside one ${M}&times;${M} mundane room.`
+    :`One pixel is about <b>${big(per)}</b> cells across. Smallest blocks drawn: <b>level ${k}</b>, ${k?`${N}${sup(k)}&times;${N}${sup(k)} rooms`:'one room'} each.`;
+}
+function lede(){
+  $('lede').innerHTML=`Room T, expanded ${D.expansions} times and then made mundane, is ${N}${sup(LV)}&times;${M} = <b>${fmt(side[LV])}</b> cells across, so this page never builds it. `+
+    `It draws what is on screen by walking down the levels. Every block, of any size, only lets you through its middle doorways, so a block is just a 4&times;4 table of door-to-door distances. `+
+    `A block too small to open is coloured by how many of its middle doors connect. The path crosses it in a straight line until it is big enough to open, and then the route inside is worked out from its children&rsquo;s tables. `+
+    `Scroll to zoom, drag to pan, double-click a block to open it.`;
+}
+function legend(){
+  const sw=c=>`<svg width="28" height="18"><rect x="2" y="2" width="24" height="14" rx="2" fill="${c}"/></svg>`;
+  $('legend').innerHTML=[[C.deg[0],'Dead: no two doors connect'],[C.deg[2],'Two doors connect'],[C.deg[3],'Three doors connect'],[C.deg[4],'All four doors connect']]
+    .map(([c,t])=>`<li>${sw(c)}<span>${t}</span></li>`).join('')+
+    `<li><svg width="28" height="18"><line x1="3" y1="9" x2="25" y2="9" stroke="${C.halo}" stroke-width="7" stroke-linecap="round"/><line x1="3" y1="9" x2="25" y2="9" stroke="${C.path}" stroke-width="4" stroke-linecap="round"/></svg><span>Shortest path, left to right</span></li>`;
+}
+function detail(L){
+  const el=$('detail');
+  if(!L){el.innerHTML=`<h2>Point at a block</h2><p>Each block shows its room type, its door table, and where the path crosses it.</p>`;return;}
+  const tb=S.tables[L.k][L.t],crumb=L.addr.length?L.addr.map(([r,c])=>`${r},${c}`).join(' › '):'the whole workshop';
+  const size=L.k?`${N}${sup(L.k)}&times;${N}${sup(L.k)} rooms, ${fmt(side[L.k])} cells across`:`one mundane room, ${M}&times;${M} cells`;
+  let h=`<h2>Room ${L.t}, level ${L.k}</h2><p>${size}</p><div class="crumb">${crumb}</div>`;
+  h+=`<table class="doors"><tr><th></th>${[...SIDES].map(d=>`<th>${d}</th>`).join('')}</tr>`+
+    [...SIDES].map((a,i)=>`<tr><th>${a}</th>${[...SIDES].map((b,j)=>{const v=tb[i*4+j];const p=L.on.some(o=>o.a===i&&o.b===j);
+      return v===null||i===j?`<td class="none">${i===j?'·':'—'}</td>`:`<td${p?' class="pass"':''}>${fmt(v)}</td>`;}).join('')}</tr>`).join('')+`</table>`;
+  if(L.on.length)h+=L.on.map(o=>`<p class="pass">The path comes in at the ${SIDES[o.a]} door after <b>${fmt(o.off)}</b> steps and leaves by the ${SIDES[o.b]} door after <b>${fmt(o.off+tb[o.a*4+o.b])}</b>.</p>`).join('');
+  else h+=`<p>The path doesn&rsquo;t cross this block.</p>`;
+  if(L.cell)h+=`<p>Cell ${L.cell.r},${L.cell.c}: ${L.cell.floor?'floor':'wall'}.</p>`;
+  el.innerHTML=h;
+}
+
+// ---- moving about ---------------------------------------------------------------------------
+function clampView(){s=Math.min(sMax(),Math.max(sFit()*.8,s));}
+function zoomAt(px,py,f){const X=vx+px/s,Y=vy+py/s;s*=f;clampView();vx=X-px/s;vy=Y-py/s;requestDraw();}
+function fly(X,Y,sT){ // keep cell (X, Y) fixed in the picture while it slides to the centre
+  cancelAnimationFrame(anim);
+  const s0=s,p0=[(X-vx)*s,(Y-vy)*s];
+  if(p0[0]<0||p0[1]<0||p0[0]>W||p0[1]>H){const fs=sFit();fly(side[LV]/2,side[LV]/2,fs);const wait=()=>anim=requestAnimationFrame(()=>Math.abs(s/fs-1)<1e-9?fly(X,Y,sT):wait());wait();return;}
+  const dur=300+380*Math.abs(Math.log(sT/s0))/Math.log(N),t0=performance.now();
+  const step=now=>{const u=Math.min(1,(now-t0)/dur),e=u<.5?2*u*u:1-2*(1-u)*(1-u);
+    s=Math.exp(Math.log(s0)+(Math.log(sT)-Math.log(s0))*e);
+    const qx=p0[0]+(W/2-p0[0])*e,qy=p0[1]+(H/2-p0[1])*e;vx=X-qx/s;vy=Y-qy/s;draw();
+    if(u<1)anim=requestAnimationFrame(step);};
+  anim=requestAnimationFrame(step);
+}
+const doorCell=d=>{const h=(side[LV]-1)/2;return d?[side[LV]-.5,h+.5]:[.5,h+.5];};
+$('bAll').onclick=()=>fly(side[LV]/2,side[LV]/2,sFit());
+$('bStart').onclick=()=>fly(...doorCell(0),24);
+$('bEnd').onclick=()=>fly(...doorCell(1),24);
+$('bIn').onclick=()=>fly(vx+W/2/s,vy+H/2/s,Math.min(sMax(),s*N**.5));
+$('bOut').onclick=()=>fly(vx+W/2/s,vy+H/2/s,Math.max(sFit(),s/N**.5));
+ov.addEventListener('wheel',e=>{e.preventDefault();cancelAnimationFrame(anim);const r=ov.getBoundingClientRect();zoomAt(e.clientX-r.left,e.clientY-r.top,Math.exp(-e.deltaY*(e.deltaMode?0.05:0.0016)));},{passive:false});
+let drag=null;
+ov.addEventListener('pointerdown',e=>{cancelAnimationFrame(anim);drag=[e.clientX,e.clientY];ov.setPointerCapture(e.pointerId);ov.classList.add('drag');});
+ov.addEventListener('pointermove',e=>{const r=ov.getBoundingClientRect();mouse=[e.clientX-r.left,e.clientY-r.top];
+  if(drag){vx-=(e.clientX-drag[0])/s;vy-=(e.clientY-drag[1])/s;drag=[e.clientX,e.clientY];requestDraw();}else drawOverlay();});
+ov.addEventListener('pointerup',()=>{drag=null;ov.classList.remove('drag');});
+ov.addEventListener('pointerleave',()=>{if(!drag){mouse=null;drawOverlay();}});
+ov.addEventListener('dblclick',e=>{const r=ov.getBoundingClientRect(),L=locate(e.clientX-r.left,e.clientY-r.top);if(!L)return;
+  // open the block under the cursor: zoom until it fills the view
+  fly(L.x+side[L.k]/2,L.y+side[L.k]/2,Math.min(sMax(),Math.min(W,H)/side[L.k]*.96));});
+ov.addEventListener('keydown',e=>{const p=60/s,m={ArrowLeft:[-p,0],ArrowRight:[p,0],ArrowUp:[0,-p],ArrowDown:[0,p]}[e.key];
+  if(m){e.preventDefault();vx+=m[0];vy+=m[1];requestDraw();}
+  else if(e.key==='+'||e.key==='=')zoomAt(W/2,H/2,1.5);else if(e.key==='-')zoomAt(W/2,H/2,1/1.5);});
+const showPath=$('showPath'),showGrid=$('showGrid');showPath.onchange=showGrid.onchange=requestDraw;
+
+function pick(i){
+  cancelAnimationFrame(anim);load(i);
+  $('dIn').setAttribute('aria-pressed',i===0);$('dEx').setAttribute('aria-pressed',i===1);
+  $('hT').textContent=fmt(S.answer);$('total').textContent=fmt(S.answer);
+  $('width').innerHTML=`The map is ${fmt(side[LV])} cells square, so that is ${(S.answer/side[LV]).toFixed(3)} times its width.`;
+  lede();fit();draw();
+}
+$('dIn').onclick=()=>pick(0);$('dEx').onclick=()=>pick(1);
+let lastW=0,lastH=0;
+new ResizeObserver(()=>{const r=fig.getBoundingClientRect(),w=Math.round(r.width),h=Math.round(r.height);if(w===lastW&&h===lastH)return;
+  const X=vx+W/2/s,Y=vy+H/2/s,first=!lastW;lastW=w;lastH=h;W=w;H=h;
+  for(const c of [cv,ov]){c.width=Math.round(w*devicePixelRatio);c.height=Math.round(h*devicePixelRatio);}
+  if(first||!S)return;vx=X-W/2/s;vy=Y-H/2/s;draw();}).observe(fig);
+legend();
+{const r=fig.getBoundingClientRect();W=lastW=Math.round(r.width)||600;H=lastH=Math.round(r.height)||600;
+ for(const c of [cv,ov]){c.width=Math.round(W*devicePixelRatio);c.height=Math.round(H*devicePixelRatio);}}
+pick(0);
+}
+</script>
+</body>
+</html>
