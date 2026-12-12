@@ -55,6 +55,18 @@ STEP = {"L": (0, -1), "R": (0, 1), "U": (-1, 0), "D": (1, 0)}
 #    Example: 0 expansions -> 40, 8 expansions -> 19472200 (both as given).
 #    Cell-level BFS of the fully built map agrees for the example at 0, 1 and 2
 #    expansions (40, 222, 1168) and for the input at 0 (1236).
+#
+# 6. Why T's table has INF for its U and D doors. In T's floor plan, the U
+#    doorway opens into a pocket along the top that reaches no other doorway,
+#    and the D doorway opens into one along the bottom. Only L <-> R connect.
+#    The same holds at every level: every room type keeps exactly the door
+#    connections of its own floor plan at levels 0 to 9, only with bigger
+#    distances. For T at level 1, a flood fill from the top-middle doorway over
+#    the children's tables reaches 57 of the 361 children, all in the top three
+#    rows, and touches no other middle doorway. So the templates look designed
+#    to connect their doors exactly as the room's floor plan does, which is
+#    why the pattern repeats at every size. It doesn't affect the answer: the
+#    walk goes in at L and out at R, and that is the entry we print.
 def mundane_table(cells):
     n = len(cells)
     h = n // 2
