@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Christmas Tree Farm Presents</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--surf:#181412;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--teal:#38b39b;--orange:#f0602f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1400px;margin:0 auto;display:grid;gap:14px}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+h1 b{color:var(--teal);white-space:nowrap}
+.lede{color:var(--mute);margin:0;max-width:95ch}
+.lede b{color:var(--ink);font-weight:600}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:16px;align-items:center}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+.shapes{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+.shape{display:flex;gap:8px;align-items:center;color:var(--mute);font-size:14px}
+.shape b{color:var(--ink)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.col{display:grid;gap:12px}
+.fig{position:relative;border:1px solid var(--edge);border-radius:6px;background:var(--surf);overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+#chartFig{aspect-ratio:1.15}
+#regionFig{aspect-ratio:1.15}
+#chart{cursor:crosshair}
+.tip{position:absolute;pointer-events:none;background:#0e0b0a;border:1px solid var(--edge);border-radius:6px;padding:6px 10px;font-size:14px;color:var(--mute);white-space:nowrap;display:none;font-variant-numeric:tabular-nums}
+.tip b{color:var(--ink);font-weight:600}
+.play{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;align-items:center}
+.play button{min-height:44px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+.play button:hover:not(:disabled){background:#28221f}
+.play button:disabled,.play input:disabled{opacity:.35;cursor:default}
+input[type=range]{width:100%;min-height:44px;margin:0;accent-color:var(--teal)}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:4px}
+.card p b{color:var(--ink);font-weight:600}
+.status{min-height:150px;font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--mute);font-size:14px}
+.legend span{display:inline-flex;gap:8px;align-items:center}
+.counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.big{font:700 28px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+@media(max-width:1000px){.main,.top{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1>Regions that can hold all their presents: <b id="hT"></b></h1>
+  <p class="lede">Packing odd shapes is a hard search in general, but two quick bounds settle a region before any search.
+    <b>Too small</b>: the presents&rsquo; <code>#</code> cells add up to more than the region&rsquo;s area.
+    <b>Easily big enough</b>: every shape fits in a 3&times;3 square, so if the region holds at least one 3&times;3 square per present, each present gets its own.
+    Each dot is a region, placed by those two ratios. Every real region lands in one of the two easy zones; only the example&rsquo;s regions fall in between, where <code>day12.py</code> has to search.</p>
+  <div class="top">
+    <div class="seg" role="group" aria-label="Puzzle input">
+      <button type="button" id="dExample" aria-pressed="false">Example</button>
+      <button type="button" id="dInput" aria-pressed="true">Your input</button>
+    </div>
+    <div class="shapes" id="shapes"></div>
+  </div>
+  <div class="main">
+    <div class="col">
+      <div class="fig" id="chartFig"><canvas id="chart" role="img" aria-label="Each region by presents per 3x3 square across and cells needed per cell of area up"></canvas><div class="tip" id="tip"></div></div>
+      <div class="legend">
+        <span><svg width="16" height="16"><circle cx="8" cy="8" r="5" fill="#38b39b"/></svg>fits</span>
+        <span><svg width="16" height="16"><path d="M3 3L13 13M13 3L3 13" stroke="#f0602f" stroke-width="2.5"/></svg>can&rsquo;t fit</span>
+        <span><svg width="16" height="16"><rect x="2" y="2" width="12" height="12" rx="2" fill="none" stroke="#f0ebe7" stroke-width="2"/></svg>selected (click a dot)</span>
+      </div>
+      <div class="counts">
+        <div class="card"><p>Fit, one 3&times;3 each</p><div class="big" id="cBlocks"></div></div>
+        <div class="card"><p>Too small</p><div class="big" id="cSmall"></div></div>
+        <div class="card"><p>Needed the search</p><div class="big" id="cSearch"></div></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="fig" id="regionFig"><canvas id="region" role="img" aria-label="The selected region and its presents"></canvas></div>
+      <div class="play">
+        <button type="button" id="play">Play</button>
+        <input type="range" id="step" min="0" max="1" value="0" aria-label="How far the search has got">
+      </div>
+      <div class="card status" id="status" aria-live="polite"></div>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const ALL=/*DATA*/null;
+const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-GB');
+// Shape colours: the validated categorical order, dark steps, checked against #181412.
+const SHAPE=['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23'];
+const C={bg:'#181412',grid:'#2b2420',axis:'#474747',ink:'#f0ebe7',mute:'#a89d95',teal:'#38b39b',orange:'#f0602f',cell:'#221c19',empty:'#100d0c'};
+let ds,sel=0,snap=0,playing=false,raf=0,hoverPt=-1;
+
+function shapeSvg(rows,col,u=9){
+  let s=`<svg width="${rows[0].length*u}" height="${rows.length*u}">`;
+  rows.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch==='#')s+=`<rect x="${x*u+.5}" y="${y*u+.5}" width="${u-1}" height="${u-1}" rx="1.5" fill="${col}"/>`;}));
+  return s+'</svg>';
+}
+function pick(key){
+  stop();ds=ALL[key];
+  $('dExample').setAttribute('aria-pressed',key==='example');$('dInput').setAttribute('aria-pressed',key==='input');
+  $('hT').textContent=fmt(ds.answer);
+  $('shapes').innerHTML=ds.shapes.map((s,i)=>`<span class="shape">${shapeSvg(s,SHAPE[i])}<span>shape <b>${i}</b>, ${ds.size[i]} cells</span></span>`).join('');
+  const k=w=>ds.regions.filter(r=>r.why===w).length;
+  $('cBlocks').textContent=fmt(k('blocks'));$('cSmall').textContent=fmt(k('small'));$('cSearch').textContent=fmt(k('search'));
+  axes();
+  select(key==='example'?1:0);
+}
+
+// ---- The chart: x = presents per 3x3 square, y = cells needed per cell of area.
+const ch=$('chart'),cx=ch.getContext('2d');let CW=0,CH=0,dpr=1,AX;
+const ratioX=r=>r.blocks?r.counts.reduce((a,b)=>a+b,0)/r.blocks:4,ratioY=r=>r.need/(r.w*r.h);
+function axes(){
+  const xs=ds.regions.map(ratioX),ys=ds.regions.map(ratioY);
+  const x0=Math.min(.5,...xs)*.95,x1=Math.max(1.6,...xs)*1.04,y0=Math.min(.6,...ys)*.95,y1=Math.max(1.25,...ys)*1.03;
+  AX={x0,x1,y0,y1};
+}
+const L=58,R=18,T=18,B=48;
+const px=v=>L+(v-AX.x0)/(AX.x1-AX.x0)*(CW-L-R),py=v=>CH-B-(v-AX.y0)/(AX.y1-AX.y0)*(CH-T-B);
+function drawChart(){
+  cx.setTransform(dpr,0,0,dpr,0,0);cx.fillStyle=C.bg;cx.fillRect(0,0,CW,CH);
+  // Zones, recessive fills, labelled in text ink.
+  const X1=px(1),Y1=py(1);
+  cx.fillStyle='rgba(56,179,155,.07)';cx.fillRect(L,Y1,X1-L,CH-B-Y1);
+  cx.fillStyle='rgba(240,96,47,.07)';cx.fillRect(L,T,CW-R-L,Y1-T);
+  cx.fillStyle='rgba(240,235,231,.035)';cx.fillRect(X1,Y1,CW-R-X1,CH-B-Y1);
+  cx.strokeStyle=C.grid;cx.lineWidth=1;cx.font='12px Barlow,sans-serif';cx.fillStyle=C.mute;
+  for(const [lo,hi,f,isX] of [[AX.x0,AX.x1,px,true],[AX.y0,AX.y1,py,false]]){
+    const step=(hi-lo)>2?.5:.25;
+    for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step){
+      const p=f(v);cx.beginPath();
+      if(isX){cx.moveTo(p,T);cx.lineTo(p,CH-B);cx.stroke();cx.textAlign='center';cx.fillText(v.toFixed(2).replace(/0$/,''),p,CH-B+16);}
+      else{cx.moveTo(L,p);cx.lineTo(CW-R,p);cx.stroke();cx.textAlign='right';cx.fillText(v.toFixed(2).replace(/0$/,''),L-6,p+4);}
+    }
+  }
+  cx.strokeStyle=C.ink;cx.lineWidth=1.5;cx.setLineDash([5,4]);
+  cx.beginPath();cx.moveTo(X1,Y1);cx.lineTo(X1,CH-B);cx.moveTo(L,Y1);cx.lineTo(CW-R,Y1);cx.stroke();cx.setLineDash([]);
+  cx.fillStyle=C.ink;cx.font='600 14px Barlow,sans-serif';cx.textAlign='left';
+  cx.fillText('Too small: more cells needed than the area',L+8,T+18);
+  cx.fillText('Fits: a 3×3 square each',L+8,CH-B-10);
+  cx.textAlign='right';cx.fillText('In between: needs a search',CW-R-8,CH-B-10);
+  cx.fillStyle=C.mute;cx.font='13px Barlow,sans-serif';cx.textAlign='center';
+  cx.fillText('presents per 3×3 square in the region',L+(CW-L-R)/2,CH-10);
+  cx.save();cx.translate(16,T+(CH-T-B)/2);cx.rotate(-Math.PI/2);cx.fillText('cells needed per cell of area',0,0);cx.restore();
+  // Points: circles fit, crosses don't. 2px surface ring keeps overlaps readable.
+  const big=ds.regions.length<20,r=big?7:3.4;
+  ds.regions.forEach((g,i)=>{
+    const x=px(ratioX(g)),y=py(ratioY(g));
+    if(g.fits){cx.fillStyle=C.teal;cx.strokeStyle=C.bg;cx.lineWidth=1.5;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();cx.stroke();}
+    else{cx.strokeStyle=C.bg;cx.lineWidth=4.5;cross(x,y,r);cx.strokeStyle=C.orange;cx.lineWidth=2;cross(x,y,r);}
+  });
+  const s=ds.regions[sel];cx.strokeStyle=C.ink;cx.lineWidth=2;cx.strokeRect(px(ratioX(s))-r-4,py(ratioY(s))-r-4,2*r+8,2*r+8);
+}
+function cross(x,y,r){cx.beginPath();cx.moveTo(x-r,y-r);cx.lineTo(x+r,y+r);cx.moveTo(x+r,y-r);cx.lineTo(x-r,y+r);cx.stroke();}
+function nearest(e){
+  const b=ch.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;let best=-1,bd=12*12;
+  ds.regions.forEach((g,i)=>{const d=(px(ratioX(g))-x)**2+(py(ratioY(g))-y)**2;if(d<bd){bd=d;best=i;}});
+  return [best,x,y];
+}
+ch.addEventListener('pointermove',e=>{
+  const [i,x,y]=nearest(e),tip=$('tip');
+  if(i<0){tip.style.display='none';return;}
+  const g=ds.regions[i],n=g.counts.reduce((a,b)=>a+b,0);
+  tip.innerHTML=`Region <b>${i+1}</b>: <b>${g.w}&times;${g.h}</b>, ${n} presents<br>${fmt(g.need)} of ${fmt(g.w*g.h)} cells, ${fmt(g.blocks)} squares &middot; <b>${g.fits?'fits':'can’t fit'}</b>`;
+  tip.style.display='block';tip.style.left=Math.min(x+14,CW-tip.offsetWidth-6)+'px';tip.style.top=Math.max(4,y-54)+'px';
+});
+ch.addEventListener('pointerleave',()=>{$('tip').style.display='none';});
+ch.addEventListener('click',e=>{const [i]=nearest(e);if(i>=0)select(i);});
+
+// ---- The selected region.
+const rg=$('region'),rx=rg.getContext('2d');let RW=0,RH=0;
+function select(i){
+  stop();sel=i;const g=ds.regions[i];
+  const has=g.why==='search';$('play').disabled=!has;$('step').disabled=!has;
+  if(has){$('step').max=g.snaps.length-1;snap=g.snaps.length-1;$('step').value=snap;}
+  drawChart();drawRegion();
+}
+function presentsInBlocks(g){ // step 2b: present k in 3x3 square k, in its shape's own orientation
+  const out=[],bw=Math.floor(g.w/3);let k=0;
+  g.counts.forEach((n,s)=>{for(let j=0;j<n;j++,k++){
+    const bx=(k%bw)*3,by=Math.floor(k/bw)*3,cells=[];
+    ds.shapes[s].forEach((row,y)=>[...row].forEach((c,x)=>{if(c==='#')cells.push((by+y)*g.w+bx+x);}));
+    out.push([s,cells]);}});
+  return out;
+}
+function drawRegion(){
+  rx.setTransform(dpr,0,0,dpr,0,0);rx.fillStyle=C.bg;rx.fillRect(0,0,RW,RH);
+  const g=ds.regions[sel],pad=16,u=Math.min((RW-2*pad)/g.w,(RH-2*pad)/g.h),ox=(RW-u*g.w)/2,oy=(RH-u*g.h)/2;
+  let placed=[],empty=[],note='';
+  if(g.why==='blocks')placed=presentsInBlocks(g);
+  else if(g.why==='search'){const s=g.snaps[snap];placed=s.p;empty=s.x;
+    if(snap===g.snaps.length-1&&!g.fits)placed=g.packing;} // a failed search ends on the fullest packing it reached
+  const owner=new Int32Array(g.w*g.h).fill(-1);placed.forEach(([s,cells],k)=>cells.forEach(c=>owner[c]=k));
+  const gap=u>=8?1:0;
+  for(let c=0;c<g.w*g.h;c++){
+    const x=ox+(c%g.w)*u,y=oy+Math.floor(c/g.w)*u;
+    rx.fillStyle=g.why==='small'?'#2a1a14':C.cell;rx.fillRect(x+gap,y+gap,u-2*gap,u-2*gap);
+  }
+  for(const c of empty){const x=ox+(c%g.w)*u,y=oy+Math.floor(c/g.w)*u;rx.fillStyle=C.empty;rx.fillRect(x+gap,y+gap,u-2*gap,u-2*gap);
+    if(u>=14){rx.strokeStyle=C.mute;rx.lineWidth=1.2;rx.beginPath();rx.moveTo(x+u*.3,y+u*.3);rx.lineTo(x+u*.7,y+u*.7);rx.moveTo(x+u*.7,y+u*.3);rx.lineTo(x+u*.3,y+u*.7);rx.stroke();}}
+  // Presents: each cell in its shape's colour, joined to its own neighbours, with a gap to others.
+  const g2=u>=8?2:u>=4?1:0;
+  placed.forEach(([s,cells],k)=>{
+    rx.fillStyle=SHAPE[s];
+    for(const c of cells){
+      const cxx=c%g.w,cyy=Math.floor(c/g.w),x=ox+cxx*u,y=oy+cyy*u;
+      const l=cxx>0&&owner[c-1]===k,r=cxx<g.w-1&&owner[c+1]===k,t=cyy>0&&owner[c-g.w]===k,b=cyy<g.h-1&&owner[c+g.w]===k;
+      rx.fillRect(x+(l?0:g2),y+(t?0:g2),u-(l?0:g2)-(r?0:g2),u-(t?0:g2)-(b?0:g2));
+    }
+  });
+  if(g.why==='blocks'&&u>=3){rx.strokeStyle='rgba(240,235,231,.18)';rx.lineWidth=1;rx.beginPath();
+    for(let x=0;x<=Math.floor(g.w/3);x++){rx.moveTo(ox+x*3*u,oy);rx.lineTo(ox+x*3*u,oy+Math.floor(g.h/3)*3*u);}
+    for(let y=0;y<=Math.floor(g.h/3);y++){rx.moveTo(ox,oy+y*3*u);rx.lineTo(ox+Math.floor(g.w/3)*3*u,oy+y*3*u);}
+    rx.stroke();}
+  if(g.why==='small'){
+    rx.fillStyle='rgba(20,17,16,.75)';rx.fillRect(RW/2-190,RH/2-44,380,88);
+    rx.fillStyle=C.ink;rx.font='700 26px "Barlow Condensed",sans-serif';rx.textAlign='center';
+    rx.fillText(`${fmt(g.need)} cells needed, ${fmt(g.w*g.h)} here`,RW/2,RH/2-6);
+    rx.font='15px Barlow,sans-serif';rx.fillStyle=C.mute;rx.fillText(`${fmt(g.need-g.w*g.h)} cells short before any packing`,RW/2,RH/2+20);
+  }
+  status(g,placed,empty);
+}
+function status(g,placed,empty){
+  const n=g.counts.reduce((a,b)=>a+b,0),el=$('status'),list=g.counts.map((c,s)=>c?`${c}&times; shape ${s}`:'').filter(Boolean).join(', ');
+  const head=`<h2>Region ${sel+1}: ${g.w}&times;${g.h}, ${n} present${n===1?'':'s'}</h2><p>${list}. They need <b>${fmt(g.need)}</b> of the <b>${fmt(g.w*g.h)}</b> cells; the region holds <b>${fmt(g.blocks)}</b> separate 3&times;3 square${g.blocks===1?'':'s'}.</p>`;
+  if(g.why==='blocks'){el.innerHTML=head+`<p><b>Fits without a search:</b> ${n} presents &le; ${fmt(g.blocks)} squares, so each present sits in a square of its own, as drawn.</p>`;return;}
+  if(g.why==='small'){el.innerHTML=head+`<p><b>Can&rsquo;t fit:</b> the presents need more cells than the region has, however they are turned or packed.</p>`;return;}
+  const s=g.snaps[snap],last=snap===g.snaps.length-1;
+  let tail;
+  if(last&&g.fits)tail=`<p><b>Fits.</b> The search found this packing after <b>${fmt(g.events)}</b> steps (a present placed or taken back, a cell left empty or reopened).</p>`;
+  else if(last)tail=`<p><b>Can&rsquo;t fit.</b> The search ran out of options after <b>${fmt(g.events)}</b> steps. Drawn: the fullest it got, <b>${g.packing.length}</b> of ${n} presents. Every way of placing them leaves no spot the last present fits, even with ${fmt(g.w*g.h-g.need)} spare cells.</p>`;
+  else tail=`<p>Step <b>${fmt(s.n)}</b> of ${fmt(g.events)}: <b>${s.p.length}</b> of ${n} presents placed, <b>${s.x.length}</b> of ${fmt(g.w*g.h-g.need)} spare cells left empty (&times;). The search fills cells in reading order and backs up when nothing fits.</p>`;
+  el.innerHTML=head+tail;
+}
+
+// Play: about 15 seconds through the snapshots, only the region redrawn.
+let lastT=0,acc=0;
+function tick(t){
+  if(!playing)return;const g=ds.regions[sel],n=g.snaps.length;
+  const dt=lastT?Math.min(t-lastT,100):16;lastT=t;acc+=n<40?dt/500:dt*n/15000;
+  const a=Math.floor(acc);acc-=a;if(a){snap=Math.min(n-1,snap+a);$('step').value=snap;drawRegion();}
+  if(snap>=n-1){stop();return;}
+  raf=requestAnimationFrame(tick);
+}
+function start(){const g=ds.regions[sel];if(g.why!=='search')return;if(snap>=g.snaps.length-1)snap=0;playing=true;lastT=0;acc=0;$('play').textContent='Pause';raf=requestAnimationFrame(tick);}
+function stop(){playing=false;cancelAnimationFrame(raf);$('play').textContent='Play';}
+$('play').onclick=()=>playing?stop():start();
+$('step').oninput=e=>{stop();snap=+e.target.value;drawRegion();};
+$('dExample').onclick=()=>pick('example');$('dInput').onclick=()=>pick('input');
+
+function size(c,fig){const w=fig.clientWidth,h=fig.clientHeight;c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);return [w,h];}
+let seen='';
+new ResizeObserver(()=>{
+  const key=[$('chartFig').clientWidth,$('chartFig').clientHeight,$('regionFig').clientWidth,window.devicePixelRatio].join();
+  if(key===seen)return;seen=key;dpr=window.devicePixelRatio||1;
+  [CW,CH]=size(ch,$('chartFig'));[RW,RH]=size(rg,$('regionFig'));
+  if(ds){drawChart();drawRegion();}
+}).observe(document.body);
+dpr=window.devicePixelRatio||1;[CW,CH]=size(ch,$('chartFig'));[RW,RH]=size(rg,$('regionFig'));
+// A link like tree-farm.html#example-3 opens that region (1-based).
+const m=location.hash.match(/^#(example|input)-(\d+)$/);
+pick(m?m[1]:'input');
+if(m)select(Math.min(+m[2],ds.regions.length)-1);
+}
+</script>
+</body>
+</html>
