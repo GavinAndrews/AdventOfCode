@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beacon Scanner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--surf:#181412;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--teal:#38b39b;--orange:#f0602f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1440px;margin:0 auto;display:grid;gap:14px}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+h1 b{color:var(--teal);white-space:nowrap}
+.lede{color:var(--mute);margin:0;max-width:100ch}
+.lede b{color:var(--ink);font-weight:600}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:grid;grid-template-columns:minmax(0,260px) auto minmax(0,1fr);gap:14px;align-items:center}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+.btns{display:flex;gap:8px;align-items:center}
+.btns button{min-height:44px;padding:0 16px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+.btns button:hover{background:#28221f}
+.btns label{display:flex;gap:8px;align-items:center;min-height:44px;color:var(--mute);cursor:pointer;white-space:nowrap}
+.btns input{width:18px;height:18px;margin:0;accent-color:var(--teal)}
+#play{min-width:84px}
+input[type=range]{width:100%;min-height:44px;margin:0;accent-color:var(--teal)}
+.main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;align-items:start}
+.col{display:grid;gap:12px}
+.fig{position:relative;border:1px solid var(--edge);border-radius:6px;background:var(--surf);overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+#sFig{height:clamp(420px,calc(100vh - 340px),740px);cursor:grab}
+#sFig.drag{cursor:grabbing}
+#mFig{aspect-ratio:1}
+#mat{cursor:crosshair}
+.hint{position:absolute;right:10px;bottom:8px;color:#6b5d55;font-size:13px;pointer-events:none}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:6px}
+.card p b{color:var(--ink);font-weight:600}
+.status{min-height:200px;font-variant-numeric:tabular-nums}
+.big{font:700 28px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:14px}
+.legend span{display:inline-flex;gap:7px;align-items:center}
+@media(max-width:1100px){.main,.top{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1>Beacons: <b id="h1"></b> &middot; furthest scanners: <b id="h2"></b> apart</h1>
+  <p class="lede">Each scanner reports beacons in its own frame, turned one of 24 ways. To place a scanner, <code>day19.py</code> first compares <b>fingerprints</b> (the distances between every two beacons a scanner sees, which no turn or move changes): 12 shared beacons mean at least <b>66</b> shared distances.
+    Only then does it try the 24 turns and let every pair of beacons vote for an offset; when 12 agree, the scanner is placed. Play assembles the map from scanner 0 outwards. Drag the map to turn it.</p>
+  <div class="top">
+    <div class="seg" role="group" aria-label="Puzzle input">
+      <button type="button" id="dExample" aria-pressed="false">Example</button>
+      <button type="button" id="dInput" aria-pressed="true">Your input</button>
+    </div>
+    <div class="btns">
+      <button type="button" id="play">Play</button>
+      <label><input type="checkbox" id="cubes"> Scanner ranges</label>
+      <label><input type="checkbox" id="spin" checked> Turn slowly</label>
+    </div>
+    <input type="range" id="step" min="0" max="1" value="0" aria-label="How many scanners are placed">
+  </div>
+  <div class="main">
+    <div class="col">
+      <div class="fig" id="sFig"><canvas id="scene" role="img" aria-label="The assembled map of beacons and scanners in 3D"></canvas><div class="hint">drag to turn</div></div>
+      <div class="legend">
+        <span><svg width="14" height="14"><rect x="2" y="2" width="10" height="10" fill="#38b39b"/></svg>scanner</span>
+        <span><svg width="14" height="14"><rect x="2" y="2" width="10" height="10" fill="#f0602f"/></svg>scanner just placed</span>
+        <span><svg width="26" height="14"><line x1="1" y1="7" x2="25" y2="7" stroke="#38b39b" stroke-width="1.5"/></svg>matched against</span>
+        <span><svg width="14" height="14"><circle cx="7" cy="7" r="3" fill="#a89d95"/></svg>beacon</span>
+        <span><svg width="14" height="14"><circle cx="7" cy="7" r="4" fill="#f0ebe7"/></svg>beacons that lined up (12 or more)</span>
+        <span><svg width="14" height="14"><circle cx="7" cy="7" r="4" fill="#f0602f"/></svg>new beacons</span>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card status" id="status" aria-live="polite"></div>
+      <div class="fig" id="mFig"><canvas id="mat" role="img" aria-label="Shared distances between every pair of scanners"></canvas></div>
+      <div class="legend">
+        <span>Fingerprint matrix: distances each pair of scanners shares</span><span><svg width="44" height="14"><defs><linearGradient id="g"><stop offset="0" stop-color="#241d1a"/><stop offset="1" stop-color="#9fe8d6"/></linearGradient></defs><rect width="44" height="14" rx="3" fill="url(#g)"/></svg>square root scale</span><span><svg width="14" height="14"><rect x="1" y="1" width="12" height="12" fill="#9fe8d6"/><rect x="3" y="3" width="8" height="8" fill="none" stroke="#17110e" stroke-width="1.5"/></svg>66 or more: worth the full search</span><span><svg width="14" height="14"><circle cx="7" cy="7" r="3.5" fill="#17110e" stroke="#a89d95"/></svg>match the search used</span>
+      </div>
+      <div class="card" id="hover"><p>Hover over the matrix for a pair of scanners.</p></div>
+      <div class="pair">
+        <div class="card"><p>Part 1: beacons</p><div class="big" id="a1"></div></div>
+        <div class="card"><p>Part 2: furthest apart</p><div class="big" id="a2"></div></div>
+      </div>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const ALL={"example":{"name":"example","positions":[[0,0,0],[68,-1246,-43],[1105,-1205,1229],[-92,-2380,-20],[-20,-1133,1061]],"order":[0,1,3,4,2],"parent":[-1,0,4,1,1],"axes":[["+x","+y","+z"],["-x","+y","-z"],["-x","+z","+y"],["-x","+y","-z"],["-y","-z","+x"]],"reported":[25,25,26,25,26],"beacons":[[-892,524,684],[-876,649,763],[-838,591,734],[-789,900,-551],[-739,-1745,668],[-706,-3180,-659],[-697,-3072,-689],[-689,845,-530],[-687,-1600,576],[-661,-816,-575],[-654,-3158,-753],[-635,-1737,486],[-631,-672,1502],[-624,-1620,1868],[-620,-3212,371],[-618,-824,-621],[-612,-1695,1788],[-601,-1648,-643],[-584,868,-557],[-537,-823,-458],[-532,-1715,1894],[-518,-1681,-600],[-499,-1607,-770],[-485,-357,347],[-470,-3283,303],[-456,-621,1527],[-447,-329,318],[-430,-3130,366],[-413,-627,1469],[-345,-311,381],[-36,-1284,1171],[-27,-1108,-65],[7,-33,-71],[12,-2351,-103],[26,-1119,1091],[346,-2985,342],[366,-3059,397],[377,-2827,367],[390,-675,-793],[396,-1931,-563],[404,-588,-901],[408,-1815,803],[423,-701,434],[432,-2009,850],[443,580,662],[455,729,728],[456,-540,1869],[459,-707,401],[465,-695,1988],[474,580,667],[496,-1584,1900],[497,-1838,-617],[527,-524,1933],[528,-643,409],[534,-1912,768],[544,-627,-890],[553,345,-567],[564,392,-477],[568,-2007,-577],[605,-1665,1952],[612,-1593,1893],[630,319,-379],[686,-3108,-505],[776,-3184,-501],[846,-3110,-434],[1135,-1161,1235],[1243,-1093,1063],[1660,-552,429],[1693,-557,386],[1735,-437,1738],[1749,-1800,1813],[1772,-405,1572],[1776,-675,371],[1779,-442,1789],[1780,-1548,337],[1786,-1538,337],[1847,-1591,415],[1889,-1729,1762],[1994,-1805,1792]],"seenBy":[[0],[0],[0],[0],[1,3,4],[3],[3],[0],[1,3,4],[0,1],[3],[1,3,4],[4],[4],[3],[0,1],[4],[1,3],[0],[0,1],[4],[1,3],[1,3],[0,1,4],[3],[4],[0,1,4],[3],[4],[0,1,4],[4],[1],[0],[3],[4],[3],[3],[3],[0,1],[1,3],[0,1],[1,2,3,4],[0,1,2,4],[1,2,3,4],[0],[0],[2,4],[0,1,2,4],[2,4],[0],[2,4],[1,3],[2,4],[0,1,2,4],[1,2,3,4],[0,1],[0],[0],[1,3],[2,4],[2,4],[0],[3],[3],[3],[2],[2],[2],[2],[2],[2],[2],[2],[2],[2],[2],[2],[2],[2]],"shared":[[0,66,3,0,15],[66,0,15,66,66],[3,15,0,3,66],[0,66,3,0,15],[15,66,66,15,0]],"overlap":[[false,true,false,false,false],[true,false,false,true,true],[false,false,false,false,true],[false,true,false,false,false],[false,true,true,false,false]],"far":[2,3],"answers":[79,3621]},"input":{"name":"input","positions":[[0,0,0],[1177,-3629,-3598],[31,-1141,-108],[21,-2481,1192],[-1282,-4724,-1244],[86,2435,1194],[-1219,-1170,-132],[1147,-2311,1177],[47,-2308,2316],[1168,-4707,-3715],[1230,-3618,-1294],[-28,34,-1193],[-1259,2498,-20],[-55,-3644,1068],[-84,-4881,-1242],[42,2425,-65],[1252,-2398,-73],[-72,-2434,-35],[-80,-2352,-1205],[85,1174,1136],[1248,-1258,1039],[1107,35,-114],[-1293,2463,-1299],[-40,1258,-45],[-54,-4749,-2526],[1197,-3616,-2396],[1209,-4813,-1358],[-93,-3519,-1258],[-1267,-36,-1321],[1218,-1124,2412]],"order":[0,2,11,21,23,6,17,28,15,19,3,16,18,5,12,7,8,13,27,22,20,10,14,29,25,26,4,24,1,9],"parent":[-1,25,0,17,14,15,2,3,3,1,27,0,15,3,27,23,17,2,17,23,7,0,12,0,14,10,10,18,11,20],"axes":[["+x","+y","+z"],["-y","+x","+z"],["-z","+y","+x"],["-y","-z","+x"],["+z","+y","-x"],["+x","+z","-y"],["-z","-x","+y"],["-y","+z","-x"],["-x","-z","-y"],["+z","+x","+y"],["+y","+z","+x"],["+x","-z","+y"],["-y","-x","-z"],["+z","-x","-y"],["-z","-y","-x"],["-x","-y","+z"],["+y","-z","-x"],["+y","-x","+z"],["-x","+y","-z"],["-z","+x","-y"],["+z","-y","+x"],["-x","+z","+y"],["+y","+x","-z"],["+x","-y","-z"],["+x","-y","-z"],["-x","+y","-z"],["+y","-x","+z"],["+y","+x","-z"],["-x","+y","-z"],["+y","+x","-z"]],"reported":[26,25,26,26,26,26,26,26,26,26,26,26,26,26,27,26,26,26,25,25,26,26,26,26,26,26,26,25,26,26],"beacons":[[-2099,-4437,-752],[-2082,835,-521],[-2068,752,-495],[-2058,-1913,445],[-2036,3243,-621],[-2023,-809,-2122],[-2020,759,-653],[-2015,-4307,-712],[-2007,-4465,-743],[-1988,772,-1693],[-1984,-1830,346],[-1974,-5325,-837],[-1969,-5509,-884],[-1951,3267,-786],[-1949,3222,492],[-1938,-883,-395],[-1925,-5473,-849],[-1910,3228,397],[-1907,-786,-544],[-1906,732,-1612],[-1904,3210,-668],[-1859,-843,-2022],[-1859,839,-1667],[-1851,-1866,432],[-1848,-837,-483],[-1832,-583,428],[-1804,-848,-2142],[-1797,1834,590],[-1780,3207,390],[-1779,1822,442],[-1733,1907,459],[-1722,-1794,-453],[-1718,-1844,-530],[-1714,-1701,-475],[-1711,1661,-711],[-1691,-4252,-1914],[-1691,-613,360],[-1687,1717,-720],[-1673,1603,-879],[-1660,-4345,-1954],[-1647,-4429,-1891],[-1647,3123,-2067],[-1645,1897,-1842],[-1615,-5511,-1937],[-1607,-5347,-2007],[-1602,3088,-2114],[-1588,3145,-2164],[-1586,-5534,-2080],[-1569,-558,418],[-1561,1887,-2035],[-1509,1903,-1951],[-1299,2463,-162],[-1297,2382,-1266],[-1296,-1226,-181],[-1288,37,-1244],[-1282,-4776,-1266],[-1161,-1226,-6],[-1130,2326,-123],[-1128,2352,-1374],[-1110,-4883,-1213],[-1107,-54,-1304],[-899,834,-661],[-888,-352,-1895],[-885,-889,-506],[-878,838,-879],[-871,829,-640],[-869,-1571,-554],[-866,-4399,-3015],[-864,545,-1795],[-854,-618,712],[-853,-1794,370],[-841,-367,-2053],[-840,578,-1819],[-828,-4353,-3052],[-819,-4237,-2062],[-816,-1588,-519],[-813,-383,-2083],[-799,-1669,-461],[-797,460,802],[-797,1547,593],[-794,675,-1722],[-792,-4402,-3171],[-779,433,770],[-765,-4179,-2080],[-764,1641,649],[-759,687,1577],[-757,-1846,303],[-757,1745,637],[-755,-1857,340],[-754,-3180,-1748],[-749,-4382,-2127],[-734,690,1432],[-721,-810,-469],[-720,-693,746],[-716,782,1419],[-714,-691,733],[-697,-884,-585],[-691,-3251,-1719],[-684,-3251,1604],[-684,539,770],[-672,-4018,666],[-665,-1899,-2057],[-664,-3163,1708],[-660,-3999,695],[-648,-3227,348],[-644,-3160,560],[-640,-3233,623],[-637,3176,-868],[-636,-1902,1814],[-628,-5404,-3191],[-610,-1628,3185],[-608,-3101,-1676],[-595,-3134,1519],[-588,1636,1724],[-583,3204,-713],[-566,3207,-825],[-554,-1913,1826],[-546,2854,1602],[-540,-1687,3023],[-532,1894,-1960],[-526,-5460,-3200],[-526,-5244,-1811],[-524,-3120,2669],[-523,-5101,-686],[-520,-5248,-3169],[-514,-1911,-2146],[-514,-1699,3203],[-511,-5194,-771],[-505,-3972,674],[-503,3012,-1886],[-501,-1927,-2072],[-496,-3197,2629],[-496,-1891,1831],[-492,-4433,-873],[-492,-3184,-749],[-491,-3007,-710],[-489,3162,-1803],[-486,-4411,-896],[-482,-4245,-833],[-476,-3003,2664],[-472,3108,-1979],[-472,3220,394],[-465,1713,1741],[-450,3155,339],[-449,2817,1470],[-447,-5231,-1663],[-439,-5264,-1748],[-439,1759,-1975],[-438,1920,-2075],[-437,1541,1723],[-433,-4442,1937],[-415,-4470,1922],[-412,1947,-778],[-404,2838,1605],[-387,1944,-910],[-364,-5170,-744],[-362,2035,-935],[-361,-3089,-711],[-360,3226,286],[-350,-4393,1804],[-102,35,-168],[-101,-4737,-1213],[-93,-3537,1018],[-90,-2428,2241],[-90,-71,-1285],[-84,1261,-1],[-79,-1254,-170],[-66,2350,-121],[-64,-2406,-1277],[-50,-4878,-1361],[-37,2407,1022],[-31,-4846,-2508],[3,-3595,-1184],[7,-2494,1157],[22,-2314,-174],[24,1105,-76],[40,-3675,1125],[45,-4737,-2390],[47,100,-1236],[47,1197,1101],[68,2322,1157],[74,2480,-179],[76,-1233,-10],[79,-2321,1025],[82,92,-66],[87,-4891,-1186],[92,-2330,2389],[95,-2476,-54],[320,-1629,-1989],[364,-4365,-4143],[367,-1763,-2092],[377,-4204,460],[388,-4419,-4218],[408,-3060,2678],[408,2910,324],[420,-5636,-1829],[423,-4051,463],[424,-1600,1763],[425,-4004,-748],[426,-1633,1768],[429,-3985,-3181],[433,-4324,-4246],[434,-1605,-2054],[436,-3105,1894],[437,-4093,-3117],[443,-4203,391],[445,-3994,1562],[445,-2885,1833],[460,-4131,-884],[463,-4286,-1858],[465,-5479,-4264],[466,-5414,-4173],[468,-5489,-4232],[468,-4307,-1857],[469,-514,1762],[477,-4017,1737],[478,-4092,1697],[478,-1930,2985],[479,-1776,-967],[483,-4068,-803],[484,-5672,-1668],[487,-664,3071],[489,-3144,2718],[490,-757,3129],[499,-3060,2793],[503,-4262,-1793],[516,-1762,-950],[523,-572,1671],[528,2937,-506],[529,2849,383],[535,-3021,1811],[540,-4033,-3210],[544,-663,3128],[545,-1686,-966],[555,2885,388],[559,-603,1807],[561,377,-667],[575,-5665,-1781],[578,-2004,3071],[582,476,-1943],[582,488,-1898],[584,-2855,-676],[584,-1916,3061],[597,465,-711],[604,-2927,-560],[611,3087,-521],[612,-1575,1791],[615,-5424,-786],[615,371,1794],[615,1824,1613],[618,2909,-496],[627,-5473,-793],[629,-5515,-722],[633,3118,1628],[642,1833,1833],[646,-643,740],[647,-3031,-4103],[649,-1907,284],[650,-3157,-4244],[651,-2887,-483],[656,352,1764],[656,1600,501],[664,-548,591],[667,1877,1696],[684,430,-592],[696,333,-1914],[702,-1941,251],[711,2044,-749],[718,-681,-661],[721,-881,-641],[726,2008,-796],[731,-542,656],[732,-3121,-4086],[736,460,1853],[737,-3161,-3312],[740,-3120,769],[744,-3284,-3340],[756,-631,-1741],[762,-3231,697],[765,1614,431],[770,-1932,405],[771,1715,533],[777,-3095,792],[778,3182,1604],[781,1931,-777],[782,3121,1656],[783,-3048,-2091],[788,-5544,-2899],[791,-5537,-2988],[801,759,591],[807,-3191,-2005],[807,-3091,-3353],[807,-710,-1745],[833,-766,-641],[837,755,718],[852,711,522],[861,-592,-1745],[886,-5557,-2832],[892,-3072,-1999],[1105,-3667,-2402],[1106,-4785,-1224],[1110,93,-80],[1134,-2345,1107],[1135,-1290,2375],[1147,-1176,1182],[1158,-4838,-3745],[1167,-3508,-1331],[1169,-1102,2275],[1174,-2469,-16],[1176,-3655,-3707],[1201,-3523,-2510],[1240,-3622,-1187],[1247,-98,-90],[1279,-4705,-3697],[1279,-2340,-148],[1290,-1163,1025],[1293,-4816,-1315],[1293,-2432,1173],[1502,-1695,2957],[1509,-2028,-871],[1531,-2731,-2049],[1547,-1520,2881],[1562,-1593,3002],[1563,-2942,-2082],[1569,-2017,-684],[1574,-551,737],[1603,-612,741],[1616,-2897,-2027],[1629,-4309,-3097],[1641,680,-649],[1642,-717,-844],[1655,-4280,-2922],[1674,-4196,-1760],[1687,-4156,-1697],[1689,-4350,-3066],[1693,-716,1558],[1696,-3066,-3014],[1701,711,572],[1714,-707,2991],[1720,-2013,-820],[1737,-498,790],[1747,-831,-860],[1757,-4271,-1730],[1757,570,-640],[1771,-863,1599],[1772,-3064,-2861],[1773,-4493,-4181],[1773,-719,2863],[1773,578,530],[1775,-5507,-654],[1796,-5323,-2991],[1796,752,567],[1800,684,-620],[1801,-733,2963],[1806,-859,1557],[1808,-3046,-2893],[1830,-5421,-507],[1830,-2023,1937],[1839,-3083,-4095],[1847,-2752,566],[1852,-1908,658],[1855,-2049,1916],[1861,-2021,1732],[1862,-5532,-1834],[1864,-2753,299],[1868,-767,-824],[1869,-5503,-1752],[1869,-1861,472],[1880,-4485,-4084],[1883,-2727,489],[1885,-5394,-673],[1892,-3006,-4113],[1893,-5561,-4412],[1902,-5447,-1700],[1925,-4453,-4140],[1948,-2917,1815],[1959,-5432,-2966],[1963,-4401,-824],[1963,-2753,-601],[1965,-5366,-3059],[1970,-1793,599],[1973,-3116,-4044],[1993,-4390,-741],[2011,-2847,1687],[2018,-2786,-599],[2027,-4402,-753],[2034,-5687,-4417],[2041,-2889,1873],[2044,-2809,-729],[2050,-5488,-4438]],"seenBy":[[4],[28],[28],[6],[12,22],[28],[28],[4],[4],[28],[6],[4],[4],[12,22],[12],[6,28],[4],[12],[6,28],[28],[12,22],[28],[28],[6],[6,28],[6],[28],[12],[12],[12],[12],[6],[6],[6],[12,22],[4],[6],[12,22],[12,22],[4],[4],[22],[22],[4],[4],[22],[22],[4],[6],[22],[22],[12],[22],[6],[28],[4],[6],[12],[22],[4],[28],[0,11,23,28],[11,28],[0,2,6,11,28],[0,11,23,28],[0,11,23,28],[2,6,17,18],[24],[11,28],[0,2,6],[2,3,6,17],[11,28],[11,28],[24],[4,14,24,27],[2,6,17,18],[11,28],[2,6,17,18],[0,19,23],[5,12,15,19,23],[11,28],[24],[0,19,23],[4,14,24,27],[5,12,15,19,23],[19],[2,3,6,17],[5,12,15,19,23],[2,3,6,17],[18,27],[4,14,24,27],[19],[0,2,6,11,28],[0,2,6],[19],[0,2,6],[0,2,6,11,28],[18,27],[3,8,13],[0,19,23],[13],[18],[3,8,13],[13],[3,13,17],[3,13,17],[3,13,17],[12,15,22],[3,8],[24],[8],[18,27],[3,8,13],[5,19],[12,15,22],[12,15,22],[3,8],[5],[8],[22],[24],[4,14,24],[8],[4,14],[24],[18],[8],[4,14],[13],[22],[18],[8],[3,8],[4,14,27],[17,18,27],[17,18,27],[22],[4,14,27],[4,14,27],[8],[22],[5,12,15],[5,19],[5,12,15],[5],[4,14,24],[4,14,24],[22],[22],[5,19],[13],[13],[12,15,22,23],[5],[12,15,22,23],[4,14],[12,15,22,23],[17,18,27],[5,12,15],[13],[0],[14],[13],[8],[11],[23],[2],[15],[18],[14],[5],[24],[27],[3],[17],[23],[13],[24],[11],[19],[5],[15],[2],[3],[0],[14],[8],[17],[18],[1,9],[18],[13],[1,9],[8],[5,15],[14,24,26],[13],[3,7,8,20,29],[10,14,26,27],[3,7,8,20,29],[1,9,24,25],[1,9],[18],[3,7,8,13],[1,9,24,25],[13],[13],[3,7,8,13],[10,14,26,27],[10,14,24,25,26,27],[9],[9],[9],[10,14,24,25,26,27],[20,29],[13],[13],[8,29],[2,16,17,18],[10,14,26,27],[14,24,26],[29],[8],[29],[8],[10,14,24,25,26,27],[2,16,17,18],[20,29],[15],[5,15],[3,7,8,13],[1,9,24,25],[29],[2,16,17,18],[5,15],[20,29],[0,11,21,23],[14,24,26],[8,29],[11],[11],[10,16,17,18,27],[8,29],[0,11,21,23],[10,16,17,18,27],[15],[3,7,8,20,29],[14,26],[19],[5,19],[15],[14,26],[14,26],[5],[5,19],[0,2,20,21],[1],[2,3,7,16,17,20],[1],[10,16,17,18,27],[19],[5,15,19,23],[0,2,20,21],[5,19],[0,11,21,23],[11],[2,3,7,16,17,20],[15,23],[0,2,11,21],[0,2,11,21],[15,23],[0,2,20,21],[1],[19],[1,25],[3,7,13,16,17],[1,25],[11],[3,7,13,16,17],[5,15,19,23],[2,3,7,16,17,20],[5,15,19,23],[3,7,13,16,17],[5],[15,23],[5],[10,18,25,27],[9,24],[9,24],[0,19,21,23],[10,18,25,27],[1,25],[11],[0,2,11,21],[0,19,21,23],[0,19,21,23],[11],[9,24],[10,18,25,27],[25],[26],[21],[7],[29],[20],[9],[10],[29],[16],[1],[25],[10],[21],[9],[16],[20],[26],[7],[29],[16],[10,25],[29],[29],[10,25],[16],[20,21],[20,21],[10,25],[1,9,25],[21],[21],[1,9,25],[10,25,26],[10,25,26],[1,9,25],[20,29],[1,25],[21],[29],[16],[20,21],[21],[10,25,26],[21],[20,29],[1,25],[1,9],[29],[21],[26],[9],[21],[21],[29],[20,29],[1,25],[26],[7,20,29],[1],[7,16],[7,16,20],[7,20,29],[7,20,29],[26],[7,16],[21],[26],[7,16,20],[1,9],[7,16],[26],[1],[9],[26],[1,9],[7],[9],[10,26],[10,16],[9],[7,16,20],[1],[10,26],[7],[10,16],[10,26],[9],[7],[10,16],[9]],"shared":[[0,0,66,0,0,0,15,0,0,0,0,66,0,0,0,0,0,0,0,15,3,66,0,66,0,0,0,0,15,0],[0,0,1,0,0,0,0,0,0,66,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,66,0,0,0,0],[66,1,0,15,0,0,66,3,0,0,1,15,0,0,0,0,15,66,16,0,15,15,0,0,0,1,0,1,3,0],[0,0,15,0,0,0,3,66,66,0,1,0,0,66,0,0,15,66,1,0,15,0,0,0,0,1,0,1,0,3],[0,0,0,0,0,0,0,0,1,0,0,0,0,0,66,0,0,0,0,1,0,0,0,0,15,0,0,15,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,15,0,0,66,1,0,0,66,0,0,0,15,0,0,0,0,0,1],[15,0,66,3,0,0,0,0,0,0,0,3,0,0,0,0,0,15,3,0,0,0,0,0,0,0,0,0,15,0],[0,0,3,66,0,0,0,0,15,0,1,0,0,15,0,0,66,15,1,0,66,0,0,0,0,1,0,1,0,15],[0,0,0,66,1,0,0,15,0,1,0,0,0,15,1,0,0,0,0,0,3,0,0,0,1,0,0,0,0,15],[0,66,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,15,0,0,0,0],[0,0,1,1,0,0,0,1,0,0,0,0,0,1,15,0,16,4,16,0,1,0,0,0,3,66,66,66,0,0],[66,0,15,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,1,15,0,15,0,0,0,0,66,0],[0,0,0,0,0,15,0,0,0,0,0,0,0,0,0,66,0,0,0,3,0,0,66,15,0,0,0,0,0,1],[0,0,0,66,0,0,0,15,15,0,1,0,0,0,0,0,3,15,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,66,0,0,0,1,0,15,0,0,0,0,0,0,0,0,0,0,0,0,0,66,3,66,66,0,0],[0,0,0,0,0,66,0,0,0,0,0,0,66,0,0,0,0,0,0,15,0,0,15,66,0,0,0,0,0,1],[0,0,15,15,0,1,0,66,0,0,16,0,0,3,0,0,0,66,16,0,15,0,0,0,0,1,0,4,0,0],[0,0,66,66,0,0,15,15,0,0,4,0,0,15,0,0,66,0,67,0,3,0,0,0,0,2,0,16,0,0],[0,0,16,1,0,0,3,1,0,0,16,0,0,0,0,0,16,67,0,0,1,0,0,0,0,3,1,66,0,0],[15,0,0,0,1,66,0,0,0,0,0,0,3,0,0,15,0,0,0,0,0,3,0,66,0,0,0,0,0,0],[3,0,15,15,0,0,0,66,3,0,1,1,0,0,0,0,15,3,1,0,0,15,0,0,0,1,0,1,0,66],[66,0,15,0,0,0,0,0,0,0,0,15,0,0,0,0,0,0,0,3,15,0,0,15,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,66,0,0,15,0,0,0,0,0,0,0,3,0,0,0,0,0,0],[66,0,0,0,0,15,0,0,0,0,0,15,15,0,0,66,0,0,0,66,0,15,3,0,0,0,0,0,3,0],[0,3,0,0,15,0,0,0,1,15,3,0,0,0,66,0,0,0,0,0,0,0,0,0,0,15,15,15,0,0],[0,66,1,1,0,0,0,1,0,15,66,0,0,0,3,0,1,2,3,0,1,0,0,0,15,0,15,15,0,0],[0,0,0,0,0,0,0,0,0,0,66,0,0,0,66,0,0,0,1,0,0,0,0,0,15,15,0,15,0,0],[0,0,1,1,15,0,0,1,0,0,66,0,0,0,66,0,4,16,66,0,1,0,0,0,15,15,15,0,0,0],[15,0,3,0,0,0,15,0,0,0,0,66,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0],[0,0,0,3,0,1,0,15,15,0,0,0,1,0,0,1,0,0,0,0,66,0,0,0,0,0,0,0,0,0]],"overlap":[[false,false,true,false,false,false,false,false,false,false,false,true,false,false,false,false,false,false,false,false,false,true,false,true,false,false,false,false,false,false],[false,false,false,false,false,false,false,false,false,true,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,true,false,false,false,false],[true,false,false,false,false,false,true,false,false,false,false,false,false,false,false,false,false,true,false,false,false,false,false,false,false,false,false,false,false,false],[false,false,false,false,false,false,false,true,true,false,false,false,false,true,false,false,false,true,false,false,false,false,false,false,false,false,false,false,false,false],[false,false,false,false,false,false,false,false,false,false,false,false,false,false,true,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false],[false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,true,false,false,false,true,false,false,false,false,false,false,false,false,false,false],[false,false,true,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false],[false,false,false,true,false,false,false,false,false,false,false,false,false,false,false,false,true,false,false,false,true,false,false,false,false,false,false,false,false,false],[false,false,false,true,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false],[false,true,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false],[false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,true,true,true,false,false],[true,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,true,false],[false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,true,false,false,false,false,false,false,true,false,false,false,false,false,false,false],[false,false,false,true,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false],[false,false,false,false,true,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,true,false,true,true,false,false],[false,false,false,false,false,true,false,false,false,false,false,false,true,false,false,false,false,false,false,false,false,false,false,true,false,false,false,false,false,false],[false,false,false,false,false,false,false,true,false,false,false,false,false,false,false,false,false,true,false,false,false,false,false,false,false,false,false,false,false,false],[false,false,true,true,false,false,false,false,false,false,false,false,false,false,false,false,true,false,true,false,false,false,false,false,false,false,false,false,false,false],[false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,true,false,false,false,false,false,false,false,false,false,true,false,false],[false,false,false,false,false,true,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,true,false,false,false,false,false,false],[false,false,false,false,false,false,false,true,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,true],[true,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false],[false,false,false,false,false,false,false,false,false,false,false,false,true,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false],[true,false,false,false,false,false,false,false,false,false,false,false,false,false,false,true,false,false,false,true,false,false,false,false,false,false,false,false,false,false],[false,false,false,false,false,false,false,false,false,false,false,false,false,false,true,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false],[false,true,false,false,false,false,false,false,false,false,true,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false],[false,false,false,false,false,false,false,false,false,false,true,false,false,false,true,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false],[false,false,false,false,false,false,false,false,false,false,true,false,false,false,true,false,false,false,true,false,false,false,false,false,false,false,false,false,false,false],[false,false,false,false,false,false,false,false,false,false,false,true,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false],[false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,true,false,false,false,false,false,false,false,false,false]],"far":[9,12],"answers":[390,13327]}};
+const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-GB');
+const C={bg:'#181412',grid:'#2b2420',ink:'#f0ebe7',mute:'#a89d95',teal:'#38b39b',orange:'#f0602f'};
+let D,step=0,yaw=.7,pitch=.45,pairSel=null,firstAt,placedAt;
+const man=(a,b)=>Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])+Math.abs(a[2]-b[2]);
+
+function pick(key){
+  stop();D=ALL[key];
+  $('dExample').setAttribute('aria-pressed',key==='example');$('dInput').setAttribute('aria-pressed',key==='input');
+  // placedAt[s]: the step at which scanner s is placed; firstAt[b]: the step at which beacon b first appears
+  placedAt=[];D.order.forEach((s,k)=>placedAt[s]=k);
+  firstAt=D.seenBy.map(ss=>Math.min(...ss.map(s=>placedAt[s])));
+  const lo=[0,1,2].map(k=>Math.min(...D.positions.map(p=>p[k]))-1000),hi=[0,1,2].map(k=>Math.max(...D.positions.map(p=>p[k]))+1000);
+  D.centre=lo.map((v,k)=>(v+hi[k])/2);D.span=Math.max(...hi.map((v,k)=>v-lo[k]));
+  $('step').max=D.order.length;pairSel=null;
+  $('h1').textContent=fmt(D.answers[0]);$('h2').textContent=fmt(D.answers[1]);$('a1').textContent=fmt(D.answers[0]);$('a2').textContent=fmt(D.answers[1]);
+  set(D.order.length);
+}
+
+// ---- 3D: a slow turn about the vertical axis, a tilt, and a little perspective.
+const sc=$('scene'),sx=sc.getContext('2d');let SW=0,SH=0,dpr=1;
+function proj(p){
+  const x=(p[0]-D.centre[0])/D.span,y=(p[1]-D.centre[1])/D.span,z=(p[2]-D.centre[2])/D.span;
+  const cx=Math.cos(yaw),sn=Math.sin(yaw),x1=cx*x+sn*z,z1=-sn*x+cx*z;
+  const cp=Math.cos(pitch),sp=Math.sin(pitch),y2=cp*y-sp*z1,z2=sp*y+cp*z1;
+  const f=1/(1.9+z2),s=Math.min(SW,SH)*1.6;
+  return [SW/2+x1*s*f,SH/2-y2*s*f,z2];
+}
+function line3(a,b){const p=proj(a),q=proj(b);sx.beginPath();sx.moveTo(p[0],p[1]);sx.lineTo(q[0],q[1]);sx.stroke();}
+function cube(c,r){const v=[];for(const dx of[-r,r])for(const dy of[-r,r])for(const dz of[-r,r])v.push([c[0]+dx,c[1]+dy,c[2]+dz]);
+  for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){const d=(i^j);if(d===1||d===2||d===4)line3(v[i],v[j]);}}
+function drawScene(){
+  sx.setTransform(dpr,0,0,dpr,0,0);sx.fillStyle=C.bg;sx.fillRect(0,0,SW,SH);
+  const n=D.order.length,done=step>n-1,k=Math.min(step,n-1),now=D.order[k],par=D.parent[now];
+  const on=s=>placedAt[s]<=k;
+  // axes at scanner 0, 1000 long
+  sx.lineWidth=1;sx.font='12px Barlow,sans-serif';
+  [[1000,0,0,'x'],[0,1000,0,'y'],[0,0,1000,'z']].forEach(([a,b,c,l])=>{sx.strokeStyle='#5a4e47';line3([0,0,0],[a,b,c]);const p=proj([a*1.08,b*1.08,c*1.08]);sx.fillStyle='#6b5d55';sx.fillText(l,p[0]-3,p[1]+4);});
+  if($('cubes').checked){sx.strokeStyle='rgba(56,179,155,.16)';for(const s of D.order)if(on(s))cube(D.positions[s],1000);}
+  if(!done){sx.strokeStyle='rgba(240,96,47,.55)';sx.lineWidth=1.3;cube(D.positions[now],1000);}
+  if(pairSel){sx.strokeStyle='rgba(240,235,231,.5)';sx.lineWidth=1.2;for(const s of pairSel)cube(D.positions[s],1000);}
+  // the tree of matches
+  sx.lineWidth=1.5;
+  for(const s of D.order){if(!on(s)||D.parent[s]<0)continue;sx.strokeStyle=s===now&&!done?C.orange:'rgba(56,179,155,.7)';line3(D.positions[D.parent[s]],D.positions[s]);}
+  // beacons, far ones first
+  const pts=[];
+  D.beacons.forEach((b,i)=>{if(firstAt[i]>k)return;const p=proj(b);
+    const seenNow=D.seenBy[i].includes(now),seenPar=par>=0&&D.seenBy[i].includes(par);
+    let col='#a89d95',r=2.1;
+    if(!done&&seenNow&&seenPar){col=C.ink;r=3.6;}else if(!done&&firstAt[i]===k&&k>0){col=C.orange;r=3.2;}
+    else if(pairSel&&pairSel.every(s=>D.seenBy[i].includes(s))){col=C.ink;r=3.6;}
+    pts.push([p,col,r]);});
+  pts.sort((a,b)=>b[0][2]-a[0][2]);
+  for(const [p,col,r] of pts){sx.globalAlpha=Math.max(.35,Math.min(1,1.2-p[2]*.9));sx.fillStyle=col;sx.beginPath();sx.arc(p[0],p[1],r,0,7);sx.fill();}
+  sx.globalAlpha=1;
+  // part 2: the furthest pair, along the three axes
+  if(done){const [a,b]=D.far.map(s=>D.positions[s]),m1=[b[0],a[1],a[2]],m2=[b[0],b[1],a[2]];
+    sx.strokeStyle=C.orange;sx.lineWidth=2.5;sx.setLineDash([7,5]);line3(a,m1);line3(m1,m2);line3(m2,b);sx.setLineDash([]);}
+  // scanners
+  sx.font='600 12px Barlow,sans-serif';sx.textAlign='left';
+  for(const s of D.order){if(!on(s))continue;const p=proj(D.positions[s]),hot=(s===now&&!done)||(done&&D.far.includes(s))||(pairSel&&pairSel.includes(s));
+    sx.fillStyle=hot?C.orange:C.teal;sx.fillRect(p[0]-5,p[1]-5,10,10);sx.strokeStyle=C.bg;sx.lineWidth=1.5;sx.strokeRect(p[0]-5,p[1]-5,10,10);
+    sx.fillStyle=hot?C.ink:C.mute;sx.fillText(s,p[0]+8,p[1]-6);}
+}
+function describe(){
+  const n=D.order.length,el=$('status');
+  if(step>n-1){const [a,b]=D.far,pa=D.positions[a],pb=D.positions[b],d=[0,1,2].map(k=>Math.abs(pa[k]-pb[k]));
+    el.innerHTML=`<h2>Map assembled: ${fmt(D.answers[0])} beacons</h2><p>All ${n} scanners are placed in scanner 0's frame; beacons seen by several scanners land on the same point and count once (part 1).</p>
+      <p>Part 2: scanners <b>${a}</b> (${pa.join(', ')}) and <b>${b}</b> (${pb.join(', ')}) are furthest apart: ${d.map(fmt).join(' + ')} = <b>${fmt(D.answers[1])}</b>, the dashed path along the three axes.</p>`;return;}
+  const s=D.order[step];
+  if(step===0){el.innerHTML=`<h2>Scanner 0</h2><p>Its frame is the map's frame: it sits at 0,0,0 facing the way it reports. It sees <b>${D.reported[0]}</b> beacons.</p>`;return;}
+  const p=D.parent[s],common=D.beacons.filter((_,i)=>D.seenBy[i].includes(s)&&D.seenBy[i].includes(p)).length,fresh=firstAt.filter(f=>f===step).length;
+  el.innerHTML=`<h2>Scanner ${s}, matched against scanner ${p}</h2>
+    <p>Fingerprints: <b>${fmt(D.shared[s][p])}</b> shared distances (66 needed). Turning it so that our x, y, z are its <b>${D.axes[s].join(', ')}</b>, <b>${common}</b> of its ${D.reported[s]} beacons land exactly on scanner ${p}'s (white).</p>
+    <p>So it sits at <b>${D.positions[s].join(', ')}</b>. <b>${fresh}</b> of its beacons are new to the map (orange). Placed so far: ${step+1} of ${n}.</p>`;
+}
+
+// ---- Fingerprint matrix.
+const mc=$('mat'),mx=mc.getContext('2d');let MW=0,M;
+function drawMatrix(){
+  mx.setTransform(dpr,0,0,dpr,0,0);mx.fillStyle=C.bg;mx.fillRect(0,0,MW,MW);
+  const n=D.order.length,L=30,T=30,cell=Math.floor((MW-L-10)/n);M={L,T,cell,n};
+  const mxv=Math.max(...D.shared.flat()),k=Math.min(step,n-1);
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x=L+j*cell,y=T+i*cell;
+    if(i===j){mx.fillStyle='#100d0c';mx.fillRect(x,y,cell-1,cell-1);continue;}
+    const t=Math.sqrt(D.shared[i][j]/mxv);mx.fillStyle=`rgb(${Math.round(36+123*t)},${Math.round(29+203*t)},${Math.round(26+188*t)})`;mx.fillRect(x,y,cell-1,cell-1);
+    if(D.shared[i][j]>=66){const g=Math.max(2,cell*.12);mx.strokeStyle='#17110e';mx.lineWidth=Math.max(1.2,cell*.05);mx.strokeRect(x+g,y+g,cell-1-2*g,cell-1-2*g);}
+    const used=(D.parent[j]===i||D.parent[i]===j)&&Math.max(placedAt[i],placedAt[j])<=k;
+    if(used){mx.fillStyle=(D.order[k]===i||D.order[k]===j)&&step<n?C.orange:'#17110e';mx.beginPath();mx.arc(x+cell/2-.5,y+cell/2-.5,Math.max(2,cell*.18),0,7);mx.fill();}
+  }
+  if(pairSel){const [i,j]=pairSel;mx.strokeStyle=C.orange;mx.lineWidth=2;mx.strokeRect(L+j*cell-1,T+i*cell-1,cell+1,cell+1);}
+  mx.fillStyle=C.mute;mx.font=`${Math.min(12,cell)}px Barlow,sans-serif`;mx.textAlign='center';mx.textBaseline='middle';
+  const every=cell<14?5:1;
+  for(let i=0;i<n;i+=every){mx.fillText(i,L+i*cell+cell/2,T-10);mx.fillText(i,L-12,T+i*cell+cell/2);}
+}
+mc.addEventListener('pointermove',e=>{
+  const b=mc.getBoundingClientRect(),j=Math.floor((e.clientX-b.left-M.L)/M.cell),i=Math.floor((e.clientY-b.top-M.T)/M.cell),el=$('hover');
+  if(i<0||j<0||i>=M.n||j>=M.n||i===j){if(pairSel){pairSel=null;drawAll();}el.innerHTML='<p>Hover over the matrix for a pair of scanners.</p>';return;}
+  const sh=D.shared[i][j],ov=D.overlap[i][j];
+  const common=ov?D.beacons.filter((_,k)=>D.seenBy[k].includes(i)&&D.seenBy[k].includes(j)).length:0;
+  el.innerHTML=`<p>Scanners <b>${i}</b> and <b>${j}</b>: <b>${fmt(sh)}</b> shared distances. `+(ov?`They overlap: <b>${common}</b> beacons in common (white on the map).`:sh>=66?'Enough to try, but no turn lines up 12 beacons.':'Below 66, so never tried; and indeed they don’t overlap.')+`</p>`;
+  if(!pairSel||pairSel[0]!==i||pairSel[1]!==j){pairSel=[i,j];drawAll();}
+});
+mc.addEventListener('pointerleave',()=>{pairSel=null;drawAll();});
+
+// ---- Steps, Play, dragging, slow turn.
+function drawAll(){drawScene();drawMatrix();}
+function set(s){step=Math.max(0,Math.min(D.order.length,s));$('step').value=step;drawAll();describe();}
+let playing=false,timer=0;
+function tick(){if(step>=D.order.length){stop();return;}set(step+1);timer=setTimeout(tick,D.order.length>10?900:1600);}
+function start(){if(step>=D.order.length)set(0);playing=true;$('play').textContent='Pause';timer=setTimeout(tick,900);}
+function stop(){playing=false;clearTimeout(timer);$('play').textContent='Play';}
+$('play').onclick=()=>playing?stop():start();
+$('step').oninput=e=>{stop();set(+e.target.value);};
+$('dExample').onclick=()=>pick('example');$('dInput').onclick=()=>pick('input');
+$('cubes').onchange=drawScene;
+let drag=null;
+sc.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,yaw,pitch];sc.setPointerCapture(e.pointerId);$('sFig').classList.add('drag');});
+sc.addEventListener('pointermove',e=>{if(!drag)return;yaw=drag[2]+(e.clientX-drag[0])*.008;pitch=Math.max(-1.4,Math.min(1.4,drag[3]+(e.clientY-drag[1])*.008));drawScene();});
+sc.addEventListener('pointerup',()=>{drag=null;$('sFig').classList.remove('drag');});
+let last=0;
+function spin(t){requestAnimationFrame(spin);if(!$('spin').checked||drag||!D){last=t;return;}const dt=Math.min(100,t-(last||t));last=t;if(dt>0){yaw+=dt*.00012;drawScene();}}
+requestAnimationFrame(spin);
+
+let seen='';
+function size(){const key=[$('sFig').clientWidth,$('sFig').clientHeight,$('mFig').clientWidth,devicePixelRatio].join();if(key===seen)return false;seen=key;
+  dpr=devicePixelRatio||1;SW=$('sFig').clientWidth;SH=$('sFig').clientHeight;MW=$('mFig').clientWidth;
+  sc.width=Math.round(SW*dpr);sc.height=Math.round(SH*dpr);mc.width=Math.round(MW*dpr);mc.height=Math.round(MW*dpr);return true;}
+new ResizeObserver(()=>requestAnimationFrame(()=>{if(size()&&D)drawAll();})).observe(document.body);
+size();pick(location.hash==='#example'?'example':'input');
+}
+</script>
+</body>
+</html>
