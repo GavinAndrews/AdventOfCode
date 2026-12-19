@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dirac Dice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--surf:#181412;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--teal:#38b39b;--p1:#338ced;--p2:#e76624}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1440px;margin:0 auto;display:grid;gap:14px}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+h1 b{color:var(--teal);white-space:nowrap}
+.lede{color:var(--mute);margin:0;max-width:100ch}
+.lede b{color:var(--ink);font-weight:600}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:grid;grid-template-columns:minmax(0,300px) minmax(0,260px) auto minmax(0,1fr);gap:14px;align-items:center}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+#play{min-height:44px;min-width:84px;padding:0 16px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+#play:hover{background:#28221f}
+input[type=range]{width:100%;min-height:44px;margin:0;accent-color:var(--teal)}
+.main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
+.col{display:grid;gap:12px}
+.fig{position:relative;border:1px solid var(--edge);border-radius:6px;background:var(--surf);overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+#bFig{height:clamp(420px,calc(100vh - 340px),720px)}
+#sFig{height:260px}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:6px}
+.card p b{color:var(--ink);font-weight:600}
+.status{min-height:170px;font-variant-numeric:tabular-nums}
+.big{font:700 26px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:14px}
+.legend span{display:inline-flex;gap:7px;align-items:center}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:50%}
+code{font:500 14px ui-monospace,Consolas,monospace;color:var(--ink)}
+@media(max-width:1100px){.main,.top{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1>Practice game: <b id="h1"></b> &middot; Dirac dice: <b id="h2"></b> wins</h1>
+  <p class="lede" id="lede"></p>
+  <div class="top">
+    <div class="seg" role="group" aria-label="Which game">
+      <button type="button" id="gPractice" aria-pressed="true">Practice die</button>
+      <button type="button" id="gDirac" aria-pressed="false">Dirac die</button>
+    </div>
+    <div class="seg" role="group" aria-label="Puzzle input">
+      <button type="button" id="dExample" aria-pressed="false">Example</button>
+      <button type="button" id="dInput" aria-pressed="true">Your input</button>
+    </div>
+    <button type="button" id="play">Play</button>
+    <input type="range" id="step" min="0" max="1" value="0" aria-label="Turn">
+  </div>
+  <div class="main">
+    <div class="col">
+      <div class="fig" id="bFig"><canvas id="big" role="img" aria-label="The game"></canvas></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="col">
+      <div class="card status" id="status" aria-live="polite"></div>
+      <div class="fig" id="sFig"><canvas id="side" role="img" aria-label="Scores or wins so far"></canvas></div>
+      <div class="pair">
+        <div class="card"><p>Part 1: loser &times; rolls</p><div class="big" id="a1"></div></div>
+        <div class="card"><p>Part 2: most wins</p><div class="big" id="a2"></div></div>
+      </div>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const ALL=/*DATA*/null;
+const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-GB');
+const P=['#338ced','#e76624'],C={bg:'#181412',edge:'#3a322e',ink:'#f0ebe7',mute:'#a89d95',teal:'#38b39b',grid:'#2b2420'};
+let D,game='practice',step=0;
+
+function pickData(key){D=ALL[key];$('dExample').setAttribute('aria-pressed',key==='example');$('dInput').setAttribute('aria-pressed',key==='input');
+  $('h1').textContent=fmt(D.answers[0]);$('h2').textContent=fmt(D.answers[1]);$('a1').textContent=fmt(D.answers[0]);$('a2').textContent=fmt(D.answers[1]);
+  pickGame(game);}
+function pickGame(g){
+  stop();game=g;$('gPractice').setAttribute('aria-pressed',g==='practice');$('gDirac').setAttribute('aria-pressed',g==='dirac');
+  $('step').max=g==='practice'?D.practice.length:D.dirac.length;
+  $('lede').innerHTML=g==='practice'
+    ?`Ten spaces in a ring; each turn a player rolls three times, moves that far round and scores the space they land on. The practice die just counts 1, 2, 3, &hellip; 100, 1, &hellip; so <code>day21.py</code> simply plays it: first to <b>1000</b> wins, and the answer is the loser's score times the number of rolls.`
+    :`The Dirac die splits the universe three ways on every roll, so a turn is 27 universes &mdash; but only <b>7 different totals</b> (3 to 9, in 1, 3, 6, 7, 6, 3, 1 ways). What matters about a game is just the two positions and scores, so universes in the same situation can be counted together. Here each turn's universes still playing are shown by their scores; first to <b>21</b> wins. (<code>day21.py</code> counts the same thing backwards, remembering ${fmt(D.memo)} situations.)`;
+  $('legend').innerHTML=g==='practice'
+    ?`<span><i style="background:${P[0]}"></i>player 1</span><span><i style="background:${P[1]}"></i>player 2</span><span>the arc shows this turn's move (whole laps left out)</span>`
+    :`<span><svg width="44" height="14"><defs><linearGradient id="g"><stop offset="0" stop-color="#21332e"/><stop offset="1" stop-color="#bff3e6"/></linearGradient></defs><rect width="44" height="14" rx="3" fill="url(#g)"/></svg>universes still playing at those scores (log scale)</span><span><svg width="14" height="14"><rect x="1" y="1" width="12" height="12" fill="none" stroke="#f0ebe7" stroke-width="1.5"/></svg>most universes</span>`;
+  set(g==='practice'?Math.min(8,D.practice.length):0);
+}
+
+// ---- Practice game: the ring, the two pawns, this turn's move.
+const bc=$('big'),bx=bc.getContext('2d'),sc=$('side'),sx=sc.getContext('2d');let BW=0,BH=0,SW=0,SH=0,dpr=1;
+function practiceState(k){const pos=[...D.starts],score=[0,0];for(let i=0;i<k;i++){const [p,,at,s]=D.practice[i];pos[p]=at;score[p]=s;}return {pos,score};}
+function drawPractice(){
+  bx.setTransform(dpr,0,0,dpr,0,0);bx.fillStyle=C.bg;bx.fillRect(0,0,BW,BH);
+  const {pos}=practiceState(step),cx=BW/2,cy=BH/2,R=Math.min(BW,BH)*.36,ang=s=>-Math.PI/2+(s-1)*Math.PI/5,at=(s,r=R)=>[cx+r*Math.cos(ang(s)),cy+r*Math.sin(ang(s))];
+  bx.strokeStyle=C.edge;bx.lineWidth=2;bx.beginPath();bx.arc(cx,cy,R,0,7);bx.stroke();
+  // this turn's move as an arc from where the player was
+  if(step>0){const [p,,to]=D.practice[step-1],from=practiceState(step-1).pos[p],steps=((to-from)%10+10)%10;
+    bx.strokeStyle=P[p];bx.lineWidth=5;bx.globalAlpha=.55;bx.beginPath();bx.arc(cx,cy,R+(p?14:-14),ang(from),ang(from)+steps*Math.PI/5);bx.stroke();bx.globalAlpha=1;}
+  for(let s=1;s<=10;s++){const [x,y]=at(s);bx.fillStyle='#241e1b';bx.beginPath();bx.arc(x,y,Math.min(36,R*.2),0,7);bx.fill();bx.strokeStyle=C.edge;bx.lineWidth=1.5;bx.stroke();
+    bx.fillStyle=C.ink;bx.font=`700 ${Math.round(Math.min(26,R*.13))}px "Barlow Condensed",sans-serif`;bx.textAlign='center';bx.textBaseline='middle';bx.fillText(s,x,y+1);}
+  for(const p of [0,1]){const [x,y]=at(pos[p],R+(p?44:-44)*Math.min(1,R/220));bx.fillStyle=P[p];bx.beginPath();bx.arc(x,y,13,0,7);bx.fill();bx.strokeStyle=C.bg;bx.lineWidth=2;bx.stroke();
+    bx.fillStyle='#0b0b0b';bx.font='700 14px Barlow,sans-serif';bx.fillText(p+1,x,y+1);}
+  bx.fillStyle=C.mute;bx.font='14px Barlow,sans-serif';bx.fillText(`turn ${step} of ${D.practice.length}`,cx,cy-10);
+  bx.fillText(`${fmt(3*step)} rolls`,cx,cy+12);
+}
+function drawPracticeSide(){
+  sx.setTransform(dpr,0,0,dpr,0,0);sx.fillStyle=C.bg;sx.fillRect(0,0,SW,SH);
+  const L=70,R=20,T=24,B=36,{score}=practiceState(step),X=v=>L+(SW-L-R)*v/1000;
+  sx.font='12px Barlow,sans-serif';sx.fillStyle=C.mute;sx.textAlign='center';
+  for(const v of [0,250,500,750,1000]){sx.strokeStyle=C.grid;sx.beginPath();sx.moveTo(X(v),T);sx.lineTo(X(v),SH-B);sx.stroke();sx.fillText(fmt(v),X(v),SH-B+16);}
+  sx.fillText('score (first to 1000 wins)',L+(SW-L-R)/2,SH-6);
+  const bh=(SH-T-B)/2-18;
+  for(const p of [0,1]){const y=T+12+p*(bh+24);sx.fillStyle=P[p];sx.beginPath();sx.roundRect(L,y,Math.max(2,X(score[p])-L),bh,[0,4,4,0]);sx.fill();
+    sx.fillStyle=C.ink;sx.textAlign='right';sx.font='600 14px Barlow,sans-serif';sx.fillText('player '+(p+1),L-8,y+bh/2+5);
+    sx.textAlign='left';sx.fillText(fmt(score[p]),Math.min(X(score[p])+6,SW-R-40),y+bh/2+5);}
+}
+function describePractice(){
+  const el=$('status');
+  if(step===0){el.innerHTML=`<h2>Start</h2><p>Player 1 is on <b>${D.starts[0]}</b>, player 2 on <b>${D.starts[1]}</b>. The die counts up from 1.</p>`;return;}
+  const [p,first,to,s]=D.practice[step-1],r=[first,first%100+1,(first+1)%100+1],move=r.reduce((a,b)=>a+b);
+  let h=`<h2>Player ${p+1}: turn ${step}</h2><p>Rolls <b>${r.join(' + ')}</b> = ${move}, moving ${move>=10?`${Math.floor(move/10)} whole lap${move>=20?'s':''} and ${move%10}`:move} to space <b>${to}</b>: score <b>${fmt(s)}</b>.</p>`;
+  if(step===D.practice.length){const other=practiceState(step).score[1-p];h+=`<p>That reaches 1000, so player ${p+1} wins. The loser has <b>${fmt(other)}</b> and the die was rolled <b>${fmt(D.rolls)}</b> times: ${fmt(other)} &times; ${fmt(D.rolls)} = <b>${fmt(D.answers[0])}</b>, part 1.</p>`;}
+  else h+=`<p>Each turn rolls the next three numbers, 9 more in total than the turn before; on a ring of 10 that is one space short, so the moves fall into a short repeating cycle.</p>`;
+  el.innerHTML=h;
+}
+
+// ---- Dirac game: universes still playing by (player 1 score, player 2 score), after each turn.
+function drawDirac(){
+  bx.setTransform(dpr,0,0,dpr,0,0);bx.fillStyle=C.bg;bx.fillRect(0,0,BW,BH);
+  const L=56,T=20,B=52,side=Math.min(BW-L-20,BH-T-B),cell=Math.floor(side/21),ox=L+Math.floor((BW-L-20-cell*21)/2),oy=T;
+  const g=step>0?D.dirac[step-1].grid:(()=>{const z=Array.from({length:21},()=>Array(21).fill(0));z[0][0]=1;return z;})();
+  let mx=1,best=[0,0];for(let y=0;y<21;y++)for(let x=0;x<21;x++)if(g[y][x]>mx){mx=g[y][x];best=[x,y];}
+  const lmax=Math.log10(mx+1);
+  for(let y=0;y<21;y++)for(let x=0;x<21;x++){const v=g[y][x],px=ox+x*cell,py=oy+(20-y)*cell;
+    if(!v){bx.fillStyle='#1f1a18';bx.fillRect(px,py,cell-1,cell-1);continue;}
+    const t=Math.log10(v+1)/lmax;bx.fillStyle=`rgb(${Math.round(33+158*t)},${Math.round(51+192*t)},${Math.round(46+184*t)})`;bx.fillRect(px,py,cell-1,cell-1);}
+  if(mx>1||step===0){bx.strokeStyle=C.ink;bx.lineWidth=1.5;bx.strokeRect(ox+best[0]*cell-.5,oy+(20-best[1])*cell-.5,cell,cell);}
+  bx.fillStyle=C.mute;bx.font='12px Barlow,sans-serif';bx.textAlign='center';bx.textBaseline='middle';
+  for(let v=0;v<=20;v+=5){bx.fillText(v,ox+v*cell+cell/2,oy+21*cell+12);bx.textAlign='right';bx.fillText(v,ox-8,oy+(20-v)*cell+cell/2);bx.textAlign='center';}
+  bx.fillStyle=P[0];bx.font='600 13px Barlow,sans-serif';bx.fillText('player 1 score →',ox+cell*10.5,oy+21*cell+34);
+  bx.save();bx.translate(16,oy+cell*10.5);bx.rotate(-Math.PI/2);bx.fillStyle=P[1];bx.fillText('player 2 score →',0,0);bx.restore();
+  if(step>0&&D.dirac[step-1].playing===0){bx.fillStyle=C.ink;bx.font='700 22px "Barlow Condensed",sans-serif';bx.fillText('every universe has finished',ox+cell*10.5,oy+cell*10.5);}
+}
+function drawDiracSide(){
+  sx.setTransform(dpr,0,0,dpr,0,0);sx.fillStyle=C.bg;sx.fillRect(0,0,SW,SH);
+  // wins so far for each player, turn by turn (stacked lines would hide the gap; two lines on one scale)
+  const L=86,R=14,T=26,B=34,n=D.dirac.length,X=k=>L+(SW-L-R)*k/n,max=Math.max(...D.dirac[n-1].won),Y=v=>SH-B-(SH-T-B)*v/max;
+  sx.font='12px Barlow,sans-serif';sx.fillStyle=C.mute;sx.textAlign='right';sx.textBaseline='middle';
+  for(const f of [0,.5,1]){const v=max*f;sx.strokeStyle=C.grid;sx.beginPath();sx.moveTo(L,Y(v));sx.lineTo(SW-R,Y(v));sx.stroke();sx.fillText(f?(v/1e12).toFixed(0)+' tn':'0',L-6,Y(v));}
+  sx.textAlign='center';for(let k=0;k<=n;k+=2)sx.fillText(k,X(k),SH-B+14);sx.fillText('turn',L+(SW-L-R)/2,SH-8);
+  for(const p of [0,1]){sx.strokeStyle=P[p];sx.lineWidth=2;sx.beginPath();sx.moveTo(X(0),Y(0));D.dirac.forEach((t,k)=>sx.lineTo(X(k+1),Y(t.won[p])));sx.stroke();
+    const w=step?D.dirac[step-1].won[p]:0;sx.fillStyle=P[p];sx.beginPath();sx.arc(X(step),Y(w),5,0,7);sx.fill();sx.strokeStyle=C.bg;sx.lineWidth=2;sx.stroke();}
+  sx.strokeStyle='#5a4e47';sx.setLineDash([3,3]);sx.lineWidth=1;sx.beginPath();sx.moveTo(X(step),T);sx.lineTo(X(step),SH-B);sx.stroke();sx.setLineDash([]);
+  sx.textAlign='left';sx.font='600 13px Barlow,sans-serif';sx.fillStyle=P[0];sx.fillText('player 1 wins so far',L+6,T-10);sx.fillStyle=P[1];sx.fillText('player 2',L+150,T-10);
+}
+function describeDirac(){
+  const el=$('status');
+  if(step===0){el.innerHTML=`<h2>Start: one universe</h2><p>Both scores 0, player 1 on ${D.starts[0]}, player 2 on ${D.starts[1]}. Each turn multiplies the universes by 27, but universes in the same situation (positions and scores) are counted together.</p>`;return;}
+  const t=D.dirac[step-1],prev=step>1?D.dirac[step-2].playing:1;
+  let h=`<h2>Turn ${step}: player ${t.player+1} moves</h2><p>${fmt(prev)} universe${prev===1?'':'s'} &times; 27 = ${fmt(prev*27)}. <b>${fmt(t.finished)}</b> of them reach 21 and player ${t.player+1} wins there; ${t.playing?`<b>${fmt(t.playing)}</b> are still playing, in just ${fmt(t.states)} distinct situations.`:'none are left playing.'}</p>
+    <p>Wins so far: player 1 <b>${fmt(t.won[0])}</b>, player 2 <b>${fmt(t.won[1])}</b>.</p>`;
+  if(!t.playing){const w=t.won[0]>=t.won[1]?0:1;h+=`<p>Every universe has finished. Player ${w+1} wins in more: <b>${fmt(D.answers[1])}</b>, part 2.</p>`;}
+  el.innerHTML=h;
+}
+
+function draw(){if(game==='practice'){drawPractice();drawPracticeSide();describePractice();}else{drawDirac();drawDiracSide();describeDirac();}}
+function set(s){step=Math.max(0,Math.min(+$('step').max,s));$('step').value=step;draw();}
+let playing=false,timer=0;
+function tick(){if(step>=+$('step').max){stop();return;}set(step+1);timer=setTimeout(tick,game==='practice'?(step<10||step>D.practice.length-6?900:45):1100);}
+function start(){if(step>=+$('step').max)set(0);playing=true;$('play').textContent='Pause';timer=setTimeout(tick,500);}
+function stop(){playing=false;clearTimeout(timer);$('play').textContent='Play';}
+$('play').onclick=()=>playing?stop():start();
+$('step').oninput=e=>{stop();set(+e.target.value);};
+$('gPractice').onclick=()=>pickGame('practice');$('gDirac').onclick=()=>pickGame('dirac');
+$('dExample').onclick=()=>pickData('example');$('dInput').onclick=()=>pickData('input');
+
+let seen='';
+function size(){const key=[$('bFig').clientWidth,$('bFig').clientHeight,$('sFig').clientWidth,devicePixelRatio].join();if(key===seen)return false;seen=key;dpr=devicePixelRatio||1;
+  BW=$('bFig').clientWidth;BH=$('bFig').clientHeight;SW=$('sFig').clientWidth;SH=$('sFig').clientHeight;
+  bc.width=Math.round(BW*dpr);bc.height=Math.round(BH*dpr);sc.width=Math.round(SW*dpr);sc.height=Math.round(SH*dpr);return true;}
+new ResizeObserver(()=>requestAnimationFrame(()=>{if(size()&&D)draw();})).observe(document.body);
+size();
+const h=location.hash;game=h.includes('dirac')?'dirac':'practice';pickData(h.includes('example')?'example':'input');
+}
+</script>
+</body>
+</html>
