@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trench Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--surf:#181412;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--teal:#38b39b;--orange:#f0602f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1440px;margin:0 auto;display:grid;gap:14px}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+h1 b{color:var(--teal);white-space:nowrap}
+.lede{color:var(--mute);margin:0;max-width:100ch}
+.lede b{color:var(--ink);font-weight:600}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:grid;grid-template-columns:minmax(0,260px) auto minmax(0,1fr);gap:14px;align-items:center}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+.btns{display:flex;gap:8px}
+.btns button{min-height:44px;padding:0 16px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+.btns button:hover{background:#28221f}
+#play{min-width:84px}
+input[type=range]{width:100%;min-height:44px;margin:0;accent-color:var(--teal)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:16px;align-items:start}
+.col{display:grid;gap:12px}
+.fig{position:relative;border:1px solid var(--edge);border-radius:6px;background:var(--surf);overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+#mFig{height:clamp(420px,calc(100vh - 330px),760px);cursor:crosshair}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:6px}
+.card p b{color:var(--ink);font-weight:600}
+.status{min-height:128px;font-variant-numeric:tabular-nums}
+.lens{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;min-height:142px}
+.lens canvas{width:112px;height:112px}
+#aFig{height:150px}
+#cFig{height:120px}
+.big{font:700 28px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:14px}
+.legend span{display:inline-flex;gap:7px;align-items:center}
+code{font:500 14px ui-monospace,Consolas,monospace;color:var(--ink)}
+@media(max-width:1100px){.main,.top{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1>Lit after 2 steps: <b id="h1"></b> &middot; after 50: <b id="h2"></b></h1>
+  <p class="lede">Each step, every pixel reads the 3&times;3 block around it as a 9-bit number and looks that up in the 512-character algorithm. The image is infinite: beyond the rectangle <code>day20.py</code> stores, every pixel is the <b>background</b>.
+    <span id="blink"></span> Hover over a pixel to see the block it came from.</p>
+  <div class="top">
+    <div class="seg" role="group" aria-label="Puzzle input">
+      <button type="button" id="dExample" aria-pressed="false">Example</button>
+      <button type="button" id="dInput" aria-pressed="true">Your input</button>
+    </div>
+    <div class="btns"><button type="button" id="play">Play</button></div>
+    <input type="range" id="step" min="0" max="50" value="0" aria-label="Enhancement step">
+  </div>
+  <div class="main">
+    <div class="col">
+      <div class="fig" id="mFig"><canvas id="map" role="img" aria-label="The image after the chosen number of steps, with the background around it"></canvas></div>
+      <div class="legend">
+        <span><svg width="14" height="14"><rect width="14" height="14" fill="#e9e1da"/></svg>lit pixel</span>
+        <span><svg width="14" height="14"><rect width="14" height="14" fill="#181412" stroke="#3a322e"/></svg>dark pixel</span>
+        <span><svg width="22" height="14"><rect x="1" y="1" width="20" height="12" fill="none" stroke="#f0602f" stroke-dasharray="3 2"/></svg>the rectangle day20.py stores</span>
+        <span><svg width="14" height="14"><rect width="14" height="14" fill="#5f534c"/><path d="M0 14L14 0" stroke="#7d6f67"/></svg>background lit (shown dimmed: infinitely many lit pixels)</span>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card status" id="status" aria-live="polite"></div>
+      <div class="card lens"><canvas id="lens" width="112" height="112" aria-label="The 3 by 3 block behind the hovered pixel"></canvas><div id="lensText"><p>Hover over the image.</p></div></div>
+      <div class="card"><p>The algorithm: 512 characters, 32 per row</p></div>
+      <div class="fig" id="aFig"><canvas id="alg" role="img" aria-label="The enhancement algorithm as a 32 by 16 grid"></canvas></div>
+      <div class="fig" id="cFig"><canvas id="chart" role="img" aria-label="Lit pixels after each even step"></canvas></div>
+      <div class="pair">
+        <div class="card"><p>Part 1: after 2</p><div class="big" id="a1"></div></div>
+        <div class="card"><p>Part 2: after 50</p><div class="big" id="a2"></div></div>
+      </div>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const ALL={"example":{"name":"example","algorithm":"..#.#..#####.#.#.#.###.##.....###.##.#..###.####..#####..#....#..#..##..###..######.###...####..#..#####..##..#.#####...##.#.#..#.##..#.#......#.###.######.###.####...#.##.##..#..#..#####.....#.#....###..#.##......#.....#..#..#..##..#...##.######.####.####.#.#...#.......#..#.#.#...####.##.#......#..#...##.#.##..#...##.#.##..###.#......#.#.......#.#.#.####.###.##...#.....####.#..#..#.##.#....##..#.####....##...##..#...#......#.#.......#.......##..####..#...#.#.#...##..#.#..###..#####........#..####......#..#","rows":["#..#.","#....","##..#","..#..","..###"],"counts":[10,24,35,53,63,88,103,137,145,185,207,252,271,338,350,400,442,491,561,584,671,685,788,841,884,929,1020,1139,1127,1279,1337,1417,1437,1619,1677,1815,1867,1950,2044,2142,2204,2416,2476,2530,2699,2784,2848,3140,3133,3279,3351],"background":[false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false],"answers":[35,3351]},"input":{"name":"input","algorithm":"####....##..####..##.#.#.##..##...##.####....####.##..#.######.#####..##.#..#..#..###.#..###........#...########...#.#........#...####...#...##...####..###..#..#..##..#####...##.######...###.##.##..#...##....#.#...#.######.##.##.#..#.#..#..####.#####....#.##.####..#.##..#...##.#.#####.#..##......###.#..###.##.#.#..##...###..#..#..#.###...##.#....#.....##...##..#.##.#.#.....###..#.#...####..#..##.####...###...##...###..#....####..####..#.###.###.##.#.#.#.###.##.#.#.#..#.#...##...#.#.##..#..###.##..##.###.##.","rows":["#.#....#...#..#.....###.....#...##.#####.#.#.##.#.###.###.##.##.........########......##...#....##..","..#.#..#...#.###...#..#..#.....###.#.#.##.#.##.#..###.###.#..#.##.#.##.#.#.#...####.#.......#..##...","##..##...#.#########.###..#####..###.###.####....###.#.#.###.#.#..#..#.#...####..###.#.##.#####.##..",".#.##....##..#.###..#....#.#..##..####.#..#.#####.#.#...#.....#.##.#.#.#...#..#......#.#.#.##..#.#.#","##..#.##.#.#.#.##....####.#.#.....#.....#....#....#...###..###..######.#...#.#.....#.#.##...##..##..","###..#......##.....#..##.#.#...#...#.##..##..###.####...###.#...##.#.#.#.##.#....###...######...#.##","...##.#..#.#.#.####.####..#.#.#.##.#...#.....#.#..#.#####..###.#...#..#...####...#....##..##..#....#",".#.#.....##...#.##..#.##..##.#######.##..#...#..#.######.#.##..#..#......###.#..##.#.#...###.##..#..",".##.#######.##..#...#..###.###...##.##..#.#...#..#.#..###.##.#..#.##.#.#.##.####..#..###.###.##.#.#.","#..###...#.####.#...##.###...##..#.######..#.#........##.#...#..#.##.#....#####...#..#.#.##.#....###","#..####.#.#.##..#.#.##...#...###....#...#.....###..##...##.#.##.#....##..##.##.#####.#.#.##.###..##.","####.####..#.#..###.#..#####......#...####.##.#..##.##..#...#..#.#####...#...#...###.##.##........##","#.....###..#.###.#...##.#####...###...###.#.##.###.###.##.####..#..#.....#...##.#.....#.##..#..#....",".##..#.######..#.#.#.....#.#..###.#.####.##.#...##..#..#.#.##..#.....#.####.#.#.#...##.##..#......##","#.##...###.##.##.#...####.#..#...#.#..#.###.#.#.##.##..###.##.##.#..##..#.#.#.#..#.###.#...###..#.##","###...#.#.##.#.#.#.##.#.###.##..#.#.##..#.##..####.##..#...##.#.###....###..###..###.#..#.##..#.#.##",".......###...#####.#####.#.####..#....##.##.###.#.#.#.#.#...#.#.###.####.#..###.####.#.#..#..#######","#.#........###..###..#...####..##.#..####....#.#...##.#....#..###..##......#..###....###.#.###...#.#","...#.#....#...##..###.##.####.....####.........#..#..#.#.#.###.#..##.####........###.###.#..#.#...#.","##.######...###.....#.##..#..##..#.#.#..#...#.#...##.#.##...######.#.#...###..#.########.#.##.###...","##..#..#..#.##...#.##.........##..#####.#.##.#.####...#.#.#...#...##.####..#...######..#.....##..#..","...#..#.###..#.##.###...#....#..#...#.###..####.#..######.##..#....##...####...##..#.#.#.###.###....",".##.###..####.##....#....######...#..####.##...###.##.#.#.##..##.....####.#..#.###.##...#....####.##","####.######.#..#...###.#.#.#.....####....#.#..#....##...##.#######.#..#..#.######.##......#...##...#",".#####..#..##...###.###.#.#....###.###.##...#.#...#..#..#..#.........#.##..#.....#....####..####.###","#..##.#.###.#......##...#.###..##.##.#.#..#.#.##..###.#..........#..#...#.###.###..###.#.#..#..#....","......#.####..#.####..#....##..####.##..#....##.#.#........#.#####..###....###..###.#..#.#.#.#.##.##","#..#.....####.#.##.#..#..#...#.#..##..##.#.#.####..#...#..#.#.#.#....#.###.###..##.#.#...###.###.#..",".##..#..####.##.#...####...#.#.#.#.#.#..#.#...##..#....#.#..#..#.#.##..#.#..##..#.#.#...##..###.##..","..#.#..#.....##.###.##.#####.......###..##.##..#..###..##..#.....##.#.#.....##.#########.####.#.####","##....####..#....#.########...##.###....#......#..###..###.#.####.##.#######.#############...#.##.#.","##..##....#..#..#...#.#.#.##..##..#.###....##..#..##.#.#...#.....#....#..#....#.###.#...#...#.##..##","##.#..##..#..###.##.....#..#.##...##....#.#..##.#.....#.#...##......##########.....#....#.####......",".###.#....##..#..##..#####.###.#.##.#.####..###.#.###..#.##....####..#.#...#.#.#..#####...####.##..#","....#..####..#.......#.#.......##...##.#.###..##.........##..##...##.#..###..#.#....#.####.#...#.###","#.#.#.####.#.#.#.#....##.#...#..##.#.##..##.#.##..#.#..#.#.#..#####..###.#..#..#.#..##.#...#..#..#.#",".#..##....##.#...#.......###.#####.#........#.###.###.###..##.###...#.#....#...####.###.##..###.##..",".#.##.##.#.#..####.#..##.###..##..##.##.#.#####..#..#.#..#.##.#.####.#.##.#...##....#.....#.####.##.","##.##.#.#########.#....##.##.#####....#..#..###.#..##.#..##.#.#.#######.##.#......##.##..#.####...#.","#.....#.##...##...##.#.#...###.#####.#.##.####.##.#..#..##.#####.##..###.......#.#...##...#..###.#.#",".#.#####.##.##.#.#..##...#..#.#####...#.##.####.##.#.#.##.#.##.#..#....#.....###..##.##.##.#.#.#.###","##.##.#.#.#..#..#..##.#####.#...##.#...##..#.#..#..#.#...#.###..###.#...#..##...###.......#...#.#.#.",".#.....#..##......#.#..###.#..#.##..##.#.....##.##...#....#.##.#......#.#..#..###..#.#..####.##..###","...###.....#.##..####.##.#.#...#.......##..###.###..##.#.#....#...#.#..#.###.####..###...#....#...#.","..#.....#...###.##.##.#....#.##..#.#####..###.####.##..#.##.##.##..#.#.###.#.#.#...##....###.#.##...",".#########...#...##..###.#.###.#...#...#.###.###..###....###..#.##...##.#.#...#.#.####..#..#...#####","##..##..#..#....#....#####....###...#.##.###.#.#.#.....#..##..###.#.#..##.#.#..##....#.###.##..#..##",".....#.##...##......#..#.####....#.##.#####...#..#..#.###..####..#.####.##..#.####.#.#.....###..#..#","###....##.#..##....#####..#.#####.####....#....##.......#####.#...#.....#..#.###...##.#..#.###..#.##","#.##..#...##...##.#.###.###.#.#...#...#..#####.#..#.###.#.##.###.####...#.#.##..##.#.######.###..#..",".#.####...##.###.#.....#.##########.###.#####...###.#...###.#....#..##..##....##.##....#.##...#.##.#","###..#.#######.##.#####..######......#.#..#.#..#....######.##.###.###.#.##.#.##..#..##..###..##..###","....###.######.###.....##...#..#...##..###..########.#.##...####....##.###.#.##..##.#.....##.#.###..","#...#....#..##.#.#.#..#..#.#...#.#..#.###.######.##.####....#.##....##.###.##.##.......#.##..#.##...","###.#.#.#...#.#.#.#.#..#.####..##..##.##..##.#.##..##.###.####.#####..#.####...##.....#.#.##...#.##.","###.....#####.#...#.#....##...#..####...##.##.#..#.....#.##.#....######.##.##..#.#..#####.#...##...#",".#..##.###.###..#######.#.#.###...##.###.#.#.###.#.#####.##......#.##.....#..####.#.##.##.....#..###","##....##.#.##.#..#.##.###.##.####..#.##...#.#.##..##.#.#...##.#.#.##....#.#.#.....##....######.#.#.#","...#.##.#.#.#....#.###.#.###...##....#..#..##...#.##.#.....##.#.###...###...#.#...###.#.##.##..##.##",".#.#..#..#....##....#######..#...##.##.....#..###.##.#..#....#..##.##.#...#####.#....##....######.##","#.#.##..##..###.....#.##.##.###...###.##.#.#...#....####.......#....#..##.##...##....#...#.####..###",".#.##..#.....######.##..##.###....#####..#...#.####..##..#.#.###...####....#.##....###.##..######...","..###.######..###.....#...#.#..##....##..#...######.#.#.#...###.##....#.#..####.#######..##.....#..#","#...#.#####...#.###..#....#.#....#..#...##.#...#.#..#.##..##..#..##..#.#.###.#.#.##.#.##.......#####","###..#.##.#.#.#.....##.##.###..####....##..#..#..#.###..##.....#.....######.....#.###.#####.##.#####",".##..#.#.###.##.#.#.#..#......##...#..##.###..#.###.#.#.#...##.###...#.....#.##.#.#..##.##.#....##..","##.#..#.#####.##..#.#.##.###....###.......###......#..#...###.##.#.##########.##.##.##.###.#.##.....",".###.#..#####..##..#.####..#.#..######....####.###..#.##.####..#..#...##.#.#.####.####.#.##..####...","###.###.#.#.#..##..###..#....##.#..##.###.##.#.#......###....####.#......#.#.#...#.....##......####.","###.#.####.######..###..##.#.#....#####.#..#....#.##.##..#####.#......#...##....#..#.#.##..####.####","#..#...####..####.####.#..#.##..#.#.#.####..#.####...##....#..####.#.#........#.##......#.....##.#.#","..#..#.#####.#...#.###..##.#..#..#..#...#...#...###.#####.#.##..#.######...##.###....#######....#.##",".#.#........#.##.#.######.###.######..#..##.##.#...#.###.#..####.#.##.######.###..###..........#..##","..###.#.#..#.####...#.##...#....##############.#.#..####.###.#..##...#####.#.##.#..#####.#..#...###.",".#####.######.##...#.#.#..###.##..###.#.##.##....####..#.###...#.#.#...#..#..#.#..##......#..##.#...",".#.#..####.#.###.##..#.#.#.##..##.#..#.########..#..###...##....###.##.#...#.#.#.##.#..#.#..#..#..#.",".##...#.#.#####......##.####.####...#.#######..#..#...#..#####.#.........#####..#.###.#.#.##...##..#","#..#.#..#.#..##.#.##.###.#..##.#..#..####.###.##.########.#.##..#.....#..#....#.##..#..######..#####",".#.#...####..##..####....#.#.###.#.#...##.#.#..####.######..#.#.#.#...#..##...#....#####....####.##.","###...#.#..##..#.#..###.###...##.#..#.###..#.###..#.#...#.#..#.#..##...##..###.#.#....####..#....#.#","##....#.###.####..#.###.#..#######.###.....###...#.##....######.#.##..#####...###..#....##...#..###.","###....####......####.##.#..#...###.##..#...##..#.##..####..###.###..#..#..###..#.###...#.####..#..#","#...#...##..#...###...#..#####...#####.##...#..#.#####.....#####.......##..####....##.....##..#..##.","####..####.##..#.#..#####...#.#..##.#..##.###..#..###..#.....##.##..#..#.####.#..#..###.##..##..##..","####..#......##.#.#.#....#..###..####.##..##.###.##.....#......#.###...#...###.#..#..#.###.##.###...","..##.####..#..........###.#..##.####..#..##.##..##.####.#.##.####.....#.#.#..####.#####.##...#..####","..#....#..#.....#.##.#####.####...##.#.#.##..###..#.######.#.....##.######..#..#.##.##.#...#####.###","........#.#.....#.#.###...#######.#........#.#####.#.####...##.#.##..###...#......#.##.#.#.#..###.##","....#..##.#..#.###.....#...#..###.####.###.##..##...#.#..#....#.#.###.##.#..#...##.##..##..####..#.#",".#.#.##...#...#...#.#.#.####.####.#...#.#....#....##..#......#.#####.#.##.##.##.###...#.#####...#..#","###..##....#......########.##.##.##.##.#....####.###..#..##.##...#..##.#...##..##.####.####.##.#..##","#......###.###.##.....#.........#....###.#...##.###......##.#.....##..###.....##.##.###....##.#.#..#",".##.#.#.##.....#..#.#....#####.#.#...#.##..###.#####.###..###.##.....#.#...#..###..##..#...#.#..##..","########.#.#.##.#.##..#..#.#.#..#.###.#.##.######..#.####...##.##....###..#....#...#..#.#...##...#..","#....#.#####.#....######...##.#.###.#..####.##.###.###...####..#.#.##...#...##...##....####.#.......","..###..#..####.##.#.#####...###.#...###...#.#..##..##...##.##.#.##.#.#...##.....#..#.#.######.####.#","#..###.#..#.#..#.#.....##.#.#.#.#....#.#..#..#.###.#.##...#...##..###.#...#...#######..####..#.....#","#..####.#####....####.#.#.#.#.##.#.#...#####...##.###..###.#.#............###.####..##..##.###..###.","...#..#..#...#.#######.#.##..##..#..#.#..###.###..#.#####....#..#...####.#..##..###.##..######.##.##","##.#..#....#.#..###...#.#########.#####..#...#.####..#.#..#######.#....#.#.#.#..###.#.#..#...#.####."],"counts":[5027,5387,5597,5790,6014,6306,6272,6726,6837,7184,7260,7738,7830,8305,8194,8900,8739,9434,9222,10074,9773,10580,10145,11437,10806,12090,11448,12911,12085,13547,12446,14425,13111,14922,13657,15759,14393,16393,14935,17165,15465,17976,16253,18970,16812,19851,17583,20709,18170,21691,18723],"background":[false,true,false,true,false,true,false,true,false,true,false,true,false,true,false,true,false,true,false,true,false,true,false,true,false,true,false,true,false,true,false,true,false,true,false,true,false,true,false,true,false,true,false,true,false,true,false,true,false,true,false],"answers":[5597,18723]}};
+const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-GB');
+const LIT='#e9e1da',DARK='#181412',BG_LIT='#5f534c',C={ink:'#f0ebe7',mute:'#a89d95',teal:'#38b39b',orange:'#f0602f',edge:'#3a322e'};
+let D,frames,step=0,hover=null;
+
+// ---- The enhancement, as day20.py does it: a rectangle that grows by 1 each side, plus a background.
+function enhanceAll(){
+  const alg=[...D.algorithm].map(c=>c==='#'?1:0),h0=D.rows.length,w0=D.rows[0].length;
+  let px=new Uint8Array(h0*w0);D.rows.forEach((row,r)=>[...row].forEach((ch,c)=>px[r*w0+c]=ch==='#'?1:0));
+  frames=[{px,h:h0,w:w0,off:0,bg:0}];
+  for(let k=1;k<=50;k++){const p=frames[k-1],h=p.h+2,w=p.w+2,out=new Uint8Array(h*w);
+    const get=(r,c)=>r>=0&&r<p.h&&c>=0&&c<p.w?p.px[r*p.w+c]:p.bg;   // in p's coordinates
+    for(let r=0;r<h;r++)for(let c=0;c<w;c++){let i=0;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)i=i*2+get(r-1+dr,c-1+dc);out[r*w+c]=alg[i];}
+    frames.push({px:out,h,w,off:k,bg:p.bg?alg[511]:alg[0]});}
+  frames.forEach((f,k)=>{const lit=f.px.reduce((a,b)=>a+b,0);console.assert(lit===D.counts[k]&&!!f.bg===D.background[k],'step '+k+' differs from day20.py');f.lit=lit;});
+}
+// pixel at global (r, c) (the starting image's own coordinates) in frame k
+const pixelAt=(k,r,c)=>{const f=frames[k],rr=r+f.off,cc=c+f.off;return rr>=0&&rr<f.h&&cc>=0&&cc<f.w?f.px[rr*f.w+cc]:f.bg;};
+const blockIndex=(k,r,c)=>{let i=0;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)i=i*2+pixelAt(k,r+dr,c+dc);return i;};
+
+function pick(key){
+  stop();D=ALL[key];
+  $('dExample').setAttribute('aria-pressed',key==='example');$('dInput').setAttribute('aria-pressed',key==='input');
+  enhanceAll();
+  $('h1').textContent=fmt(D.answers[0]);$('h2').textContent=fmt(D.answers[1]);$('a1').textContent=fmt(D.answers[0]);$('a2').textContent=fmt(D.answers[1]);
+  const a0=D.algorithm[0],a511=D.algorithm[511];
+  $('blink').innerHTML=a0==='#'?`Here the algorithm's character 0 is <b>#</b>: an all-dark block turns lit, so after one step the whole infinite background lights up; character 511 is <b>${a511}</b>, so ${a511==='.'?'it goes dark again the step after. The background blinks, and only even steps have a finite count.':'it stays lit.'}`
+    :`Here the algorithm's character 0 is <b>.</b>, so an all-dark block stays dark and the background never lights up.`;
+  hover=null;set(step);
+}
+
+// ---- Main image: a fixed view big enough for step 50, so the image grows inside it.
+const mc=$('map'),mx=mc.getContext('2d');let MW=0,MH=0,dpr=1,V;
+function drawMap(){
+  mx.setTransform(dpr,0,0,dpr,0,0);
+  // The view fits this step's rectangle with a margin of background around it.
+  const f=frames[step],m=Math.max(4,Math.round(f.h*.06)),n=f.h+2*m,cell=Math.max(1,Math.floor(Math.min(MW,MH)/n)),
+    size=cell*n,ox=Math.floor((MW-size)/2),oy=Math.floor((MH-size)/2),first=-f.off-m; // global coordinate of the view's first row/column
+  V={cell,ox,oy,first,n};
+  // background everywhere (dimmed and hatched when lit), then the stored rectangle
+  mx.fillStyle='#141110';mx.fillRect(0,0,MW,MH);
+  mx.fillStyle=f.bg?BG_LIT:DARK;mx.fillRect(ox,oy,size,size);
+  if(f.bg){mx.strokeStyle='#7d6f67';mx.lineWidth=1;mx.beginPath();for(let x=-size;x<size;x+=12){mx.moveTo(ox+x,oy+size);mx.lineTo(ox+x+size,oy);}mx.save();mx.rect(ox,oy,size,size);mx.clip();mx.stroke();mx.restore();}
+  const x0=ox+(-f.off-first)*cell,y0=oy+(-f.off-first)*cell;
+  mx.fillStyle=DARK;mx.fillRect(x0,y0,f.w*cell,f.h*cell);
+  mx.fillStyle=LIT;
+  for(let r=0;r<f.h;r++)for(let c=0;c<f.w;c++)if(f.px[r*f.w+c])mx.fillRect(x0+c*cell,y0+r*cell,cell,cell);
+  mx.setLineDash([5,4]);mx.strokeStyle=C.orange;mx.lineWidth=1.5;mx.strokeRect(x0-.5,y0-.5,f.w*cell+1,f.h*cell+1);mx.setLineDash([]);
+  if(hover){const [r,c]=hover,x=ox+(c-first)*cell,y=oy+(r-first)*cell;
+    mx.strokeStyle=C.teal;mx.lineWidth=2;mx.strokeRect(x-cell-1,y-cell-1,3*cell+2,3*cell+2);mx.strokeStyle=C.ink;mx.lineWidth=1.5;mx.strokeRect(x-.5,y-.5,cell+1,cell+1);}
+}
+mc.addEventListener('pointermove',e=>{const b=mc.getBoundingClientRect(),c=Math.floor((e.clientX-b.left-V.ox)/V.cell)+V.first,r=Math.floor((e.clientY-b.top-V.oy)/V.cell)+V.first;
+  if(c<V.first||r<V.first||c>=V.first+V.n||r>=V.first+V.n){hover=null;}else hover=[r,c];drawMap();drawLens();drawAlg();});
+mc.addEventListener('pointerleave',()=>{hover=null;drawMap();drawLens();drawAlg();});
+
+// ---- The lens: the 3x3 block of the previous step behind the hovered pixel.
+const lc=$('lens'),lx=lc.getContext('2d');
+function drawLens(){
+  const L=112,dl=dpr;lc.width=L*dl;lc.height=L*dl;lx.setTransform(dl,0,0,dl,0,0);lx.clearRect(0,0,L,L);
+  if(!hover){$('lensText').innerHTML='<p>Hover over the image to see where a pixel comes from.</p>';return;}
+  const [r,c]=hover;
+  if(step===0){$('lensText').innerHTML=`<p>Pixel (${r}, ${c}) of the starting image: <b>${pixelAt(0,r,c)?'lit':'dark'}</b>. Move the slider on to see how it is enhanced.</p>`;return;}
+  const s=L/3;let bits='';
+  for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const v=pixelAt(step-1,r+dr,c+dc);bits+=v;
+    lx.fillStyle=v?LIT:'#2b2420';lx.fillRect((dc+1)*s+1,(dr+1)*s+1,s-2,s-2);
+    lx.fillStyle=v?'#17110e':C.mute;lx.font='600 15px ui-monospace,Consolas,monospace';lx.textAlign='center';lx.textBaseline='middle';lx.fillText(v,(dc+1)*s+s/2,(dr+1)*s+s/2);}
+  lx.strokeStyle=C.ink;lx.lineWidth=2;lx.strokeRect(s,s,s,s);
+  const i=parseInt(bits,2),out=D.algorithm[i];
+  $('lensText').innerHTML=`<p>Pixel (${r}, ${c}) at step ${step} comes from this block at step ${step-1}.</p><p>Read row by row: <code>${bits}</code> = <b>${i}</b>. Character ${i} of the algorithm is <b>${out}</b>, so it is <b>${out==='#'?'lit':'dark'}</b>.</p>`;
+}
+
+// ---- The algorithm as 16 rows of 32.
+const ac=$('alg'),ax=ac.getContext('2d');let AW=0,AH=0;
+function drawAlg(){
+  ax.setTransform(dpr,0,0,dpr,0,0);ax.fillStyle='#181412';ax.fillRect(0,0,AW,AH);
+  const cell=Math.floor(Math.min((AW-16)/32,(AH-16)/16)),ox=Math.floor((AW-cell*32)/2),oy=Math.floor((AH-cell*16)/2);
+  for(let i=0;i<512;i++){ax.fillStyle=D.algorithm[i]==='#'?LIT:'#2b2420';ax.fillRect(ox+(i%32)*cell,oy+Math.floor(i/32)*cell,cell-1,cell-1);}
+  const mark=(i,col)=>{ax.strokeStyle=col;ax.lineWidth=2;ax.strokeRect(ox+(i%32)*cell-1.5,oy+Math.floor(i/32)*cell-1.5,cell+2,cell+2);};
+  mark(0,C.orange);mark(511,C.orange);
+  if(hover&&step>0)mark(blockIndex(step-1,hover[0],hover[1]),C.teal);
+}
+
+// ---- Lit pixels after each even step (odd steps of a blinking input have infinitely many).
+const cc=$('chart'),cx=cc.getContext('2d');let CW=0,CH=0;
+function drawChart(){
+  cx.setTransform(dpr,0,0,dpr,0,0);cx.fillStyle='#181412';cx.fillRect(0,0,CW,CH);
+  const L=52,R=10,T=14,B=24,max=Math.max(...frames.filter(f=>!f.bg).map(f=>f.lit)),bw=(CW-L-R)/51;
+  cx.font='11px Barlow,sans-serif';cx.fillStyle=C.mute;cx.textAlign='right';cx.textBaseline='middle';
+  cx.fillText(fmt(max),L-6,T);cx.fillText('0',L-6,CH-B);
+  cx.strokeStyle=C.edge;cx.beginPath();cx.moveTo(L,CH-B+.5);cx.lineTo(CW-R,CH-B+.5);cx.stroke();
+  frames.forEach((f,k)=>{const x=L+k*bw;
+    if(f.bg){cx.fillStyle='#3a322e';cx.fillRect(x+bw*.3,T,Math.max(1,bw*.4),CH-B-T);return;}
+    const h=(CH-B-T)*f.lit/max;cx.fillStyle=k===step?C.orange:C.teal;cx.fillRect(x+1,CH-B-h,Math.max(1,bw-2),h);});
+  if(frames[step].bg){cx.fillStyle=C.orange;cx.fillRect(L+step*bw+bw*.3,T,Math.max(1,bw*.4),CH-B-T);}
+  cx.textAlign='center';cx.textBaseline='alphabetic';cx.fillStyle=C.mute;for(const k of [0,10,20,30,40,50])cx.fillText(k,L+(k+.5)*bw,CH-6);
+  cx.textAlign='left';cx.fillText('lit pixels by step (grey: background lit, infinitely many)',L+4,T+2);
+}
+
+function describe(){
+  const f=frames[step];
+  $('status').innerHTML=`<h2>Step ${step}${step===2?': part 1':step===50?': part 2':''}</h2>
+    <p>The stored rectangle is <b>${f.h} &times; ${f.w}</b> (one pixel bigger on every side each step); <b>${fmt(f.lit)}</b> of its pixels are lit.</p>
+    <p>Background: <b>${f.bg?'lit':'dark'}</b>, so ${f.bg?'infinitely many pixels are lit; there is no finite count at this step.':`the whole infinite image has exactly <b>${fmt(f.lit)}</b> lit pixels.`}</p>`;
+}
+function set(s){step=Math.max(0,Math.min(50,s));$('step').value=step;drawMap();drawLens();drawAlg();drawChart();describe();}
+
+let playing=false,timer=0;
+function tick(){if(step>=50){stop();return;}set(step+1);timer=setTimeout(tick,step<4?1100:420);}
+function start(){if(step>=50)set(0);playing=true;$('play').textContent='Pause';timer=setTimeout(tick,500);}
+function stop(){playing=false;clearTimeout(timer);$('play').textContent='Play';}
+$('play').onclick=()=>playing?stop():start();
+$('step').oninput=e=>{stop();set(+e.target.value);};
+$('dExample').onclick=()=>pick('example');$('dInput').onclick=()=>pick('input');
+
+let seen='';
+function size(){const key=[$('mFig').clientWidth,$('mFig').clientHeight,$('aFig').clientWidth,devicePixelRatio].join();if(key===seen)return false;seen=key;dpr=devicePixelRatio||1;
+  MW=$('mFig').clientWidth;MH=$('mFig').clientHeight;AW=$('aFig').clientWidth;AH=$('aFig').clientHeight;CW=$('cFig').clientWidth;CH=$('cFig').clientHeight;
+  for(const [c,w,h] of [[mc,MW,MH],[ac,AW,AH],[cc,CW,CH]]){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);}return true;}
+new ResizeObserver(()=>requestAnimationFrame(()=>{if(size()&&D)set(step);})).observe(document.body);
+size();step=2;pick(location.hash==='#example'?'example':'input');
+}
+</script>
+</body>
+</html>
