@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dumbo Octopus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--surf:#181412;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--teal:#38b39b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1440px;margin:0 auto;display:grid;gap:14px}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+h1 b{color:var(--teal);white-space:nowrap}
+.lede{color:var(--mute);margin:0;max-width:100ch}
+.lede b{color:var(--ink);font-weight:600}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:grid;grid-template-columns:minmax(0,260px) auto minmax(0,1fr);gap:14px;align-items:center}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+#play{min-height:44px;min-width:84px;padding:0 16px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+#play:hover{background:#28221f}
+input[type=range]{width:100%;min-height:44px;margin:0;accent-color:var(--teal)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:16px;align-items:start}
+.col{display:grid;gap:12px}
+.fig{position:relative;border:1px solid var(--edge);border-radius:6px;background:var(--surf);overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+#gFig{height:clamp(420px,calc(100vh - 330px),760px)}
+#cFig{height:250px}
+.tip{position:absolute;pointer-events:none;background:#0d0b0a;border:1px solid var(--edge);border-radius:6px;padding:6px 10px;font-size:14px;line-height:1.35;white-space:nowrap;display:none;z-index:2}
+.tip b{font-weight:600}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:6px}
+.card p b{color:var(--ink);font-weight:600}
+.status{min-height:150px;font-variant-numeric:tabular-nums}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{font:700 28px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:14px;align-items:center}
+.legend span{display:inline-flex;gap:7px;align-items:center}
+.ramp{display:inline-flex;gap:2px}
+.ramp i{display:block;width:12px;height:12px;border-radius:50%}
+@media(max-width:1100px){.main,.top{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1><b id="h1"></b> flashes in 100 steps &middot; all flash together on step <b id="h2"></b></h1>
+  <p class="lede">Every step each octopus gains 1 energy. Any above 9 <b>flashes</b>, giving 1 energy to all eight neighbours, which can push them over 9 too: the flashes spread in <b>waves</b> until none are left. Every octopus that flashed goes back to 0.
+    Play shows the waves of each step; watch the flashing groups merge until the whole grid flashes at once.</p>
+  <div class="top">
+    <div class="seg" role="group" aria-label="Puzzle input">
+      <button type="button" id="dExample" aria-pressed="false">Example</button>
+      <button type="button" id="dInput" aria-pressed="true">Your input</button>
+    </div>
+    <button type="button" id="play">Play</button>
+    <input type="range" id="step" min="0" max="1" value="0" aria-label="Step">
+  </div>
+  <div class="main">
+    <div class="col">
+      <div class="fig" id="gFig"><canvas id="grid" role="img" aria-label="The ten by ten grid of octopuses, by energy, with this step's flashes lit"></canvas><div class="tip" id="tip"></div></div>
+      <div class="legend">
+        <span>energy 0 <span class="ramp" id="ramp"></span> 9</span>
+        <span><svg width="14" height="14"><circle cx="7" cy="7" r="6" fill="#fff1b8"/></svg>flashed this step (the number is the wave it flashed in)</span>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card status" id="status" aria-live="polite"></div>
+      <div class="pair">
+        <div class="card"><p>Part 1: flashes, steps 1&ndash;100</p><div class="big" id="a1"></div></div>
+        <div class="card"><p>Part 2: first step all flash</p><div class="big" id="a2"></div></div>
+      </div>
+      <div class="fig" id="cFig"><canvas id="chart" role="img" aria-label="Flashes on each step, up to the first step where all of them flash"></canvas><div class="tip" id="ctip"></div></div>
+      <div class="legend">
+        <span><svg width="14" height="14"><rect width="14" height="14" rx="3" fill="#38b39b"/></svg>flashes on a step (steps 1&ndash;100 count for part 1)</span>
+        <span><svg width="14" height="14"><rect width="14" height="14" rx="3" fill="#fff1b8"/></svg>all flash</span>
+      </div>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const ALL={"example":{"name":"example","rows":["5483143223","2745854711","5264556173","6141336146","6357385478","4167524645","2176841721","6882881134","4846848554","5283751526"],"counts":[0,35,45,16,8,1,7,24,39,29,7,2,0,30,38,17,14,1,3,28,42,13,11,6,1,31,39,13,12,1,5,30,40,15,10,0,1,34,43,12,10,1,0,28,48,13,11,0,1,27,41,21,12,0,0,26,42,13,16,3,0,28,41,13,3,13,4,28,43,13,0,1,13,30,44,12,0,1,1,40,47,12,1,0,1,23,60,17,0,0,3,19,16,59,6,0,0,33,2,13,49,7,6,25,0,12,34,29,1,26,1,19,24,4,26,27,8,13,24,1,1,61,1,12,25,1,1,18,43,12,26,5,13,1,0,56,30,13,0,0,1,10,89,0,0,0,4,7,2,87,4,0,0,9,0,0,91,0,1,7,1,0,0,92,1,6,0,1,0,0,93,6,0,0,1,0,1,98,0,1,1,0,0,0,0,99,0,1,0,0,0,0,0,0,100],"answers":[1656,195]},"input":{"name":"input","rows":["1172728874","6751454281","2612343533","1884877511","7574346247","2117413745","7766736517","4331783444","4841215828","6857766273"],"counts":[0,64,27,7,1,2,6,53,32,8,1,6,0,44,33,15,5,2,2,46,4,36,11,3,1,49,0,8,31,10,3,47,3,7,0,32,15,45,1,7,2,26,9,52,8,5,5,22,1,47,21,6,2,24,0,38,9,25,4,23,2,38,0,13,23,24,1,39,1,14,0,42,10,33,2,4,9,40,10,35,1,5,0,49,0,42,3,3,3,11,38,32,10,14,1,5,0,71,15,5,3,3,3,20,66,2,3,6,5,18,11,58,6,3,3,16,15,4,59,0,6,16,14,5,12,50,1,22,13,10,5,0,72,0,13,7,8,0,17,59,5,9,8,21,0,6,58,2,27,3,10,0,2,61,18,14,3,5,0,4,75,8,8,3,4,3,5,80,0,6,6,8,0,5,78,0,6,11,5,0,0,80,9,4,3,4,0,2,88,2,1,8,1,0,0,91,1,1,6,1,0,0,1,91,1,7,1,0,0,0,1,92,7,1,0,0,0,0,1,98,2,0,0,0,0,0,0,0,100],"answers":[1644,229]}};
+const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-GB');
+// energy 0..9: dark to teal; a flash is a warm glow
+const RAMP=Array.from({length:10},(_,e)=>{const t=e/9,a=[30,38,36],b=[56,179,155];return `rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*t))})`;});
+const FLASH='#fff1b8';
+$('ramp').innerHTML=RAMP.map(c=>`<i style="background:${c}"></i>`).join('');
+let D,H,W,N,states,step=0,wave=Infinity;
+
+// ---- One step, wave by wave: wave 0 is everyone over 9 after the +1; wave k+1 is everyone wave k pushed over 9.
+function runStep(e){
+  e=e.map(v=>v+1);const waveOf=new Int16Array(N).fill(-1);let cur=[];for(let i=0;i<N;i++)if(e[i]>9){cur.push(i);waveOf[i]=0;}
+  let k=0;const mid=[e.slice()];
+  while(cur.length){const next=[];for(const i of cur){const r=Math.floor(i/W),c=i%W;
+      for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dr&&!dc)continue;const rr=r+dr,cc=c+dc;if(rr<0||rr>=H||cc<0||cc>=W)continue;const j=rr*W+cc;e[j]++;if(e[j]===10){next.push(j);waveOf[j]=k+1;}}}
+    k++;cur=next;mid.push(e.slice());}
+  const end=e.map(v=>v>9?0:v);return {end,waveOf,waves:k,mid,flashes:waveOf.filter(w=>w>=0).length};
+}
+function pick(key){stop();D=ALL[key];H=D.rows.length;W=D.rows[0].length;N=H*W;
+  $('dExample').setAttribute('aria-pressed',key==='example');$('dInput').setAttribute('aria-pressed',key==='input');
+  let e=[...D.rows.join('')].map(Number);states=[{end:e,waveOf:new Int16Array(N).fill(-1),waves:0,mid:[e],flashes:0}];D.total=[0];D.ever=[new Int32Array(N)];
+  for(let k=0;k<D.counts.length;k++){const s=runStep(states[k].end);console.assert(s.flashes===D.counts[k],`step ${k+1}: page ${s.flashes}, day11.py ${D.counts[k]}`);states.push(s);
+    D.total.push(D.total[k]+s.flashes);const ev=D.ever[k].slice();s.waveOf.forEach((w,i)=>{if(w>=0)ev[i]++;});D.ever.push(ev);}
+  $('step').max=D.counts.length;$('h1').textContent=fmt(D.answers[0]);$('h2').textContent=fmt(D.answers[1]);$('a1').textContent=fmt(D.answers[0]);$('a2').textContent=fmt(D.answers[1]);
+  set(0);}
+
+// ---- The grid. During a step's animation, wave w shows the energies after that wave, with waves 0..w lit.
+const gc=$('grid'),gx=gc.getContext('2d'),cc=$('chart'),cx=cc.getContext('2d');let GW=0,GH=0,CW=0,CH=0,dpr=1,geo={},cgeo={};
+function drawGrid(){
+  gx.setTransform(dpr,0,0,dpr,0,0);gx.fillStyle='#181412';gx.fillRect(0,0,GW,GH);
+  const s=states[step],cell=Math.floor(Math.min((GW-24)/W,(GH-24)/H)),x0=Math.floor((GW-W*cell)/2),y0=Math.floor((GH-H*cell)/2);geo={cell,x0,y0};
+  const showWave=Math.min(wave,s.waves),en=wave>=s.waves?s.end:s.mid[showWave+1]||s.end;
+  gx.textAlign='center';gx.textBaseline='middle';
+  for(let i=0;i<N;i++){const r=Math.floor(i/W),c=i%W,x=x0+(c+.5)*cell,y=y0+(r+.5)*cell,w=s.waveOf[i],lit=w>=0&&w<=showWave;
+    const v=lit?0:Math.min(9,en[i]);
+    if(lit){gx.save();gx.shadowColor=FLASH;gx.shadowBlur=cell*.45;gx.fillStyle=FLASH;gx.beginPath();gx.arc(x,y,cell*.4,0,7);gx.fill();gx.restore();}
+    else{gx.fillStyle=RAMP[v];gx.beginPath();gx.arc(x,y,cell*.36,0,7);gx.fill();}
+    gx.font=`600 ${Math.round(cell*.3)}px Barlow,sans-serif`;gx.fillStyle=lit?'#3a2a05':v>=6?'#10201d':'#d9cfc7';gx.fillText(lit?w+1:en[i]>9&&wave<s.waves?'!':v,x,y+1);}
+}
+function drawChart(){
+  cx.setTransform(dpr,0,0,dpr,0,0);cx.fillStyle='#181412';cx.fillRect(0,0,CW,CH);
+  const n=D.counts.length,L=40,R=12,T=16,B=28,bw=(CW-L-R)/n,Y=v=>CH-B-(CH-T-B)*v/N;cgeo={L,bw,n};
+  cx.font='12px Barlow,sans-serif';cx.fillStyle='#a89d95';cx.textAlign='right';cx.textBaseline='middle';
+  for(const f of [0,.5,1]){cx.strokeStyle='#2b2420';cx.beginPath();cx.moveTo(L,Y(N*f));cx.lineTo(CW-R,Y(N*f));cx.stroke();cx.fillText(Math.round(N*f),L-6,Y(N*f));}
+  if(n>=100){cx.fillStyle='#211d1a';cx.fillRect(L,T,bw*100,CH-T-B);cx.fillStyle='#a89d95';cx.textAlign='left';cx.fillText(`steps 1–100: ${fmt(D.answers[0])} flashes`,L+6,T+10);}
+  D.counts.forEach((v,k)=>{const x=L+k*bw,w=Math.max(1,bw-(bw>4?1:0));cx.fillStyle=v===N?FLASH:k+1===step?'#f0ebe7':k<100?'#38b39b':'#2f7466';cx.fillRect(x,Y(v),w,CH-B-Y(v));});
+  cx.fillStyle='#a89d95';cx.textAlign='center';const every=n>150?50:n>60?20:10;for(let k=every;k<=n;k+=every)if(L+(k-.5)*bw<CW-R-110)cx.fillText(k,L+(k-.5)*bw,CH-B+14);
+  cx.textAlign='right';cx.fillStyle=FLASH;cx.fillText(`step ${n}: all ${N}`,CW-R,CH-B+14);
+  if(step){cx.strokeStyle='#f0ebe7';cx.setLineDash([3,3]);cx.lineWidth=1;const x=L+(step-.5)*bw;cx.beginPath();cx.moveTo(x,T);cx.lineTo(x,CH-B);cx.stroke();cx.setLineDash([]);}
+}
+function describe(){
+  const s=states[step],el=$('status');
+  if(step===0){el.innerHTML=`<h2>Before any steps</h2><p>${N} octopuses, energy 0 to 9. Press Play.</p>`;return;}
+  const n=s.flashes,shown=wave>=s.waves?s.waves:wave+1;
+  let h=`<h2>Step ${step}${n===N?': all flash!':''}</h2><p><b>${n}</b> octopus${n===1?'':'es'} flashed${s.waves>1?`, in ${s.waves} waves`:s.waves===1?', in one wave':''}${shown<s.waves?` (showing ${shown} so far)`:''}. ${fmt(D.total[step])} flashes so far.</p>`;
+  if(step===100)h+=`<p>That makes <b>${fmt(D.answers[0])}</b> flashes in the first 100 steps: part 1.</p>`;
+  if(n===N)h+=`<p>Every octopus is now at 0 together, so from here on they all flash on every step. This is the first time: part 2.</p>`;
+  else if(step<100)h+=`<p>${100-step} steps to go for part 1.</p>`;
+  el.innerHTML=h;
+}
+function draw(){$('step').value=step;drawGrid();drawChart();describe();}
+function set(s){step=Math.max(0,Math.min(D.counts.length,s));wave=Infinity;draw();}
+let playing=false,timer=0;
+function tick(){
+  const s=states[step];
+  if(wave<s.waves-1){wave++;draw();timer=setTimeout(tick,speed().wave);return;}
+  if(step>=D.counts.length){stop();return;}
+  step++;wave=-1;draw();timer=setTimeout(tick,speed().wave);
+}
+const speed=()=>({wave:D.counts.length>100?(step<D.counts.length-15?40:160):170});
+function start(){if(step>=D.counts.length)set(0);playing=true;$('play').textContent='Pause';wave=Infinity;timer=setTimeout(tick,250);}
+function stop(){playing=false;clearTimeout(timer);$('play').textContent='Play';if(D){wave=Infinity;draw();}}
+$('play').onclick=()=>playing?stop():start();
+$('step').oninput=e=>{stop();set(+e.target.value);};
+$('dExample').onclick=()=>pick('example');$('dInput').onclick=()=>pick('input');
+
+function showTip(tip,e,fig,html){tip.innerHTML=html;tip.style.display='block';const rb=fig.getBoundingClientRect();let x=e.clientX-rb.left+14,y=e.clientY-rb.top+14;
+  if(x+tip.offsetWidth>rb.width-6)x=e.clientX-rb.left-tip.offsetWidth-14;if(y+tip.offsetHeight>rb.height-6)y=e.clientY-rb.top-tip.offsetHeight-14;tip.style.left=x+'px';tip.style.top=y+'px';}
+gc.onmousemove=e=>{const rb=gc.getBoundingClientRect(),c=Math.floor((e.clientX-rb.left-geo.x0)/geo.cell),r=Math.floor((e.clientY-rb.top-geo.y0)/geo.cell);
+  if(r<0||r>=H||c<0||c>=W){$('tip').style.display='none';return;}const i=r*W+c,s=states[step],w=s.waveOf[i];
+  showTip($('tip'),e,$('gFig'),`Row ${r+1}, column ${c+1}: energy <b>${s.end[i]}</b>`+(step?`<br>${w>=0?`flashed in wave ${w+1} of step ${step}`:`didn't flash on step ${step}`}<br>${D.ever[step][i]} flashes so far`:''));};
+gc.onmouseleave=()=>$('tip').style.display='none';
+const barAt=e=>{const rb=cc.getBoundingClientRect(),k=Math.floor((e.clientX-rb.left-cgeo.L)/cgeo.bw);return k>=0&&k<cgeo.n?k:-1;};
+cc.onmousemove=e=>{const k=barAt(e);if(k<0){$('ctip').style.display='none';return;}
+  showTip($('ctip'),e,$('cFig'),`Step ${k+1}: <b>${D.counts[k]}</b> flashes${D.counts[k]===N?' (all of them)':''}<br>${fmt(D.total[k+1])} in total<br>click to show it`);};
+cc.onmouseleave=()=>$('ctip').style.display='none';
+cc.onclick=e=>{const k=barAt(e);if(k>=0){stop();set(k+1);}};
+
+let seen='';
+function size(){const key=[$('gFig').clientWidth,$('gFig').clientHeight,$('cFig').clientWidth,devicePixelRatio].join();if(key===seen)return false;seen=key;dpr=devicePixelRatio||1;
+  GW=$('gFig').clientWidth;GH=$('gFig').clientHeight;CW=$('cFig').clientWidth;CH=$('cFig').clientHeight;
+  gc.width=Math.round(GW*dpr);gc.height=Math.round(GH*dpr);cc.width=Math.round(CW*dpr);cc.height=Math.round(CH*dpr);return true;}
+new ResizeObserver(()=>requestAnimationFrame(()=>{if(size()&&D)draw();})).observe(document.body);
+size();pick(location.hash==='#example'?'example':'input');
+}
+</script>
+</body>
+</html>
