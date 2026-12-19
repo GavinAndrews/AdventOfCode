@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Syntax Scoring</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--surf:#181412;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--teal:#38b39b;--orange:#f0602f;--bad:#e24d8b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1440px;margin:0 auto;display:grid;gap:14px}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+h1 b{color:var(--teal);white-space:nowrap}
+.lede{color:var(--mute);margin:0;max-width:100ch}
+.lede b{color:var(--ink);font-weight:600}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:grid;grid-template-columns:minmax(0,260px) auto minmax(0,1fr);gap:14px;align-items:center}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+#play{min-height:44px;min-width:84px;padding:0 16px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+#play:hover{background:#28221f}
+input[type=range]{width:100%;min-height:44px;margin:0;accent-color:var(--teal)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:16px;align-items:start}
+.col{display:grid;gap:12px}
+.fig{position:relative;border:1px solid var(--edge);border-radius:6px;background:var(--surf);overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+#dFig{height:300px}
+#sFig{height:200px}
+.tip{position:absolute;pointer-events:none;background:#0d0b0a;border:1px solid var(--edge);border-radius:6px;padding:6px 10px;font-size:14px;line-height:1.35;white-space:nowrap;display:none;z-index:2}
+.tip b{font-weight:600}
+.tip code{font:500 13px ui-monospace,Consolas,monospace}
+.file{border:1px solid var(--edge);border-radius:6px;background:var(--surf);max-height:clamp(200px,calc(100vh - 640px),520px);overflow:auto}
+.file button{display:flex;gap:10px;width:100%;min-height:24px;padding:1px 10px;border:0;background:none;text-align:left;align-items:center;white-space:nowrap}
+.file button:hover{background:#221c19}
+.file button[aria-pressed=true]{background:#2b2420}
+.file .n{flex:none;width:3ch;text-align:right;color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums}
+.file .k{flex:none;width:12px;text-align:center;font-weight:700}
+.file .k.c{color:var(--bad)}
+.file .k.i{color:var(--teal)}
+.file code{font:500 13px/1.6 ui-monospace,Consolas,monospace;color:var(--ink)}
+.file code .bad{background:var(--bad);color:#17110e;border-radius:2px}
+.file code .after{color:#6b5d55}
+.file code .fix{color:var(--teal)}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:6px}
+.card p b{color:var(--ink);font-weight:600}
+.card code{font:500 14px ui-monospace,Consolas,monospace;color:var(--ink)}
+.status{min-height:150px;font-variant-numeric:tabular-nums}
+.stack{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;min-height:30px}
+.stack span{display:grid;place-items:center;width:26px;height:26px;border-radius:4px;font:600 15px ui-monospace,Consolas,monospace;color:#17110e}
+.stack em{color:var(--mute);font-style:normal}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;margin-top:6px}
+td,th{padding:3px 6px;text-align:right;font-weight:400;color:var(--mute)}
+th{font-size:13px}
+td:first-child,th:first-child{text-align:left}
+td b{color:var(--ink);font-weight:600}
+tr.tot td{border-top:1px solid var(--edge);color:var(--ink)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{font:700 26px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:14px;align-items:center}
+.legend span{display:inline-flex;gap:7px;align-items:center}
+.legend code{font:600 14px ui-monospace,Consolas,monospace;color:var(--ink)}
+@media(max-width:1100px){.main,.top{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1>Syntax error score <b id="h1"></b> &middot; middle autocomplete score <b id="h2"></b></h1>
+  <p class="lede">Each line is read left to right with a <b>stack</b> of the chunks still open. A closer has to match the most recently opened chunk: the first one that doesn't makes the line <b>corrupted</b>.
+    A line that runs out with chunks still open is <b>incomplete</b>, and the stack, top first, is exactly what it needs to finish. Pick a line and press Play.</p>
+  <div class="top">
+    <div class="seg" role="group" aria-label="Puzzle input">
+      <button type="button" id="dExample" aria-pressed="false">Example</button>
+      <button type="button" id="dInput" aria-pressed="true">Your input</button>
+    </div>
+    <button type="button" id="play">Play</button>
+    <input type="range" id="step" min="0" max="1" value="0" aria-label="Characters read">
+  </div>
+  <div class="main">
+    <div class="col">
+      <div class="fig" id="dFig"><canvas id="detail" role="img" aria-label="The chunks of the chosen line, nested by depth"></canvas><div class="tip" id="dtip"></div></div>
+      <div class="legend">
+        <span><svg width="14" height="14"><rect width="14" height="14" rx="3" fill="#338ced"/></svg><code>( )</code></span>
+        <span><svg width="14" height="14"><rect width="14" height="14" rx="3" fill="#e76624"/></svg><code>[ ]</code></span>
+        <span><svg width="14" height="14"><rect width="14" height="14" rx="3" fill="#00a888"/></svg><code>{ }</code></span>
+        <span><svg width="14" height="14"><rect width="14" height="14" rx="3" fill="#d28e05"/></svg><code>&lt; &gt;</code></span>
+        <span>each bar is one chunk, from where it opens to where it closes; deeper chunks sit lower</span>
+        <span><svg width="14" height="14"><rect x="1" y="1" width="12" height="12" rx="3" fill="none" stroke="#e24d8b" stroke-width="2"/></svg>wrong closer, and the chunk it failed to close</span>
+        <span><svg width="22" height="14"><rect x="1" y="2" width="20" height="10" fill="none" stroke="#f0ebe7" stroke-dasharray="3 2"/></svg>closed by autocomplete</span>
+      </div>
+      <div class="file" id="file" role="group" aria-label="Every line of the file"></div>
+    </div>
+    <div class="col">
+      <div class="card status" id="status" aria-live="polite"></div>
+      <div class="pair">
+        <div class="card"><p>Part 1</p><div class="big" id="a1"></div></div>
+        <div class="card"><p>Part 2</p><div class="big" id="a2"></div></div>
+      </div>
+      <div class="card"><p>Stack: closers still waiting, top first</p><div class="stack" id="stack"></div></div>
+      <div class="card"><p>Part 1: first illegal characters</p><table id="tally"></table></div>
+      <div class="card" style="padding-bottom:10px"><p>Part 2: autocomplete scores, sorted (log scale)</p></div>
+      <div class="fig" id="sFig"><canvas id="scores" role="img" aria-label="The incomplete lines' autocomplete scores, sorted, with the middle one marked"></canvas><div class="tip" id="stip"></div></div>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const ALL={"example":{"name":"example","lines":[{"text":"[({(<(())[]>[[{[]{<()<>>","kind":"incomplete","what":"}}]])})]","at":null,"score":288957},{"text":"[(()[<>])]({[<{<<[]>>(","kind":"incomplete","what":")}>]})","at":null,"score":5566},{"text":"{([(<{}[<>[]}>{[]{[(<()>","kind":"corrupted","what":"}","at":12,"score":1197},{"text":"(((({<>}<{<{<>}{[]{[]{}","kind":"incomplete","what":"}}>}>))))","at":null,"score":1480781},{"text":"[[<[([]))<([[{}[[()]]]","kind":"corrupted","what":")","at":8,"score":3},{"text":"[{[{({}]{}}([{[{{{}}([]","kind":"corrupted","what":"]","at":7,"score":57},{"text":"{<[[]]>}<{[{[{[]{()[[[]","kind":"incomplete","what":"]]}}]}]}>","at":null,"score":995444},{"text":"[<(<(<(<{}))><([]([]()","kind":"corrupted","what":")","at":10,"score":3},{"text":"<{([([[(<>()){}]>(<<{{","kind":"corrupted","what":">","at":16,"score":25137},{"text":"<{([{{}}[<[[[<>{}]]]>[]]","kind":"incomplete","what":"])}>","at":null,"score":294}],"answers":[26397,288957]},"input":{"name":"input","lines":[{"text":"{<<{({[(<<((({<>{}}(<>[]))<{<>{}}<[][]>>)([[[][]]][{{}<>}]))>{(([<{}>{{}<>]][[<>()](<><>)]))<<<[[][]][[]","kind":"corrupted","what":"]","at":74,"score":57},{"text":"{[([{[[[{({<<[<>[]]<()[]>>(<[]<>>({}))><{[{}()]{<>{}}}<<{}{}>{{}[]}>>}<<{{<>()}<()()>}<[(){}]<[]{","kind":"incomplete","what":"}>>>>)}]]]}])]}","at":null,"score":24407617788},{"text":"<(((<([(<(<<[<[][]><{}{}>]>>)><(({[({}[])<[]()>][<[]()><{}{}>]}({[{}<>][{}()]}{({}[])}))(<[{{}[]","kind":"incomplete","what":"}]>))>)])>)))>","at":null,"score":4359099534},{"text":"{{<[[([{({(<[{()()}{{}<>}]({()()})>){<({[]<>}({}())){(()<>)<[]<>>}><({()[]}{[]}){{{}{}}}>}})}<[[((([<>()","kind":"incomplete","what":"])))]]>])]]>}}","at":null,"score":2749176618},{"text":"[[({<<([[(({([()[]]{()<>})<{<>[]}[{}()]>}({{[]()}{[][]}}<<<>{}>{()[]}>))[(([(){}])<<(){}>{<>","kind":"incomplete","what":"}>)])]])>>})]]","at":null,"score":4709952912},{"text":"({{{{[{[{[{<(({}<>)([][])){[{}{}]([]())}>}{{[[{}]{[]()}]}<([<><>][<>[]])>}]}]}<(<<{(<{[]()}{<><>}>(","kind":"incomplete","what":"))}>>)>]}}}})","at":null,"score":331789841},{"text":"{({[((({(<[[({[]()}<[]<>>)<{{}()}{<>{}}>]][{([<>()]<<>()>)[{<>{}}[[]()]]}{([{}()]<<>[]>){(()<>){[]}}}]>)(({<<","kind":"incomplete","what":">>}))})))]})}","at":null,"score":1203769708},{"text":"{<<[<{{([<<{(((){})([][]))}(((()[])<()()>)<<<>{}><(){}>>)>>[({<<<>()>{()<>}><<[]()><<>{}>>})[({{","kind":"incomplete","what":"}})]]])}}>]>>}","at":null,"score":4467715373},{"text":"(<<[(<{{<[[((<{}()>{[][]})<{{}()}(()<>)>)][[{(<><>}<<>()>}[{{}{}}({}())]]]]>([{<<[{}<>]{{}}>{","kind":"corrupted","what":"}","at":50,"score":1197},{"text":"<{<(<({{([<[[[[]{}]<<>()>]][<<<><>>({}{})>]>[[{[[][]][()()]}<[()()]<<>{}>>](([{}()]])]]<<[{<<><>>{{}","kind":"corrupted","what":"]","at":83,"score":57},{"text":"{([[{([[{[([[{[]<>}{{}[]}](([]{})[[]<>])])]{[({([]())[{}<>]}[<{}><<><>>]){{[{}{}]{<><>}}({<>})}]","kind":"incomplete","what":"}}]])}]])}","at":null,"score":7224058},{"text":"<<(([{{[<<<{({()()}{<>()}){<()()><<>()>}}<<([]<>)[<><>]><((){})[<>()}>>>{<(([]<>){{}<>})>{<[[][]][{}[]]","kind":"corrupted","what":"}","at":68,"score":1197},{"text":"{{<(([[({{(<({<>()}<<>[]>)(({}[])(<>))>{([<>()][[]()])<[<>[]]{{}{}}>})<(([<>[]][<>{}]){{()<>}(<>())})","kind":"incomplete","what":">}})]]))>}}","at":null,"score":46210243},{"text":"({<{<({[{{[<<{{}{}}(<>[])><<[]{}>>>]{{[[()[]][{}()]]{<<>{}>([]<>)}}{[{<>{}}(<>())]}}}}{((((<{}{}>{[","kind":"incomplete","what":"]}))))}]})>}>})","at":null,"score":16175209241},{"text":"{<[{[<[<{(([{{[]{}}<[]()>}[[<><>][<>{}]]]{[((){}){{}[]}]{(()()){[]{}}}}))(<({{{}()}{{}<>}}{{<","kind":"incomplete","what":">}})>)}>]>]}]>}","at":null,"score":28899967323},{"text":"<[<{([{{([({{[[]{}]([]<>)}(<<>[]>[<>[]])}<(<{}{}>(()[]))<{(){}}(<>())}>)]((<<[()[]]([][])>>[<([][]){()","kind":"corrupted","what":"}","at":69,"score":1197},{"text":"{([{<{{(<{<<({(){}}[<>[]]]<<[][]>({}{})>>><[{{[]()}<()<>>}[<[]<>><<><>>]]<[<()>{()<>}]>>}<({([{}[]][<","kind":"corrupted","what":"]","at":25,"score":57},{"text":"{<{[({<(<({[<(<>[])>{({}[])([]{})}][[[<>{}]](<[]()>((){}))]>{[(({}<>)[{}[]])([{}]{[]()})]})>","kind":"corrupted","what":">","at":59,"score":25137},{"text":"[{[({[(<((<(({[]{}}<()()>)({{}}<(){}>))>([{{{}[]}(<>())}(<{}{}>{<>[]})][{<{}[]>{{}[]}}([<><>][{}{}])]))[{(([","kind":"incomplete","what":"]))}])>)]})]}]","at":null,"score":2768305192},{"text":"(({((([(<({{[<<>[]><[][]>]((())(<>{}))}})<{(<<[]{}>[<>{}]><[()()]{<>()}>)[<[<>][()<>]>[[()()]{(){","kind":"incomplete","what":"}}]]}>>)])))}))","at":null,"score":22597378956},{"text":"([([[({({{<<({[][]}(<>{}))<{[]{}}{(){}}>>{({<>()}[[]()])}>([{<()[]>[<>[]]}]({<(){}}(<><>)}[<{}[]>{<>{}}])","kind":"corrupted","what":"}","at":82,"score":1197},{"text":"({([{[<[({<<[({}{}){[]()}>[[<>{}]<()()>]>>[<{[<>()][{}()]}<[()<>]{()<>}>>]}<<{(<<>{}>)}{[[<>()]","kind":"corrupted","what":">","at":25,"score":25137},{"text":"[{(({({[{[<{<[<><>]>{{{}<>}[()<>]}}>]{{<[(<>)[()()]]<<<><>>({}<>)>><[(()[])[(){}]][<[]{}>]>}{{<({}{","kind":"incomplete","what":"})>}}}}]})}))}]","at":null,"score":20690833292},{"text":"{([<[(((([({([<>{}]<[]()>)[[(){}]]}((<[]>(<>())){([])(()())}))]){<(<(<(){}](<><>))<(()[]){<>[]}>>)[(({[]{","kind":"corrupted","what":"]","at":74,"score":57},{"text":"{{(<[([[[{{{(<[]{}>(()()))[{[][]}[{}()]]}<(<()<>>(<><>))>}<<<<[]{}>{[][]}><[<><>]{[]()}>><<[()<>){<>{}}>[<()(","kind":"corrupted","what":")","at":96,"score":3},{"text":"<{{(<<[{[<<<{({}[])(<><>)}{[()]{{}<>}}>[{<<>{}>{[][]}}<[<>]({}()))]><({({}[])((){})}([{}{}][{}<>]))[","kind":"corrupted","what":")","at":65,"score":3},{"text":"[<{<<[({({<(<<{}>([]<>)>[{[]()}[[]{}]]){[(<>[])({}[])][{()<>}[{}{}>]}><<([<>{}]<()[]>)<{()","kind":"corrupted","what":">","at":66,"score":25137},{"text":"({(<<<<{{{[<<[<>]((){})>[<[]<>>((){})]>([<[]()><<>[]>}[<<><>>((){})])][({{{}[]}((){})})[({()<>}{<>})[{()[]}","kind":"corrupted","what":"}","at":53,"score":1197},{"text":"<{{{(<<<((<([{[]{}}{{}}])[[(()<>)(<>{})]]>)<<[[<[]{}><[]{}>](<()()>{<>[]})][(([]<>)<{}[]>)(<{}()><<","kind":"incomplete","what":">>)]>>)>>>)}}}>","at":null,"score":29686326094},{"text":"[<{(<[{<(<<((((){}][<>[]]){[[]()]<{}{}>})<[[()()]{{}()}]<[[]{}]{<>{}}>>>>[<(({{}<>}{{}[]}){(()(","kind":"corrupted","what":"]","at":18,"score":57},{"text":"[<({<[[({[<<{(()())[[]]}((()())<<>[]>)>([[<><>][{}()]]<<(){}>{<>}>>><{{<[][]>}[{{}[]}{<>[]}]}>","kind":"corrupted","what":">","at":66,"score":25137},{"text":"{{[<<({[((<<[(<>{}]<()<>>]><[({}<>){[]{}}][{{}{}}((){})]>>{{[[<>[]]]<{[][]}>}}))]}){([([{[{<","kind":"corrupted","what":"]","at":18,"score":57},{"text":"(<[[<[<{<<<[({{}[]}{<>[]})][<<{}{}>{<><>}>[{{}{}}<()<>>]]>>><{([[(<>())][(()<>)(()[])]])}>}>{{{<[((","kind":"incomplete","what":"))]>}}}]>]]>)","at":null,"score":321774696},{"text":"([{[({[{<{[({{<>()}}<[[]{}]{<>{}}>)][{{[[][]]<<>{}>}((<><>)<()<>>)}]}>}]{<<[[[<{<>[]}[{}[]","kind":"incomplete","what":"]>]]]>>}})]}])","at":null,"score":3540994711},{"text":"[[<{[[<<{<{<{([][])[{}[]]}[[[]<>]{<><>}]>[[[<>][<>{}]]{([]()>[<>[]]}]}<(<<()[]><{}<>>>{<{}{}>({}<","kind":"corrupted","what":">","at":60,"score":25137},{"text":"<(((<<{{({{(((()())[{}()])<(()())[()<>]>)}<[<{<>[]}({}{})><{[]{}}<[]<>>>](<({}())<<>[]>>{[<>]})>})}","kind":"incomplete","what":"}>>)))>","at":null,"score":62034},{"text":"(<<[({[{{<[<<<{}()><[]{}>>([<><>][[][]])>{{(()[])(()<>)}<[()<>][<>]>}]<[{([][])<{}{}>}[{[]<>}]][<{{}()}<[","kind":"incomplete","what":"]>>]>>}}]})]>>)","at":null,"score":18212385371},{"text":"[([([({{{[<[([(){}]<[]()>)<{()()}[()<>]>][[[(){}]<()[]>][{[]()}{{}<>}])>{([{{}{}}(<>())][{{}","kind":"corrupted","what":")","at":70,"score":3},{"text":"({<<<(<[<([([{<>[])[(){}]])([[<>()]{[]<>}](<[][]>))]([{[{}()]}]<[[{}()]<{}()>][<{}<>><(){}>]>))><({[[{(){}","kind":"corrupted","what":")","at":18,"score":3},{"text":"{{<(<<(<[[{[{[<>()][<>{}]}{({}[]){[]{}}}]}<<<({}{})([][])>({()()](<><>))>{<([]())((){})>{{[][]}{{}()}}}>]][{","kind":"corrupted","what":"]","at":64,"score":57},{"text":"[{(<(((<<{{<[{{}{}}<()()>]>((([][])<{}[]>)<[<>{}]{<>()}>)}}<[(<({}{})<[]()>>[(<><>){[]<>}]){({<>{}}<()()>)","kind":"incomplete","what":"}]>>>)))>)}]","at":null,"score":175723042},{"text":"<[<<[([[<{[<<[()[]][{}{}]><(<><>){(){}}>>({<[]()>{()()}}<(()[]){()()}>}]{([<[][]>](([]<>)[{}<>]))","kind":"corrupted","what":"}","at":70,"score":1197},{"text":"(<([[[<((<(({<{}<>>[{}()]}{<<><>>}))})([[[[{{}()}<()>]<<()<>>{<>[]}>]]((({{}[]}([]{}))({{}()","kind":"corrupted","what":"}","at":36,"score":1197},{"text":"[(([{({<([{[<{<>()}[[][]]>[{<>}<{}{}>]]({({}[]){<>[]}})}([{(()<>)<<>{}>}[[[]{}]{()[]}]][([[]<>][<><>])[<[]{","kind":"incomplete","what":"}>]])])>})}]))]","at":null,"score":23793724032},{"text":"[<<({{{([<<({{<><>}[{}{}]})[<[()]({}{})>(<{}()>[[]{}])]>{(([{}{}][<><>])[[{}<>]{[]{}}>)}>][<[([{()()}<{}<>>]<","kind":"corrupted","what":">","at":85,"score":25137},{"text":"<[{({<([([(<{[[][]](<>())}([{}()]([]{}))>((<()()>[()<>])<([]{}){()[]}>))[<(({}{})(()<>))(([]()][{}<>])><","kind":"corrupted","what":"]","at":94,"score":57},{"text":"{{{[{<({<<{[(([]())<[][]>][{{}[]}{[]()}]]{[{()<>}<()[]>]([<>()][<>()])}}>>}({[(((<{}[]>[<><>])<{[]{}","kind":"corrupted","what":"]","at":25,"score":57},{"text":"<<(<<<(<[{{{{{<>[]>[[]<>]}{[<>[]](<>{})}}}}][(<<({[]<>}<()()>)<{{}()}[{}{}]>><[<<>{}><<>()>]([<","kind":"corrupted","what":">","at":18,"score":25137},{"text":"[{<(((<{{[{[[[{}<>][[][]]][{[]{}}{[]()}]](([(){}]([]<>))[<()()>[[]{}]])}]}<(([{(<>[])[{}<>]}([<>]{[]<>","kind":"incomplete","what":"})]))>}>)))>}]","at":null,"score":4017488367},{"text":"<(<{[([(<[([<{(){}}>([<>[]]([]{}))]){{({{}[]}{()[]})<<{}{}>{[]{}}>}{{{[][]}{{}[]}}{<[]{}>{(){}}}}","kind":"incomplete","what":"}]>)])]}>)>","at":null,"score":34879859},{"text":"<<[{(<([{<<<({(){}})([()]<[][]>)>>>}])>[(<[<[<{(<><>)([]<>)}{([]{})<{}{}>}>][[(({}{})(<>{})){{{}{}}({}<>)}]<[","kind":"incomplete","what":"]>]>]>)])}]>>","at":null,"score":712054199},{"text":"[[([[[{[{([[{<[]<>>(()<>)}<{<><>}({}<>)>][[<()()>[()<>]](([]{})({}[]))]])([((<(){}>(()[])){{<>}[<>()]})]<","kind":"incomplete","what":">)}]}]]])]]","at":null,"score":42398412},{"text":"[[(<(((({<<(<<[]<>>><((){})<<>{}>>)<[{<><>}([][])]<([]<>)<()<>>>>>>[{[({(){}}{<>{}})]<[({}<","kind":"incomplete","what":">)]>}]}))))>)]]","at":null,"score":26352832412},{"text":"<[{(({<{(<[[({()<>})([[]{}]{()()})]<(<<>{}>[<>[]>){{{}{}}(<>{})}>]<{[<[][]>]}[[(()[])<[][]>]{[(","kind":"corrupted","what":">","at":48,"score":25137},{"text":"<[{<<(<[[(((([[]{}][<>()]](({})<<>[]>)))[<{[<>{}](()())}[<<><>>[<>()]]><[<<>[]>{<><>}]((()<>){()<>})>])[{{({[","kind":"corrupted","what":"]","at":25,"score":57},{"text":"<{[[<[[[{({<([<>{}]{<>{}})[[{}<>]{{}{}}]>([{[]<>}<[]<>>]{{{}()}})})<<<[[[][]]<[]()>]({{}{}}[<>()]))>>}{","kind":"corrupted","what":")","at":98,"score":3},{"text":"[{{{{{[{(<{<{{[]{}}((){})}([[]()]({}()))>}{{<[<><>]<[][]>><<{}[]><{}{}>>}<([<>{}]{<>()}){(<>{})}>}>)[","kind":"incomplete","what":"]}]}}}}}]","at":null,"score":1058592},{"text":"([{{[({[{{<{{([]<>)[{}[]]}[[{}{}]{[]()})}>[[<{[]{}}([]{})><(<>{})[{}<>]>]({(<>)[{}[]]}(<[]()>([]<>)))]}","kind":"corrupted","what":")","at":39,"score":3},{"text":"<[{{[{{{[[[<<<{}<>><{}<>>>{{(){}}({}<>)}>{[[()()]<{}()>]}]((<(<>)(()<>)>{[{}()]<{}[]>})(({[]","kind":"incomplete","what":"})))]]}}}]}}]>","at":null,"score":3969823589},{"text":"<({{[[[{(([<[<[][]>{[]{}}](<{}{}>{{}[]})>])((({<<>[]>}[([][])<()<>>]})[<{[[]]{{}()}}{{(){}}{[]()}}><{(<>{}){[","kind":"corrupted","what":"}","at":68,"score":1197},{"text":"<(((<(<<<{<[[<{}<>>[<>{}]]([[]<>]<{}()>)]>({({()<>}({}{}]){{(){}}<<>[]>}}[{[()<>]}<(()<>)(","kind":"corrupted","what":"]","at":56,"score":57},{"text":"({{<{[<<([({<{()<>}>(<{}[]>[()<>])}<[([][])[()]]>)(<([()()][{}{}])[([]())[{}[]]]>{[(<>{})]})]{<([<[]<>","kind":"incomplete","what":">])>})>>]}>}})","at":null,"score":5465618091},{"text":"({[(((({<{({[([]<>)(()<>)]([{}{}](()[]))}[<{()[]}[{}()]>{({}[]){()<>}}]){[[<<><>>[<>[]]](((","kind":"incomplete","what":")))]}}>}))))]})","at":null,"score":7702988316},{"text":"<<{<{[{<{[{<[[{}{}]{<>{}}]([(){}]{<>()})><[<[][]>(<>[])]>}<[{<{}<>>(()[]]}([[][]]([]{}))][{{{}()}","kind":"corrupted","what":"]","at":72,"score":57},{"text":"[<{<{([<([<(({[]<>}(()<>)){{()[]}<[]()>})[{{(){}}{[]<>}}<{[][]}{<>{}}>]>{<{{[]()}}>[{<{}()>[[]()]}(<[]()>[(","kind":"incomplete","what":")])]}])>])}>}>]","at":null,"score":8920661847},{"text":"({(<{{{[[({[[{<><>}{{}<>}]{{<>()}[{}{}]}]{{({}<>)([]<>)}[[(){}]]}}[<{({}<>)({}{})}{[[]]<<>{}>}><{([]{}","kind":"incomplete","what":")}>])]]}}}>)})","at":null,"score":2170918041},{"text":"{<[<{<[((<<({<<><>>[()<>]}({{}()}<{}<>>))[{{<>}<<>[]>}[<[][]>({}[])]]>>){<(<<{()}[[]{}]>{[[]]{{}{}}}>","kind":"incomplete","what":")>})]>}>]>}","at":null,"score":18874323},{"text":"[<{{([(<[{{<{<[][]>{(){}}}{<()<>>[()[]]}>}{<{[[][]][{}<>]}([()[]]<(){}>)>(({()))(<[]>(()())))}}]>(","kind":"corrupted","what":")","at":78,"score":3},{"text":"{<{<<(<[[[[([(<><>)]{[[]{}](<>{})})]({({[]<>}<{}[]>)}{[<<>()>{[]()}][{<>{}}[<>[]]]})><[[(<","kind":"corrupted","what":">","at":84,"score":25137},{"text":"<([<[{(<({(([{[][]}[<>{}]](({}())<<>{}>))([([]{})]<<<><>>(<>{})>)){{<<{}[]>{<>[]}><[[]()]<","kind":"incomplete","what":">>}}})>)}]>])>","at":null,"score":6041745559},{"text":"((([<<{[([[{{({}<>)(<><>)}{{[]<>}<<>>}}(({()()}{{}<>}))][{{{(){}}[()<>]}<[()[]][[]<>]>}]][{<","kind":"incomplete","what":">}])]}>>])))","at":null,"score":229124656},{"text":"{{{[<[{({<{([(()[])[()[]]]<[<><>]({}())>)}<{(<<>[]>{()}){<()()>(()[])}}[[[[]{}]({}{})]]>>}<[[<{<(){}>","kind":"incomplete","what":"}>]]>)}]>]}}}","at":null,"score":952868468},{"text":"([<(<(<[{[{{<{{}<>}{[][]}>([()[]]([]))}{({[]{}}[()()])}}<<(({}[])[[]{}])[(<><>)]>>][<<([<>(","kind":"incomplete","what":")])>>]}]>)>)>])","at":null,"score":9028740236},{"text":"(<(<[{[<(([{{<{}>[()[]]}[({}<>){()<>}]}<<{{}[]}{()()}>{(<>{}){()<>}}>]({[(<><>)[{}<>]]<<{}<>><()(","kind":"incomplete","what":")>>})))>]}]>)>)","at":null,"score":12121839296},{"text":"[({{[{({<([<{([]{})({}{})}{[<>()][<><>]}>[{<<>>(()[])}]]){(({[{}[]]<{}[]>}({<>{}}[()()]))[<<[]<>><[]{}>>])}","kind":"incomplete","what":">})}]}})]","at":null,"score":1823582},{"text":"<(([(({[{{{({(<>[])<[]()>}{(()<>)<()()>})}{[<(()<>)[<><>]>(<()()>)]<({{}()}<(){}>)[([]<>)<()[]>]>}}{{{{<{}","kind":"incomplete","what":">}}}}}]}))]))>","at":null,"score":5798254034},{"text":"{[<({<<<(({<{([][])<{}<>>}[[[]()][{}[]]]>{[[{}{}](<><>)][([][])[<>()]]}})(([(((){})<<>()>)<{[]<>}<{}>>]<[([]{","kind":"incomplete","what":"})]>)))>>>})>]}","at":null,"score":20227342738},{"text":"<[[[<[[[<[[({{[]<>}{[]()}}{{{}()}})]{{(<{}[]>[()()])(<[]()}((){}))}}](<{[<()()><{}{}>](<()>{{}()})}","kind":"corrupted","what":"}","at":58,"score":1197},{"text":"{[{<{[<{{(<(({{}[]}{[]<>}){[<><>]{{}{}}})>([{{<>{}}<(){}>}]<([[]<>]([]()])(<[]{}>)>))}<({(","kind":"corrupted","what":"]","at":72,"score":57},{"text":"{{<(<(<<<[{<[({}())[{}]](<()<>>{<>[]})><<<<>()>[()[]]]{{[]<>}{{}[]}}>}{[([<>[]]{[]{}})](<{<>()}(","kind":"corrupted","what":"]","at":53,"score":57},{"text":"({(({{<((({[([(){}][()<>])]((<[]>({}{}))[([][])({}{})])})))>{<<([{[(<>())<{}<>>]}[{{()<>}[{}()]}{<[]{}>[()]}]","kind":"incomplete","what":"])>>}}}))})","at":null,"score":23417666},{"text":"(<<[[(<({((([[[]{}](())]{(<><>)(<>())}))[[{[[]()]<[]<>>}<(()[])<<>[]>>](({{}[]}[{}{}]){{<>{}}{<>","kind":"incomplete","what":"}})])})>)]]>>)","at":null,"score":4466160996},{"text":"<[[<(<[({[{<{<{}<>>({}{})}(<()()>{()[]})][(([][]){{}{}})<{[]{}}({}())>]}(<<([]<>){<><>}><[(","kind":"corrupted","what":"]","at":40,"score":57},{"text":"((([{[{[{{({<[{}{}]<()<>>>{{<>()}(<>{})}}(<{[]{}}[{}[]]>[{()[]}{{}[]}]))}{([[<[]><(){}>]{{{}()}[()[]","kind":"incomplete","what":"]}])}}]}]}])))","at":null,"score":3288492781},{"text":"<([<<{[{<<<{<[[]()]<{}[]>>{[{}<>]([][])}}(({{}}<(){}>)[[()<>][[]<>]])>><[({{[]}[{}<>]}[[[]<>]<<>{}>])","kind":"incomplete","what":"]>>}]}>>])>","at":null,"score":29184309},{"text":"{<{{<<<(<[([{(()())<{}<>>}(<{}<>>([]())}](<{[]<>}(<>{})>))([[<(){}>[[]()]]]{[[()[]]({}())][<{}","kind":"corrupted","what":"}","at":39,"score":1197},{"text":"<([{<({({{<<<<(){}>{<><>}>{<<><>>([]())}>((<<>()><{}()>)[({}{})[(){}]]}>{([((){}){[][]}])[<","kind":"corrupted","what":"}","at":70,"score":1197},{"text":"{[(<(({[({<({<(){}>([][])}((<>)[()])){<[<>()]<<><>>>}>[<{<<>[]>}<{{}()}[(){}]>>[[<[]<>>{{}[]}>]]}<[<<<{}","kind":"corrupted","what":">","at":93,"score":25137},{"text":"{{<({<([<<(([{()}{{}<>}][{<><>}{[]{}}]))<(<<()<>><[]{}>]{(()[]){()[]}})[[(<>){{}()}]{((){})}]>>","kind":"corrupted","what":"]","at":55,"score":57},{"text":"<[<[<[[({<(({{[][]}[()()]}{(<>{}]{<>[]}})<<(()())(()<>)>>)>(({[(<>{})[{}[]]]{([][])[()[]]}}{<","kind":"corrupted","what":"]","at":32,"score":57}],"answers":[265527,3969823589]}};
+const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-GB'),esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const CLOSER={'(':')','[':']','{':'}','<':'>'},OPENER={')':'(',']':'[','}':'{','>':'<'};
+const COL={'(':'#338ced','[':'#e76624','{':'#00a888','<':'#d28e05'};
+const ERR={')':3,']':57,'}':1197,'>':25137},AUTO={')':1,']':2,'}':3,'>':4};
+let D,sel=0,step=0,L;
+
+// ---- Read one line: chunks (open index, close index or null, depth, opener), the stack after every character,
+//      and where it went wrong. Characters past the line's end are the autocomplete closers.
+function read(text){
+  const chunks=[],open=[],stacks=[[]];let bad=null;
+  for(let i=0;i<text.length;i++){const ch=text[i];
+    if(CLOSER[ch]){open.push(chunks.length);chunks.push({o:i,c:null,d:open.length-1,t:ch});}
+    else if(open.length&&CLOSER[chunks[open[open.length-1]].t]===ch){chunks[open.pop()].c=i;}
+    else{bad={at:i,ch,want:open.length?CLOSER[chunks[open[open.length-1]].t]:null,chunk:open.length?open[open.length-1]:null};stacks.push(stacks[stacks.length-1]);break;}
+    stacks.push(open.map(k=>CLOSER[chunks[k].t]).reverse());}
+  let fix='';
+  if(!bad){for(let k=open.length-1;k>=0;k--){const ch=CLOSER[chunks[open[k]].t];chunks[open[k]].c=text.length+fix.length;chunks[open[k]].auto=true;fix+=ch;stacks.push(open.slice(0,k).map(j=>CLOSER[chunks[j].t]).reverse());}}
+  return {text,chunks,stacks,bad,fix,steps:bad?bad.at+1:text.length+fix.length,depth:Math.max(1,...chunks.map(c=>c.d+1))};
+}
+const ord=n=>n+((n%100>10&&n%100<14)?'th':['th','st','nd','rd'][n%10]||'th');
+const autoScore=s=>[...s].reduce((a,ch)=>a*5+AUTO[ch],0);
+
+function pick(key){stop();D=ALL[key];$('dExample').setAttribute('aria-pressed',key==='example');$('dInput').setAttribute('aria-pressed',key==='input');
+  D.read=D.lines.map(l=>read(l.text));
+  D.lines.forEach((l,i)=>{const r=D.read[i];console.assert(l.kind==='corrupted'?r.bad&&r.bad.ch===l.what&&r.bad.at===l.at:!r.bad&&r.fix===l.what&&autoScore(r.fix)===l.score,`line ${i+1}: page and day10.py disagree`);});
+  $('h1').textContent=fmt(D.answers[0]);$('h2').textContent=fmt(D.answers[1]);$('a1').textContent=fmt(D.answers[0]);$('a2').textContent=fmt(D.answers[1]);
+  $('file').innerHTML=D.lines.map((l,i)=>{const t=l.text;let code;
+    if(l.kind==='corrupted')code=`${esc(t.slice(0,l.at))}<span class="bad">${esc(t[l.at])}</span><span class="after">${esc(t.slice(l.at+1))}</span>`;
+    else code=`${esc(t)}<span class="fix">${esc(l.what)}</span>`;
+    return `<button type="button" data-i="${i}" aria-pressed="false" aria-label="Line ${i+1}, ${l.kind}"><span class="n">${i+1}</span><span class="k ${l.kind[0]}">${l.kind==='corrupted'?'&#10007;':'+'}</span><code>${code}</code></button>`;}).join('');
+  $('file').querySelectorAll('button').forEach(b=>b.onclick=()=>choose(+b.dataset.i,true));
+  const counts={};for(const l of D.lines)if(l.kind==='corrupted')counts[l.what]=(counts[l.what]||0)+1;
+  $('tally').innerHTML=`<tr><th>Character</th><th>Lines</th><th>Points</th><th>Total</th></tr>`+Object.keys(ERR).map(ch=>`<tr><td><code>${esc(ch)}</code></td><td>${counts[ch]||0}</td><td>${fmt(ERR[ch])}</td><td><b>${fmt((counts[ch]||0)*ERR[ch])}</b></td></tr>`).join('')+
+    `<tr class="tot"><td>All corrupted</td><td>${Object.values(counts).reduce((a,b)=>a+b,0)}</td><td></td><td><b>${fmt(D.answers[0])}</b></td></tr>`;
+  const inc=D.lines.map((l,i)=>[l.score,i]).filter(([,i])=>D.lines[i].kind==='incomplete').sort((a,b)=>a[0]-b[0]);D.sorted=inc;
+  choose(key==='example'?0:D.lines.findIndex(l=>l.kind==='incomplete'&&l.score===D.answers[1]),false);
+}
+function choose(i,scroll){stop();sel=i;L=D.read[i];$('step').max=L.steps;
+  $('file').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===i));
+  if(!scroll){const b=$('file').querySelector(`[data-i="${i}"]`);if(b)$('file').scrollTop=b.offsetTop-$('file').clientHeight/2;}
+  set(L.steps);}
+
+// ---- The chosen line: an icicle of chunks, nested by depth, read up to the cursor.
+const dc=$('detail'),dx=dc.getContext('2d'),sc=$('scores'),sx=sc.getContext('2d');let DW=0,DH=0,SW=0,SH=0,dpr=1,dgeo={},sgeo={};
+function drawDetail(){
+  dx.setTransform(dpr,0,0,dpr,0,0);dx.fillStyle='#181412';dx.fillRect(0,0,DW,DH);
+  const n=L.text.length+L.fix.length,Lm=14,Rm=14,cw=(DW-Lm-Rm)/n,T=30,rowH=Math.min(24,(DH-T-46)/L.depth),X=i=>Lm+i*cw;dgeo={cw,Lm,T,rowH};
+  if(L.fix.length){dx.fillStyle='#1f2b28';dx.fillRect(X(L.text.length),8,cw*L.fix.length,DH-16);dx.fillStyle='#38b39b';dx.font='600 12px Barlow,sans-serif';dx.textAlign='left';dx.textBaseline='top';
+    dx.fillText('autocomplete',X(L.text.length)+4,10);}
+  L.chunks.forEach((c,k)=>{if(c.o>=step)return;const y=T+c.d*rowH,end=c.c===null||c.c>=step?Math.min(step,n):c.c+1,w=X(end)-X(c.o)-1;
+    dx.fillStyle=COL[c.t];dx.globalAlpha=c.c===null||c.c>=step?.45:1;dx.beginPath();dx.roundRect(X(c.o)+.5,y+1,Math.max(1,w),rowH-2,Math.min(3,cw/3));dx.fill();dx.globalAlpha=1;
+    if(c.auto&&c.c<step){dx.setLineDash([3,2]);dx.strokeStyle='#f0ebe7';dx.lineWidth=1;dx.strokeRect(X(L.text.length)+.5,y+1.5,X(c.c+1)-X(L.text.length)-1,rowH-3);dx.setLineDash([]);}
+    if(L.bad&&L.bad.chunk===k&&step>L.bad.at){dx.strokeStyle='#e24d8b';dx.lineWidth=2;dx.strokeRect(X(c.o)+1.5,y+2,X(L.bad.at+1)-X(c.o)-3,rowH-4);}});
+  if(L.bad&&step>L.bad.at){const y=T+(L.bad.chunk===null?0:L.chunks[L.bad.chunk].d)*rowH;const bw=Math.min(cw,4);dx.fillStyle='#e24d8b';dx.fillRect(X(L.bad.at+.5)-bw/2,T-4,bw,DH-T-30);
+    dx.fillStyle='#f0ebe7';dx.font='600 13px Barlow,sans-serif';dx.textBaseline='top';const msg=`${L.bad.ch} can't close this chunk`;dx.textAlign=X(L.bad.at)>DW/2?'right':'left';dx.fillText(msg,X(L.bad.at+.5)+(dx.textAlign==='right'?-8:8),10);}
+  // the characters themselves, along the bottom, when they fit
+  const all=L.text+L.fix,fs=Math.min(15,cw*1.25);
+  if(cw>=5){dx.font=`600 ${fs}px ui-monospace,Consolas,monospace`;dx.textAlign='center';dx.textBaseline='middle';
+    for(let i=0;i<n;i++){dx.fillStyle=i<step?(L.bad&&i===L.bad.at?'#e24d8b':i>=L.text.length?'#38b39b':'#f0ebe7'):'#4a403a';dx.fillText(all[i],X(i+.5),DH-20);}}
+  if(step<n&&!(L.bad&&step>L.bad.at)){dx.strokeStyle='#f0ebe7';dx.setLineDash([3,3]);dx.lineWidth=1;dx.beginPath();dx.moveTo(X(step)+.5,T-6);dx.lineTo(X(step)+.5,DH-8);dx.stroke();dx.setLineDash([]);}
+}
+// ---- Sorted autocomplete scores, the middle one marked.
+function drawScores(){
+  sx.setTransform(dpr,0,0,dpr,0,0);sx.fillStyle='#181412';sx.fillRect(0,0,SW,SH);
+  const s=D.sorted,n=s.length,Lm=56,R=10,T=14,B=26,lo=Math.floor(Math.log10(Math.max(1,s[0][0]))),hi=Math.ceil(Math.log10(s[n-1][0]+1)),Y=v=>SH-B-(SH-T-B)*(Math.log10(v)-lo)/Math.max(1,hi-lo),bw=(SW-Lm-R)/n;sgeo={Lm,bw,n};
+  sx.font='12px Barlow,sans-serif';sx.fillStyle='#a89d95';sx.textAlign='right';sx.textBaseline='middle';
+  for(let e=lo;e<=hi;e+=Math.max(1,Math.ceil((hi-lo)/4))){sx.strokeStyle='#2b2420';sx.beginPath();sx.moveTo(Lm,Y(10**e));sx.lineTo(SW-R,Y(10**e));sx.stroke();sx.fillText(e<=3?fmt(10**e):'10'+String(e).replace(/./g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]),Lm-6,Y(10**e));}
+  const mid=(n-1)/2;
+  s.forEach(([v,i],k)=>{const x=Lm+k*bw,w=Math.max(1,bw-(bw>4?2:0));sx.fillStyle=k===mid?'#38b39b':'#4f7a71';sx.beginPath();sx.roundRect(x,Y(v),w,SH-B-Y(v),[Math.min(3,w/2),Math.min(3,w/2),0,0]);sx.fill();
+    if(i===sel){sx.strokeStyle='#f0ebe7';sx.lineWidth=1.5;sx.strokeRect(x-1,Y(v)-1,w+2,SH-B-Y(v)+2);}});
+  sx.fillStyle='#a89d95';sx.textAlign='left';sx.fillText(`${n} incomplete lines; the middle (${ord(mid+1)}) one is the answer`,Lm,SH-10);
+}
+function stackHTML(st){return st.length?st.map(ch=>`<span style="background:${COL[OPENER[ch]]}">${esc(ch)}</span>`).join(''):'<em>empty</em>';}
+function describe(){
+  const l=D.lines[sel],el=$('status'),st=L.stacks[step];$('stack').innerHTML=stackHTML(st);
+  let h=`<h2>Line ${sel+1}: ${l.kind}</h2>`;
+  if(step===0)h+=`<p>Nothing read yet. ${L.text.length} characters to go.</p>`;
+  else if(L.bad&&step>L.bad.at)h+=`<p>Character ${L.bad.at+1} is <code>${esc(L.bad.ch)}</code>, but the chunk on top of the stack needs <code>${esc(L.bad.want||'')}</code> to close it. That is the first illegal character: <b>${fmt(ERR[L.bad.ch])}</b> points.</p>`;
+  else if(step<=L.text.length){const ch=L.text[step-1];h+=`<p>Character ${step} of ${L.text.length}: <code>${esc(ch)}</code> ${CLOSER[ch]?`opens a chunk, so <code>${esc(CLOSER[ch])}</code> goes on the stack`:`closes the chunk on top of the stack, so it comes off`}.</p>`;
+    if(step===L.text.length&&L.fix)h+=`<p>The line ends with ${L.fix.length} chunks open: it needs <code>${esc(L.fix)}</code>.</p>`;}
+  else{const k=step-L.text.length;h+=`<p>Autocomplete adds <code>${esc(L.fix.slice(0,k))}</code>${k<L.fix.length?'&hellip;':''}. Score so far ${fmt(autoScore(L.fix.slice(0,k)))} (&times; 5 + the next closer's points each time).</p>`;
+    if(k===L.fix.length){const pos=D.sorted.findIndex(([,i])=>i===sel);h+=`<p>Score <b>${fmt(l.score)}</b>: ${pos+1} of ${D.sorted.length} in sorted order${pos===(D.sorted.length-1)/2?', the middle one: the answer':''}.</p>`;}}
+  el.innerHTML=h;
+}
+function set(s){step=Math.max(0,Math.min(L.steps,s));$('step').value=step;drawDetail();drawScores();describe();}
+let playing=false,timer=0;
+function tick(){if(step>=L.steps){stop();return;}set(step+1);timer=setTimeout(tick,L.steps>40?110:380);}
+function start(){if(step>=L.steps)set(0);playing=true;$('play').textContent='Pause';timer=setTimeout(tick,250);}
+function stop(){playing=false;clearTimeout(timer);$('play').textContent='Play';}
+$('play').onclick=()=>playing?stop():start();
+$('step').oninput=e=>{stop();set(+e.target.value);};
+$('dExample').onclick=()=>pick('example');$('dInput').onclick=()=>pick('input');
+
+function showTip(tip,e,fig,html){tip.innerHTML=html;tip.style.display='block';const rb=fig.getBoundingClientRect();let x=e.clientX-rb.left+14,y=e.clientY-rb.top+14;
+  if(x+tip.offsetWidth>rb.width-6)x=e.clientX-rb.left-tip.offsetWidth-14;if(y+tip.offsetHeight>rb.height-6)y=e.clientY-rb.top-tip.offsetHeight-14;tip.style.left=x+'px';tip.style.top=y+'px';}
+dc.onmousemove=e=>{const rb=dc.getBoundingClientRect(),x=e.clientX-rb.left,y=e.clientY-rb.top,i=Math.floor((x-dgeo.Lm)/dgeo.cw),d=Math.floor((y-dgeo.T)/dgeo.rowH);
+  const c=L.chunks.find(c=>c.d===d&&c.o<=i&&(c.c===null?L.text.length:c.c)>=i&&c.o<step);
+  if(!c){$('dtip').style.display='none';return;}
+  const closeTxt=c.c===null?(L.bad?'never closed: the line is corrupted':'still open'):c.auto?`closed by autocomplete (<code>${esc(CLOSER[c.t])}</code>)`:`closed at character ${c.c+1}`;
+  showTip($('dtip'),e,$('dFig'),`<code>${esc(c.t)}</code> chunk at depth ${c.d+1}: opened at character ${c.o+1}, ${closeTxt}`);};
+dc.onmouseleave=()=>$('dtip').style.display='none';
+const scoreAt=e=>{const rb=sc.getBoundingClientRect(),k=Math.floor((e.clientX-rb.left-sgeo.Lm)/sgeo.bw);return k>=0&&k<sgeo.n?k:-1;};
+sc.onmousemove=e=>{const k=scoreAt(e);if(k<0){$('stip').style.display='none';return;}const [v,i]=D.sorted[k];
+  showTip($('stip'),e,$('sFig'),`Line ${i+1}: needs <code>${esc(D.lines[i].what)}</code><br>score <b>${fmt(v)}</b>, ${k+1} of ${sgeo.n}${k===(sgeo.n-1)/2?' (the middle)':''}<br>click to show it`);};
+sc.onmouseleave=()=>$('stip').style.display='none';
+sc.onclick=e=>{const k=scoreAt(e);if(k>=0)choose(D.sorted[k][1],false);};
+
+let seen='';
+function size(){const key=[$('dFig').clientWidth,$('sFig').clientWidth,devicePixelRatio].join();if(key===seen)return false;seen=key;dpr=devicePixelRatio||1;
+  DW=$('dFig').clientWidth;DH=$('dFig').clientHeight;SW=$('sFig').clientWidth;SH=$('sFig').clientHeight;
+  dc.width=Math.round(DW*dpr);dc.height=Math.round(DH*dpr);sc.width=Math.round(SW*dpr);sc.height=Math.round(SH*dpr);return true;}
+new ResizeObserver(()=>requestAnimationFrame(()=>{if(size()&&D)set(step);})).observe(document.body);
+size();pick(location.hash==='#example'?'example':'input');
+}
+</script>
+</body>
+</html>
