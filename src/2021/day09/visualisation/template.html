@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smoke Basin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--surf:#181412;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--teal:#38b39b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1440px;margin:0 auto;display:grid;gap:14px}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+h1 b{color:var(--teal);white-space:nowrap}
+.lede{color:var(--mute);margin:0;max-width:100ch}
+.lede b{color:var(--ink);font-weight:600}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:grid;grid-template-columns:minmax(0,260px) auto minmax(0,1fr);gap:14px;align-items:center}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+#play{min-height:44px;min-width:84px;padding:0 16px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+#play:hover{background:#28221f}
+input[type=range]{width:100%;min-height:44px;margin:0;accent-color:var(--teal)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:16px;align-items:start}
+.col{display:grid;gap:12px}
+.fig{position:relative;border:1px solid var(--edge);border-radius:6px;background:var(--surf);overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+#mFig{height:clamp(420px,calc(100vh - 330px),760px)}
+#cFig{height:190px}
+.tip{position:absolute;pointer-events:none;background:#0d0b0a;border:1px solid var(--edge);border-radius:6px;padding:6px 10px;font-size:14px;line-height:1.35;white-space:nowrap;display:none;z-index:2}
+.tip b{font-weight:600}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:6px}
+.card p b{color:var(--ink);font-weight:600}
+.status{min-height:130px;font-variant-numeric:tabular-nums}
+.top3{display:grid;gap:6px;margin-top:8px;font-variant-numeric:tabular-nums}
+.top3 div{display:flex;gap:10px;align-items:center;color:var(--mute)}
+.top3 i{width:14px;height:14px;border-radius:3px;flex:none}
+.top3 b{color:var(--ink);font-weight:600}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{font:700 28px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:14px;align-items:center}
+.legend span{display:inline-flex;gap:7px;align-items:center}
+.ramp{display:inline-flex;height:14px;border-radius:3px;overflow:hidden}
+.ramp i{display:block;width:12px;height:14px}
+@media(max-width:1100px){.main,.top{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1>Risk <b id="h1"></b> &middot; three biggest basins multiply to <b id="h2"></b></h1>
+  <p class="lede">A <b>low point</b> is lower than all four of its neighbours (ringed). The 9s are ridges that wall the map into <b>basins</b>, one round each low point.
+    Play floods every basin outwards from its low point, one step at a time, until it meets the ridges. The three biggest are coloured.</p>
+  <div class="top">
+    <div class="seg" role="group" aria-label="Puzzle input">
+      <button type="button" id="dExample" aria-pressed="false">Example</button>
+      <button type="button" id="dInput" aria-pressed="true">Your input</button>
+    </div>
+    <button type="button" id="play">Play</button>
+    <input type="range" id="step" min="0" max="1" value="0" aria-label="Flood step">
+  </div>
+  <div class="main">
+    <div class="col">
+      <div class="fig" id="mFig"><canvas id="map" role="img" aria-label="The heightmap, with low points ringed and basins filled"></canvas><div class="tip" id="tip"></div></div>
+      <div class="legend">
+        <span>height 0 <span class="ramp" id="ramp"></span> 8</span>
+        <span><svg width="14" height="14"><rect width="14" height="14" rx="3" fill="#e6ddd5"/></svg>9 (ridge)</span>
+        <span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="none" stroke="#f0ebe7" stroke-width="2"/></svg>low point</span>
+        <span><svg width="14" height="14"><rect width="14" height="14" rx="3" fill="#24524a"/></svg>flooded basin (stronger colour = lower)</span>
+        <span><svg width="14" height="14"><rect width="14" height="14" rx="3" fill="#338ced"/></svg><svg width="14" height="14"><rect width="14" height="14" rx="3" fill="#e76624"/></svg><svg width="14" height="14"><rect width="14" height="14" rx="3" fill="#00a888"/></svg>the three biggest</span>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card status" id="status" aria-live="polite"></div>
+      <div class="card"><p>The three biggest basins</p><div class="top3" id="top3"></div></div>
+      <div class="fig" id="cFig"><canvas id="chart" role="img" aria-label="Every basin's size, biggest first"></canvas><div class="tip" id="ctip"></div></div>
+      <div class="pair">
+        <div class="card"><p>Part 1: risk</p><div class="big" id="a1"></div></div>
+        <div class="card"><p>Part 2: product</p><div class="big" id="a2"></div></div>
+      </div>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const ALL=/*DATA*/null;
+const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-GB');
+const TOP=['#338ced','#e76624','#00a888'];
+// heights 0..8: one warm-grey ramp, dark (low) to light (high); 9 is the light ridge
+const RAMP=Array.from({length:9},(_,h)=>{const t=h/8,a=[34,28,25],b=[118,107,99];return a.map((v,i)=>Math.round(v+(b[i]-v)*t));});
+const RIDGE=[230,221,213],FLOOD=[36,82,74];
+$('ramp').innerHTML=RAMP.map(c=>`<i style="background:rgb(${c})"></i>`).join('');
+let D,H,W,maxD,step=0,rank,order,hover=-1;
+
+function pick(key){stop();D=ALL[key];H=D.rows.length;W=D.rows[0].length;
+  $('dExample').setAttribute('aria-pressed',key==='example');$('dInput').setAttribute('aria-pressed',key==='input');
+  maxD=Math.max(...D.dist.flat());order=D.sizes.map((s,i)=>i).sort((a,b)=>D.sizes[b]-D.sizes[a]||a-b);rank=new Map(order.map((b,i)=>[b,i]));
+  $('step').max=maxD;$('h1').textContent=fmt(D.answers[0]);$('h2').textContent=fmt(D.answers[1]);$('a1').textContent=fmt(D.answers[0]);$('a2').textContent=fmt(D.answers[1]);
+  $('top3').innerHTML=order.slice(0,3).map((b,i)=>{const [r,c]=D.lows[b];return `<div><i style="background:${TOP[i]}"></i><span><b>${fmt(D.sizes[b])}</b> cells, low point ${D.rows[r][c]} at row ${r+1}, column ${c+1}</span></div>`;}).join('')+
+    `<div><span>${order.slice(0,3).map(b=>D.sizes[b]).join(' &times; ')} = <b>${fmt(D.answers[1])}</b></span></div>`;
+  set(key==='example'?0:maxD);}
+
+const mc=$('map'),mx=mc.getContext('2d'),off=document.createElement('canvas'),ox=off.getContext('2d');let MW=0,MH=0,CW=0,CH=0,dpr=1,geo={};
+function cellColour(r,c){const h=+D.rows[r][c];if(h===9)return RIDGE;const b=D.label[r][c],d=D.dist[r][c];
+  if(d>step)return RAMP[h];const k=rank.get(b);const base=k<3?hex(TOP[k]):FLOOD;const t=.25+.75*(1-h/9);return base.map((v,i)=>Math.round(RAMP[h][i]+(v-RAMP[h][i])*t));}
+const hex=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));
+function drawMap(){
+  mx.setTransform(dpr,0,0,dpr,0,0);mx.fillStyle='#141110';mx.fillRect(0,0,MW,MH);
+  const cell=Math.max(1,Math.floor(Math.min((MW-16)/W,(MH-16)/H)*dpr)/dpr),x0=Math.floor((MW-W*cell)/2),y0=Math.floor((MH-H*cell)/2);geo={cell,x0,y0};
+  if(cell<16){off.width=W;off.height=H;const img=ox.createImageData(W,H);
+    for(let r=0;r<H;r++)for(let c=0;c<W;c++)img.data.set([...cellColour(r,c),255],(r*W+c)*4);
+    ox.putImageData(img,0,0);mx.imageSmoothingEnabled=false;mx.drawImage(off,x0,y0,W*cell,H*cell);}
+  else{mx.font=`600 ${Math.round(cell*.42)}px Barlow,sans-serif`;mx.textAlign='center';mx.textBaseline='middle';
+    for(let r=0;r<H;r++)for(let c=0;c<W;c++){const x=x0+c*cell,y=y0+r*cell,col=cellColour(r,c);mx.fillStyle=`rgb(${col})`;mx.fillRect(x+1,y+1,cell-2,cell-2);
+      mx.fillStyle=D.rows[r][c]==='9'?'#17110e':'#f0ebe7';mx.fillText(D.rows[r][c],x+cell/2,y+cell/2+1);}}
+  if(hover>=0){const b=hover;mx.strokeStyle='#f0ebe7';mx.lineWidth=Math.max(1,Math.min(2,cell/3));mx.beginPath();
+    for(let r=0;r<H;r++)for(let c=0;c<W;c++){if(D.label[r][c]!==b)continue;const x=x0+c*cell,y=y0+r*cell,o=(rr,cc)=>rr>=0&&rr<H&&cc>=0&&cc<W&&D.label[rr][cc]===b;
+      if(!o(r-1,c)){mx.moveTo(x,y);mx.lineTo(x+cell,y);}if(!o(r+1,c)){mx.moveTo(x,y+cell);mx.lineTo(x+cell,y+cell);}
+      if(!o(r,c-1)){mx.moveTo(x,y);mx.lineTo(x,y+cell);}if(!o(r,c+1)){mx.moveTo(x+cell,y);mx.lineTo(x+cell,y+cell);}}
+    mx.stroke();}
+  const rad=Math.max(2.5,cell*.42);mx.lineWidth=cell<5?1.5:2;
+  D.lows.forEach(([r,c])=>{const x=x0+(c+.5)*cell,y=y0+(r+.5)*cell;mx.strokeStyle='#141110';mx.lineWidth=(cell<5?1.5:2)+2;mx.beginPath();mx.arc(x,y,rad,0,7);mx.stroke();
+    mx.strokeStyle='#f0ebe7';mx.lineWidth=cell<5?1.5:2;mx.beginPath();mx.arc(x,y,rad,0,7);mx.stroke();});
+  mx.strokeStyle='#3a322e';mx.lineWidth=1;mx.strokeRect(x0-.5,y0-.5,W*cell+1,H*cell+1);
+}
+// ---- Every basin's size, biggest first, filled up to how much of it is flooded so far.
+const cc=$('chart'),cx=cc.getContext('2d');let cgeo={};
+function drawChart(){
+  cx.setTransform(dpr,0,0,dpr,0,0);cx.fillStyle='#181412';cx.fillRect(0,0,CW,CH);
+  const L=44,R=10,T=14,B=26,n=order.length,max=D.sizes[order[0]],bw=(CW-L-R)/n,Y=v=>CH-B-(CH-T-B)*v/max;cgeo={L,bw,n};
+  const filled=new Array(D.sizes.length).fill(0);for(let r=0;r<H;r++)for(let c=0;c<W;c++){const b=D.label[r][c];if(b>=0&&D.dist[r][c]<=step)filled[b]++;}
+  cx.font='12px Barlow,sans-serif';cx.fillStyle='#a89d95';cx.textAlign='right';cx.textBaseline='middle';
+  for(const f of [0,.5,1]){cx.strokeStyle='#2b2420';cx.beginPath();cx.moveTo(L,Y(max*f));cx.lineTo(CW-R,Y(max*f));cx.stroke();cx.fillText(fmt(Math.round(max*f)),L-6,Y(max*f));}
+  order.forEach((b,i)=>{const x=L+i*bw,w=Math.max(1,bw-(bw>4?2:0));cx.fillStyle='#3a322e';cx.fillRect(x,Y(D.sizes[b]),w,CH-B-Y(D.sizes[b]));
+    cx.fillStyle=i<3?TOP[i]:'#4f7a71';cx.fillRect(x,Y(filled[b]),w,CH-B-Y(filled[b]));
+    if(b===hover){cx.strokeStyle='#f0ebe7';cx.lineWidth=1.5;cx.strokeRect(x-.5,Y(D.sizes[b])-.5,w+1,CH-B-Y(D.sizes[b])+1);}});
+  cx.textAlign='left';cx.fillStyle='#a89d95';cx.fillText(`${n} basins, biggest first`,L,CH-10);
+  return filled;
+}
+function describe(filled){
+  const done=filled.reduce((a,b)=>a+b,0),total=D.sizes.reduce((a,b)=>a+b,0),el=$('status');
+  if(step===0){el.innerHTML=`<h2>${D.lows.length} low points</h2><p>Their risk levels (height + 1) add up to <b>${fmt(D.answers[0])}</b>. Each one is the bottom of a basin: press Play to flood them.</p>`;return;}
+  el.innerHTML=`<h2>${step===maxD?'Every basin full':'Flood step '+step}</h2><p><b>${fmt(done)}</b> of ${fmt(total)} non-9 cells flooded.</p>`+
+    (step===maxD?`<p>Every cell that isn't a 9 is in exactly one basin. The three biggest hold ${order.slice(0,3).map(b=>D.sizes[b]).join(', ')} cells.</p>`:`<p>Each basin spreads one cell up, down, left and right per step, stopping at the 9s.</p>`);
+}
+function set(s){step=Math.max(0,Math.min(maxD,s));$('step').value=step;drawMap();describe(drawChart());}
+let playing=false,timer=0;
+function tick(){if(step>=maxD){stop();return;}set(step+1);timer=setTimeout(tick,maxD>12?140:500);}
+function start(){if(step>=maxD)set(0);playing=true;$('play').textContent='Pause';timer=setTimeout(tick,300);}
+function stop(){playing=false;clearTimeout(timer);$('play').textContent='Play';}
+$('play').onclick=()=>playing?stop():start();
+$('step').oninput=e=>{stop();set(+e.target.value);};
+$('dExample').onclick=()=>pick('example');$('dInput').onclick=()=>pick('input');
+
+function basinText(b){const k=rank.get(b),[r,c]=D.lows[b];return `basin of <b>${fmt(D.sizes[b])}</b> cells (${k+1}${['st','nd','rd'][k]||'th'} biggest of ${D.sizes.length}), low point ${D.rows[r][c]} at row ${r+1}, column ${c+1}`;}
+function showTip(tip,e,fig,html){tip.innerHTML=html;tip.style.display='block';const rb=fig.getBoundingClientRect();let x=e.clientX-rb.left+14,y=e.clientY-rb.top+14;
+  if(x+tip.offsetWidth>rb.width-6)x=e.clientX-rb.left-tip.offsetWidth-14;if(y+tip.offsetHeight>rb.height-6)y=e.clientY-rb.top-tip.offsetHeight-14;tip.style.left=x+'px';tip.style.top=y+'px';}
+function setHover(b){if(b===hover)return;hover=b;drawMap();drawChart();}
+mc.onmousemove=e=>{const rb=mc.getBoundingClientRect(),c=Math.floor((e.clientX-rb.left-geo.x0)/geo.cell),r=Math.floor((e.clientY-rb.top-geo.y0)/geo.cell);
+  if(r<0||r>=H||c<0||c>=W){$('tip').style.display='none';setHover(-1);return;}
+  const h=D.rows[r][c],b=D.label[r][c];showTip($('tip'),e,$('mFig'),`Row ${r+1}, column ${c+1}: height <b>${h}</b>`+(b<0?'<br>a ridge, in no basin':`<br>${basinText(b)}`));setHover(b);};
+mc.onmouseleave=()=>{$('tip').style.display='none';setHover(-1);};
+cc.onmousemove=e=>{const rb=cc.getBoundingClientRect(),i=Math.floor((e.clientX-rb.left-cgeo.L)/cgeo.bw);
+  if(i<0||i>=cgeo.n){$('ctip').style.display='none';setHover(-1);return;}showTip($('ctip'),e,$('cFig'),basinText(order[i]).replace(/^b/,'B'));setHover(order[i]);};
+cc.onmouseleave=()=>{$('ctip').style.display='none';setHover(-1);};
+
+let seen='';
+function size(){const key=[$('mFig').clientWidth,$('mFig').clientHeight,$('cFig').clientWidth,devicePixelRatio].join();if(key===seen)return false;seen=key;dpr=devicePixelRatio||1;
+  MW=$('mFig').clientWidth;MH=$('mFig').clientHeight;CW=$('cFig').clientWidth;CH=$('cFig').clientHeight;
+  mc.width=Math.round(MW*dpr);mc.height=Math.round(MH*dpr);cc.width=Math.round(CW*dpr);cc.height=Math.round(CH*dpr);return true;}
+new ResizeObserver(()=>requestAnimationFrame(()=>{if(size()&&D)set(step);})).observe(document.body);
+size();pick(location.hash==='#example'?'example':'input');
+}
+</script>
+</body>
+</html>
