@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MONAD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--surf:#181412;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--teal:#38b39b;--orange:#f0602f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1440px;margin:0 auto;display:grid;gap:14px}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+h1 b{color:var(--teal);white-space:nowrap}
+.lede{color:var(--mute);margin:0;max-width:105ch}
+.lede b{color:var(--ink);font-weight:600}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.top button{min-height:44px;padding:0 14px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+.top button:hover{background:#28221f}
+#num{min-height:44px;width:18ch;padding:0 12px;border:1px solid var(--edge);border-radius:6px;background:var(--surf);font:600 18px ui-monospace,Consolas,monospace;letter-spacing:.06em}
+#num.bad{border-color:var(--orange)}
+#play{min-width:84px}
+.range{flex:1 1 260px;display:flex;align-items:center}
+input[type=range]{width:100%;min-height:44px;margin:0;accent-color:var(--teal)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:16px;align-items:start}
+.col{display:grid;gap:12px}
+.board{border:1px solid var(--edge);border-radius:6px;background:var(--surf);padding:0}
+.fig{position:relative}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+#arcs{height:160px}
+#stack{height:clamp(240px,calc(100vh - 680px),400px)}
+.digits{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));padding:0 12px}
+.dig{display:grid;justify-items:center;gap:2px;padding:4px 0}
+.dig button{width:100%;max-width:44px;min-height:26px;border:1px solid var(--edge);border-radius:4px;background:var(--panel);color:var(--mute);font-size:12px;line-height:1}
+.dig button:hover{color:var(--ink);background:#28221f}
+.dig .d{font:700 30px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.dig .k{font-size:12px;color:var(--mute)}
+.dig.cur .d{color:var(--teal)}
+.dig.pop .k{color:var(--ink)}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:6px}
+.card p b{color:var(--ink);font-weight:600}
+.status{min-height:170px;font-variant-numeric:tabular-nums}
+.verdict b.ok{color:var(--teal)}
+.verdict b.no{color:var(--orange)}
+pre{margin:0;font:500 13px/1.45 ui-monospace,Consolas,monospace;color:var(--mute)}
+pre .hl{color:var(--ink);background:#3a322e;border-radius:3px;padding:0 3px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{font:700 22px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:14px}
+.legend span{display:inline-flex;gap:7px;align-items:center}
+code{font:500 14px ui-monospace,Consolas,monospace;color:var(--ink)}
+@media(max-width:1100px){.main{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1>Largest: <b id="h1"></b> &middot; smallest: <b id="h2"></b></h1>
+  <p class="lede">MONAD is 14 copies of one 18-line block, differing only in three numbers <b>D</b>, <b>A</b>, <b>B</b>. Each block treats <code>z</code> as a stack of base-26 values: with D = 1 it always <b>pushes</b> digit + B; with D = 26 it <b>pops</b> the top value t and pushes again unless digit = t + A.
+    Seven push, seven pop, so z ends at 0 only if every pop matches: that gives 7 rules, each tying two digits together (the arcs). Change the digits below and watch the stack.</p>
+  <div class="top">
+    <input id="num" aria-label="Model number" maxlength="14" inputmode="numeric">
+    <button type="button" id="bMax">Largest</button>
+    <button type="button" id="bMin">Smallest</button>
+    <button type="button" id="bRandOk">Random valid</button>
+    <button type="button" id="bRand">Random</button>
+    <button type="button" id="play">Play</button>
+    <div class="range"><input type="range" id="step" min="0" max="14" value="14" aria-label="Blocks run"></div>
+  </div>
+  <div class="main">
+    <div class="col">
+      <div class="board">
+        <div class="fig" id="arcs"><canvas id="arcCv" role="img" aria-label="The seven rules, as arcs joining pairs of digits"></canvas></div>
+        <div class="digits" id="digits"></div>
+        <div class="fig" id="stack"><canvas id="stackCv" role="img" aria-label="The base-26 stack held in z after each block"></canvas></div>
+      </div>
+      <div class="legend">
+        <span><svg width="26" height="14"><path d="M2 12 Q13 0 24 12" fill="none" stroke="#38b39b" stroke-width="2"/></svg>rule kept</span>
+        <span><svg width="26" height="14"><path d="M2 12 Q13 0 24 12" fill="none" stroke="#f0602f" stroke-width="2"/></svg>rule broken</span>
+        <span><svg width="14" height="14"><rect width="14" height="14" rx="3" fill="#2f5f55"/></svg>value on the stack (labelled with the digit that pushed it)</span>
+        <span><svg width="14" height="14"><rect width="14" height="14" rx="3" fill="#a8452a"/></svg>pushed back by a failed pop</span>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card status" id="status" aria-live="polite"></div>
+      <div class="card verdict" id="verdict"></div>
+      <div class="card"><p>Every block (the lines that differ are highlighted)</p><pre id="code"></pre></div>
+      <div class="pair">
+        <div class="card"><p>Part 1: largest</p><div class="big" id="a1"></div></div>
+        <div class="card"><p>Part 2: smallest</p><div class="big" id="a2"></div></div>
+      </div>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const M={"D":[1,1,1,1,26,26,1,26,26,26,1,26,1,26],"A":[11,13,11,10,-3,-4,12,-8,-3,-12,14,-6,11,-12],"B":[14,8,4,10,14,10,4,14,1,6,0,9,13,12],"pairs":[[3,4,7],[2,5,0],[6,7,-4],[1,8,5],[0,9,2],[10,11,-6],[12,13,1]],"answers":["74929995999389","11118151637112"],"checks":{"74929995999389":[21,558,14521,377558,14521,558,14521,558,21,0,9,0,21,0],"11118151637112":[15,399,10379,269865,10379,399,10383,399,15,0,7,0,14,0],"73434323518821":[21,557,14490,376753,376758,376753,9795584,9795595,9795584,9795585,254685218,254685227,6621815917,6621815915],"93885825365296":[23,609,15846,412014,412015,412014,10712370,10712383,10712368,10712376,278521781,278521787,7241566484,7241566480],"14662524385595":[15,402,10462,272028,272028,272027,7072708,7072720,7072706,7072716,183890621,183890630,4781156402,4781156397],"42833684389594":[18,478,12440,323453,323457,323456,8409868,323456,323444,323454,8409813,8409818,218655290,218655284],"94235694745728":[23,610,15866,412529,412535,412532,10725845,10725850,10725840,10725842,278871897,278871908,7250669623,7250669628],"66537646118688":[20,534,13893,361231,361239,361234,9392092,9392104,9392086,9392091,244194374,244194381,6349053927,6349053926]},"template":["inp w","mul x 0","add x z","mod x 26","div z 1","add x 11","eql x w","eql x 0","mul y 0","add y 25","mul y x","add y 1","mul z y","mul y 0","add y w","add y 14","mul y x","add z y"]};
+const $=id=>document.getElementById(id);
+const C={bg:'#181412',ink:'#f0ebe7',mute:'#a89d95',teal:'#38b39b',orange:'#f0602f',edge:'#3a322e',push:'#2f5f55',back:'#a8452a'};
+let digits=[...M.answers[0]].map(Number),step=14;
+$('h1').textContent=M.answers[0];$('h2').textContent=M.answers[1];$('a1').textContent=M.answers[0];$('a2').textContent=M.answers[1];
+
+// ---- One block, as the formula it boils down to; z kept as a stack of [value, pushed by digit k, pushed back?].
+function runBlocks(ds){
+  const states=[];let st=[];
+  for(let k=0;k<14;k++){const w=ds[k],top=st.length?st[st.length-1]:null,x=((top?top[0]:0)+M.A[k])!==w;
+    const info={k,w,top,popped:M.D[k]===26,x};
+    if(M.D[k]===26)st=st.slice(0,-1);
+    if(x)st=[...st,[w+M.B[k],k,M.D[k]===26]];
+    info.stack=st;info.z=st.reduce((z,[v])=>z*26+v,0);states.push(info);}
+  return states;
+}
+// check the formula against the real ALU program's z after every block
+for(const [s,zs] of Object.entries(M.checks)){const r=runBlocks([...s].map(Number));zs.forEach((z,k)=>console.assert(r[k].z===z,`block ${k+1} of ${s}: formula ${r[k].z}, ALU ${z}`));}
+
+// ---- Digit pickers, one per block.
+$('digits').innerHTML=digits.map((_,k)=>`<div class="dig" id="g${k}"><button type="button" data-k="${k}" data-d="1" aria-label="Digit ${k+1} up">&#9650;</button><div class="d" id="v${k}"></div><button type="button" data-k="${k}" data-d="-1" aria-label="Digit ${k+1} down">&#9660;</button><div class="k">${M.D[k]===1?'push':'pop'}</div></div>`).join('');
+$('digits').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;digits[k]=(digits[k]-1+ +b.dataset.d+9)%9+1;stop();step=14;update();});
+
+const ac=$('arcCv'),ax=ac.getContext('2d'),sc=$('stackCv'),sx=sc.getContext('2d');let AW=0,AH=0,SW=0,SH=0,dpr=1;
+const colX=k=>12+(SW-24)*(k+.5)/14;
+function drawArcs(){
+  ax.setTransform(dpr,0,0,dpr,0,0);ax.fillStyle=C.bg;ax.fillRect(0,0,AW,AH);
+  const span=p=>p[1]-p[0];
+  for(const [i,j,d] of [...M.pairs].sort((a,b)=>span(b)-span(a))){const x1=colX(i),x2=colX(j),ok=digits[j]===digits[i]+d,h=Math.min(AH-24,14+span([i,j])*12);
+    const known=j<step;ax.strokeStyle=!known?'#4a403a':ok?C.teal:C.orange;ax.lineWidth=2.5;ax.beginPath();ax.moveTo(x1,AH-4);ax.bezierCurveTo(x1,AH-4-h*1.3,x2,AH-4-h*1.3,x2,AH-4);ax.stroke();
+    ax.fillStyle=ax.strokeStyle;ax.font='600 13px Barlow,sans-serif';ax.textAlign='center';ax.textBaseline='middle';
+    const lbl=`${d>=0?'+':'−'}${Math.abs(d)}`;const tx=(x1+x2)/2,ty=AH-4-h*.98;ax.fillStyle=C.bg;ax.fillRect(tx-14,ty-9,28,18);ax.fillStyle=!known?'#6b5d55':ok?C.teal:C.orange;ax.fillText(lbl,tx,ty);}
+}
+function drawStack(){
+  sx.setTransform(dpr,0,0,dpr,0,0);sx.fillStyle=C.bg;sx.fillRect(0,0,SW,SH);
+  const S=runBlocks(digits),cw=(SW-24)/14,maxH=Math.max(7,...S.map(s=>s.stack.length)),bh=Math.min(34,(SH-46)/maxH),base=SH-26;
+  sx.fillStyle=C.mute;sx.font='12px Barlow,sans-serif';sx.textAlign='center';sx.textBaseline='middle';
+  for(let k=0;k<14;k++){const x=colX(k);
+    if(k===step-1){sx.fillStyle='#241e1b';sx.fillRect(x-cw/2+2,6,cw-4,SH-12);}
+    sx.fillStyle=C.mute;sx.font='12px Barlow,sans-serif';sx.fillText('z after '+(k+1),x,SH-12);
+    if(k>=step)continue;
+    S[k].stack.forEach(([v,from,back],h)=>{const y=base-(h+1)*bh;sx.fillStyle=back?C.back:C.push;sx.beginPath();sx.roundRect(x-cw*.4,y+1,cw*.8,bh-2,4);sx.fill();
+      sx.fillStyle=C.ink;sx.font=`600 ${Math.round(Math.min(15,bh*.48))}px Barlow,sans-serif`;sx.fillText(v,x-(cw>60?8:0),y+bh/2);
+      if(cw>60){sx.fillStyle='#bfb3ab';sx.font='11px Barlow,sans-serif';sx.fillText('d'+(from+1),x+cw*.24,y+bh/2);}});
+    if(!S[k].stack.length){sx.fillStyle=C.teal;sx.font='600 13px Barlow,sans-serif';sx.fillText('empty',x,base-12);}
+  }
+  sx.strokeStyle=C.edge;sx.beginPath();sx.moveTo(12,base+.5);sx.lineTo(SW-12,base+.5);sx.stroke();
+  return S;
+}
+function describe(S){
+  const el=$('status');
+  if(step===0){el.innerHTML=`<h2>Before any block</h2><p>z = 0: the stack is empty. Press Play to feed the digits in one at a time.</p>`;return;}
+  const s=S[step-1],k=s.k,a=M.A[k],b=M.B[k];
+  let h=`<h2>Block ${k+1}: digit ${s.w}</h2><p><code>div z ${M.D[k]}</code>, <code>add x ${a}</code>, <code>add y ${b}</code>.</p>`;
+  if(M.D[k]===1)h+=`<p>A = ${a} is at least 10, so top + A can never equal a digit: it <b>pushes</b> ${s.w} + ${b} = <b>${s.w+b}</b>.</p>`;
+  else{const t=s.top?s.top[0]:0,from=s.top?s.top[1]:null,need=t+a;
+    h+=`<p>It <b>pops</b> ${t}${from!==null?` (pushed by digit ${from+1})`:''} and checks the digit against ${t} + (${a}) = <b>${need}</b>. `+
+      (s.x?`${s.w} &ne; ${need}, so it <b>pushes</b> ${s.w} + ${b} = ${s.w+b} back: z can no longer reach 0.`:`${s.w} = ${need}: nothing is pushed back.`)+`</p>`;}
+  h+=`<p>z = <b>${s.z.toLocaleString('en-GB')}</b>${s.stack.length?` = [${s.stack.map(e=>e[0]).join(', ')}] in base 26`:''}.</p>`;
+  el.innerHTML=h;
+}
+function verdict(S){
+  const z=S[13].z,broken=M.pairs.filter(([i,j,d])=>digits[j]!==digits[i]+d);
+  $('verdict').innerHTML=`<p>${digits.join('')} after all 14 blocks: z = <b>${z.toLocaleString('en-GB')}</b>, so MONAD <b class="${z?'no':'ok'}">${z?'rejects':'accepts'}</b> it.</p>`+
+    (broken.length?`<p>${broken.length} rule${broken.length>1?'s':''} broken: ${broken.map(([i,j,d])=>`digit ${j+1} should be digit ${i+1} ${d>=0?'+':'−'} ${Math.abs(d)}`).join('; ')}.</p>`:`<p>All 7 rules hold. ${digits.join('')===M.answers[0]?'Each pair has its first digit as large as it can be: the largest valid number.':digits.join('')===M.answers[1]?'Each pair has its first digit as small as it can be: the smallest valid number.':''}</p>`);
+}
+function code(){
+  const k=Math.max(0,step-1),vals={4:`div z ${M.D[k]}`,5:`add x ${M.A[k]}`,15:`add y ${M.B[k]}`};
+  $('code').innerHTML=M.template.map((l,i)=>vals[i]?`<span class="hl">${vals[i]}</span>`:l).join('\n');
+}
+function update(){
+  $('num').value=digits.join('');$('num').classList.remove('bad');
+  digits.forEach((d,k)=>{$('v'+k).textContent=d;$('g'+k).className='dig'+(k===step-1?' cur':'')+(M.D[k]===26?' pop':'');});
+  $('step').value=step;drawArcs();const S=drawStack();describe(S);verdict(S);code();
+}
+$('num').oninput=e=>{const v=e.target.value.trim();if(/^[1-9]{14}$/.test(v)){digits=[...v].map(Number);stop();step=14;update();}else e.target.classList.add('bad');};
+const valid=()=>{const ds=Array(14).fill(0);for(const [i,j,d] of M.pairs){const lo=Math.max(1,1-d),hi=Math.min(9,9-d);ds[i]=lo+Math.floor(Math.random()*(hi-lo+1));ds[j]=ds[i]+d;}return ds;};
+$('bMax').onclick=()=>{digits=[...M.answers[0]].map(Number);stop();step=14;update();};
+$('bMin').onclick=()=>{digits=[...M.answers[1]].map(Number);stop();step=14;update();};
+$('bRandOk').onclick=()=>{digits=valid();stop();step=14;update();};
+$('bRand').onclick=()=>{digits=Array.from({length:14},()=>1+Math.floor(Math.random()*9));stop();step=14;update();};
+let playing=false,timer=0;
+function tick(){if(step>=14){stop();return;}step++;update();timer=setTimeout(tick,900);}
+function start(){if(step>=14){step=0;update();}playing=true;$('play').textContent='Pause';timer=setTimeout(tick,500);}
+function stop(){playing=false;clearTimeout(timer);$('play').textContent='Play';}
+$('play').onclick=()=>playing?stop():start();
+$('step').oninput=e=>{stop();step=+e.target.value;update();};
+
+let seen='';
+function size(){const key=[$('arcs').clientWidth,$('stack').clientHeight,devicePixelRatio].join();if(key===seen)return false;seen=key;dpr=devicePixelRatio||1;
+  AW=$('arcs').clientWidth;AH=$('arcs').clientHeight;SW=$('stack').clientWidth;SH=$('stack').clientHeight;
+  ac.width=Math.round(AW*dpr);ac.height=Math.round(AH*dpr);sc.width=Math.round(SW*dpr);sc.height=Math.round(SH*dpr);return true;}
+new ResizeObserver(()=>requestAnimationFrame(()=>{if(size())update();})).observe(document.body);
+size();if(location.hash==='#smallest')digits=[...M.answers[1]].map(Number);update();
+}
+</script>
+</body>
+</html>
