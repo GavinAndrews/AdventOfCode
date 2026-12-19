@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Movie Theater Rectangles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--green:#38b39b;--red:#f0602f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1360px;margin:0 auto}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0 0 8px}
+h1 b{color:var(--green);white-space:nowrap}
+.lede{color:var(--mute);margin:0 0 20px;max-width:80ch}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:clamp(18px,2.4vw,32px);align-items:start}
+.col{display:grid;gap:14px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.fig{position:relative;aspect-ratio:1;width:min(100%,calc(100vh - 40px));min-width:min(100%,420px);justify-self:center;border:1px solid var(--edge);border-radius:6px;background:#181412;overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+#ov{cursor:crosshair}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+.play{display:grid;grid-template-columns:92px 1fr;gap:14px;align-items:center}
+.play button{min-height:44px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+.play button:hover{background:#28221f}
+input[type=range]{width:100%;min-height:44px;margin:0;accent-color:var(--green)}
+.status{margin:0;color:var(--mute);font-variant-numeric:tabular-nums;min-height:6em}
+.status b{color:var(--ink);font-weight:600}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:4px}
+.card p b{color:var(--ink);font-weight:600}
+.detail{min-height:150px}
+.legend{display:grid;gap:8px;margin:0 0 6px;padding:0;list-style:none}
+.legend li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:center;color:var(--mute)}
+.legend svg{display:block}
+.opts{display:flex;flex-wrap:wrap;gap:4px 18px}
+.opts label{display:flex;gap:8px;align-items:center;min-height:36px;cursor:pointer;color:var(--mute)}
+.opts input{width:18px;height:18px;accent-color:var(--green);margin:0}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.total{font:700 24px/1.1 "Barlow Condensed",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:960px){.main{grid-template-columns:minmax(0,1fr)}.fig{width:100%}}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1>The biggest rectangle on red and green tiles: <b id="hT"></b></h1>
+  <p class="lede">The red tiles, joined in list order, make a closed loop; the loop and everything inside it is green.
+    Part&nbsp;1 wants the biggest rectangle with red tiles at two opposite corners. Part&nbsp;2 also wants it to cover only red or green tiles.
+    The search tries every pair of red tiles, biggest rectangle first, and stops at the first one with no outside floor in it.
+    <b>Squashed grid</b> shows the trick that makes the check fast: only the corners&rsquo; columns and rows matter, so the floor shrinks to a few hundred bands each way.</p>
+  <div class="main">
+    <div class="col">
+      <div class="fig" id="fig"><canvas id="cv"></canvas><canvas id="ov" role="img" aria-label="The theater floor: the loop of red and green tiles and the rectangle being tried"></canvas></div>
+    </div>
+    <div class="col">
+      <div class="play">
+        <button type="button" id="play">Play</button>
+        <input type="range" id="step" min="0" max="1" value="0" aria-label="Which rectangle the search is trying, biggest first">
+      </div>
+      <p class="status" id="status" aria-live="polite"></p>
+      <div class="seg" role="group" aria-label="Puzzle input">
+        <button type="button" id="dExample" aria-pressed="false">Example</button>
+        <button type="button" id="dInput" aria-pressed="true">Your input</button>
+      </div>
+      <div class="seg" role="group" aria-label="How the floor is drawn">
+        <button type="button" id="vFloor" aria-pressed="true">Real floor</button>
+        <button type="button" id="vSquash" aria-pressed="false">Squashed grid</button>
+      </div>
+      <div class="card">
+        <ul class="legend">
+          <li><svg width="28" height="16"><rect x="1" y="1" width="26" height="14" fill="#38b39b" fill-opacity=".3" stroke="#38b39b"/></svg>Green: the loop and its inside</li>
+          <li><svg width="28" height="16"><circle cx="14" cy="8" r="4" fill="#f0602f"/></svg>Red tile (a corner of the loop)</li>
+          <li><svg width="28" height="16"><rect x="1" y="1" width="26" height="14" fill="#f0ebe7" fill-opacity=".1" stroke="#f0ebe7" stroke-width="1.5"/></svg>Rectangle being tried</li>
+          <li><svg width="28" height="16"><circle cx="14" cy="8" r="6" fill="none" stroke="#f0ebe7" stroke-width="2"/><circle cx="14" cy="8" r="1.8" fill="#f0ebe7"/></svg>Outside floor it covers: rejected</li>
+          <li><svg width="28" height="16"><rect x="2" y="2" width="24" height="12" fill="#38b39b" fill-opacity=".45" stroke="#f0ebe7" stroke-width="2.5"/></svg>Part 2: the first one that fits</li>
+          <li><svg width="28" height="16"><rect x="1" y="1" width="26" height="14" fill="none" stroke="#a89d95" stroke-width="1.5" stroke-dasharray="4 3"/></svg>Part 1: biggest of all</li>
+        </ul>
+        <div class="opts">
+          <label><input type="checkbox" id="showP1"> Part 1&rsquo;s rectangle</label>
+          <label><input type="checkbox" id="showCells"> Cell lines</label>
+        </div>
+      </div>
+      <div class="answers">
+        <div class="card"><p>Part 1</p><div class="total" id="a1"></div></div>
+        <div class="card"><p>Part 2</p><div class="total" id="a2"></div></div>
+      </div>
+      <div class="card detail" id="detail"></div>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const ALL=/*DATA*/null;
+const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-GB');
+const C={bg:'#181412',out:'#181412',inside:'#1f3a33',loop:'#38b39b',red:'#f0602f',ink:'#f0ebe7',mute:'#a89d95',line:'rgba(240,235,231,.13)'};
+const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+
+// Unpack a dataset once: cells, prefix sums of outside cells, and the search order.
+const DS={};
+for(const key of ['example','input']){
+  const d=ALL[key],W=d.xs.length-1,H=d.ys.length-1,cells=bytes(d.cells);
+  const P=new Int32Array((H+1)*(W+1)),pw=W+1;
+  for(let i=0;i<H;i++)for(let j=0;j<W;j++)P[(i+1)*pw+j+1]=(cells[i*W+j]===2)+P[i*pw+j+1]+P[(i+1)*pw+j]-P[i*pw+j];
+  const raw=bytes(d.search),pairs=[];
+  for(let k=0;k<raw.length;k+=4)pairs.push([raw[k]|raw[k+1]<<8,raw[k+2]|raw[k+3]<<8]);
+  const col=new Map(d.xs.map((x,i)=>[x,i])),row=new Map(d.ys.map((y,i)=>[y,i]));
+  const ds={...d,W,H,cells,P,pw,pairs,col,row};
+  ds.count=(i1,i2,j1,j2)=>P[(i2+1)*pw+j2+1]-P[i1*pw+j2+1]-P[(i2+1)*pw+j1]+P[i1*pw+j1];
+  ds.box=k=>{ // cell ranges of candidate k
+    const [a,b]=pairs[k].map(n=>d.red[n]);
+    const [j1,j2]=[col.get(a[0]),col.get(b[0])].sort((p,q)=>p-q),[i1,i2]=[row.get(a[1]),row.get(b[1])].sort((p,q)=>p-q);
+    return {a,b,i1,i2,j1,j2,area:(Math.abs(a[0]-b[0])+1)*(Math.abs(a[1]-b[1])+1)};
+  };
+  ds.witness=r=>{ // the first outside cell inside box r, top row first, by binary search on the prefix sums
+    if(!ds.count(r.i1,r.i2,r.j1,r.j2))return null;
+    let lo=r.i1,hi=r.i2;while(lo<hi){const m=(lo+hi)>>1;if(ds.count(r.i1,m,r.j1,r.j2))hi=m;else lo=m+1;}
+    const i=lo;lo=r.j1;hi=r.j2;while(lo<hi){const m=(lo+hi)>>1;if(ds.count(i,i,r.j1,m))hi=m;else lo=m+1;}
+    return [i,lo];
+  };
+  // The page re-checks the search the build recorded: everything before the last candidate is rejected.
+  const last=pairs.length-1;
+  console.assert(ds.witness(ds.box(last))===null&&ds.box(last).area===d.answers[1],key+': last candidate should fit');
+  console.assert(ds.box(0).area===d.answers[0],key+': first candidate should be part 1');
+  for(let k=0;k<last;k+=Math.max(1,last>>8))console.assert(ds.witness(ds.box(k))!==null,key+': candidate '+k+' should be rejected');
+  DS[key]=ds;
+}
+
+let ds=DS.input,view='floor',k=0,playing=false,raf=0,hover=null;
+const cv=$('cv'),ctx=cv.getContext('2d'),ov=$('ov'),octx=ov.getContext('2d');
+let S=0,dpr=1;  // canvas size in CSS pixels
+const PAD=14;
+
+// Mapping from cut points (tile coordinates of cell edges) to canvas pixels. The real floor
+// keeps one scale for x and y; the squashed grid gives every cell the same size.
+let X,Y,cellX,cellY;
+function layout(){
+  const d=ds,n=S-2*PAD;
+  if(view==='floor'){
+    const x0=d.xs[0],y0=d.ys[0],span=Math.max(d.xs[d.W]-x0,d.ys[d.H]-y0),s=n/span;
+    const ox=PAD+(n-(d.xs[d.W]-x0)*s)/2,oy=PAD+(n-(d.ys[d.H]-y0)*s)/2;
+    X=x=>ox+(x-x0)*s;Y=y=>oy+(y-y0)*s;
+  }else{
+    const sx=n/d.W,sy=n/d.H;
+    X=x=>PAD+d.col.get(x)*sx;Y=y=>PAD+d.row.get(y)*sy;
+  }
+  cellX=d.xs.map(X);cellY=d.ys.map(Y);
+}
+
+function draw(){
+  const d=ds;
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.fillStyle=C.bg;ctx.fillRect(0,0,cv.width,cv.height);
+  const px=v=>Math.round(v*dpr);
+  // Cells, merged into runs of the same kind along each row so the real input is a few
+  // thousand rectangles rather than a quarter of a million.
+  for(let i=0;i<d.H;i++){
+    const y0=px(cellY[i]),y1=Math.max(px(cellY[i+1]),y0+1);
+    let j=0;
+    while(j<d.W){
+      const c=d.cells[i*d.W+j];let e=j+1;
+      while(e<d.W&&d.cells[i*d.W+e]===c)e++;
+      if(c!==2){ctx.fillStyle=c===1?C.loop:C.inside;const x0=px(cellX[j]);ctx.fillRect(x0,y0,Math.max(px(cellX[e]),x0+1)-x0,y1-y0);}
+      j=e;
+    }
+  }
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const tile=view==='floor'?X(d.xs[0]+1)-X(d.xs[0]):0;
+  if($('showCells').checked||tile>=8){ // tile grid on the example's real floor; cell edges otherwise
+    ctx.strokeStyle=C.line;ctx.lineWidth=1;ctx.beginPath();
+    if(tile>=8&&!$('showCells').checked){
+      for(let x=d.xs[0];x<=d.xs[d.W];x++){ctx.moveTo(X(x),cellY[0]);ctx.lineTo(X(x),cellY[d.H]);}
+      for(let y=d.ys[0];y<=d.ys[d.H];y++){ctx.moveTo(cellX[0],Y(y));ctx.lineTo(cellX[d.W],Y(y));}
+    }else{
+      for(const x of cellX){ctx.moveTo(x,cellY[0]);ctx.lineTo(x,cellY[d.H]);}
+      for(const y of cellY){ctx.moveTo(cellX[0],y);ctx.lineTo(cellX[d.W],y);}
+    }
+    ctx.stroke();
+  }
+  ctx.fillStyle=C.red;
+  for(const [x,y] of d.red){ctx.beginPath();ctx.arc(cx(x),cy(y),dot(x,y),0,7);ctx.fill();}
+}
+// Centre of the tile at x (or y): the middle of its one-tile-wide cell.
+const cx=x=>(X(x)+cellX[ds.col.get(x)+1])/2,cy=y=>(Y(y)+cellY[ds.row.get(y)+1])/2;
+
+// A red tile's dot: a third of its cell, so the example's big tiles get big dots.
+function dot(x,y){
+  const j=ds.col.get(x),i=ds.row.get(y);
+  return Math.min(22,Math.max(2.2,.32*Math.min(cellX[j+1]-cellX[j],cellY[i+1]-cellY[i])));
+}
+function rectPx(b){return [cellX[b.j1],cellY[b.i1],cellX[b.j2+1]-cellX[b.j1],cellY[b.i2+1]-cellY[b.i1]];}
+function overlay(){
+  octx.setTransform(dpr,0,0,dpr,0,0);octx.clearRect(0,0,S,S);
+  const d=ds,last=d.pairs.length-1;
+  if($('showP1').checked){
+    const [x,y,w,h]=rectPx(d.box(0));
+    octx.setLineDash([6,4]);octx.strokeStyle=C.mute;octx.lineWidth=1.5;octx.strokeRect(x,y,w,h);octx.setLineDash([]);
+  }
+  const b=d.box(k),[x,y,w,h]=rectPx(b),wit=d.witness(b);
+  if(wit){
+    octx.fillStyle='rgba(240,235,231,.10)';octx.fillRect(x,y,w,h);
+    octx.strokeStyle=C.ink;octx.lineWidth=1.5;octx.strokeRect(x,y,w,h);
+    const [i,j]=wit,wx=(cellX[j]+cellX[j+1])/2,wy=(cellY[i]+cellY[i+1])/2;
+    octx.fillStyle='rgba(240,235,231,.5)';octx.fillRect(cellX[j],cellY[i],Math.max(cellX[j+1]-cellX[j],1),Math.max(cellY[i+1]-cellY[i],1));
+    octx.strokeStyle=C.ink;octx.lineWidth=2;octx.beginPath();octx.arc(wx,wy,9,0,7);octx.stroke();
+    octx.fillStyle=C.ink;octx.beginPath();octx.arc(wx,wy,2.2,0,7);octx.fill();
+  }else{
+    octx.fillStyle='rgba(56,179,155,.45)';octx.fillRect(x,y,w,h);
+    octx.strokeStyle=C.ink;octx.lineWidth=2.5;octx.strokeRect(x,y,w,h);
+  }
+  octx.strokeStyle=C.ink;octx.lineWidth=2;
+  for(const [px,py] of [b.a,b.b]){octx.beginPath();octx.arc(cx(px),cy(py),dot(px,py)+4,0,7);octx.stroke();}
+  if(hover){
+    const [i,j]=hover;octx.strokeStyle=C.ink;octx.lineWidth=1;
+    octx.strokeRect(cellX[j]+.5,cellY[i]+.5,Math.max(cellX[j+1]-cellX[j]-1,1),Math.max(cellY[i+1]-cellY[i]-1,1));
+  }
+  status(b,wit,last);
+}
+
+function status(b,wit,last){
+  const d=ds,co=p=>`<b>${p[0]},${p[1]}</b>`;
+  let s=`Rectangle <b>${fmt(k+1)}</b> of ${fmt(d.pairs.length)} tried: ${co(b.a)} to ${co(b.b)}, area <b>${fmt(b.area)}</b>. `;
+  if(wit){
+    const [i,j]=wit;
+    s+=`Rejected: it covers outside floor at x ${range(d.xs,j)}, y ${range(d.ys,i)}.`;
+  }else s+=`<b>It fits.</b> Nothing bigger did, so this is part 2&rsquo;s answer.`;
+  $('status').innerHTML=s;
+}
+// Tile coordinates are written as the input writes them, without thousands separators.
+const range=(cuts,i)=>cuts[i+1]-cuts[i]===1?String(cuts[i]):`${cuts[i]}&ndash;${cuts[i+1]-1}`;
+
+function describe(){
+  const d=ds,el=$('detail');
+  if(!hover){
+    el.innerHTML=`<h2>${d.name==='input'?'Your input':'The example'}</h2>
+      <p><b>${fmt(d.red.length)}</b> red tiles, so <b>${fmt(d.red.length*(d.red.length-1)/2)}</b> rectangles in all.</p>
+      <p>The floor spans <b>${fmt(d.xs[d.W]-d.xs[0])}</b> &times; <b>${fmt(d.ys[d.H]-d.ys[0])}</b> tiles; squashed, it is <b>${fmt(d.W)}</b> &times; <b>${fmt(d.H)}</b> cells.</p>
+      <p>${fmt(d.pairs.length-1)} rectangles are rejected before one fits. Each check is four lookups in a running-total table, whatever the size.</p>
+      <p>Hover over the floor to see a cell.</p>`;
+    return;
+  }
+  const [i,j]=hover,c=d.cells[i*d.W+j],w=d.xs[j+1]-d.xs[j],h=d.ys[i+1]-d.ys[i];
+  const near=d.red.findIndex(([x,y])=>d.col.get(x)===j&&d.row.get(y)===i);
+  el.innerHTML=`<h2>Cell ${fmt(j)}, ${fmt(i)}</h2>
+    <p>Columns <b>${range(d.xs,j)}</b> &times; rows <b>${range(d.ys,i)}</b></p>
+    <p><b>${fmt(w)}</b> &times; <b>${fmt(h)}</b> = <b>${fmt(w*h)}</b> tile${w*h===1?'':'s'}, all ${c===2?'<b>outside</b> the loop':c===1?'<b>on the loop</b>':'<b>inside</b> the loop (green)'}.</p>
+    ${near>=0?`<p>Red tile number <b>${near+1}</b> in the list.</p>`:''}
+    <p>Every cell edge is at a corner&rsquo;s x or y, or one past it, so nothing changes inside a cell.</p>`;
+}
+
+function full(){layout();draw();overlay();describe();}
+function setK(v){k=Math.max(0,Math.min(ds.pairs.length-1,v));$('step').value=k;overlay();}
+
+function pick(key){
+  ds=DS[key];stop();k=0;hover=null;
+  $('dExample').setAttribute('aria-pressed',key==='example');$('dInput').setAttribute('aria-pressed',key==='input');
+  $('step').max=ds.pairs.length-1;$('step').value=0;
+  $('hT').textContent=fmt(ds.answers[1]);$('a1').textContent=fmt(ds.answers[0]);$('a2').textContent=fmt(ds.answers[1]);
+  full();
+}
+function setView(v){
+  view=v;$('vFloor').setAttribute('aria-pressed',v==='floor');$('vSquash').setAttribute('aria-pressed',v==='squash');full();
+}
+
+// Play: the example one rectangle at a time; the real input in about 20 seconds, only the
+// overlay redrawn each frame.
+let lastT=0,acc=0;
+function tick(t){
+  if(!playing)return;
+  const n=ds.pairs.length,dt=lastT?Math.min(t-lastT,100):16;lastT=t;
+  acc+=n<100?dt/600:dt*n/20000;
+  const adv=Math.floor(acc);acc-=adv;
+  if(adv)setK(k+adv);
+  if(k>=n-1){stop();return;}
+  raf=requestAnimationFrame(tick);
+}
+function start(){if(k>=ds.pairs.length-1)setK(0);playing=true;lastT=0;acc=0;$('play').textContent='Pause';raf=requestAnimationFrame(tick);}
+function stop(){playing=false;cancelAnimationFrame(raf);$('play').textContent='Play';}
+$('play').onclick=()=>playing?stop():start();
+$('step').oninput=e=>{stop();setK(+e.target.value);};
+$('dExample').onclick=()=>pick('example');$('dInput').onclick=()=>pick('input');
+$('vFloor').onclick=()=>setView('floor');$('vSquash').onclick=()=>setView('squash');
+$('showP1').onchange=overlay;$('showCells').onchange=draw;
+
+const bisect=(a,v)=>{let lo=0,hi=a.length-1;while(lo<hi-1){const m=(lo+hi)>>1;if(a[m]<=v)lo=m;else hi=m;}return lo;};
+ov.addEventListener('pointermove',e=>{
+  const r=ov.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
+  const inside=px>=cellX[0]&&px<cellX[ds.W]&&py>=cellY[0]&&py<cellY[ds.H];
+  const h=inside?[bisect(cellY,py),bisect(cellX,px)]:null;
+  if(String(h)!==String(hover)){hover=h;describe();if(!playing)overlay();}
+});
+ov.addEventListener('pointerleave',()=>{hover=null;describe();if(!playing)overlay();});
+
+// Redraw only when the canvas really changes size.
+new ResizeObserver(()=>{
+  const s=Math.round($('fig').clientWidth),p=window.devicePixelRatio||1;
+  if(s===S&&p===dpr)return;
+  S=s;dpr=p;
+  for(const c of [cv,ov]){c.width=Math.round(S*dpr);c.height=Math.round(S*dpr);}
+  full();
+}).observe($('fig'));
+pick('input');
+}
+</script>
+</body>
+</html>
