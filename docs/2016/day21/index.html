@@ -15,14 +15,14 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2016</a> / Day 21</p>
 <h1><span class="mute">2016 Day 21:</span> Scrambled Letters and Hash</h1>
 <p><a href="https://adventofcode.com/2016/day/21">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a><a class="chip" href="../../algorithms.html#permutations">Permutations and combinations</a><a class="chip" href="../../algorithms.html#brute-force">Brute force</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">gbhcefad</div></div><div class="card"><p>Part 2</p><div class="big">gahedfcb</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
-<section><h2>Solution</h2><details class="code" open><summary>day21.py <span>Python, 48 lines</span></summary><pre><code class="language-python">import fileinput
+<section class="notes"><h2>Approach</h2><p>The password is a list of letters, and each operation acts on it: swapping two positions or two letters, rotating left or right, rotating right by a letter's position (1 + its index, plus 1 more if the index was at least 4), reversing a span, or moving a letter to another position.</p>
+<ul><li><b>Part 1:</b> scramble <code>abcdefgh</code> with the 100 operations: <code>gbhcefad</code>.</li><li><b>Part 2:</b> find the password that scrambles to <code>fbgdceah</code>. Each operation could be undone in reverse order, but the letter-based rotation is awkward to invert. There are only 8! = 40,320 possible passwords, though, so the solution scrambles every one and keeps the single one that comes out right: <code>gahedfcb</code>.</li></ul>
+<p>The solution used to run at module level. It now has <code>read_steps</code>, <code>scramble</code> (with a trace hook for the page) and <code>part2</code> functions. The main checks the puzzle's example (<code>test.txt</code>: <code>abcde</code> scrambles to <code>decab</code>) first.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="scrambled-letters-and-hash.html">Open it full size</a>.</p><iframe class="viz" src="scrambled-letters-and-hash.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day21.py <span>Python, 60 lines</span></summary><pre><code class="language-python">import fileinput
 import itertools
-
-steps = [line.split() for line in fileinput.input(&quot;input.txt&quot;) if line.strip()]
 
 # Part 1: scramble &quot;abcdefgh&quot; with the listed operations.
 #
@@ -37,7 +37,12 @@ steps = [line.split() for line in fileinput.input(&quot;input.txt&quot;) if line
 #    passwords: scramble each one and keep the one that gives fbgdceah.
 
 
-def scramble(word):
+def read_steps(path):
+    return [line.split() for line in fileinput.input(path) if line.strip()]
+
+
+def scramble(steps, word, trace=None):
+    &quot;&quot;&quot;trace(s) sees the letters after each operation.&quot;&quot;&quot;
     s = list(word)
     for st in steps:
         if st[0] == &quot;swap&quot; and st[1] == &quot;position&quot;:
@@ -59,13 +64,22 @@ def scramble(word):
         elif st[0] == &quot;move&quot;:
             ch = s.pop(int(st[2]))
             s.insert(int(st[5]), ch)
+        if trace is not None:
+            trace(s)
     return &quot;&quot;.join(s)
 
 
-print(&quot;Part 1:&quot;, scramble(&quot;abcdefgh&quot;))
-found = [p for p in map(&quot;&quot;.join, itertools.permutations(&quot;abcdefgh&quot;)) if scramble(p) == &quot;fbgdceah&quot;]  # step 2
-assert len(found) == 1
-print(&quot;Part 2:&quot;, found[0])
+def part2(steps, target):
+    found = [p for p in map(&quot;&quot;.join, itertools.permutations(sorted(target))) if scramble(steps, p) == target]  # step 2
+    assert len(found) == 1
+    return found[0]
+
+
+if __name__ == &#x27;__main__&#x27;:
+    assert scramble(read_steps(&quot;test.txt&quot;), &quot;abcde&quot;) == &quot;decab&quot;
+    steps = read_steps(&quot;input.txt&quot;)
+    print(&quot;Part 1:&quot;, scramble(steps, &quot;abcdefgh&quot;))
+    print(&quot;Part 2:&quot;, part2(steps, &quot;fbgdceah&quot;))
 </code></pre></details></section>
 <nav class="pager"><a href="../day20/index.html">&larr; Day 20</a><a href="../day22/index.html">Day 22 &rarr;</a></nav>
 </main>

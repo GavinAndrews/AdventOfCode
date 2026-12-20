@@ -15,14 +15,13 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2016</a> / Day 19</p>
 <h1><span class="mute">2016 Day 19:</span> An Elephant Named Joseph</h1>
 <p><a href="https://adventofcode.com/2016/day/19">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#closed-form">Closed-form formula</a><a class="chip" href="../../algorithms.html#deque">Deque</a><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a><a class="chip" href="../../algorithms.html#number-theory">Number theory</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">1808357</div></div><div class="card"><p>Part 2</p><div class="big">1407007</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
-<section><h2>Solution</h2><details class="code" open><summary>day19.py <span>Python, 52 lines</span></summary><pre><code class="language-python">import fileinput
-from collections import deque
-
-elves = int(next(line for line in fileinput.input(&quot;input.txt&quot;) if line.strip()))
+<section class="notes"><h2>Approach</h2><ul><li><b>Part 1:</b> each elf steals from the next one round, which is the Josephus problem with every second elf removed. Writing n = 2^m + l with l &lt; 2^m: after l thefts there are 2^m elves left, and the next to steal, elf 2l + 1, wins. For 3,001,330 = 2^21 + 904,178 that is elf 1,808,357.</li><li><b>Part 2:</b> each elf steals from the one straight across. The solution simulates it with two deques, holding the two halves of the circle. The elf across from the stealer is always at the front of the second half: remove it, move the stealer to the back, and rebalance. Each theft is O(1), so 3 million elves take under a second: elf 1,407,007.</li></ul>
+<p>Both are checked against a slow, direct simulation for every circle of up to 200 elves. The page plots the winners and shows part 2's pattern too: with n = 3^m + l, the winner is l while l ≤ 3^m, and 2l − 3^m after that. 3,001,330 = 3^13 + 1,407,007, so it agrees.</p>
+<p>The solution used to run at module level. It now has a <code>read_elves</code> function and a main, which also checks the puzzle's example (<code>test.txt</code>: 5 elves, won by elf 3, or elf 2 stealing across). <code>slow</code> has a trace hook for the page's small circles.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="an-elephant-named-joseph.html">Open it full size</a>.</p><iframe class="viz" src="an-elephant-named-joseph.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day19.py <span>Python, 60 lines</span></summary><pre><code class="language-python">from collections import deque
 
 # Part 1: elves in a circle each steal from the elf on their left; which elf
 # ends up with all the presents?
@@ -56,10 +55,18 @@ def across(n):  # step 2
     return (left or right)[0]
 
 
-def slow(n, rule):  # step 3
+def read_elves(path):
+    with open(path) as f:
+        return int(f.read())
+
+
+def slow(n, rule, trace=None):  # step 3
+    &quot;&quot;&quot;trace(stealer, victim) sees each theft, as elf numbers.&quot;&quot;&quot;
     circle, i = list(range(1, n + 1)), 0
     while len(circle) &gt; 1:
         victim = (i + 1) % len(circle) if rule == &quot;left&quot; else (i + len(circle) // 2) % len(circle)
+        if trace is not None:
+            trace(circle[i], circle[victim])
         circle.pop(victim)
         if victim &gt; i:
             i += 1
@@ -67,9 +74,12 @@ def slow(n, rule):  # step 3
     return circle[0]
 
 
-assert all(josephus(n) == slow(n, &quot;left&quot;) and across(n) == slow(n, &quot;across&quot;) for n in range(1, 200))
-print(&quot;Part 1:&quot;, josephus(elves))
-print(&quot;Part 2:&quot;, across(elves))
+if __name__ == &#x27;__main__&#x27;:
+    assert all(josephus(n) == slow(n, &quot;left&quot;) and across(n) == slow(n, &quot;across&quot;) for n in range(1, 200))
+    assert (josephus(read_elves(&quot;test.txt&quot;)), across(read_elves(&quot;test.txt&quot;))) == (3, 2)
+    elves = read_elves(&quot;input.txt&quot;)
+    print(&quot;Part 1:&quot;, josephus(elves))
+    print(&quot;Part 2:&quot;, across(elves))
 </code></pre></details></section>
 <nav class="pager"><a href="../day18/index.html">&larr; Day 18</a><a href="../day20/index.html">Day 20 &rarr;</a></nav>
 </main>

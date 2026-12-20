@@ -15,15 +15,15 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2016</a> / Day 23</p>
 <h1><span class="mute">2016 Day 23:</span> Safe Cracking</h1>
 <p><a href="https://adventofcode.com/2016/day/23">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#virtual-machine">Virtual machine</a><a class="chip" href="../../algorithms.html#reverse-engineering">Reverse engineering</a><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">13685</div></div><div class="card"><p>Part 2</p><div class="big">479010245</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
-<section><h2>Solution</h2><details class="code" open><summary>day23.py <span>Python, 61 lines</span></summary><pre><code class="language-python">import fileinput
-
-source = [line.split() for line in fileinput.input(&quot;input.txt&quot;) if line.strip()]
-
-# Part 1: the value left in register a, starting with a = 7.
+<section class="notes"><h2>Approach</h2><p>Assembunny again (from day 12), now with <code>tgl x</code>, which rewrites the instruction x lines away: inc ↔ dec, jnz ↔ cpy, and any other one-argument instruction becomes inc. An instruction that toggling has made invalid, such as a cpy into a number, is skipped.</p>
+<p>Run one step at a time, the program builds a up by single increments, so part 2 would take billions of steps. The solution spots the nested-loop pattern <code>cpy b c / inc a / dec c / jnz c -2 / dec d / jnz d -5</code>, which adds b × d to a, and does the multiplication in one go. It checks the program as it currently stands, so a toggled line can't fool it. With the shortcut, part 1 runs in 94 steps and part 2 in 259.</p>
+<ul><li><b>Part 1:</b> a = 7 leaves 13,685 in a.</li><li><b>Part 2:</b> a = 12 leaves 479,010,245.</li></ul>
+<p>Both are a! plus 95 × 91 = 8,645. The program computes the factorial first; then toggling turns its last lines into a second multiplication, of the constants on lines 19 and 20.</p>
+<p>The solution used to run at module level. It now has <code>read_program</code> and <code>run</code> functions (with a trace hook for the page), and the main checks the puzzle's example (<code>test.txt</code>, which leaves 3 in a) first.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="safe-cracking.html">Open it full size</a>.</p><iframe class="viz" src="safe-cracking.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day23.py <span>Python, 77 lines</span></summary><pre><code class="language-python"># Part 1: the value left in register a, starting with a = 7.
 #
 # 1. Assembunny: cpy, inc, dec, jnz, plus tgl x, which rewrites the
 #    instruction x steps away (inc &lt;-&gt; dec, any other one-argument
@@ -41,18 +41,27 @@ source = [line.split() for line in fileinput.input(&quot;input.txt&quot;) if lin
 MULTIPLY = [[&quot;cpy&quot;, None, None], [&quot;inc&quot;, None], [&quot;dec&quot;, None], [&quot;jnz&quot;, None, &quot;-2&quot;], [&quot;dec&quot;, None], [&quot;jnz&quot;, None, &quot;-5&quot;]]
 
 
-def run(a):
+def read_program(path):
+    with open(path) as f:
+        return [line.split() for line in f if line.strip()]
+
+
+def run(source, a, trace=None):
+    &quot;&quot;&quot;The value left in a; trace(pc, regs, kind, target) sees every step.&quot;&quot;&quot;
     prog = [list(ins) for ins in source]
     reg = {&quot;a&quot;: a, &quot;b&quot;: 0, &quot;c&quot;: 0, &quot;d&quot;: 0}
     val = lambda x: reg[x] if x in reg else int(x)
     pc = 0
     while 0 &lt;= pc &lt; len(prog):
+        here = pc
         block = prog[pc:pc + 6]
         if len(block) == 6 and all(len(i) == len(p) and i[0] == p[0] and all(q is None or q == v for q, v in zip(p[1:], i[1:])) for i, p in zip(block, MULTIPLY)):
             (_, b, c), (_, x), (_, c2), (_, c3, _), (_, d), (_, d2, _) = block
             if c == c2 == c3 and d == d2 and c in reg and d in reg and x in reg:  # step 2
                 reg[x] += val(b) * reg[d]
                 reg[c] = reg[d] = 0
+                if trace is not None:
+                    trace(pc, reg, &quot;multiply&quot;, None)
                 pc += 6
                 continue
         op, *args = prog[pc]
@@ -63,6 +72,8 @@ def run(a):
         elif op == &quot;dec&quot;:
             reg[args[0]] -= 1
         elif op == &quot;jnz&quot; and val(args[0]):
+            if trace is not None:
+                trace(here, reg, op, None)
             pc += val(args[1])
             continue
         elif op == &quot;tgl&quot;:
@@ -73,12 +84,21 @@ def run(a):
                     ins[0] = &quot;dec&quot; if ins[0] == &quot;inc&quot; else &quot;inc&quot;
                 else:
                     ins[0] = &quot;cpy&quot; if ins[0] == &quot;jnz&quot; else &quot;jnz&quot;
+            if trace is not None:
+                trace(here, reg, op, t)
+            pc += 1
+            continue
+        if trace is not None:
+            trace(here, reg, op, None)
         pc += 1
     return reg[&quot;a&quot;]
 
 
-print(&quot;Part 1:&quot;, run(7))
-print(&quot;Part 2:&quot;, run(12))
+if __name__ == &#x27;__main__&#x27;:
+    assert run(read_program(&quot;test.txt&quot;), 0) == 3
+    program = read_program(&quot;input.txt&quot;)
+    print(&quot;Part 1:&quot;, run(program, 7))
+    print(&quot;Part 2:&quot;, run(program, 12))
 </code></pre></details></section>
 <nav class="pager"><a href="../day22/index.html">&larr; Day 22</a><a href="../day24/index.html">Day 24 &rarr;</a></nav>
 </main>

@@ -15,10 +15,13 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2016</a> / Day 11</p>
 <h1><span class="mute">2016 Day 11:</span> Radioisotope Thermoelectric Generators</h1>
 <p><a href="https://adventofcode.com/2016/day/11">The puzzle on adventofcode.com</a> &middot; Kotlin</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#bfs">Breadth-first search</a><a class="chip" href="../../algorithms.html#state-space-search">State-space search</a><a class="chip" href="../../algorithms.html#hashing">Hashing (MD5, knot hash)</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">31</div></div><div class="card"><p>Part 2</p><div class="big">55</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
+<section class="notes"><h2>Approach</h2><p>Written in Kotlin: a breadth-first search over buildings. Each move takes the elevator up or down one floor with one or two items from its floor, and a building is kept only if no floor has a chip without its own generator alongside another element's generator.</p>
+<p>The key to making it fast is in <code>simplify()</code>, which <code>equals</code> and <code>hashCode</code> use. It describes a building by the elevator's floor and, for each item, how far away its partner is, sorted, so which element is which doesn't matter. Two buildings that differ only by swapping element names count as one visited state, which cuts the search by a factor of up to n!.</p>
+<ul><li><b>Part 1:</b> 31 moves.</li><li><b>Part 2:</b> with elerium and dilithium chips and generators added to the first floor, 55 moves. With the pairs treated alike, the search meets only about 15,000 states.</li></ul>
+<p>There are no Kotlin tests for this day. <code>main</code> runs part 2, prints each solution as it finds it, and keeps going until the queue is empty. Leave out the extra elements in <code>buildScenario</code> for part 1. The example (11 moves) is now in <code>test.txt</code>. There is no Kotlin compiler on the machine that builds the page, so the page's build repeats the search in Python, with states as sorted (chip floor, generator floor) pairs, and checks the example and both answers.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="radioisotope-thermoelectric-generators.html">Open it full size</a>.</p><iframe class="viz" src="radioisotope-thermoelectric-generators.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>Day11.kt <span>Kotlin, 255 lines</span></summary><pre><code class="language-kotlin">package aoc2016.day11
 
 import java.io.File

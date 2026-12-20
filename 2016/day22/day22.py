@@ -3,13 +3,6 @@ import re
 
 import networkx as nx
 
-nodes = {}
-for line in fileinput.input("input.txt"):
-    m = re.match(r"/dev/grid/node-x(\d+)-y(\d+)\s+(\d+)T\s+(\d+)T\s+(\d+)T", line)
-    if m:
-        x, y, size, used, avail = map(int, m.groups())
-        nodes[x, y] = (size, used, avail)
-
 # Part 1: the number of viable pairs: A not empty, A != B, and A's data
 # fits in B's free space.
 #
@@ -31,18 +24,43 @@ for line in fileinput.input("input.txt"):
 #    such steps. The asserts check the top two rows are free of walls, so
 #    the empty node really can go round.
 
-print("Part 1:", sum(1 for a, (_, used, _) in nodes.items() if used
-                     for b, (_, _, avail) in nodes.items() if a != b and used <= avail))
+def read_nodes(path):
+    nodes = {}
+    for line in fileinput.input(path):
+        m = re.match(r"/dev/grid/node-x(\d+)-y(\d+)\s+(\d+)T\s+(\d+)T\s+(\d+)T", line)
+        if m:
+            x, y, size, used, avail = map(int, m.groups())
+            nodes[x, y] = (size, used, avail)
+    return nodes
 
-empty = next(p for p, (_, used, _) in nodes.items() if used == 0)
-smallest = min(size for size, _, _ in nodes.values())
-walls = {p for p, (_, used, _) in nodes.items() if used > smallest}  # step 2: data that fits nowhere
-x_max = max(x for x, _ in nodes)
-assert sum(used == 0 for _, used, _ in nodes.values()) == 1
-assert not any(y <= 1 for _, y in walls)  # step 4
-grid = nx.grid_2d_graph(x_max + 1, max(y for _, y in nodes) + 1)
-grid.remove_nodes_from(walls)
-goal = (x_max, 0)
-grid_without_goal = grid.subgraph(set(grid) - {goal})
-to_beside_goal = nx.shortest_path_length(grid_without_goal, empty, (x_max - 1, 0))  # step 3
-print("Part 2:", to_beside_goal + 1 + 5 * (x_max - 1))
+
+def part1(nodes):
+    return sum(1 for a, (_, used, _) in nodes.items() if used
+               for b, (_, _, avail) in nodes.items() if a != b and used <= avail)
+
+
+def walls_of(nodes):
+    smallest = min(size for size, _, _ in nodes.values())
+    return {p for p, (_, used, _) in nodes.items() if used > smallest}  # step 2: data that fits nowhere
+
+
+def part2(nodes):
+    """(fewest moves, the empty node's path to beside the goal)."""
+    empty = next(p for p, (_, used, _) in nodes.items() if used == 0)
+    walls = walls_of(nodes)
+    x_max = max(x for x, _ in nodes)
+    assert sum(used == 0 for _, used, _ in nodes.values()) == 1
+    assert not any(y <= 1 for _, y in walls)  # step 4
+    grid = nx.grid_2d_graph(x_max + 1, max(y for _, y in nodes) + 1)
+    grid.remove_nodes_from(walls)
+    goal = (x_max, 0)
+    grid_without_goal = grid.subgraph(set(grid) - {goal})
+    path = nx.shortest_path(grid_without_goal, empty, (x_max - 1, 0))  # step 3
+    return len(path) - 1 + 1 + 5 * (x_max - 1), path
+
+
+if __name__ == '__main__':
+    assert part2(read_nodes("test.txt"))[0] == 7
+    nodes = read_nodes("input.txt")
+    print("Part 1:", part1(nodes))
+    print("Part 2:", part2(nodes)[0])

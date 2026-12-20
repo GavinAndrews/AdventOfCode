@@ -15,10 +15,12 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2016</a> / Day 1</p>
 <h1><span class="mute">2016 Day 1:</span> No Time for a Taxicab</h1>
 <p><a href="https://adventofcode.com/2016/day/1">The puzzle on adventofcode.com</a> &middot; Kotlin</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a><a class="chip" href="../../algorithms.html#manhattan-geometry">Manhattan geometry</a><a class="chip" href="../../algorithms.html#sets">Sets and set algebra</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">161</div></div><div class="card"><p>Part 2</p><div class="big">110</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
+<section class="notes"><h2>Approach</h2><p>Written in Kotlin. The position holds a facing (0 north, 1 east, 2 south, 3 west). Each instruction turns it left or right, then walks one block at a time, adding each block to a set of visited positions.</p>
+<ul><li><b>Part 1:</b> the end of the walk is 161 blocks from the start, counting |x| + |y|.</li><li><b>Part 2:</b> the first block reached that is already in the set is 110 blocks away. With <code>quitOnMatch</code>, the walk stops there.</li></ul>
+<p><code>Day1Test.kt</code> checks the example in <code>test.txt</code> (12) and both answers. The part 2 example (<code>R8, R4, R4, R8</code>, 4) is now in <code>test2.txt</code>. There is no Kotlin compiler on the machine that builds the page, so the page's build repeats the walk in Python, and checks all the puzzle's examples and both answers.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="no-time-for-a-taxicab.html">Open it full size</a>.</p><iframe class="viz" src="no-time-for-a-taxicab.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>Day1.kt <span>Kotlin, 99 lines</span></summary><pre><code class="language-kotlin">package aoc2016.day01
 
 class Position(var x: Int, var y: Int, val direction: Int = 0) {

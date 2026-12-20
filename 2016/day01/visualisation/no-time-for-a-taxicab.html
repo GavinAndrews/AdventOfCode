@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>No Time for a Taxicab</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--surf:#181412;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--teal:#38b39b;--orange:#f0602f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1440px;margin:0 auto;display:grid;gap:14px}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+h1 b{color:var(--teal);white-space:nowrap}
+.lede{color:var(--mute);margin:0;max-width:100ch}
+.lede b{color:var(--ink);font-weight:600}
+code{font:14px ui-monospace,Consolas,monospace;color:var(--ink)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.top input[type=range]{flex:1 1 260px}
+.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:minmax(92px,auto);border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;padding:0 14px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+.btn{min-height:44px;min-width:84px;padding:0 16px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+.btn:hover{background:#28221f}
+select{min-height:44px;padding:0 10px;border:1px solid var(--edge);border-radius:6px;background:var(--panel)}
+input[type=range]{min-height:44px;margin:0;accent-color:var(--teal)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:16px;align-items:start}
+.col{display:grid;gap:12px}
+.fig{position:relative;border:1px solid var(--edge);border-radius:6px;background:var(--surf);overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.tall{height:clamp(420px,calc(100vh - 330px),760px)}
+.mid{height:300px}.short{height:220px}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:6px}
+.card p b{color:var(--ink);font-weight:600}
+.status{min-height:150px;font-variant-numeric:tabular-nums}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{font:700 28px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:14px}
+.legend span{display:inline-flex;gap:7px;align-items:center}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:2px}
+.legend i.ln{height:2px;width:22px;border-radius:0}
+.tip{position:fixed;pointer-events:none;z-index:9;background:#0d0b0a;border:1px solid var(--edge);border-radius:6px;padding:8px 10px;font-size:14px;line-height:1.4;max-width:340px;display:none;font-variant-numeric:tabular-nums}
+.tip b{font-weight:600}
+table.t{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;width:100%}
+table.t th,table.t td{padding:3px 8px;border-bottom:1px solid #2b2420;text-align:right}
+table.t th{color:var(--mute);font-weight:500}
+table.t td:first-child,table.t th:first-child{text-align:left}
+.scroll{max-height:340px;overflow:auto}
+@media(max-width:1100px){.main{grid-template-columns:minmax(0,1fr)}}
+
+#wFig{height:clamp(440px,calc(100vh - 320px),680px)}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1 id="title"></h1>
+  <p class="lede">Dropped somewhere in a city grid facing north, you follow instructions like <code>R5</code>: turn right, then walk 5 blocks. <b>Part 1</b> wants how far the end is from the start, counting blocks along the streets (the taxicab distance). <b>Part 2</b> wants the distance of the first block you walk through twice. Your solution is Kotlin: it walks one block at a time, keeping a set of the blocks visited.</p>
+  <div class="top"><div class="seg" id="dSeg" role="group" aria-label="Instructions"></div><button type="button" class="btn" id="play">Play</button><input type="range" id="step" min="0" max="5" value="0" aria-label="Block"></div>
+  <div class="main">
+    <div class="col">
+      <div class="fig" id="wFig"><canvas role="img" aria-label="The walk through the city"></canvas></div>
+      <div class="legend"><span><i class="ln" style="background:#338ced"></i>the walk so far, fading from old to new</span><span><i style="background:#f0ebe6"></i>the start</span><span><i style="background:#00a888"></i>the first block visited twice</span><span><i style="background:#e76624"></i>where you are</span></div>
+    </div>
+    <div class="col">
+      <div class="card status" id="status" aria-live="polite"></div>
+      <div class="answers"><div class="card"><p>Part 1: distance at the end</p><div class="big" id="a1"></div></div><div class="card"><p>Part 2: first block twice</p><div class="big" id="a2"></div></div></div>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const ALL={"example":{"label":"Example: part 1","steps":["R5","L5","R5","R3"],"path":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[5,1],[5,2],[5,3],[5,4],[5,5],[6,5],[7,5],[8,5],[9,5],[10,5],[10,4],[10,3],[10,2]],"corners":[0,5,10,15,18],"twice":null,"answers":[12,null]},"example2":{"label":"Example: part 2","steps":["R8","R4","R4","R8"],"path":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[8,0],[8,-1],[8,-2],[8,-3],[8,-4],[7,-4],[6,-4],[5,-4],[4,-4],[4,-3],[4,-2],[4,-1],[4,0],[4,1],[4,2],[4,3],[4,4]],"corners":[0,8,12,16,24],"twice":20,"answers":[8,4]},"input":{"label":"Your input","steps":["R4","R1","L2","R1","L1","L1","R1","L5","R1","R5","L2","R3","L3","L4","R4","R4","R3","L5","L1","R5","R3","L4","R1","R5","L1","R3","L2","R3","R1","L4","L1","R1","L1","L5","R1","L2","R2","L3","L5","R1","R5","L1","R188","L3","R2","R52","R5","L3","R79","L1","R5","R186","R2","R1","L3","L5","L2","R2","R4","R5","R5","L5","L4","R5","R3","L4","R4","L4","L4","R5","L4","L3","L1","L4","R1","R2","L5","R3","L4","R3","L3","L5","R1","R1","L3","R2","R1","R2","R2","L4","R5","R1","R3","R2","L2","L2","L1","R2","L1","L3","R5","R1","R4","R5","R2","R2","R4","R4","R1","L3","R4","L2","R2","R1","R3","L5","R5","R2","R5","L1","R2","R4","L1","R5","L3","L3","R1","L4","R2","L2","R1","L1","R4","R3","L2","L3","R3","L2","R1","L4","R5","L1","R5","L2","L1","L5","L2","L5","L2","L4","L2","R3"],"path":[[0,0],[1,0],[2,0],[3,0],[4,0],[4,-1],[5,-1],[6,-1],[6,-2],[7,-2],[7,-1],[8,-1],[8,0],[8,1],[8,2],[8,3],[8,4],[9,4],[9,3],[9,2],[9,1],[9,0],[9,-1],[10,-1],[11,-1],[11,-2],[11,-3],[11,-4],[12,-4],[13,-4],[14,-4],[14,-3],[14,-2],[14,-1],[14,0],[15,0],[16,0],[17,0],[18,0],[18,-1],[18,-2],[18,-3],[18,-4],[17,-4],[16,-4],[15,-4],[15,-5],[15,-6],[15,-7],[15,-8],[15,-9],[16,-9],[16,-10],[16,-11],[16,-12],[16,-13],[16,-14],[15,-14],[14,-14],[13,-14],[13,-15],[13,-16],[13,-17],[13,-18],[12,-18],[12,-17],[12,-16],[12,-15],[12,-14],[12,-13],[11,-13],[11,-12],[11,-11],[11,-10],[10,-10],[9,-10],[9,-9],[9,-8],[9,-7],[10,-7],[10,-6],[10,-5],[10,-4],[10,-3],[9,-3],[9,-2],[8,-2],[8,-3],[8,-4],[8,-5],[8,-6],[8,-7],[7,-7],[7,-8],[7,-9],[6,-9],[5,-9],[5,-10],[5,-11],[5,-12],[6,-12],[7,-12],[8,-12],[9,-12],[10,-12],[10,-13],[9,-13],[8,-13],[7,-13],[6,-13],[5,-13],[5,-14],[4,-14],[3,-14],[2,-14],[1,-14],[0,-14],[-1,-14],[-2,-14],[-3,-14],[-4,-14],[-5,-14],[-6,-14],[-7,-14],[-8,-14],[-9,-14],[-10,-14],[-11,-14],[-12,-14],[-13,-14],[-14,-14],[-15,-14],[-16,-14],[-17,-14],[-18,-14],[-19,-14],[-20,-14],[-21,-14],[-22,-14],[-23,-14],[-24,-14],[-25,-14],[-26,-14],[-27,-14],[-28,-14],[-29,-14],[-30,-14],[-31,-14],[-32,-14],[-33,-14],[-34,-14],[-35,-14],[-36,-14],[-37,-14],[-38,-14],[-39,-14],[-40,-14],[-41,-14],[-42,-14],[-43,-14],[-44,-14],[-45,-14],[-46,-14],[-47,-14],[-48,-14],[-49,-14],[-50,-14],[-51,-14],[-52,-14],[-53,-14],[-54,-14],[-55,-14],[-56,-14],[-57,-14],[-58,-14],[-59,-14],[-60,-14],[-61,-14],[-62,-14],[-63,-14],[-64,-14],[-65,-14],[-66,-14],[-67,-14],[-68,-14],[-69,-14],[-70,-14],[-71,-14],[-72,-14],[-73,-14],[-74,-14],[-75,-14],[-76,-14],[-77,-14],[-78,-14],[-79,-14],[-80,-14],[-81,-14],[-82,-14],[-83,-14],[-84,-14],[-85,-14],[-86,-14],[-87,-14],[-88,-14],[-89,-14],[-90,-14],[-91,-14],[-92,-14],[-93,-14],[-94,-14],[-95,-14],[-96,-14],[-97,-14],[-98,-14],[-99,-14],[-100,-14],[-101,-14],[-102,-14],[-103,-14],[-104,-14],[-105,-14],[-106,-14],[-107,-14],[-108,-14],[-109,-14],[-110,-14],[-111,-14],[-112,-14],[-113,-14],[-114,-14],[-115,-14],[-116,-14],[-117,-14],[-118,-14],[-119,-14],[-120,-14],[-121,-14],[-122,-14],[-123,-14],[-124,-14],[-125,-14],[-126,-14],[-127,-14],[-128,-14],[-129,-14],[-130,-14],[-131,-14],[-132,-14],[-133,-14],[-134,-14],[-135,-14],[-136,-14],[-137,-14],[-138,-14],[-139,-14],[-140,-14],[-141,-14],[-142,-14],[-143,-14],[-144,-14],[-145,-14],[-146,-14],[-147,-14],[-148,-14],[-149,-14],[-150,-14],[-151,-14],[-152,-14],[-153,-14],[-154,-14],[-155,-14],[-156,-14],[-157,-14],[-158,-14],[-159,-14],[-160,-14],[-161,-14],[-162,-14],[-163,-14],[-164,-14],[-165,-14],[-166,-14],[-167,-14],[-168,-14],[-169,-14],[-170,-14],[-171,-14],[-172,-14],[-173,-14],[-174,-14],[-175,-14],[-176,-14],[-177,-14],[-178,-14],[-179,-14],[-180,-14],[-181,-14],[-182,-14],[-183,-14],[-183,-15],[-183,-16],[-183,-17],[-184,-17],[-185,-17],[-185,-16],[-185,-15],[-185,-14],[-185,-13],[-185,-12],[-185,-11],[-185,-10],[-185,-9],[-185,-8],[-185,-7],[-185,-6],[-185,-5],[-185,-4],[-185,-3],[-185,-2],[-185,-1],[-185,0],[-185,1],[-185,2],[-185,3],[-185,4],[-185,5],[-185,6],[-185,7],[-185,8],[-185,9],[-185,10],[-185,11],[-185,12],[-185,13],[-185,14],[-185,15],[-185,16],[-185,17],[-185,18],[-185,19],[-185,20],[-185,21],[-185,22],[-185,23],[-185,24],[-185,25],[-185,26],[-185,27],[-185,28],[-185,29],[-185,30],[-185,31],[-185,32],[-185,33],[-185,34],[-185,35],[-184,35],[-183,35],[-182,35],[-181,35],[-180,35],[-180,36],[-180,37],[-180,38],[-179,38],[-178,38],[-177,38],[-176,38],[-175,38],[-174,38],[-173,38],[-172,38],[-171,38],[-170,38],[-169,38],[-168,38],[-167,38],[-166,38],[-165,38],[-164,38],[-163,38],[-162,38],[-161,38],[-160,38],[-159,38],[-158,38],[-157,38],[-156,38],[-155,38],[-154,38],[-153,38],[-152,38],[-151,38],[-150,38],[-149,38],[-148,38],[-147,38],[-146,38],[-145,38],[-144,38],[-143,38],[-142,38],[-141,38],[-140,38],[-139,38],[-138,38],[-137,38],[-136,38],[-135,38],[-134,38],[-133,38],[-132,38],[-131,38],[-130,38],[-129,38],[-128,38],[-127,38],[-126,38],[-125,38],[-124,38],[-123,38],[-122,38],[-121,38],[-120,38],[-119,38],[-118,38],[-117,38],[-116,38],[-115,38],[-114,38],[-113,38],[-112,38],[-111,38],[-110,38],[-109,38],[-108,38],[-107,38],[-106,38],[-105,38],[-104,38],[-103,38],[-102,38],[-101,38],[-101,39],[-100,39],[-99,39],[-98,39],[-97,39],[-96,39],[-96,38],[-96,37],[-96,36],[-96,35],[-96,34],[-96,33],[-96,32],[-96,31],[-96,30],[-96,29],[-96,28],[-96,27],[-96,26],[-96,25],[-96,24],[-96,23],[-96,22],[-96,21],[-96,20],[-96,19],[-96,18],[-96,17],[-96,16],[-96,15],[-96,14],[-96,13],[-96,12],[-96,11],[-96,10],[-96,9],[-96,8],[-96,7],[-96,6],[-96,5],[-96,4],[-96,3],[-96,2],[-96,1],[-96,0],[-96,-1],[-96,-2],[-96,-3],[-96,-4],[-96,-5],[-96,-6],[-96,-7],[-96,-8],[-96,-9],[-96,-10],[-96,-11],[-96,-12],[-96,-13],[-96,-14],[-96,-15],[-96,-16],[-96,-17],[-96,-18],[-96,-19],[-96,-20],[-96,-21],[-96,-22],[-96,-23],[-96,-24],[-96,-25],[-96,-26],[-96,-27],[-96,-28],[-96,-29],[-96,-30],[-96,-31],[-96,-32],[-96,-33],[-96,-34],[-96,-35],[-96,-36],[-96,-37],[-96,-38],[-96,-39],[-96,-40],[-96,-41],[-96,-42],[-96,-43],[-96,-44],[-96,-45],[-96,-46],[-96,-47],[-96,-48],[-96,-49],[-96,-50],[-96,-51],[-96,-52],[-96,-53],[-96,-54],[-96,-55],[-96,-56],[-96,-57],[-96,-58],[-96,-59],[-96,-60],[-96,-61],[-96,-62],[-96,-63],[-96,-64],[-96,-65],[-96,-66],[-96,-67],[-96,-68],[-96,-69],[-96,-70],[-96,-71],[-96,-72],[-96,-73],[-96,-74],[-96,-75],[-96,-76],[-96,-77],[-96,-78],[-96,-79],[-96,-80],[-96,-81],[-96,-82],[-96,-83],[-96,-84],[-96,-85],[-96,-86],[-96,-87],[-96,-88],[-96,-89],[-96,-90],[-96,-91],[-96,-92],[-96,-93],[-96,-94],[-96,-95],[-96,-96],[-96,-97],[-96,-98],[-96,-99],[-96,-100],[-96,-101],[-96,-102],[-96,-103],[-96,-104],[-96,-105],[-96,-106],[-96,-107],[-96,-108],[-96,-109],[-96,-110],[-96,-111],[-96,-112],[-96,-113],[-96,-114],[-96,-115],[-96,-116],[-96,-117],[-96,-118],[-96,-119],[-96,-120],[-96,-121],[-96,-122],[-96,-123],[-96,-124],[-96,-125],[-96,-126],[-96,-127],[-96,-128],[-96,-129],[-96,-130],[-96,-131],[-96,-132],[-96,-133],[-96,-134],[-96,-135],[-96,-136],[-96,-137],[-96,-138],[-96,-139],[-96,-140],[-96,-141],[-96,-142],[-96,-143],[-96,-144],[-96,-145],[-96,-146],[-96,-147],[-97,-147],[-98,-147],[-98,-146],[-99,-146],[-100,-146],[-101,-146],[-101,-147],[-101,-148],[-101,-149],[-101,-150],[-101,-151],[-100,-151],[-99,-151],[-99,-152],[-99,-153],[-100,-153],[-101,-153],[-102,-153],[-103,-153],[-103,-152],[-103,-151],[-103,-150],[-103,-149],[-103,-148],[-102,-148],[-101,-148],[-100,-148],[-99,-148],[-98,-148],[-98,-147],[-98,-146],[-98,-145],[-98,-144],[-98,-143],[-99,-143],[-100,-143],[-101,-143],[-102,-143],[-102,-142],[-102,-141],[-102,-140],[-102,-139],[-102,-138],[-101,-138],[-100,-138],[-99,-138],[-99,-137],[-99,-136],[-99,-135],[-99,-134],[-98,-134],[-97,-134],[-96,-134],[-95,-134],[-95,-133],[-95,-132],[-95,-131],[-95,-130],[-96,-130],[-97,-130],[-98,-130],[-99,-130],[-99,-129],[-99,-128],[-99,-127],[-99,-126],[-99,-125],[-100,-125],[-101,-125],[-102,-125],[-103,-125],[-103,-126],[-103,-127],[-103,-128],[-102,-128],[-102,-127],[-102,-126],[-102,-125],[-102,-124],[-101,-124],[-101,-125],[-101,-126],[-100,-126],[-99,-126],[-98,-126],[-97,-126],[-96,-126],[-96,-127],[-96,-128],[-96,-129],[-95,-129],[-94,-129],[-93,-129],[-92,-129],[-92,-130],[-92,-131],[-92,-132],[-91,-132],[-90,-132],[-89,-132],[-89,-131],[-89,-130],[-89,-129],[-89,-128],[-89,-127],[-88,-127],[-88,-128],[-87,-128],[-86,-128],[-85,-128],[-85,-129],[-85,-130],[-86,-130],[-86,-129],[-86,-128],[-85,-128],[-84,-128],[-84,-127],[-84,-126],[-84,-125],[-84,-124],[-83,-124],[-82,-124],[-81,-124],[-80,-124],[-79,-124],[-79,-125],[-80,-125],[-81,-125],[-82,-125],[-82,-124],[-82,-123],[-83,-123],[-84,-123],[-84,-124],[-84,-125],[-83,-125],[-83,-126],[-83,-127],[-82,-127],[-82,-126],[-82,-125],[-82,-124],[-81,-124],[-80,-124],[-79,-124],[-78,-124],[-77,-124],[-77,-125],[-78,-125],[-79,-125],[-80,-125],[-81,-125],[-81,-124],[-81,-123],[-81,-122],[-81,-121],[-81,-120],[-80,-120],[-79,-120],[-79,-121],[-79,-122],[-80,-122],[-81,-122],[-82,-122],[-83,-122],[-83,-121],[-83,-120],[-83,-119],[-83,-118],[-82,-118],[-82,-117],[-82,-116],[-82,-115],[-81,-115],[-80,-115],[-79,-115],[-78,-115],[-78,-114],[-78,-113],[-77,-113],[-76,-113],[-76,-114],[-77,-114],[-78,-114],[-79,-114],[-79,-115],[-79,-116],[-79,-117],[-79,-118],[-79,-119],[-80,-119],[-81,-119],[-82,-119],[-83,-119],[-84,-119],[-84,-118],[-84,-117],[-83,-117],[-82,-117],[-81,-117],[-80,-117],[-79,-117],[-79,-116],[-78,-116],[-77,-116],[-77,-117],[-77,-118],[-77,-119],[-77,-120],[-76,-120],[-76,-121],[-76,-122],[-76,-123],[-76,-124],[-76,-125],[-75,-125],[-74,-125],[-73,-125],[-73,-124],[-73,-123],[-73,-122],[-72,-122],[-72,-121],[-72,-120],[-72,-119],[-72,-118],[-71,-118],[-70,-118],[-70,-117],[-70,-116],[-69,-116],[-69,-115],[-68,-115],[-67,-115],[-66,-115],[-65,-115],[-65,-116],[-65,-117],[-65,-118],[-64,-118],[-63,-118],[-63,-117],[-63,-116],[-63,-115],[-62,-115],[-61,-115],[-60,-115],[-60,-114],[-60,-113],[-59,-113],[-59,-112],[-59,-111],[-59,-110],[-59,-109],[-58,-109],[-57,-109],[-56,-109],[-55,-109],[-54,-109],[-54,-108],[-53,-108],[-52,-108],[-51,-108],[-50,-108],[-49,-108],[-49,-107],[-49,-106],[-50,-106],[-50,-107],[-50,-108],[-50,-109],[-50,-110],[-50,-111],[-49,-111],[-48,-111],[-48,-110],[-48,-109],[-48,-108],[-48,-107],[-48,-106],[-49,-106],[-50,-106],[-50,-107],[-50,-108],[-50,-109],[-50,-110],[-49,-110],[-48,-110],[-48,-111],[-48,-112],[-48,-113]],"corners":[0,4,5,7,8,9,10,11,16,17,22,24,27,30,34,38,42,45,50,51,56,59,63,64,69,70,73,75,78,79,83,84,85,86,91,92,94,96,99,104,105,110,111,299,302,304,356,361,364,443,444,449,635,637,638,641,646,648,650,654,659,664,669,673,678,681,685,689,693,697,702,706,709,710,714,715,717,722,725,729,732,735,740,741,742,745,747,748,750,752,756,761,762,765,767,769,771,772,774,775,778,783,784,788,793,795,797,801,805,806,809,813,815,817,818,821,826,831,833,838,839,841,845,846,851,854,857,858,862,864,866,867,868,872,875,877,880,883,885,886,890,895,896,901,903,904,909,911,916,918,922,924,927],"twice":502,"answers":[161,110]}};
+// ---- kit: shared helpers (same in every day's page)
+const $=id=>document.getElementById(id);
+const fmt=n=>typeof n==='number'?n.toLocaleString('en-GB'):String(n);
+const PAL=['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23'];
+const COL={bg:'#141110',surf:'#181412',edge:'#3a322e',ink:'#f0ebe7',mute:'#a89d95',grid:'#2b2420',teal:'#38b39b',orange:'#f0602f'};
+const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>{const A=hex2rgb(a),B=hex2rgb(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+// A canvas filling a .fig element, redrawn when its size changes.
+function Fig(id,draw){
+  const el=$(id),cv=el.querySelector('canvas')||el.appendChild(document.createElement('canvas')),ctx=cv.getContext('2d');
+  const f={el,cv,ctx,w:0,h:0,dpr:1,draw,key:''};
+  f.size=()=>{const k=[el.clientWidth,el.clientHeight,devicePixelRatio].join();if(k===f.key)return false;f.key=k;
+    f.dpr=devicePixelRatio||1;f.w=el.clientWidth;f.h=el.clientHeight;cv.width=Math.round(f.w*f.dpr);cv.height=Math.round(f.h*f.dpr);return true;};
+  f.redraw=()=>{if(!f.w)f.size();ctx.setTransform(f.dpr,0,0,f.dpr,0,0);ctx.fillStyle=COL.surf;ctx.fillRect(0,0,f.w,f.h);f.draw&&f.draw(ctx,f.w,f.h);};
+  new ResizeObserver(()=>requestAnimationFrame(()=>{if(f.size())f.redraw();})).observe(el);
+  f.size();return f;
+}
+// Segmented buttons: seg('dataSeg',[['example','Example'],...],key,onpick)
+function seg(id,opts,initial,onpick){
+  const el=$(id);el.innerHTML='';const bs={};
+  for(const [k,label] of opts){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{pick(k);onpick(k);};el.appendChild(b);bs[k]=b;}
+  const pick=k=>{for(const j in bs)bs[j].setAttribute('aria-pressed',j===String(k));};pick(initial);return pick;
+}
+// Play button + range slider over frames 0..n.
+function Player(onset,{play='play',step='step',delay=()=>60,stride=()=>1}={}){
+  const P={n:0,k:0,on:false,t:0};
+  P.set=k=>{P.k=Math.max(0,Math.min(P.n,k));$(step).value=P.k;onset(P.k);};
+  P.reset=(n,k=0)=>{P.stop();P.n=n;$(step).max=n;P.set(k);};
+  const tick=()=>{if(P.k>=P.n){P.stop();return;}P.set(P.k+stride(P.k));P.t=setTimeout(tick,delay(P.k));};
+  P.start=()=>{if(P.k>=P.n)P.set(0);P.on=true;$(play).textContent='Pause';P.t=setTimeout(tick,200);};
+  P.stop=()=>{P.on=false;clearTimeout(P.t);$(play).textContent='Play';};
+  $(play).onclick=()=>P.on?P.stop():P.start();
+  $(step).oninput=e=>{P.stop();P.set(+e.target.value);};
+  return P;
+}
+// Tooltip.
+const TIP=(()=>{const d=document.createElement('div');d.className='tip';document.body.appendChild(d);
+  return {show(e,html){d.innerHTML=html;d.style.display='block';const r=d.getBoundingClientRect();
+    let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;d.style.left=x+'px';d.style.top=y+'px';},
+    hide(){d.style.display='none';}};})();
+// Fit a W x H grid of cells into a w x h box; returns {cell,x0,y0}.
+function fitGrid(w,h,W,H,pad=8,dpr=1){const cell=Math.max(.2,Math.min((w-2*pad)/W,(h-2*pad)/H));const c=cell>=2?Math.floor(cell*dpr)/dpr:cell;
+  return {cell:c,x0:Math.floor((w-W*c)/2),y0:Math.floor((h-H*c)/2)};}
+// Paint a W x H grid with rgb(i) -> [r,g,b] (or null for background), crisp.
+const _off=document.createElement('canvas');
+function paintGrid(ctx,W,H,rgb,g){const o=_off;o.width=W;o.height=H;const ox=o.getContext('2d'),img=ox.createImageData(W,H),bg=hex2rgb(COL.surf);
+  for(let i=0;i<W*H;i++){const c=rgb(i)||bg;img.data[i*4]=c[0];img.data[i*4+1]=c[1];img.data[i*4+2]=c[2];img.data[i*4+3]=255;}
+  ox.putImageData(img,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(o,g.x0,g.y0,W*(g.cw||g.cell),H*(g.ch||g.cell));}
+// Line chart. series: [{v:[...],color,label}] ; opts {x0:1, mark:k, ylab, xlab, log, bars}
+function chart(ctx,w,h,series,o={}){
+  const L=o.L||56,R=12,T=12,B=28,n=Math.max(...series.map(s=>s.v.length)),x0=o.x0??0;
+  let lo=o.min??0,hi=o.max??series.reduce((m,s)=>s.v.reduce((a,b)=>b>a?b:a,m),-Infinity);
+  if(o.min===undefined){lo=Math.min(0,series.reduce((m,s)=>s.v.reduce((a,b)=>b<a?b:a,m),Infinity));}
+  if(hi===lo)hi=lo+1;
+  const tr=o.log?v=>Math.log10(Math.max(1,v)):v=>v,TL=tr(o.log?1:lo),TH=tr(hi);
+  const X=k=>L+(w-L-R)*(n<=1?.5:(o.bars?(k+.5)/n:k/(n-1))),Y=v=>h-B-(h-T-B)*(tr(v)-TL)/(TH-TL);
+  ctx.font='12px Barlow,sans-serif';ctx.fillStyle=COL.mute;ctx.textAlign='right';ctx.textBaseline='middle';ctx.lineWidth=1;
+  const ticks=o.log?Array.from({length:Math.floor(TH/Math.ceil(TH/5))+1},(_,i)=>10**(i*Math.ceil(TH/5))):[lo,hi-lo>20?Math.round((lo+hi)/2):(lo+hi)/2,hi];
+  for(const t of ticks){ctx.strokeStyle=COL.grid;ctx.beginPath();ctx.moveTo(L,Y(t));ctx.lineTo(w-R,Y(t));ctx.stroke();ctx.fillText(short(t),L-6,Y(t));}
+  ctx.textAlign='center';const every=niceEvery(n);for(let k=0;k<n;k+=every)ctx.fillText(fmt(k+x0),X(k),h-B+14);
+  if(o.xlab){ctx.textAlign='right';const tw=ctx.measureText(o.xlab).width;ctx.fillStyle=COL.surf;ctx.fillRect(w-R-tw-4,T-2,tw+6,16);ctx.fillStyle=COL.mute;ctx.fillText(o.xlab,w-R,T+6);}
+  if(o.ylab){ctx.textAlign='left';ctx.fillText(o.ylab,L+4,T+6);}
+  for(const s of series){ctx.strokeStyle=s.color;ctx.fillStyle=s.color;ctx.lineWidth=2;
+    if(o.bars){const bw=Math.max(1,(w-L-R)/n-(n<80?2:0));s.v.forEach((v,k)=>{const y=Y(v),y0=Y(Math.max(lo,0));ctx.fillStyle=s.colors?s.colors[k]:s.color;ctx.fillRect(X(k)-bw/2,Math.min(y,y0),bw,Math.max(1,Math.abs(y0-y)));});}
+    else{ctx.beginPath();s.v.forEach((v,k)=>k?ctx.lineTo(X(k),Y(v)):ctx.moveTo(X(k),Y(v)));ctx.stroke();}}
+  if(o.mark!=null&&o.mark>=0&&o.mark<n){ctx.strokeStyle=COL.ink;ctx.setLineDash([3,3]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(o.mark),T);ctx.lineTo(X(o.mark),h-B);ctx.stroke();ctx.setLineDash([]);
+    if(!o.bars)for(const s of series)if(o.mark<s.v.length){ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(X(o.mark),Y(s.v[o.mark]),4.5,0,7);ctx.fill();ctx.strokeStyle=COL.surf;ctx.lineWidth=2;ctx.stroke();}}
+  return {X,Y,L,R,T,B};
+}
+function niceEvery(n){for(const e of [1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,1e5,2e5,5e5,1e6])if(n/e<=10)return e;return 1e7;}
+function short(v){const a=Math.abs(v);if(a>=1e12)return (v/1e12).toFixed(a>=1e13?0:1)+'T';if(a>=1e9)return (v/1e9).toFixed(a>=1e10?0:1)+'B';if(a>=1e6)return (v/1e6).toFixed(a>=1e7?0:1)+'M';if(a>=1e4)return (v/1e3).toFixed(0)+'k';return fmt(Math.round(v*100)/100);}
+// Which dataset to start with: #example / #input / #anything
+const HASH=location.hash.slice(1);
+// ---- end kit
+
+let D,B;
+const wf=Fig('wFig',(c,w,h)=>{if(!D)return;const k=P.k,pad=30,sx=(w-2*pad)/Math.max(1,B[2]-B[0]),sy=(h-2*pad-14)/Math.max(1,B[3]-B[1]),s=Math.min(sx,sy,60),ox=(w-(B[2]-B[0])*s)/2,oy=(h+14-(B[3]-B[1])*s)/2,X=x=>ox+(x-B[0])*s,Y=y=>oy+(B[3]-y)*s;
+  if(s>=12){c.strokeStyle=COL.grid;for(let x=B[0];x<=B[2];x++){c.beginPath();c.moveTo(X(x),Y(B[1]));c.lineTo(X(x),Y(B[3]));c.stroke();}for(let y=B[1];y<=B[3];y++){c.beginPath();c.moveTo(X(B[0]),Y(y));c.lineTo(X(B[2]),Y(y));c.stroke();}}
+  const p=D.path;c.lineWidth=Math.max(1.5,Math.min(4,s/4));c.lineJoin='round';for(let i=1;i<=k;i++){c.strokeStyle=mix(mix(COL.surf,PAL[0],.35),PAL[0],i/Math.max(1,k));c.beginPath();c.moveTo(X(p[i-1][0]),Y(p[i-1][1]));c.lineTo(X(p[i][0]),Y(p[i][1]));c.stroke();}c.lineWidth=1;
+  c.fillStyle=COL.ink;c.beginPath();c.arc(X(0),Y(0),6,0,7);c.fill();
+  if(D.twice!==null&&k>=D.twice){const [tx,ty]=p[D.twice];c.fillStyle=PAL[2];c.beginPath();c.arc(X(tx),Y(ty),8,0,7);c.fill();c.strokeStyle=COL.surf;c.lineWidth=2;c.stroke();c.lineWidth=1;}
+  const [x,y]=p[k];c.fillStyle=PAL[1];c.beginPath();c.arc(X(x),Y(y),7,0,7);c.fill();c.strokeStyle=COL.surf;c.lineWidth=2;c.stroke();c.lineWidth=1;
+  c.strokeStyle=mix(COL.surf,PAL[1],.6);c.setLineDash([4,4]);c.beginPath();c.moveTo(X(0),Y(0));c.lineTo(X(x),Y(0));c.lineTo(X(x),Y(y));c.stroke();c.setLineDash([]);
+  c.fillStyle=COL.mute;c.font='11px Barlow,sans-serif';c.textAlign='left';c.fillText(`north is up; the dashed line is the taxicab distance from the start, |x| + |y|`,8,12);});
+function show(){wf.redraw();if(!D)return;const k=P.k,[x,y]=D.path[k],ins=D.corners.findIndex(i=>i>=k);
+  $('status').innerHTML=`<h2>Block ${fmt(k)} of ${fmt(D.path.length-1)}</h2><p>${k?`Instruction ${ins} of ${D.steps.length}: <b>${D.steps[ins-1]}</b>.`:'At the start, facing north.'}</p><p>At (${x}, ${y}): <b>${fmt(Math.abs(x)+Math.abs(y))}</b> blocks from the start.</p>`+(D.twice!==null&&k>=D.twice?`<p>Block ${fmt(D.twice)}, at (${D.path[D.twice].join(', ')}), was the first one walked through twice: <b>${fmt(D.answers[1])}</b> blocks away.</p>`:D.twice===null?'<p>This walk never crosses itself.</p>':'');}
+const P=Player(show,{delay:()=>D&&D.path.length<60?150:6,stride:()=>D&&D.path.length<60?1:2});
+function pick(k){D=ALL[k];const xs=D.path.map(p=>p[0]),ys=D.path.map(p=>p[1]);B=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];
+  console.assert(D.path.every((p,i)=>!i||Math.abs(p[0]-D.path[i-1][0])+Math.abs(p[1]-D.path[i-1][1])===1),'one block at a time');const e=D.path.at(-1);console.assert(Math.abs(e[0])+Math.abs(e[1])===D.answers[0],'part 1');
+  if(D.twice!==null){const t=D.path[D.twice];console.assert(D.path.slice(0,D.twice).some(p=>p[0]===t[0]&&p[1]===t[1])&&new Set(D.path.slice(0,D.twice).map(p=>p.join())).size===D.twice,'first repeat');}
+  const p2=D.answers[1]===null?'—':fmt(D.answers[1]);$('title').innerHTML=`The end is <b>${fmt(D.answers[0])}</b> blocks away`+(D.answers[1]===null?'':`; the first block visited twice, <b>${p2}</b>`);$('a1').textContent=fmt(D.answers[0]);$('a2').textContent=p2;P.reset(D.path.length-1,D.path.length-1);}
+const opts=[['example','Ex: R5, L5, R5, R3'],['example2','Ex: R8, R4, R4, R8']];if(ALL.input)opts.push(['input','Your input']);
+const k0=ALL[HASH]?HASH:ALL.input?'input':'example';
+seg('dSeg',opts,k0,pick);
+pick(k0);
+}
+</script>
+</body>
+</html>

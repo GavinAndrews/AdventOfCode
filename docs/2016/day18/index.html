@@ -15,15 +15,14 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2016</a> / Day 18</p>
 <h1><span class="mute">2016 Day 18:</span> Like a Rogue</h1>
 <p><a href="https://adventofcode.com/2016/day/18">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#cellular-automaton">Cellular automaton</a><a class="chip" href="../../algorithms.html#bit-manipulation">Bit manipulation</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">1951</div></div><div class="card"><p>Part 2</p><div class="big">20002936</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
-<section><h2>Solution</h2><details class="code" open><summary>day18.py <span>Python, 31 lines</span></summary><pre><code class="language-python">import fileinput
-
-first = next(line.strip() for line in fileinput.input(&quot;input.txt&quot;) if line.strip())
-
-# Part 1: the number of safe tiles in 40 rows, starting with the given row.
+<section class="notes"><h2>Approach</h2><p>The puzzle gives four trap rules, but they all come down to one: a tile is a trap when exactly one of the tiles above-left and above-right is a trap. The tile straight above doesn't matter, and off the edge counts as safe. That is the cellular automaton rule 90, which is why the rows draw Sierpinski triangles.</p>
+<p>The solution holds a row as an integer, bit i set for a trap at tile i. The next row is then <code>(row &lt;&lt; 1) ^ (row &gt;&gt; 1)</code>, trimmed to the width: one operation per row, however wide.</p>
+<ul><li><b>Part 1:</b> 40 rows of 100 tiles hold 1,951 safe tiles.</li><li><b>Part 2:</b> 400,000 rows hold 20,002,936, a little over half, steady all the way down.</li></ul>
+<p>The solution used to run at module level. It now has <code>read_row</code> and <code>safe_tiles</code> functions (with a trace hook for the page). The main checks the puzzle's two examples first (<code>test.txt</code>: 6 safe in 3 rows; <code>test2.txt</code>: 38 in 10).</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="like-a-rogue.html">Open it full size</a>.</p><iframe class="viz" src="like-a-rogue.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day18.py <span>Python, 37 lines</span></summary><pre><code class="language-python"># Part 1: the number of safe tiles in 40 rows, starting with the given row.
 #
 # 1. The puzzle&#x27;s four trap rules all come down to: a tile is a trap when
 #    exactly one of the tiles above-left and above-right is a trap (the
@@ -34,21 +33,31 @@ first = next(line.strip() for line in fileinput.input(&quot;input.txt&quot;) if 
 #
 # Part 2: the same for 400,000 rows (a couple of seconds this way).
 
-WIDTH = len(first)
-MASK = (1 &lt;&lt; WIDTH) - 1
+def read_row(path):
+    with open(path) as f:
+        return f.read().strip()
 
 
-def safe_tiles(rows):
+def safe_tiles(first, rows, trace=None):
+    &quot;&quot;&quot;trace(row) sees each row as an int, bit i set for a trap at i.&quot;&quot;&quot;
+    width = len(first)
+    mask = (1 &lt;&lt; width) - 1
     row = sum(1 &lt;&lt; i for i, ch in enumerate(first) if ch == &quot;^&quot;)
     safe = 0
     for _ in range(rows):
-        safe += WIDTH - row.bit_count()
-        row = ((row &lt;&lt; 1) ^ (row &gt;&gt; 1)) &amp; MASK  # step 2
+        if trace is not None:
+            trace(row)
+        safe += width - row.bit_count()
+        row = ((row &lt;&lt; 1) ^ (row &gt;&gt; 1)) &amp; mask  # step 2
     return safe
 
 
-print(&quot;Part 1:&quot;, safe_tiles(40))
-print(&quot;Part 2:&quot;, safe_tiles(400_000))
+if __name__ == &#x27;__main__&#x27;:
+    assert safe_tiles(read_row(&quot;test.txt&quot;), 3) == 6
+    assert safe_tiles(read_row(&quot;test2.txt&quot;), 10) == 38
+    first = read_row(&quot;input.txt&quot;)
+    print(&quot;Part 1:&quot;, safe_tiles(first, 40))
+    print(&quot;Part 2:&quot;, safe_tiles(first, 400_000))
 </code></pre></details></section>
 <nav class="pager"><a href="../day17/index.html">&larr; Day 17</a><a href="../day19/index.html">Day 19 &rarr;</a></nav>
 </main>

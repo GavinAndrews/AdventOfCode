@@ -15,10 +15,13 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2016</a> / Day 15</p>
 <h1><span class="mute">2016 Day 15:</span> Timing is Everything</h1>
 <p><a href="https://adventofcode.com/2016/day/15">The puzzle on adventofcode.com</a> &middot; Kotlin</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#chinese-remainder">Chinese remainder theorem</a><a class="chip" href="../../algorithms.html#brute-force">Brute force</a><a class="chip" href="../../algorithms.html#modular-arithmetic">Modular arithmetic</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">121834</div></div><div class="card"><p>Part 2</p><div class="big">3208099</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
+<section class="notes"><h2>Approach</h2><p>Written in Kotlin. The capsule dropped at time t reaches disc d at time t + d, and gets through when that disc's position, (start + t + d) mod size, is 0. The solution tries t = 0, 1, 2, ... until every disc passes.</p>
+<ul><li><b>Part 1:</b> t = 121,834.</li><li><b>Part 2:</b> with an extra disc of 11 positions below the rest, t = 3,208,099. Counting up to 3 million is quick.</li></ul>
+<p>The disc sizes are all prime, so this is the Chinese remainder theorem. The times that pass discs 1 to k repeat every product of their sizes, so the discs can be added one at a time, stepping in those strides. The page's table shows that sieve, but the Kotlin doesn't need it.</p>
+<p><code>Day15Test.kt</code> checks the puzzle's example (5) and both answers. The example is now in <code>test.txt</code> too. There is no Kotlin compiler on the machine that builds the page, so the page's build repeats the search in Python, and checks the example and both answers.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="timing-is-everything.html">Open it full size</a>.</p><iframe class="viz" src="timing-is-everything.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>Day15.kt <span>Kotlin, 31 lines</span></summary><pre><code class="language-kotlin">package aoc2016.day15
 
 import java.io.File

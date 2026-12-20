@@ -1,7 +1,4 @@
-import fileinput
 from collections import deque
-
-elves = int(next(line for line in fileinput.input("input.txt") if line.strip()))
 
 # Part 1: elves in a circle each steal from the elf on their left; which elf
 # ends up with all the presents?
@@ -35,10 +32,18 @@ def across(n):  # step 2
     return (left or right)[0]
 
 
-def slow(n, rule):  # step 3
+def read_elves(path):
+    with open(path) as f:
+        return int(f.read())
+
+
+def slow(n, rule, trace=None):  # step 3
+    """trace(stealer, victim) sees each theft, as elf numbers."""
     circle, i = list(range(1, n + 1)), 0
     while len(circle) > 1:
         victim = (i + 1) % len(circle) if rule == "left" else (i + len(circle) // 2) % len(circle)
+        if trace is not None:
+            trace(circle[i], circle[victim])
         circle.pop(victim)
         if victim > i:
             i += 1
@@ -46,6 +51,9 @@ def slow(n, rule):  # step 3
     return circle[0]
 
 
-assert all(josephus(n) == slow(n, "left") and across(n) == slow(n, "across") for n in range(1, 200))
-print("Part 1:", josephus(elves))
-print("Part 2:", across(elves))
+if __name__ == '__main__':
+    assert all(josephus(n) == slow(n, "left") and across(n) == slow(n, "across") for n in range(1, 200))
+    assert (josephus(read_elves("test.txt")), across(read_elves("test.txt"))) == (3, 2)
+    elves = read_elves("input.txt")
+    print("Part 1:", josephus(elves))
+    print("Part 2:", across(elves))

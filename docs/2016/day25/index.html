@@ -14,11 +14,14 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2016</a> / Day 25</p>
 <h1><span class="mute">2016 Day 25:</span> Clock Signal</h1>
-<p><a href="https://adventofcode.com/2016/day/25">The puzzle on adventofcode.com</a> &middot; Kotlin</p>
-<div class="chips"></div>
+<p><a href="https://adventofcode.com/2016/day/25">The puzzle on adventofcode.com</a> &middot; Kotlin, Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#virtual-machine">Virtual machine</a><a class="chip" href="../../algorithms.html#cycle-detection">Cycle detection</a><a class="chip" href="../../algorithms.html#reverse-engineering">Reverse engineering</a><a class="chip" href="../../algorithms.html#brute-force">Brute force</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">175</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
+<section class="notes"><h2>Approach</h2><p><code>Day25.kt</code> is an assembunny interpreter with <code>out</code> added. As left it runs <code>bonus.txt</code> (a program that prints text), not the puzzle input, and the line that sets <code>a</code> to 175 is commented out, so it doesn't search for the answer. <code>day25.py</code> is a new solution that does.</p>
+<ul><li><b>Part 1:</b> try a = 1, 2, 3, ... and run the program, checking each output against 0, 1, 0, 1, ... The first wrong one ends the run. A run can't go on forever, so <code>signal</code> proves it instead. At each output it records the whole state (program counter, registers, and the output count's parity). If that state comes round again, the program is in a loop that repeats the same alternating signal forever. The first a to pass is <b>175</b>, found in about 2 seconds.</li></ul>
+<p>Reading the program explains it. The first lines set d = a + 7 × 365 = a + 2,555. The rest halves d over and over and sends each remainder, so the signal is d's bits, lowest first, on repeat. It alternates only if d is 101010101010 in binary, which is 2,730, the smallest such number past 2,555. So a = 2,730 − 2,555 = 175. Only odd starting values of d fail at once (their first bit is 1); the chart of how far each a gets shows the binary structure.</p>
+<p>There is no Day 25 part 2: it is the free 50th star.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="clock-signal.html">Open it full size</a>.</p><iframe class="viz" src="clock-signal.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>Day25.kt <span>Kotlin, 180 lines</span></summary><pre><code class="language-kotlin">package aoc2016.day25
 
 import java.io.File
@@ -198,6 +201,78 @@ fun parseOp(s:String) {
         memory.add(op)
     }
 }
+</code></pre></details><details class="code" open><summary>day25.py <span>Python, 73 lines</span></summary><pre><code class="language-python"># Part 1: the lowest positive value for register a that makes the program
+# send a clock signal, 0, 1, 0, 1, ... forever.
+#
+# 1. Run the assembunny program (cpy, inc, dec, jnz, out) with a set to
+#    1, 2, 3, ... in turn.
+# 2. Check each output as it comes: it must be 0, then 1, then 0, ... The
+#    first wrong value ends that run.
+# 3. &quot;Forever&quot; can&#x27;t be run, but it can be proved. Every time the program
+#    outputs, note its whole state (program counter and registers) with
+#    the output count&#x27;s parity. If the same state comes round again at the
+#    same parity, the program is in a loop that will repeat the same
+#    alternating signal forever.
+#
+# Reading the program shows why the answer is what it is. It first sets
+# d = a + 7 * 365, then repeatedly halves d, sending out each remainder:
+# d&#x27;s bits, lowest first, over and over. So d must be 0b101010101010 (2730),
+# the first number of that pattern bigger than 2555: a = 2730 - 2555.
+
+
+def read_program(path):
+    with open(path) as f:
+        return [line.split() for line in f if line.strip()]
+
+
+def value(regs, x):
+    return regs[x] if x in regs else int(x)
+
+
+def signal(program, a, trace=None):
+    &quot;&quot;&quot;Run with register a set; True if the output is a clock signal forever.
+
+    trace(output) sees each output value as it comes.
+    &quot;&quot;&quot;
+    regs = {&quot;a&quot;: a, &quot;b&quot;: 0, &quot;c&quot;: 0, &quot;d&quot;: 0}
+    pc, sent, seen = 0, 0, set()
+    while 0 &lt;= pc &lt; len(program):
+        op, *args = program[pc]
+        if op == &quot;cpy&quot;:
+            if args[1] in regs:
+                regs[args[1]] = value(regs, args[0])
+        elif op == &quot;inc&quot;:
+            regs[args[0]] += 1
+        elif op == &quot;dec&quot;:
+            regs[args[0]] -= 1
+        elif op == &quot;jnz&quot;:
+            if value(regs, args[0]) != 0:
+                pc += value(regs, args[1])
+                continue
+        elif op == &quot;out&quot;:
+            out = value(regs, args[0])
+            if trace is not None:
+                trace(out)
+            if out != sent % 2:  # step 2
+                return False
+            sent += 1
+            state = (pc, sent % 2, tuple(regs.values()))  # step 3
+            if state in seen:
+                return True
+            seen.add(state)
+        pc += 1
+    return False
+
+
+def part1(program):
+    a = 1
+    while not signal(program, a):  # step 1
+        a += 1
+    return a
+
+
+if __name__ == &#x27;__main__&#x27;:
+    print(&quot;Part 1:&quot;, part1(read_program(&quot;input.txt&quot;)))
 </code></pre></details></section>
 <nav class="pager"><a href="../day24/index.html">&larr; Day 24</a><span></span></nav>
 </main>

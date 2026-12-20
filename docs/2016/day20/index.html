@@ -15,13 +15,14 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2016</a> / Day 20</p>
 <h1><span class="mute">2016 Day 20:</span> Firewall Rules</h1>
 <p><a href="https://adventofcode.com/2016/day/20">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#intervals">Interval arithmetic</a><a class="chip" href="../../algorithms.html#sorting">Custom sorting</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">22887907</div></div><div class="card"><p>Part 2</p><div class="big">109</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+<section class="notes"><h2>Approach</h2><p>Sort the blocked ranges by start, then merge: a range that starts at most one past the last merged block's end joins it (extending the end if it reaches further); otherwise it starts a new block. The gaps between merged blocks, plus any before the first and after the last up to 4,294,967,295, are exactly the allowed addresses.</p>
+<ul><li><b>Part 1:</b> the first gap's start: 22,887,907.</li><li><b>Part 2:</b> the gaps' sizes added up: 109. The input's 1,005 ranges merge into 110 blocks, and every one of the 109 gaps between them is a single address.</li></ul>
+<p>The solution used to run at module level. It now has <code>read_blocked</code>, <code>merge</code>, <code>gaps</code> and <code>solve</code> functions, with the highest address as a parameter. The main checks the puzzle's example first (<code>test.txt</code> over addresses 0–9: 3 is the lowest allowed, and 2 are allowed).</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="firewall-rules.html">Open it full size</a>.</p><iframe class="viz" src="firewall-rules.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day20.py <span>Python, 45 lines</span></summary><pre><code class="language-python">import fileinput
 
-<section><h2>Solution</h2><details class="code" open><summary>day20.py <span>Python, 26 lines</span></summary><pre><code class="language-python">import fileinput
-
-blocked = sorted(tuple(map(int, line.split(&quot;-&quot;))) for line in fileinput.input(&quot;input.txt&quot;) if line.strip())
 HIGHEST = 4294967295
 
 # Part 1: the lowest IP address not in any blocked range.
@@ -33,17 +34,37 @@ HIGHEST = 4294967295
 # Part 2: how many addresses are allowed in all? Add up the gaps, including
 # any before the first range and after the last, up to 4294967295.
 
-merged = []
-for lo, hi in blocked:  # step 1
-    if merged and lo &lt;= merged[-1][1] + 1:
-        merged[-1][1] = max(merged[-1][1], hi)
-    else:
-        merged.append([lo, hi])
 
-edges = [(-1, -1)] + merged + [(HIGHEST + 1, HIGHEST + 1)]
-gaps = [(a[1] + 1, b[0] - 1) for a, b in zip(edges, edges[1:]) if b[0] &gt; a[1] + 1]
-print(&quot;Part 1:&quot;, gaps[0][0])
-print(&quot;Part 2:&quot;, sum(hi - lo + 1 for lo, hi in gaps))
+
+def read_blocked(path):
+    return sorted(tuple(map(int, line.split(&quot;-&quot;))) for line in fileinput.input(path) if line.strip())
+
+
+def merge(blocked):
+    merged = []
+    for lo, hi in blocked:  # step 1
+        if merged and lo &lt;= merged[-1][1] + 1:
+            merged[-1][1] = max(merged[-1][1], hi)
+        else:
+            merged.append([lo, hi])
+    return merged
+
+
+def gaps(blocked, highest=HIGHEST):
+    edges = [(-1, -1)] + merge(blocked) + [(highest + 1, highest + 1)]
+    return [(a[1] + 1, b[0] - 1) for a, b in zip(edges, edges[1:]) if b[0] &gt; a[1] + 1]
+
+
+def solve(blocked, highest=HIGHEST):
+    g = gaps(blocked, highest)
+    return g[0][0], sum(hi - lo + 1 for lo, hi in g)
+
+
+if __name__ == &#x27;__main__&#x27;:
+    assert solve(read_blocked(&quot;test.txt&quot;), 9) == (3, 2)
+    part1, part2 = solve(read_blocked(&quot;input.txt&quot;))
+    print(&quot;Part 1:&quot;, part1)
+    print(&quot;Part 2:&quot;, part2)
 </code></pre></details></section>
 <nav class="pager"><a href="../day19/index.html">&larr; Day 19</a><a href="../day21/index.html">Day 21 &rarr;</a></nav>
 </main>

@@ -1,8 +1,6 @@
 import fileinput
 import itertools
 
-steps = [line.split() for line in fileinput.input("input.txt") if line.strip()]
-
 # Part 1: scramble "abcdefgh" with the listed operations.
 #
 # 1. Work on a list of letters. The operations are swaps (by position or by
@@ -16,7 +14,12 @@ steps = [line.split() for line in fileinput.input("input.txt") if line.strip()]
 #    passwords: scramble each one and keep the one that gives fbgdceah.
 
 
-def scramble(word):
+def read_steps(path):
+    return [line.split() for line in fileinput.input(path) if line.strip()]
+
+
+def scramble(steps, word, trace=None):
+    """trace(s) sees the letters after each operation."""
     s = list(word)
     for st in steps:
         if st[0] == "swap" and st[1] == "position":
@@ -38,10 +41,19 @@ def scramble(word):
         elif st[0] == "move":
             ch = s.pop(int(st[2]))
             s.insert(int(st[5]), ch)
+        if trace is not None:
+            trace(s)
     return "".join(s)
 
 
-print("Part 1:", scramble("abcdefgh"))
-found = [p for p in map("".join, itertools.permutations("abcdefgh")) if scramble(p) == "fbgdceah"]  # step 2
-assert len(found) == 1
-print("Part 2:", found[0])
+def part2(steps, target):
+    found = [p for p in map("".join, itertools.permutations(sorted(target))) if scramble(steps, p) == target]  # step 2
+    assert len(found) == 1
+    return found[0]
+
+
+if __name__ == '__main__':
+    assert scramble(read_steps("test.txt"), "abcde") == "decab"
+    steps = read_steps("input.txt")
+    print("Part 1:", scramble(steps, "abcdefgh"))
+    print("Part 2:", part2(steps, "fbgdceah"))

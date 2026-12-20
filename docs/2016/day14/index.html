@@ -15,10 +15,13 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2016</a> / Day 14</p>
 <h1><span class="mute">2016 Day 14:</span> One-Time Pad</h1>
 <p><a href="https://adventofcode.com/2016/day/14">The puzzle on adventofcode.com</a> &middot; Kotlin</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#hashing">Hashing (MD5, knot hash)</a><a class="chip" href="../../algorithms.html#memoisation">Memoisation</a><a class="chip" href="../../algorithms.html#brute-force">Brute force</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">16106</div></div><div class="card"><p>Part 2</p><div class="big">22423</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
+<section class="notes"><h2>Approach</h2><p>Written in Kotlin. It hashes the salt followed by 0, 1, 2, ... with MD5. A hash is a key if it contains a character three times in a row (only the first such triple counts) and one of the next 1,000 hashes has that character five times in a row. The answer is the index of the 64th key.</p>
+<p>The solution keeps a sliding cache of the next 1,001 hashes, so each hash is computed only once even though every triple looks 1,000 ahead.</p>
+<ul><li><b>Part 1:</b> 16,106.</li><li><b>Part 2:</b> every hash is stretched by hashing its hex digest 2,016 more times, giving 22,423. That is about 45 million MD5s, which takes a minute or two.</li></ul>
+<p><code>Day14Test.kt</code> checks the puzzle's example salt <code>abc</code> (22,728 and 22,551) and both answers. There is no Kotlin compiler on the machine that builds the page, so the page's build repeats the search in Python, and checks all four values.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="one-time-pad.html">Open it full size</a>.</p><iframe class="viz" src="one-time-pad.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>Day14.kt <span>Kotlin, 101 lines</span></summary><pre><code class="language-kotlin">package aoc2016.day14
 
 import java.io.File

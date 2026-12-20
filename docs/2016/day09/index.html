@@ -15,10 +15,13 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2016</a> / Day 9</p>
 <h1><span class="mute">2016 Day 9:</span> Explosives in Cyberspace</h1>
 <p><a href="https://adventofcode.com/2016/day/9">The puzzle on adventofcode.com</a> &middot; Kotlin</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#recursion">Recursion</a><a class="chip" href="../../algorithms.html#parsing">Parsing</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">138735</div></div><div class="card"><p>Part 2</p><div class="big">11125026826</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
+<section class="notes"><h2>Approach</h2><p>Written in Kotlin. A marker <code>(AxB)</code> repeats the next A characters B times, and <code>expand</code> only counts lengths; it never builds the text.</p>
+<ul><li><b>Part 1 (version 1):</b> a marker counts A × B, and anything inside its text is plain data: 138,735.</li><li><b>Part 2 (version 2):</b> the marker's text is expanded recursively first, so it counts (expanded length of the A characters) × B: 11,125,026,826. Building that text would need 11 GB; counting is instant.</li></ul>
+<p>In the input, markers nest up to 6 deep and never reach past the end of the marker that holds them. That is what makes the recursion on a substring work. One top-level marker makes almost all of the expanded file.</p>
+<p><code>Day9Test.kt</code> checks the puzzle's 8 example lines (in <code>test.txt</code>) under both versions, and both answers. The two input tests have swapped names: <code>solveDay9Part2</code> checks version 1. There is no Kotlin compiler on the machine that builds the page, so the page's build repeats the counting in Python, and checks every example and both answers.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="explosives-in-cyberspace.html">Open it full size</a>.</p><iframe class="viz" src="explosives-in-cyberspace.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>Day9.kt <span>Kotlin, 51 lines</span></summary><pre><code class="language-kotlin">package aoc2016.day09
 
 import java.io.File
