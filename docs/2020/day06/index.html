@@ -21,7 +21,7 @@
 <ul><li><b>Part 1:</b> counts, per group, the questions anyone answered yes to: the union of the people's sets.</li><li><b>Part 2:</b> counts the questions everyone answered: the intersection.</li></ul>
 <p>The first solution is a generator that yields each group. It counts each letter in a dictionary, and a letter whose count equals the group's size was answered by everyone. Below it, marked "Another Solution", is the same in three lines of <code>map</code>, <code>partial</code> and <code>reduce(set.union, ...)</code> / <code>reduce(set.intersection, ...)</code>.</p>
 <p><code>test.txt</code> is a single group of four people who all answered <code>a</code>. The puzzle's own five-group example is now in <code>test2.txt</code>.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="custom-customs.html">Open it full size</a>.</p><iframe class="viz" src="custom-customs.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="custom-customs.html">Open it full size</a>.</p><iframe class="viz" src="custom-customs.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day06.py <span>Python, 66 lines</span></summary><pre><code class="language-python">import fileinput
 
 lines = list(fileinput.input(files=&quot;input.txt&quot;))
@@ -91,6 +91,6 @@ print(sum(map(len, map(partial(reduce, set.intersection), data))))
 <nav class="pager"><a href="../day05/index.html">&larr; Day 5</a><a href="../day07/index.html">Day 7 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

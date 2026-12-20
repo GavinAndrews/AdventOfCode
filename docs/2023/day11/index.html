@@ -19,7 +19,7 @@
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">9509330</div></div><div class="card"><p>Part 2</p><div class="big">635832237682</div></div></div>
 <section class="notes"><h2>Approach</h2><p>Every empty row and column grows. A galaxy's new coordinate is its old one, plus the growth for each empty line before it.</p>
 <p>The sum of Manhattan distances over all pairs splits into an x sum and a y sum. With the coordinates sorted, each sum is a single pass. Part 2 is the same with a growth factor of a million.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="cosmic-expansion.html">Open it full size</a>.</p><iframe class="viz" src="cosmic-expansion.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="cosmic-expansion.html">Open it full size</a>.</p><iframe class="viz" src="cosmic-expansion.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day11.py <span>Python, 74 lines</span></summary><pre><code class="language-python">import fileinput
 import itertools
 
@@ -97,6 +97,6 @@ print(sum)
 <nav class="pager"><a href="../day10/index.html">&larr; Day 10</a><a href="../day12/index.html">Day 12 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

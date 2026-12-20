@@ -20,7 +20,7 @@
 <section class="notes"><h2>Approach</h2><p>Everything is done in exact arithmetic, because the positions are around 10^14.</p>
 <p><b>Part 1:</b> in x and y only, two paths <code>p1 + s·v1</code> and <code>p2 + t·v2</code> meet where <code>s·v1 - t·v2 = p2 - p1</code>. Cramer's rule gives <code>s</code> and <code>t</code>, and parallel paths have no crossing. A crossing counts when both <code>s</code> and <code>t</code> are non-negative and it lies inside the test area.</p>
 <p><b>Part 2:</b> the rock, thrown from <code>P</code> with velocity <code>V</code>, hits stone <code>i</code> when <code>P - p_i = t_i (v_i - V)</code>. So <code>(P - p_i) × (V - v_i) = 0</code>. Expanded, the only nonlinear term, <code>P × V</code>, is the same for every stone. Subtracting the equations for two stones leaves three equations linear in <code>P</code> and <code>V</code>. Stones 0 and 1, and 0 and 2, give six equations in six unknowns, which Gauss-Jordan elimination over <code>Fraction</code>s solves exactly. The answer is <code>Px + Py + Pz</code>.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="hailstones.html">Open it full size</a>.</p><iframe class="viz" src="hailstones.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input (the input itself is not published). <a href="hailstones.html">Open it full size</a>.</p><iframe class="viz" src="hailstones.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day24.py <span>Python, 105 lines</span></summary><pre><code class="language-python">import re
 from fractions import Fraction
 from itertools import combinations
@@ -129,6 +129,6 @@ if __name__ == &#x27;__main__&#x27;:
 <nav class="pager"><a href="../day23/index.html">&larr; Day 23</a><a href="../day25/index.html">Day 25 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

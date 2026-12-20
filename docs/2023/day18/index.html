@@ -19,7 +19,7 @@
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">62500</div></div><div class="card"><p>Part 2</p><div class="big">122109860712709</div></div></div>
 <section class="notes"><h2>Approach</h2><p>Walk the dig plan to get the polygon's corners. The shoelace formula gives the area, and Pick's theorem adds the boundary: area + border / 2 + 1 cells.</p>
 <p>Part 2 reads huge lengths out of the hex colours. The formula doesn't care, while a flood fill would be hopeless.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="lagoon.html">Open it full size</a>.</p><iframe class="viz" src="lagoon.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input (the input itself is not published). <a href="lagoon.html">Open it full size</a>.</p><iframe class="viz" src="lagoon.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day18.py <span>Python, 24 lines</span></summary><pre><code class="language-python"># Shoelace formula + Pick&#x27;s theorem with itertools.
 # Adding together the computations of inner area and border length allows computing the outer area in a single loop.
 
@@ -47,6 +47,6 @@ print(dig(color))</code></pre></details></section>
 <nav class="pager"><a href="../day17/index.html">&larr; Day 17</a><a href="../day19/index.html">Day 19 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

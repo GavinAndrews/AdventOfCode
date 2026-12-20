@@ -20,7 +20,7 @@
 <section class="notes"><h2>Approach</h2><p>Every tile's four edges go into a dict, each edge stored both ways round, mapping to the tiles that have it. A networkx graph joins tiles that share an edge.</p>
 <ul><li><b>Part 1:</b> each inner edge matches exactly one other tile, so the corners are the nodes of degree 2, and part 1 multiplies their IDs.</li><li><b>Part 2, assembly:</b> take a corner and rotate it until its matched edges face right and down. Walk the graph breadth-first from it (<code>nx.bfs_edges</code>), placing each new tile beside its neighbour and rotating or flipping it (8 ways, with numpy's <code>rot90</code> and <code>fliplr</code>) until the shared edges line up.</li><li><b>Part 2, monsters:</b> strip the borders and join the insides with <code>vstack</code> and <code>hstack</code>. Slide the sea monster's three-line pattern over each of the picture's 8 orientations; the roughness is the <code>#</code> count minus 15 cells per monster.</li></ul>
 <p><code>day20.py</code> uses <code>click</code> and <code>boltons</code>, which aren't installed here. The visualisation's build re-solves the day, filling the grid row by row instead of breadth-first.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="jigsaw.html">Open it full size</a>.</p><iframe class="viz" src="jigsaw.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input (the input itself is not published). <a href="jigsaw.html">Open it full size</a>.</p><iframe class="viz" src="jigsaw.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day20.py <span>Python, 265 lines</span></summary><pre><code class="language-python">import collections
 import itertools
 import math
@@ -289,6 +289,6 @@ if __name__ == &#x27;__main__&#x27;:
 <nav class="pager"><a href="../day19/index.html">&larr; Day 19</a><a href="../day21/index.html">Day 21 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

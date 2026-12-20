@@ -19,7 +19,7 @@
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">102504</div></div><div class="card"><p>Part 2</p><div class="big">535</div></div></div>
 <section class="notes"><h2>Approach</h2><p>A state is <code>(cell, facing)</code>. A step forward costs 1 and a quarter turn costs 1000, and networkx's Dijkstra gives the best score.</p>
 <p>For part 2, a tile is on some best path when its distance from the start plus its distance to the end, run backwards, equals the best score. That takes two Dijkstra runs.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="reindeer-maze.html">Open it full size</a>.</p><iframe class="viz" src="reindeer-maze.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="reindeer-maze.html">Open it full size</a>.</p><iframe class="viz" src="reindeer-maze.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day16.py <span>Python, 43 lines</span></summary><pre><code class="language-python">import fileinput
 
 import networkx as nx
@@ -66,6 +66,6 @@ print(&quot;Part 2:&quot;, len({state[0] for state in maze if state != &quot;fin
 <nav class="pager"><a href="../day15/index.html">&larr; Day 15</a><a href="../day17/index.html">Day 17 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

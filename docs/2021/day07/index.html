@@ -19,7 +19,7 @@
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">340987</div></div><div class="card"><p>Part 2</p><div class="big">96987874</div></div></div>
 <section class="notes"><h2>Approach</h2><p>Try every alignment position and add up the fuel.</p>
 <ul><li>In part 1 a move of <code>d</code> costs <code>d</code>, so the best position is the median.</li><li>In part 2 it costs the triangle number <code>d(d+1)/2</code>, which puts the best position within a step of the mean.</li></ul></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="crab-alignment.html">Open it full size</a>.</p><iframe class="viz" src="crab-alignment.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="crab-alignment.html">Open it full size</a>.</p><iframe class="viz" src="crab-alignment.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day07.py <span>Python, 33 lines</span></summary><pre><code class="language-python">import fileinput
 
 import re
@@ -56,6 +56,6 @@ print(n, best_score)</code></pre></details></section>
 <nav class="pager"><a href="../day06/index.html">&larr; Day 6</a><a href="../day08/index.html">Day 8 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

@@ -15,15 +15,15 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2017</a> / Day 20</p>
 <h1><span class="mute">2017 Day 20:</span> Particle Swarm</h1>
 <p><a href="https://adventofcode.com/2017/day/20">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a><a class="chip" href="../../algorithms.html#3d">3D geometry</a><a class="chip" href="../../algorithms.html#hash-map">Hash maps and counters</a><a class="chip" href="../../algorithms.html#manhattan-geometry">Manhattan geometry</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">144</div></div><div class="card"><p>Part 2</p><div class="big">477</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
-<section><h2>Solution</h2><details class="code" open><summary>day20.py <span>Python, 37 lines</span></summary><pre><code class="language-python">import fileinput
+<section class="notes"><h2>Approach</h2><p>Each tick a particle's velocity gains its acceleration, then its position gains its velocity.</p>
+<ul><li><b>Part 1:</b> in the long run acceleration wins, since position grows like a·t²/2. So the particle that stays nearest the origin is the one with the smallest acceleration (Manhattan size). An assert checks there is only one smallest; a tie would need velocity to break it. Here particle 144 has |a| = 1 and every other particle at least 2. On the page it is the nearest particle from tick 345 on.</li><li><b>Part 2:</b> step all the particles, count positions with a <code>Counter</code>, and remove every particle sharing one. The solution stops after 1,000 ticks with no collision. In the input the last collision is on tick 39, leaving 477 particles.</li></ul>
+<p>The two examples test one part each: the second example's accelerations are all 0, so it has no part 1 answer. The solution used to run at module level. It now has <code>read_particles</code>, <code>part1</code> and <code>part2</code> functions (with a trace hook for the page), and the main checks both examples (<code>test.txt</code>: 0; <code>test2.txt</code>: 1) first.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input (the input itself is not published). <a href="particle-swarm.html">Open it full size</a>.</p><iframe class="viz" src="particle-swarm.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day20.py <span>Python, 54 lines</span></summary><pre><code class="language-python">import fileinput
 import re
 from collections import Counter
-
-particles = [list(map(int, re.findall(r&quot;-?\d+&quot;, line))) for line in fileinput.input(&quot;input.txt&quot;) if line.strip()]
 
 # Part 1: which particle stays closest to the origin in the long run?
 #
@@ -37,28 +37,47 @@ particles = [list(map(int, re.findall(r&quot;-?\d+&quot;, line))) for line in fi
 #    remove every particle sharing a position with another. Run until no
 #    collision has happened for a long while (here, 1,000 quiet ticks).
 
-size = lambda v: sum(map(abs, v))
-accel = [size(p[6:]) for p in particles]
-assert accel.count(min(accel)) == 1  # step 1
-print(&quot;Part 1:&quot;, accel.index(min(accel)))
+def read_particles(path):
+    return [list(map(int, re.findall(r&quot;-?\d+&quot;, line))) for line in fileinput.input(path) if line.strip()]
 
-alive = {i: p[:] for i, p in enumerate(particles)}
-quiet = 0
-while quiet &lt; 1000:  # step 2
-    for p in alive.values():
-        for k in range(3):
-            p[3 + k] += p[6 + k]
-            p[k] += p[3 + k]
-    where = Counter(tuple(p[:3]) for p in alive.values())
-    crashed = [i for i, p in alive.items() if where[tuple(p[:3])] &gt; 1]
-    for i in crashed:
-        del alive[i]
-    quiet = 0 if crashed else quiet + 1
-print(&quot;Part 2:&quot;, len(alive))
+
+def size(v):
+    return sum(map(abs, v))
+
+
+def part1(particles):
+    accel = [size(p[6:]) for p in particles]
+    assert accel.count(min(accel)) == 1  # step 1
+    return accel.index(min(accel))
+
+
+def part2(particles, trace=None):
+    alive = {i: p[:] for i, p in enumerate(particles)}
+    quiet = 0
+    while quiet &lt; 1000:  # step 2
+        for p in alive.values():
+            for k in range(3):
+                p[3 + k] += p[6 + k]
+                p[k] += p[3 + k]
+        where = Counter(tuple(p[:3]) for p in alive.values())
+        crashed = [i for i, p in alive.items() if where[tuple(p[:3])] &gt; 1]
+        if trace is not None:
+            trace(alive, crashed)
+        for i in crashed:
+            del alive[i]
+        quiet = 0 if crashed else quiet + 1
+    return len(alive)
+
+
+if __name__ == &#x27;__main__&#x27;:
+    assert part1(read_particles(&quot;test.txt&quot;)) == 0 and part2(read_particles(&quot;test2.txt&quot;)) == 1
+    particles = read_particles(&quot;input.txt&quot;)
+    print(&quot;Part 1:&quot;, part1(particles))
+    print(&quot;Part 2:&quot;, part2(particles))
 </code></pre></details></section>
 <nav class="pager"><a href="../day19/index.html">&larr; Day 19</a><a href="../day21/index.html">Day 21 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

@@ -19,7 +19,7 @@
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">3009</div></div><div class="card"><p>Part 2</p><div class="big">3459822539451</div></div></div>
 <section class="notes"><h2>Approach</h2><p>The polymer doubles in length every step, so keep a <code>Counter</code> of adjacent pairs instead. Each rule <code>AB -&gt; C</code> turns every <code>AB</code> into an <code>AC</code> and a <code>CB</code>.</p>
 <p>Letter counts come from the pairs' first letters, plus the template's last letter. Part 2's 40 steps are as cheap as part 1's 10.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="polymer.html">Open it full size</a>.</p><iframe class="viz" src="polymer.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input (the input itself is not published). <a href="polymer.html">Open it full size</a>.</p><iframe class="viz" src="polymer.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day14.py <span>Python, 42 lines</span></summary><pre><code class="language-python">import fileinput
 from collections import Counter
 
@@ -65,6 +65,6 @@ print(&quot;Part 2:&quot;, spread(40))
 <nav class="pager"><a href="../day13/index.html">&larr; Day 13</a><a href="../day15/index.html">Day 15 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

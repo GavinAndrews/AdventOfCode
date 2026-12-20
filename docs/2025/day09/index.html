@@ -19,7 +19,7 @@
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">4781235324</div></div><div class="card"><p>Part 2</p><div class="big">1566935900</div></div></div>
 <section class="notes"><h2>Approach</h2><p>Part 1 tries every pair of red tiles as opposite corners. The sides count tiles, so <code>|dx| + 1</code> by <code>|dy| + 1</code>.</p>
 <p>Part 2 needs the rectangle to stay inside the loop the red tiles trace. The coordinates are huge, so compress them: keep only the x and y values where something changes, making a grid of a few hundred cells. Flood fill from outside marks the cells outside the loop, and a 2D prefix sum of those cells checks any rectangle in O(1). Rectangles are tried biggest first, so the first one that fits is the answer.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="theater.html">Open it full size</a>.</p><iframe class="viz" src="theater.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="theater.html">Open it full size</a>.</p><iframe class="viz" src="theater.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day09.py <span>Python, 103 lines</span></summary><pre><code class="language-python">import fileinput
 from itertools import combinations
 
@@ -126,6 +126,6 @@ print(&quot;Part 2:&quot;, next(area(a, b) for a, b in pairs if allowed(a, b))) 
 <nav class="pager"><a href="../day08/index.html">&larr; Day 8</a><a href="../day10/index.html">Day 10 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

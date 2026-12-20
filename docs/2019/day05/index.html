@@ -20,7 +20,7 @@
 <section class="notes"><h2>Approach</h2><p>Day 5 adds input and output, two jumps, two comparisons and <b>parameter modes</b> to the Intcode computer. An instruction's last two digits are the opcode. The digits above them give each parameter's mode, right to left: 0 means the parameter is an address (position mode), 1 that it is the value itself (immediate mode). <code>get_modes</code> reverses the digits to read them off. Each opcode is a small <code>Instruction</code> class, and <code>run_program</code> looks the opcode up in a table.</p>
 <ul><li><b>Part 1:</b> the TEST diagnostic program, given 1 (the air conditioner), checks each instruction. It outputs 0 for each one that works, then the diagnostic code: 62 steps.</li><li><b>Part 2:</b> given 5 (the thermal radiator), it uses the jumps and comparisons too: 163 steps.</li></ul>
 <p>The answer is the last output, so the <code>Machine</code> now records every output (<code>append_to_outputs</code>), and <code>part()</code> returns the last one. The visualisation steps through the solution's own interpreter, one instruction at a time, showing the word decoded into opcode and modes and what each parameter means. It covers the puzzle's mode, comparison and jump examples, the larger 999/1000/1001 example with inputs 7, 8 and 9, and both TEST runs.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="sunny-with-asteroids.html">Open it full size</a>.</p><iframe class="viz" src="sunny-with-asteroids.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="sunny-with-asteroids.html">Open it full size</a>.</p><iframe class="viz" src="sunny-with-asteroids.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day05.py <span>Python, 230 lines</span></summary><pre><code class="language-python">INPUT_FILE = &#x27;input.txt&#x27;
 
 
@@ -375,6 +375,6 @@ if __name__ == &#x27;__main__&#x27;:
 <nav class="pager"><a href="../day04/index.html">&larr; Day 4</a><a href="../day06/index.html">Day 6 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

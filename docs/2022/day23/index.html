@@ -20,7 +20,7 @@
 <section class="notes"><h2>Approach</h2><p>Each round:</p>
 <ol><li>An elf with no neighbours stays put.</li><li>The others propose a step in the first of N, S, W and E (rotating each round) whose three squares ahead are empty.</li><li>Elves move only where no other elf proposed the same square, which a <code>Counter</code> of the proposals shows.</li></ol>
 <p>Part 1 measures the empty ground after 10 rounds. Part 2 runs until no elf moves.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="unstable-diffusion.html">Open it full size</a>.</p><iframe class="viz" src="unstable-diffusion.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="unstable-diffusion.html">Open it full size</a>.</p><iframe class="viz" src="unstable-diffusion.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day23.py <span>Python, 64 lines</span></summary><pre><code class="language-python">with open(&#x27;input.txt&#x27;) as f:
     elves = set()
     for i, line in enumerate(f.readlines()):
@@ -154,6 +154,6 @@ print(&quot;round number:&quot;, r)</code></pre></details></section>
 <nav class="pager"><a href="../day22/index.html">&larr; Day 22</a><a href="../day24/index.html">Day 24 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

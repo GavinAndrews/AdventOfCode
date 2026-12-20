@@ -18,7 +18,7 @@
 <div class="chips"><a class="chip" href="../../algorithms.html#grid">Grid walking</a><a class="chip" href="../../algorithms.html#hash-map">Hash maps and counters</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">4826</div></div><div class="card"><p>Part 2</p><div class="big">16793</div></div></div>
 <section class="notes"><h2>Approach</h2><p>Each vent line is horizontal, vertical or at exactly 45 degrees, so step along it one point at a time using the sign of <code>dx</code> and <code>dy</code>. A <code>Counter</code> of the points gives the overlaps. Part 1 uses only the horizontal and vertical lines, and part 2 adds the diagonals.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="vents.html">Open it full size</a>.</p><iframe class="viz" src="vents.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input (the input itself is not published). <a href="vents.html">Open it full size</a>.</p><iframe class="viz" src="vents.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day05.py <span>Python, 75 lines</span></summary><pre><code class="language-python">import fileinput
 
 import re
@@ -97,6 +97,6 @@ for part in range(1, 2+1):
 <nav class="pager"><a href="../day04/index.html">&larr; Day 4</a><a href="../day06/index.html">Day 6 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

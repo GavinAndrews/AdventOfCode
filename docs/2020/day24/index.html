@@ -21,7 +21,7 @@
 <p>Part 2 runs a hex Game of Life for 100 days:</p>
 <ul><li>a black tile with 0 or more than 2 black neighbours turns white;</li><li>a white tile with exactly 2 turns black.</li></ul>
 <p><code>day24.py</code> scans the black tiles' bounding box plus a margin each day. Counting neighbours only around the black tiles would be the sparse alternative.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="lobby-tiles.html">Open it full size</a>.</p><iframe class="viz" src="lobby-tiles.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="lobby-tiles.html">Open it full size</a>.</p><iframe class="viz" src="lobby-tiles.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day24.py <span>Python, 77 lines</span></summary><pre><code class="language-python">import fileinput
 import re
 from itertools import product
@@ -102,6 +102,6 @@ print(f&quot;2, {n_black}&quot;)
 <nav class="pager"><a href="../day23/index.html">&larr; Day 23</a><a href="../day25/index.html">Day 25 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

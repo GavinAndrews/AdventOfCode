@@ -85,7 +85,7 @@ table.t td:first-child,table.t th:first-child{text-align:left}
 </div></div>
 <script>
 {
-const ALL={"example":{"adapters":[1,4,5,6,7,10,11,12,15,16,19],"answers":[35,"8"]},"example2":{"adapters":[1,2,3,4,7,8,9,10,11,14,17,18,19,20,23,24,25,28,31,32,33,34,35,38,39,42,45,46,47,48,49],"answers":[220,"19208"]},"input":{"adapters":[1,4,5,6,7,10,11,12,15,16,19],"answers":[35,"8"]}};
+const ALL={"example":{"adapters":[1,4,5,6,7,10,11,12,15,16,19],"answers":[35,"8"]},"example2":{"adapters":[1,2,3,4,7,8,9,10,11,14,17,18,19,20,23,24,25,28,31,32,33,34,35,38,39,42,45,46,47,48,49],"answers":[220,"19208"]},"input":{"adapters":[1,2,3,4,7,10,11,12,13,16,19,20,21,22,25,26,27,30,33,34,35,38,41,44,45,46,47,48,51,52,55,58,59,60,61,64,67,68,71,72,73,74,77,78,79,80,83,86,87,88,89,90,93,94,95,98,99,100,101,102,105,108,109,110,113,114,115,118,119,120,121,122,125,128,129,130,131,132,135,136,137,138,139,142,143,144,145,148,151,152,153,154,157,160,161,162,163,166,167,168,169,172,173,174,177,178,179,180,181,184,187,190,191,192],"answers":[3000,"193434623148032"]}};
 // ---- kit: shared helpers (same in every day's page)
 const $=id=>document.getElementById(id);
 const fmt=n=>typeof n==='number'?n.toLocaleString('en-GB'):String(n);
@@ -199,9 +199,5 @@ seg('dSeg',[['example','Example 1'],['example2','Example 2'],['input','Your inpu
 pick(k0);
 }
 </script>
-<script>window.addEventListener('load',()=>{for(const b of document.querySelectorAll('button')){
-if(/^\s*Your input/.test(b.textContent)){const pressed=b.getAttribute('aria-pressed')==='true';b.style.display='none';
-if(pressed){const o=[...b.parentElement.querySelectorAll('button')].find(x=>x!==b);if(o)o.click();}}}
-for(const o of document.querySelectorAll('option'))if(/^\s*Your input/.test(o.textContent))o.remove();});</script>
 </body>
 </html>

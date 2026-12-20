@@ -19,7 +19,7 @@
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">418498</div></div><div class="card"><p>Part 2</p><div class="big">123331556462603</div></div></div>
 <section class="notes"><h2>Approach</h2><p>Part 1 sends each part through the workflows from <code>in</code>: the first rule that passes says where to go next, until A or R.</p>
 <p>Part 2 sends a whole box of ratings instead, 1 to 4000 in each of <code>x</code>, <code>m</code>, <code>a</code> and <code>s</code>. Each rule cuts the box in two: the part that passes goes to the rule's target, and the rest goes on to the next rule. The answer is the sum of the volumes of the boxes that reach A.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="workflows.html">Open it full size</a>.</p><iframe class="viz" src="workflows.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input (the input itself is not published). <a href="workflows.html">Open it full size</a>.</p><iframe class="viz" src="workflows.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day19.py <span>Python, 70 lines</span></summary><pre><code class="language-python">import re
 
 
@@ -216,6 +216,6 @@ if __name__ == &quot;__main__&quot;:
 <nav class="pager"><a href="../day18/index.html">&larr; Day 18</a><a href="../day20/index.html">Day 20 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

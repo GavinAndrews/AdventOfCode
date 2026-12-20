@@ -21,7 +21,7 @@
 <p>The visualisation's solver works backwards from the test value: the last operator must undo the last number.</p>
 <ul><li>It could be <code>||</code> only if the target ends in that number's digits.</li><li>It could be <code>*</code> only if the number divides the target.</li><li>It could always be <code>+</code>, if the target is big enough.</li></ul>
 <p>That prunes almost every branch. The original solutions tried every combination of operators.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="bridge-repair.html">Open it full size</a>.</p><iframe class="viz" src="bridge-repair.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="bridge-repair.html">Open it full size</a>.</p><iframe class="viz" src="bridge-repair.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day07.py <span>Python, 40 lines</span></summary><pre><code class="language-python">import itertools
 
 with open(&#x27;test.txt&#x27;) as file:
@@ -106,6 +106,6 @@ print(f&quot;total={total}, good={good}&quot;)
 <nav class="pager"><a href="../day06/index.html">&larr; Day 6</a><a href="../day08/index.html">Day 8 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

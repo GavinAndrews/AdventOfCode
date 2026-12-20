@@ -20,7 +20,7 @@
 <section class="notes"><h2>Approach</h2><p>Each claim is a rectangle on a 1000 × 1000 sheet of fabric. The solution paints them all onto a numpy array of counts, each claim one slice <code>+= 1</code>.</p>
 <ul><li><b>Part 1:</b> the number of cells with a count above 1, here 107,043 square inches.</li><li><b>Part 2:</b> the one claim whose whole rectangle still reads 1: it overlaps no other claim.</li></ul>
 <p>The solution used to run at module level. It now has <code>read_claims</code>, <code>paint</code> and <code>solve</code> functions, and the main checks the puzzle's example (<code>test.txt</code>: 4 and claim #3) first.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="no-matter-how-you-slice-it.html">Open it full size</a>.</p><iframe class="viz" src="no-matter-how-you-slice-it.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input (the input itself is not published). <a href="no-matter-how-you-slice-it.html">Open it full size</a>.</p><iframe class="viz" src="no-matter-how-you-slice-it.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day03.py <span>Python, 35 lines</span></summary><pre><code class="language-python">import fileinput
 import re
 
@@ -59,6 +59,6 @@ if __name__ == &#x27;__main__&#x27;:
 <nav class="pager"><a href="../day02/index.html">&larr; Day 2</a><a href="../day04/index.html">Day 4 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

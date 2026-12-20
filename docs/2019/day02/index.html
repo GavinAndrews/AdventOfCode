@@ -20,7 +20,7 @@
 <section class="notes"><h2>Approach</h2><p>The first Intcode computer. Opcode 1 adds the numbers at the addresses given by the next two positions and stores the sum at the address in the third. Opcode 2 multiplies the same way, and 99 halts. The pointer then moves on four. Each opcode is a small <code>Instruction</code> class.</p>
 <ul><li><b>Part 1:</b> restore the "1202 program alarm" state, noun 12 at address 1 and verb 2 at address 2, then run. The answer is what is left at address 0.</li><li><b>Part 2:</b> try every noun and verb from 0 to 99 for the pair that leaves 19690720, and give 100 × noun + verb.</li></ul>
 <p>Running all 10,000 pairs shows the program is linear: for this input, each noun adds 288,000 to the output and each verb adds 1. So the page's map changes smoothly down the nouns and barely across the verbs. The search used to stop at 98 for both (<code>range(0, 99)</code>); it now goes up to 99. That made no difference here, since the answer is noun 67 and verb 18. The page also steps through the puzzle's five example programs.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="program-alarm.html">Open it full size</a>.</p><iframe class="viz" src="program-alarm.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="program-alarm.html">Open it full size</a>.</p><iframe class="viz" src="program-alarm.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day02.py <span>Python, 121 lines</span></summary><pre><code class="language-python">INPUT_FILE = &#x27;input.txt&#x27;
 
 
@@ -184,6 +184,6 @@ if __name__ == &#x27;__main__&#x27;:
 <nav class="pager"><a href="../day01/index.html">&larr; Day 1</a><a href="../day03/index.html">Day 3 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

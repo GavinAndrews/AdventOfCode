@@ -19,7 +19,7 @@
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">6026</div></div><div class="card"><p>Part 2</p><div class="big">2273</div></div></div>
 <section class="notes"><h2>Approach</h2><p>Move the head step by step. Whenever a knot is more than one square from the knot ahead, it moves one step toward it in each axis, using the sign of each difference.</p>
 <p>Part 1 has a rope of 2 knots and part 2 a rope of 10. A set records the squares the tail visits.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="rope-bridge.html">Open it full size</a>.</p><iframe class="viz" src="rope-bridge.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="rope-bridge.html">Open it full size</a>.</p><iframe class="viz" src="rope-bridge.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day09.py <span>Python, 118 lines</span></summary><pre><code class="language-python">import fileinput
 
 lines = list(map(lambda s: s.strip(), fileinput.input(files=&quot;input.txt&quot;)))
@@ -141,6 +141,6 @@ print(solve(rope10))
 <nav class="pager"><a href="../day08/index.html">&larr; Day 8</a><a href="../day10/index.html">Day 10 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

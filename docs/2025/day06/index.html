@@ -19,7 +19,7 @@
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">4405895212738</div></div><div class="card"><p>Part 2</p><div class="big">7450962489289</div></div></div>
 <section class="notes"><h2>Approach</h2><p>The worksheet is a grid of characters, padded to an equal width. A column that is blank in every row separates two problems.</p>
 <p>Part 1 reads each problem's rows as numbers. Part 2 reads its columns instead, right to left. Either way, the operator in the bottom row is applied with <code>sum</code> or <code>prod</code>.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="worksheet.html">Open it full size</a>.</p><iframe class="viz" src="worksheet.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="worksheet.html">Open it full size</a>.</p><iframe class="viz" src="worksheet.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day06.py <span>Python, 69 lines</span></summary><pre><code class="language-python">import fileinput
 from math import prod
 
@@ -92,6 +92,6 @@ print(&quot;Part 2:&quot;, total)
 <nav class="pager"><a href="../day05/index.html">&larr; Day 5</a><a href="../day07/index.html">Day 7 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

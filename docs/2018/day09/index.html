@@ -21,7 +21,7 @@
 <ul><li>A normal marble goes between the marbles one and two clockwise of the current one: rotate left by 1, then append.</li><li>A multiple of 23 is kept. The player also takes the marble seven counter-clockwise (rotate right by 7, pop), and the marble clockwise of it becomes current (rotate left by 1).</li></ul>
 <ul><li><b>Part 1:</b> the winning score.</li><li><b>Part 2:</b> the same with the last marble 100 times larger: 7.2 million moves, each one O(1) in the deque. It runs in about a second.</li></ul>
 <p>The solution used to run at module level. It now has <code>read_game</code> and <code>high_score(players, last)</code> functions, and the main checks the puzzle's six games (<code>test.txt</code>–<code>test6.txt</code>) first.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="marble-mania.html">Open it full size</a>.</p><iframe class="viz" src="marble-mania.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="marble-mania.html">Open it full size</a>.</p><iframe class="viz" src="marble-mania.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day09.py <span>Python, 43 lines</span></summary><pre><code class="language-python">import fileinput
 import re
 from collections import deque
@@ -68,6 +68,6 @@ if __name__ == &#x27;__main__&#x27;:
 <nav class="pager"><a href="../day08/index.html">&larr; Day 8</a><a href="../day10/index.html">Day 10 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

@@ -18,7 +18,7 @@
 <div class="chips"><a class="chip" href="../../algorithms.html#counting-not-listing">Count, don&#x27;t list</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">396210</div></div><div class="card"><p>Part 2</p><div class="big">1770823541496</div></div></div>
 <section class="notes"><h2>Approach</h2><p>Fish with the same timer behave alike, so keep nine counts, one per timer value, instead of a list of fish. Each day the counts shift down one; the fish at 0 go back to 6 and add as many new fish at 8. 256 days is just 256 shifts.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="lanternfish.html">Open it full size</a>.</p><iframe class="viz" src="lanternfish.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="lanternfish.html">Open it full size</a>.</p><iframe class="viz" src="lanternfish.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day06.py <span>Python, 31 lines</span></summary><pre><code class="language-python">import fileinput
 
 import re
@@ -53,6 +53,6 @@ print(sum(populations))</code></pre></details></section>
 <nav class="pager"><a href="../day05/index.html">&larr; Day 5</a><a href="../day07/index.html">Day 7 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

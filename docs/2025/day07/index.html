@@ -19,7 +19,7 @@
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">1640</div></div><div class="card"><p>Part 2</p><div class="big">40999072541589</div></div></div>
 <section class="notes"><h2>Approach</h2><p>The beams only move down, so sweep the rows keeping the set of columns that hold a beam. A splitter turns column <code>c</code> into <code>c-1</code> and <code>c+1</code>, and the set merges beams that land together. Part 1 counts the splits.</p>
 <p>Part 2 counts timelines, and every split doubles them. Instead of a set, keep a count of timelines per column, adding counts where paths merge: the same sweep as a dynamic programme.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="tachyon-beams.html">Open it full size</a>.</p><iframe class="viz" src="tachyon-beams.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="tachyon-beams.html">Open it full size</a>.</p><iframe class="viz" src="tachyon-beams.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day07.py <span>Python, 71 lines</span></summary><pre><code class="language-python">import fileinput
 
 grid = [line.strip() for line in fileinput.input(files=&quot;input.txt&quot;) if line.strip()]
@@ -94,6 +94,6 @@ print(&quot;Part 2:&quot;, sum(counts.values()))  # step 5
 <nav class="pager"><a href="../day06/index.html">&larr; Day 6</a><a href="../day08/index.html">Day 8 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

@@ -20,7 +20,7 @@
 <section class="notes"><h2>Approach</h2><p>Each step mixes (XOR) and prunes (mod 2^24) three shifted copies of the secret. numpy runs every buyer at once.</p>
 <p>For part 2:</p>
 <ol><li>Code each run of four price changes as one number below 19^4.</li><li>For each buyer, keep only the first time each code appears.</li><li>Add those prices into a total per code, and take the largest total.</li></ol></section>
-<section><h2>Visualisation</h2><p class="mute">This day&#x27;s visualisation runs on the real puzzle input, which is not published here.</p></section>
+<section><h2>Visualisation</h2><p class="mute">This day&#x27;s visualisation draws the puzzle input itself, which is not published here.</p></section>
 <section><h2>Solution</h2><details class="code" open><summary>day22.py <span>Python, 41 lines</span></summary><pre><code class="language-python">import fileinput
 
 import numpy as np
@@ -65,6 +65,6 @@ print(&quot;Part 2:&quot;, int(totals.max()))
 <nav class="pager"><a href="../day21/index.html">&larr; Day 21</a><a href="../day23/index.html">Day 23 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

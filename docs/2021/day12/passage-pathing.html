@@ -99,7 +99,7 @@ input[type=range]{width:100%;min-height:44px;margin:0;accent-color:var(--teal)}
 </div></div>
 <script>
 {
-const ALL={"ex1":{"name":"example 1","edges":[["A","b"],["A","c"],["A","end"],["A","start"],["b","d"],["b","end"],["b","start"]],"answers":[10,36]},"ex2":{"name":"example 2","edges":[["HN","dc"],["HN","end"],["HN","kj"],["HN","start"],["LN","dc"],["dc","end"],["dc","kj"],["dc","start"],["kj","sa"],["kj","start"]],"answers":[19,103]},"ex3":{"name":"example 3","edges":[["DX","fs"],["DX","he"],["DX","pj"],["DX","start"],["RW","he"],["RW","pj"],["RW","start"],["RW","zg"],["WI","he"],["end","fs"],["end","zg"],["fs","he"],["fs","pj"],["he","pj"],["he","zg"],["pj","start"],["pj","zg"],["sl","zg"]],"answers":[226,3509]},"input":{"name":"example 1","edges":[["A","b"],["A","c"],["A","end"],["A","start"],["b","d"],["b","end"],["b","start"]],"answers":[10,36]}};
+const ALL={"ex1":{"name":"example 1","edges":[["A","b"],["A","c"],["A","end"],["A","start"],["b","d"],["b","end"],["b","start"]],"answers":[10,36]},"ex2":{"name":"example 2","edges":[["HN","dc"],["HN","end"],["HN","kj"],["HN","start"],["LN","dc"],["dc","end"],["dc","kj"],["dc","start"],["kj","sa"],["kj","start"]],"answers":[19,103]},"ex3":{"name":"example 3","edges":[["DX","fs"],["DX","he"],["DX","pj"],["DX","start"],["RW","he"],["RW","pj"],["RW","start"],["RW","zg"],["WI","he"],["end","fs"],["end","zg"],["fs","he"],["fs","pj"],["he","pj"],["he","zg"],["pj","start"],["pj","zg"],["sl","zg"]],"answers":[226,3509]},"input":{"name":"input","edges":[["DW","oe"],["EY","oe"],["EY","wq"],["EY","yq"],["NX","oe"],["NX","pr"],["NX","px"],["NX","we"],["NX","yq"],["end","oe"],["end","px"],["end","ys"],["oe","pr"],["pr","we"],["pr","wq"],["pr","yq"],["pr","ys"],["px","yq"],["px","ys"],["qk","yq"],["start","we"],["start","wq"],["start","ys"],["we","ys"],["wq","ys"]],"answers":[3000,74222]}};
 const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-GB'),esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const isBig=c=>c===c.toUpperCase();
 let D,part=1,idx=0,G,caves,pos,paths,usage,twiceCount,hoverCave=null;
@@ -209,9 +209,5 @@ new ResizeObserver(()=>requestAnimationFrame(()=>{if(size()&&D){drawGraph();draw
 size();pickData(ALL[location.hash.slice(1)]?location.hash.slice(1):'input');
 }
 </script>
-<script>window.addEventListener('load',()=>{for(const b of document.querySelectorAll('button')){
-if(/^\s*Your input/.test(b.textContent)){const pressed=b.getAttribute('aria-pressed')==='true';b.style.display='none';
-if(pressed){const o=[...b.parentElement.querySelectorAll('button')].find(x=>x!==b);if(o)o.click();}}}
-for(const o of document.querySelectorAll('option'))if(/^\s*Your input/.test(o.textContent))o.remove();});</script>
 </body>
 </html>

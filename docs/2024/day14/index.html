@@ -20,7 +20,7 @@
 <section class="notes"><h2>Approach</h2><p>After <code>t</code> seconds a robot is at <code>((px + t*vx) mod W, (py + t*vy) mod H)</code>. Part 1 counts robots per quadrant at <code>t = 100</code>.</p>
 <p>The tree in part 2 is a tight cluster, so at that moment the spread of the x positions is unusually small, and so is the spread of the y positions.</p>
 <ul><li>x repeats every <code>W</code> seconds, so find the time below <code>W</code> with the least x variance.</li><li>y repeats every <code>H</code> seconds, so find the time below <code>H</code> with the least y variance.</li><li><code>W</code> and <code>H</code> are prime, so the Chinese remainder theorem combines the two times into the one second that matches both.</li></ul></section>
-<section><h2>Visualisation</h2><p class="mute">This day&#x27;s visualisation runs on the real puzzle input, which is not published here.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input (the input itself is not published). <a href="robot-tree.html">Open it full size</a>.</p><iframe class="viz" src="robot-tree.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day14.py <span>Python, 36 lines</span></summary><pre><code class="language-python">import fileinput
 import math
 import re
@@ -60,6 +60,6 @@ print(&quot;Part 2:&quot;, t)
 <nav class="pager"><a href="../day13/index.html">&larr; Day 13</a><a href="../day15/index.html">Day 15 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

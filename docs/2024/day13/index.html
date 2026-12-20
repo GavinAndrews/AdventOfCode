@@ -19,7 +19,7 @@
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">31589</div></div><div class="card"><p>Part 2</p><div class="big">98080815200063</div></div></div>
 <section class="notes"><h2>Approach</h2><p>Pressing A <code>a</code> times and B <code>b</code> times must land exactly on the prize: two linear equations in <code>a</code> and <code>b</code>. The determinant is never 0 in the input (an assert checks this), so there is exactly one solution, by Cramer's rule. The prize is winnable when that solution is whole and not negative.</p>
 <p>Part 2 adds 10^13 to the prize. The formula doesn't care how big the numbers are.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="claw-machines.html">Open it full size</a>.</p><iframe class="viz" src="claw-machines.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input (the input itself is not published). <a href="claw-machines.html">Open it full size</a>.</p><iframe class="viz" src="claw-machines.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day13.py <span>Python, 31 lines</span></summary><pre><code class="language-python">import fileinput
 import re
 
@@ -54,6 +54,6 @@ print(&quot;Part 2:&quot;, sum(tokens(*m[:4], m[4] + SHIFT, m[5] + SHIFT) for m 
 <nav class="pager"><a href="../day12/index.html">&larr; Day 12</a><a href="../day14/index.html">Day 14 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

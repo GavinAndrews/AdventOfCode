@@ -18,7 +18,7 @@
 <div class="chips"><a class="chip" href="../../algorithms.html#networkx">networkx library</a><a class="chip" href="../../algorithms.html#dynamic-programming">Dynamic programming</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">587</div></div><div class="card"><p>Part 2</p><div class="big">1340</div></div></div>
 <section class="notes"><h2>Approach</h2><p>Build a directed graph with an edge from each cell to each neighbour exactly one higher. A trailhead's score is the number of 9s among its descendants. Its rating, for part 2, is the number of distinct trails: a pass over the heights from 9 down to 0 gives each cell the sum of its uphill neighbours' counts.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="trails.html">Open it full size</a>.</p><iframe class="viz" src="trails.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="trails.html">Open it full size</a>.</p><iframe class="viz" src="trails.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day10.py <span>Python, 34 lines</span></summary><pre><code class="language-python">import fileinput
 
 import networkx as nx
@@ -56,6 +56,6 @@ print(&quot;Part 2:&quot;, sum(paths[p] for p in heads))
 <nav class="pager"><a href="../day09/index.html">&larr; Day 9</a><a href="../day11/index.html">Day 11 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

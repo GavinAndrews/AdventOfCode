@@ -20,7 +20,7 @@
 <section class="notes"><h2>Approach</h2><p>Fifty copies of the Intcode program on a network, each given its address as its first input. The solution steps them in turns, one instruction each per round (<code>single_step=True</code>), so no computer can block the rest. Every three outputs make a packet (address, x, y), which joins that computer's input queue. A computer that wants input with nothing queued is given −1.</p>
 <ul><li><b>Part 1:</b> the y of the first packet sent to address 255.</li><li><b>Part 2:</b> address 255 is the NAT, which keeps only the latest packet. When no computer has output anything for 10,000 rounds, the network counts as idle, and the NAT sends its packet to computer 0. The answer is the first y it sends twice in a row.</li></ul>
 <p>Here that is the 26th wake-up, after 367,869 rounds and 660 packets. The visualisation's build replays the same loop with the solution's <code>Machine</code> and logs every packet. It uses only the real input, so it stays in the repo and is left off the site.</p></section>
-<section><h2>Visualisation</h2><p class="mute">This day&#x27;s visualisation runs on the real puzzle input, which is not published here.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input (the input itself is not published). <a href="category-six.html">Open it full size</a>.</p><iframe class="viz" src="category-six.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>__init__.py <span>Python, 1 lines</span></summary><pre><code class="language-python"></code></pre></details><details class="code" open><summary>day23.py <span>Python, 337 lines</span></summary><pre><code class="language-python">INPUT_FILE = &#x27;input.txt&#x27;
 
 
@@ -361,6 +361,6 @@ if __name__ == &#x27;__main__&#x27;:
 <nav class="pager"><a href="../day22/index.html">&larr; Day 22</a><a href="../day24/index.html">Day 24 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

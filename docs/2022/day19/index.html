@@ -20,7 +20,7 @@
 <section class="notes"><h2>Approach</h2><p>Each blueprint is a depth-first search for the most geodes in the time. Three ideas keep it small:</p>
 <ul><li><b>Branch on the next robot, not on each minute:</b> wait, collecting, until the next robot is affordable, then build it. A robot whose material nothing mines yet is never chosen.</li><li><b>Cap the robots:</b> never have more of a kind than any recipe can spend in a minute, because the factory builds only one robot a minute. Stop once the stock covers every minute left as well.</li><li><b>Bound:</b> a geode robot built at minute <code>t</code> is credited with all <code>T - t</code> geodes at once. Even one more geode robot every remaining minute adds at most <code>left × (left - 1) / 2</code>, so a branch that cannot beat the best so far is dropped. Trying geode robots first finds a good answer early.</li></ul>
 <p>Part 1 sums <code>id × best</code> over the blueprints in 24 minutes. Part 2 multiplies the best of the first three in 32 minutes. Both take about 7 seconds.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="robot-factory.html">Open it full size</a>.</p><iframe class="viz" src="robot-factory.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input (the input itself is not published). <a href="robot-factory.html">Open it full size</a>.</p><iframe class="viz" src="robot-factory.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day19.py <span>Python, 93 lines</span></summary><pre><code class="language-python">import math
 import re
 
@@ -117,6 +117,6 @@ if __name__ == &#x27;__main__&#x27;:
 <nav class="pager"><a href="../day18/index.html">&larr; Day 18</a><a href="../day20/index.html">Day 20 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

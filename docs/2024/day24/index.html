@@ -21,7 +21,7 @@
 <p>Part 2: the circuit should be a ripple-carry adder, and in one every gate fits a pattern:</p>
 <ul><li>a <code>z</code> output comes from an XOR (except the last <code>z</code>, which comes from an OR);</li><li>an XOR that doesn't read <code>x</code> and <code>y</code> directly must output a <code>z</code>;</li><li>an AND (beyond bit 0) must feed an OR.</li></ul>
 <p>The outputs that break those rules are the 8 swapped wires. To confirm, try every way of pairing them (105) and test one on random additions.</p></section>
-<section><h2>Visualisation</h2><p class="mute">This day&#x27;s visualisation runs on the real puzzle input, which is not published here.</p></section>
+<section><h2>Visualisation</h2><p class="mute">This day&#x27;s visualisation draws the puzzle input itself, which is not published here.</p></section>
 <section><h2>Solution</h2><details class="code" open><summary>day24.py <span>Python, 104 lines</span></summary><pre><code class="language-python">import fileinput
 import random
 
@@ -129,6 +129,6 @@ print(&quot;Part 2:&quot;, &quot;,&quot;.join(sorted(bad)))
 <nav class="pager"><a href="../day23/index.html">&larr; Day 23</a><a href="../day25/index.html">Day 25 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

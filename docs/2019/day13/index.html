@@ -20,7 +20,7 @@
 <section class="notes"><h2>Approach</h2><p>The Intcode program is an arcade cabinet. Its output comes in threes, (x, y, tile): 0 empty, 1 wall, 2 block, 3 paddle, 4 ball. A triple starting −1, 0 gives the score instead.</p>
 <ul><li><b>Part 1:</b> run it once and count the block tiles: 380.</li><li><b>Part 2:</b> put in a free coin (address 0 set to 2) and play. Each time the cabinet asks for the joystick, move the paddle towards the ball's x (1, −1 or 0), so it is always under the ball and never misses. The score once the last block breaks is the answer.</li></ul>
 <p>The game is drawn in a <code>graphics</code> window as it plays; the import is optional now. <code>test.py</code> is a separate <code>asciimatics</code> hello-world, an experiment with drawing in the terminal instead. The visualisation's build replays the game with the solution's <code>Machine</code>: 5,494 joystick frames, recording the ball, the paddle, the score and the blocks broken in each.</p></section>
-<section><h2>Visualisation</h2><p class="mute">This day&#x27;s visualisation runs on the real puzzle input, which is not published here.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input (the input itself is not published). <a href="care-package.html">Open it full size</a>.</p><iframe class="viz" src="care-package.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>__init__.py <span>Python, 1 lines</span></summary><pre><code class="language-python"></code></pre></details><details class="code" open><summary>day13.py <span>Python, 362 lines</span></summary><pre><code class="language-python">from time import sleep
 
 try:
@@ -396,6 +396,6 @@ Screen.wrapper(demo)</code></pre></details></section>
 <nav class="pager"><a href="../day12/index.html">&larr; Day 12</a><a href="../day14/index.html">Day 14 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

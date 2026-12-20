@@ -18,7 +18,7 @@
 <div class="chips"><a class="chip" href="../../algorithms.html#cellular-automaton">Cellular automaton</a><a class="chip" href="../../algorithms.html#grid">Grid walking</a><a class="chip" href="../../algorithms.html#bfs">Breadth-first search</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">1644</div></div><div class="card"><p>Part 2</p><div class="big">229</div></div></div>
 <section class="notes"><h2>Approach</h2><p>Each step, every octopus gains 1. Any that pass 9 flash, which adds 1 to their eight neighbours and can set off more flashes in a wave, worked through with a queue. Flashers reset to 0. Part 1 counts the flashes in 100 steps, and part 2 finds the first step where they all flash together.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="dumbo-octopus.html">Open it full size</a>.</p><iframe class="viz" src="dumbo-octopus.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="dumbo-octopus.html">Open it full size</a>.</p><iframe class="viz" src="dumbo-octopus.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day11.py <span>Python, 60 lines</span></summary><pre><code class="language-python">import fileinput
 import itertools
 
@@ -82,6 +82,6 @@ print(&quot;Part 2:&quot;, first_sync)
 <nav class="pager"><a href="../day10/index.html">&larr; Day 10</a><a href="../day12/index.html">Day 12 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

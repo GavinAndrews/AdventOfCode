@@ -20,7 +20,7 @@
 <section class="notes"><h2>Approach</h2><p><b>Part 1</b> keeps the last 25 numbers in a <code>deque</code> and tests each new number against every pair in it, with <code>itertools.permutations</code>. The first number with no pair that sums to it is the answer. The window then slides on: <code>popleft</code> the oldest number, <code>append</code> the newest.</p>
 <p><b>Part 2</b> looks for a contiguous run of at least two numbers that sums to that answer. It tries every start and every length, and answers with the run's smallest plus largest number. Every number is positive, so a running sum with two pointers would find the run in one pass, but the brute force is quick enough for 1,000 numbers.</p>
 <p><code>day09.py</code> hard-codes the window (25) and part 2's target, so it runs only on the input. The visualisation's build works the example, with its window of 5, in the same way.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="encoding-error.html">Open it full size</a>.</p><iframe class="viz" src="encoding-error.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="encoding-error.html">Open it full size</a>.</p><iframe class="viz" src="encoding-error.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day09.py <span>Python, 68 lines</span></summary><pre><code class="language-python">import itertools
 from collections import deque
 
@@ -92,6 +92,6 @@ print(part2())
 <nav class="pager"><a href="../day08/index.html">&larr; Day 8</a><a href="../day10/index.html">Day 10 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

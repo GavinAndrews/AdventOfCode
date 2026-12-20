@@ -20,7 +20,7 @@
 <section class="notes"><h2>Approach</h2><p>The workshop expands recursively: each room is a grid of rooms, eight levels deep, far too large to build. Describe any block, at any level, by a 4x4 table of the shortest distances between the doorways in the middle of its four sides.</p>
 <ol><li>For a plain room, a BFS from each doorway gives the table.</li><li>For a room one level up, lay its children's tables out on its diagram, joining facing doorways with one step. A Dijkstra over those <code>4n^2</code> doorway nodes gives the new table.</li></ol>
 <p>This is exact only if the off-centre doorways are dead ends. The code checks that at every level, and it holds for both the example and the input, so the puzzle clearly intends it. The answer is the left-to-right entry of the top room's table.</p></section>
-<section><h2>Visualisation</h2><p class="mute">This day&#x27;s visualisation runs on the real puzzle input, which is not published here.</p></section>
+<section><h2>Visualisation</h2><p class="mute">This day&#x27;s visualisation draws the puzzle input itself, which is not published here.</p></section>
 <section><h2>Solution</h2><details class="code" open><summary>day12.py <span>Python, 132 lines</span></summary><pre><code class="language-python">import fileinput
 import heapq
 import re
@@ -156,6 +156,6 @@ print(&quot;Part 1:&quot;, tables[&quot;T&quot;][&quot;L&quot;, &quot;R&quot;])
 <nav class="pager"><a href="../day11/index.html">&larr; Day 11</a><span></span></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

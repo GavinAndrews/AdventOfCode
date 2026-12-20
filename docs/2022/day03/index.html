@@ -18,7 +18,7 @@
 <div class="chips"><a class="chip" href="../../algorithms.html#sets">Sets and set algebra</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">7821</div></div><div class="card"><p>Part 2</p><div class="big">2752</div></div></div>
 <section class="notes"><h2>Approach</h2><p>Priorities run a to z as 1 to 26 and A to Z as 27 to 52. Part 1 splits each rucksack in half and takes the one item in both halves, a set intersection. Part 2 intersects each group of three rucksacks to find the badge.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="rucksacks.html">Open it full size</a>.</p><iframe class="viz" src="rucksacks.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="rucksacks.html">Open it full size</a>.</p><iframe class="viz" src="rucksacks.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day03.py <span>Python, 47 lines</span></summary><pre><code class="language-python">import fileinput
 
 lines = list(fileinput.input(files=&quot;input.txt&quot;))
@@ -69,6 +69,6 @@ assert part_2() == 2752
 <nav class="pager"><a href="../day02/index.html">&larr; Day 2</a><a href="../day04/index.html">Day 4 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

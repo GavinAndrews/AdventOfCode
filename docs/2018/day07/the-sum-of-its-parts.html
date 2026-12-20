@@ -83,7 +83,7 @@ table.t td:first-child,table.t th:first-child{text-align:left}
 </div></div>
 <script>
 {
-const ALL={"example":{"edges":[["A","B"],["A","D"],["B","E"],["C","A"],["C","F"],["D","E"],["F","E"]],"depth":{"C":0,"A":1,"F":1,"B":2,"D":2,"E":3},"order":"CABDFE","log":[["C",0,3,0],["A",3,4,0],["F",3,9,1],["B",4,6,0],["D",6,10,0],["E",10,15,0]],"workers":2,"base":0,"answers":["CABDFE",15]},"input":{"edges":[["A","B"],["A","D"],["B","E"],["C","A"],["C","F"],["D","E"],["F","E"]],"depth":{"C":0,"A":1,"F":1,"B":2,"D":2,"E":3},"order":"CABDFE","log":[["C",0,3,0],["A",3,4,0],["F",3,9,1],["B",4,6,0],["D",6,10,0],["E",10,15,0]],"workers":2,"base":0,"answers":["CABDFE",15]}};
+const ALL={"example":{"edges":[["A","B"],["A","D"],["B","E"],["C","A"],["C","F"],["D","E"],["F","E"]],"depth":{"C":0,"A":1,"F":1,"B":2,"D":2,"E":3},"order":"CABDFE","log":[["C",0,3,0],["A",3,4,0],["F",3,9,1],["B",4,6,0],["D",6,10,0],["E",10,15,0]],"workers":2,"base":0,"answers":["CABDFE",15]},"input":{"edges":[["A","I"],["A","J"],["A","K"],["A","M"],["A","N"],["B","I"],["B","J"],["B","N"],["C","I"],["C","J"],["C","N"],["D","C"],["D","T"],["E","B"],["E","K"],["E","U"],["E","X"],["E","Z"],["F","A"],["F","C"],["F","I"],["F","K"],["F","M"],["F","P"],["F","Q"],["F","Z"],["G","B"],["G","I"],["G","Z"],["H","J"],["H","N"],["H","Z"],["I","N"],["J","I"],["J","N"],["K","I"],["K","W"],["L","A"],["L","C"],["L","J"],["L","W"],["M","B"],["M","C"],["M","G"],["M","J"],["M","N"],["O","L"],["O","M"],["O","P"],["O","S"],["P","B"],["P","G"],["P","I"],["P","K"],["Q","A"],["Q","C"],["Q","N"],["Q","P"],["Q","U"],["Q","W"],["R","J"],["R","X"],["S","C"],["S","G"],["S","J"],["S","N"],["T","E"],["T","K"],["T","L"],["U","H"],["U","I"],["U","J"],["U","M"],["U","X"],["V","B"],["V","C"],["V","G"],["V","I"],["V","U"],["V","W"],["W","B"],["W","C"],["W","J"],["W","S"],["X","C"],["X","G"],["X","H"],["X","K"],["X","S"],["Y","G"],["Y","J"],["Y","M"],["Y","N"],["Y","R"],["Y","S"],["Y","V"],["Y","W"],["Z","B"],["Z","C"],["Z","I"],["Z","N"]],"depth":{"D":0,"O":0,"Y":0,"F":0,"T":1,"R":1,"V":1,"Q":1,"E":2,"L":2,"P":2,"U":3,"A":3,"X":4,"M":4,"H":5,"K":5,"W":6,"S":7,"G":8,"Z":9,"B":10,"C":10,"J":11,"I":12,"N":13},"order":"DFOQPTELAYRVUMXHKWSGZBCJIN","log":[["D",0,64,0],["F",0,66,1],["O",0,75,2],["Y",0,85,3],["T",64,144,0],["Q",66,143,1],["R",85,163,2],["V",85,167,3],["P",143,219,1],["E",144,209,0],["L",144,216,4],["U",209,290,0],["A",216,277,2],["M",290,363,0],["X",290,374,1],["H",374,442,0],["K",374,445,1],["W",445,528,0],["S",528,607,0],["G",607,674,0],["Z",674,760,0],["B",760,822,0],["C",760,823,1],["J",823,893,0],["I",893,962,0],["N",962,1036,0]],"workers":5,"base":60,"answers":["DFOQPTELAYRVUMXHKWSGZBCJIN",1036]}};
 // ---- kit: shared helpers (same in every day's page)
 const $=id=>document.getElementById(id);
 const fmt=n=>typeof n==='number'?n.toLocaleString('en-GB'):String(n);
@@ -187,9 +187,5 @@ seg('dSeg',opts,k0,pick);
 pick(k0);
 }
 </script>
-<script>window.addEventListener('load',()=>{for(const b of document.querySelectorAll('button')){
-if(/^\s*Your input/.test(b.textContent)){const pressed=b.getAttribute('aria-pressed')==='true';b.style.display='none';
-if(pressed){const o=[...b.parentElement.querySelectorAll('button')].find(x=>x!==b);if(o)o.click();}}}
-for(const o of document.querySelectorAll('option'))if(/^\s*Your input/.test(o.textContent))o.remove();});</script>
 </body>
 </html>

@@ -19,7 +19,7 @@
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">16489</div></div><div class="card"><p>Part 2</p><div class="big">43413</div></div></div>
 <section class="notes"><h2>Approach</h2><p>A state is the whole burrow: the hallway and the rooms. An amphipod's only useful moves are from its room to a hallway spot, or from the hallway (or another room) into its own room once that room holds only its own kind.</p>
 <p>Dijkstra over those states, with a heap, gives the least energy. Part 2 unfolds the rooms to four deep.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="amphipods.html">Open it full size</a>.</p><iframe class="viz" src="amphipods.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input (the input itself is not published). <a href="amphipods.html">Open it full size</a>.</p><iframe class="viz" src="amphipods.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day23.py <span>Python, 122 lines</span></summary><pre><code class="language-python">import fileinput
 import heapq
 
@@ -145,6 +145,6 @@ print(&quot;Part 2:&quot;, least_energy(parse(lines[:3] + UNFOLDED + lines[3:]))
 <nav class="pager"><a href="../day22/index.html">&larr; Day 22</a><a href="../day24/index.html">Day 24 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

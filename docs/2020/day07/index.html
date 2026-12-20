@@ -19,7 +19,7 @@
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">208</div></div><div class="card"><p>Part 2</p><div class="big">1664</div></div></div>
 <section class="notes"><h2>Approach</h2><p>Each rule says what one colour of bag must hold, so the rules form a directed acyclic graph. The solution parses them with string splits into a <code>networkx</code> <code>DiGraph</code>, with an edge from each bag to every bag it holds and the count on the edge.</p>
 <ul><li><b>Part 1:</b> every colour that can end up holding shiny gold, which are its ancestors in the graph. The solution walks the edges backwards from shiny gold with <code>nx.edge_dfs(graph, 'shiny-gold', orientation='reverse')</code> and counts the distinct nodes it meets, less shiny gold itself. That branch sits behind <code>part1 = False</code> in the file as committed.</li><li><b>Part 2:</b> a recursive <code>cost(node)</code>: 1 for the bag, plus the count times <code>cost</code> of each bag inside it. The answer is <code>cost('shiny-gold') - 1</code>. The graph has no cycles, so the recursion ends, and the sub-graph below shiny gold is small (22 colours), so it needs no memoising.</li></ul></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="handy-haversacks.html">Open it full size</a>.</p><iframe class="viz" src="handy-haversacks.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input (the input itself is not published). <a href="handy-haversacks.html">Open it full size</a>.</p><iframe class="viz" src="handy-haversacks.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day07.py <span>Python, 56 lines</span></summary><pre><code class="language-python">import fileinput
 from itertools import chain
 
@@ -79,6 +79,6 @@ print(cost(&quot;shiny-gold&quot;)-1)
 <nav class="pager"><a href="../day06/index.html">&larr; Day 6</a><a href="../day08/index.html">Day 8 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

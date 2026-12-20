@@ -18,7 +18,7 @@
 <div class="chips"><a class="chip" href="../../algorithms.html#memoisation">Memoisation</a><a class="chip" href="../../algorithms.html#dynamic-programming">Dynamic programming</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">255</div></div><div class="card"><p>Part 2</p><div class="big">621820080273474</div></div></div>
 <section class="notes"><h2>Approach</h2><p><code>ways(design)</code> is the sum, over the towels the design begins with, of <code>ways(the rest)</code>, with an empty design counting 1. Cached, it is quick, because the same endings keep recurring. Part 1 counts the designs with at least one way; part 2 adds the ways.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="towels.html">Open it full size</a>.</p><iframe class="viz" src="towels.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="towels.html">Open it full size</a>.</p><iframe class="viz" src="towels.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day19.py <span>Python, 28 lines</span></summary><pre><code class="language-python">import fileinput
 from functools import cache
 
@@ -50,6 +50,6 @@ print(&quot;Part 2:&quot;, sum(counts))
 <nav class="pager"><a href="../day18/index.html">&larr; Day 18</a><a href="../day20/index.html">Day 20 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

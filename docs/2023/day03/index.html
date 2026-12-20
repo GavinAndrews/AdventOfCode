@@ -19,7 +19,7 @@
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">527364</div></div><div class="card"><p>Part 2</p><div class="big">79026871</div></div></div>
 <section class="notes"><h2>Approach</h2><p>Find every number in the schematic with its row and column span. A number counts in part 1 if a symbol touches any cell around it.</p>
 <p>For part 2, a gear is a <code><i></code> touching exactly two numbers. Group the numbers by the <code></i></code> cells they touch, and multiply each pair.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="engine-schematic.html">Open it full size</a>.</p><iframe class="viz" src="engine-schematic.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="engine-schematic.html">Open it full size</a>.</p><iframe class="viz" src="engine-schematic.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day03.py <span>Python, 110 lines</span></summary><pre><code class="language-python">import fileinput
 
 
@@ -133,6 +133,6 @@ print(f&quot;ProductSum = {psum}&quot;)
 <nav class="pager"><a href="../day02/index.html">&larr; Day 2</a><a href="../day04/index.html">Day 4 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

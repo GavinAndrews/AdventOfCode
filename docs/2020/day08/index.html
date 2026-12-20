@@ -20,7 +20,7 @@
 <section class="notes"><h2>Approach</h2><p>A three-instruction machine: <code>acc</code>, <code>jmp</code> and <code>nop</code>. The solution builds it in the style of its Intcode machine from 2019, with an instruction class per opcode and a table from opcode to instruction.</p>
 <p><b>Part 1:</b> the machine records each instruction pointer in a set as it executes. The first time one repeats, the program is looping, and the answer is the accumulator.</p>
 <p><b>Part 2:</b> exactly one <code>jmp</code> or <code>nop</code> is corrupt. The solution flips each in turn, on a deep copy of the program, and runs it. The run that steps exactly one past the last instruction (an overrun) is the fix, and its accumulator is the answer. That tries at most a few hundred runs of a few hundred steps each. A faster method works backwards from the end to find the instructions that can reach it, but the brute force is instant.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="handheld-halting.html">Open it full size</a>.</p><iframe class="viz" src="handheld-halting.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="handheld-halting.html">Open it full size</a>.</p><iframe class="viz" src="handheld-halting.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day08.py <span>Python, 171 lines</span></summary><pre><code class="language-python">import copy
 
 
@@ -195,6 +195,6 @@ if __name__ == &#x27;__main__&#x27;:
 <nav class="pager"><a href="../day07/index.html">&larr; Day 7</a><a href="../day09/index.html">Day 9 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

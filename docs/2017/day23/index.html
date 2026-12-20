@@ -15,15 +15,14 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2017</a> / Day 23</p>
 <h1><span class="mute">2017 Day 23:</span> Coprocessor Conflagration</h1>
 <p><a href="https://adventofcode.com/2017/day/23">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#virtual-machine">Virtual machine</a><a class="chip" href="../../algorithms.html#reverse-engineering">Reverse engineering</a><a class="chip" href="../../algorithms.html#number-theory">Number theory</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">6241</div></div><div class="card"><p>Part 2</p><div class="big">909</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
-<section><h2>Solution</h2><details class="code" open><summary>day23.py <span>Python, 49 lines</span></summary><pre><code class="language-python">import fileinput
+<section class="notes"><h2>Approach</h2><ul><li><b>Part 1:</b> run the program (<code>set</code>, <code>sub</code>, <code>mul</code>, <code>jnz</code>) with a = 0 and count the <code>mul</code>s. With a = 0, b is 81 and only that one number is tested: the d and e loops each run 79 times, so <code>mul</code> runs 79² = 6,241 times.</li><li><b>Part 2:</b> with a = 1 the setup moves b to 108,100 and c to 125,100, and the outer loop steps b by 17. For each b the program tries every pair d, e &lt; b and clears f when d × e = b, and h counts the numbers where f was cleared: the composites. Running it would take about 14 × 10¹² <code>mul</code>s. So the solution runs only the setup, up to the first <code>set f 1</code>, to read b and c, takes the step from the <code>sub b -17</code> line, and counts composites with <code>sympy.isprime</code>: 909 of the 1,001 numbers.</li></ul>
+<p>The puzzle has no example program, so the page uses only the real input and stays out of the site. The solution used to run at module level. It now has <code>read_program</code>, <code>run</code> (with optional per-line counts), <code>candidates</code> and <code>part2</code> functions.</p></section>
+<section><h2>Visualisation</h2><p class="mute">This day&#x27;s visualisation draws the puzzle input itself, which is not published here.</p></section>
+<section><h2>Solution</h2><details class="code" open><summary>day23.py <span>Python, 62 lines</span></summary><pre><code class="language-python">import fileinput
 
 import sympy
-
-program = [line.split() for line in fileinput.input(&quot;input.txt&quot;) if line.strip()]
 
 # Part 1: how many times is mul run (with a = 0)?
 #
@@ -40,13 +39,19 @@ program = [line.split() for line in fileinput.input(&quot;input.txt&quot;) if li
 #    the step from the &quot;sub b -17&quot; line, and count with sympy.isprime.
 
 
-def run(a, stop_at=None):
+def read_program(path):
+    return [line.split() for line in fileinput.input(path) if line.strip()]
+
+
+def run(program, a, stop_at=None, counts=None):
     reg = dict.fromkeys(&quot;abcdefgh&quot;, 0)
     reg[&quot;a&quot;] = a
     val = lambda x: reg[x] if x in reg else int(x)
     pc = muls = 0
     while 0 &lt;= pc &lt; len(program) and pc != stop_at:
         op, x, y = program[pc]
+        if counts is not None:
+            counts[pc] += 1
         if op == &quot;set&quot;:
             reg[x] = val(y)
         elif op == &quot;sub&quot;:
@@ -61,16 +66,25 @@ def run(a, stop_at=None):
     return reg, muls
 
 
-print(&quot;Part 1:&quot;, run(0)[1])
+def candidates(program):
+    loop_start = program.index([&quot;set&quot;, &quot;f&quot;, &quot;1&quot;])  # step 3
+    reg, _ = run(program, 1, stop_at=loop_start)
+    step = -int(next(y for op, x, y in program[loop_start:] if op == &quot;sub&quot; and x == &quot;b&quot;))
+    return range(reg[&quot;b&quot;], reg[&quot;c&quot;] + 1, step)
 
-loop_start = program.index([&quot;set&quot;, &quot;f&quot;, &quot;1&quot;])  # step 3
-reg, _ = run(1, stop_at=loop_start)
-step = -int(next(y for op, x, y in program[loop_start:] if op == &quot;sub&quot; and x == &quot;b&quot;))
-print(&quot;Part 2:&quot;, sum(not sympy.isprime(n) for n in range(reg[&quot;b&quot;], reg[&quot;c&quot;] + 1, step)))
+
+def part2(program):
+    return sum(not sympy.isprime(n) for n in candidates(program))
+
+
+if __name__ == &#x27;__main__&#x27;:
+    program = read_program(&quot;input.txt&quot;)
+    print(&quot;Part 1:&quot;, run(program, 0)[1])
+    print(&quot;Part 2:&quot;, part2(program))
 </code></pre></details></section>
 <nav class="pager"><a href="../day22/index.html">&larr; Day 22</a><a href="../day24/index.html">Day 24 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

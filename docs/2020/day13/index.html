@@ -21,7 +21,7 @@
 <p><b>Part 2:</b> the bus at position <code>i</code> must leave at <code>t + i</code>, so <code>t ≡ -i (mod b)</code> for every bus. That is the Chinese remainder theorem, and the IDs are prime, so a solution exists. The solution builds it one bus at a time:</p>
 <ol><li>Once <code>t ≡ r (mod M)</code> suits the buses so far, with <code>M</code> the product of their IDs, every time that suits them is <code>r + M·k</code>.</li><li>The next bus needs <code>r + M·k ≡ -i (mod b)</code>, so <code>k = (-i - r) · M⁻¹ mod b</code>, with the inverse from <code>pow(M, -1, b)</code>.</li><li>Set <code>r += M·k</code> and <code>M *= b</code>.</li></ol>
 <p>Each bus is one modular inverse, with no search, and after the last bus <code>r</code> is the earliest time. The file also checks the five examples from the puzzle.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="shuttle-search.html">Open it full size</a>.</p><iframe class="viz" src="shuttle-search.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="shuttle-search.html">Open it full size</a>.</p><iframe class="viz" src="shuttle-search.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day13.py <span>Python, 55 lines</span></summary><pre><code class="language-python">INPUT_FILE = &#x27;input.txt&#x27;
 #INPUT_FILE = &#x27;test.txt&#x27;
 
@@ -80,6 +80,6 @@ if __name__ == &#x27;__main__&#x27;:
 <nav class="pager"><a href="../day12/index.html">&larr; Day 12</a><a href="../day14/index.html">Day 14 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

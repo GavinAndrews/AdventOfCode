@@ -19,7 +19,7 @@
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">17383</div></div><div class="card"><p>Part 2</p><div class="big">172601598658203</div></div></div>
 <section class="notes"><h2>Approach</h2><p>To get the largest number from batteries kept in order, a bigger leading digit always wins. So pick the largest digit, leftmost copy, that still leaves enough batteries after it, then repeat on what is left.</p>
 <p>Part 1 picks 2 digits and part 2 picks 12. It is the same sliding-window greedy pick, and it is one pass.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="joltage.html">Open it full size</a>.</p><iframe class="viz" src="joltage.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="joltage.html">Open it full size</a>.</p><iframe class="viz" src="joltage.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day03.py <span>Python, 53 lines</span></summary><pre><code class="language-python">import fileinput
 
 banks = [line.strip() for line in fileinput.input(files=&quot;input.txt&quot;) if line.strip()]
@@ -76,6 +76,6 @@ print(&quot;Part 2:&quot;, sum(max_joltage(bank, 12) for bank in banks))
 <nav class="pager"><a href="../day02/index.html">&larr; Day 2</a><a href="../day04/index.html">Day 4 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

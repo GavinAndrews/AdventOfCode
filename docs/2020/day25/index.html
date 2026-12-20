@@ -19,7 +19,7 @@
 <div class="answers"></div>
 <section class="notes"><h2>Approach</h2><p>The card and the door each publish 7 raised to a secret loop size, mod 20201227: a Diffie-Hellman handshake. Finding a loop size is a discrete logarithm, so the solution simply keeps multiplying by 7 until each public key comes up (about 12 million steps). The encryption key is then the door's public key raised to the card's loop size, which equals the card's key raised to the door's, since both are <code>7^(a*b)</code>.</p>
 <p><code>day25.py</code> has the public keys written in, and <code>day25b.py</code> replays the handshake from the loop sizes it found. Python's three-argument <code>pow</code> would do each transform in microseconds.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="handshake.html">Open it full size</a>.</p><iframe class="viz" src="handshake.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="handshake.html">Open it full size</a>.</p><iframe class="viz" src="handshake.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day25.py <span>Python, 53 lines</span></summary><pre><code class="language-python">#card_pk = 5764801
 #door_pk = 17807724
 
@@ -142,6 +142,6 @@ print(n)
 <nav class="pager"><a href="../day24/index.html">&larr; Day 24</a><span></span></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

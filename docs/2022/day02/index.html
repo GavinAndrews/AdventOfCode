@@ -19,7 +19,7 @@
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">13268</div></div><div class="card"><p>Part 2</p><div class="big">15508</div></div></div>
 <section class="notes"><h2>Approach</h2><p>Each round scores the shape played plus 0, 3 or 6 for the outcome. Rock, paper and scissors form a cycle, so who wins is a difference mod 3.</p>
 <p>Part 2 reads the second column as the outcome needed instead, and works backwards to the shape to play.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="rock-paper-scissors.html">Open it full size</a>.</p><iframe class="viz" src="rock-paper-scissors.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="rock-paper-scissors.html">Open it full size</a>.</p><iframe class="viz" src="rock-paper-scissors.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day02.py <span>Python, 98 lines</span></summary><pre><code class="language-python">import fileinput
 
 
@@ -121,6 +121,6 @@ print(f&quot;{p_1} {p_2}&quot;)
 <nav class="pager"><a href="../day01/index.html">&larr; Day 1</a><a href="../day03/index.html">Day 3 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

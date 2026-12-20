@@ -20,7 +20,7 @@
 <section class="notes"><h2>Approach</h2><p>Packing presents into a region is hard in general, but two cheap bounds settle every region of the real input:</p>
 <ul><li><b>Too small:</b> the presents' cells add up to more than the region's area.</li><li><b>Easily big enough:</b> every shape fits in a 3x3 square, so if the region holds at least as many separate 3x3 blocks as there are presents, it fits.</li></ul>
 <p>Only the example's regions fall between the bounds. For those, a backtracking placement search, with a memo of failed states, decides whether they fit.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="tree-farm.html">Open it full size</a>.</p><iframe class="viz" src="tree-farm.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input (the input itself is not published). <a href="tree-farm.html">Open it full size</a>.</p><iframe class="viz" src="tree-farm.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day12.py <span>Python, 113 lines</span></summary><pre><code class="language-python">import fileinput
 
 # Shapes come first, as blocks &quot;N:&quot; then rows of # and .; then one region
@@ -137,6 +137,6 @@ print(&quot;Part 1:&quot;, sum(fits(w, h, counts) for w, h, counts in regions))
 <nav class="pager"><a href="../day11/index.html">&larr; Day 11</a><span></span></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

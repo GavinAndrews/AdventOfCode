@@ -20,7 +20,7 @@
 <section class="notes"><h2>Approach</h2><p>Part 1 plays 100 moves on a Python list: take the three cups after the current one, count down to the destination label, and splice them back in after it.</p>
 <p>Part 2 has a million cups and ten million moves, where every list splice would cost a million steps. So it uses a linked list of <code>Node</code>s, plus a dict from label to node. A move then changes just three <code>right</code> pointers, and finding the destination is a dictionary lookup.</p>
 <p>The same thing fits in one array, <code>next[label]</code>. The visualisation runs part 2 that way in the browser, on an <code>Int32Array</code>.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="crab-cups.html">Open it full size</a>.</p><iframe class="viz" src="crab-cups.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="crab-cups.html">Open it full size</a>.</p><iframe class="viz" src="crab-cups.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day23.py <span>Python, 85 lines</span></summary><pre><code class="language-python">import copy
 
 
@@ -109,6 +109,6 @@ with open(&#x27;input.txt&#x27;) as f:
 <nav class="pager"><a href="../day22/index.html">&larr; Day 22</a><a href="../day24/index.html">Day 24 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

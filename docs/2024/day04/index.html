@@ -18,7 +18,7 @@
 <div class="chips"><a class="chip" href="../../algorithms.html#grid">Grid walking</a><a class="chip" href="../../algorithms.html#brute-force">Brute force</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">2370</div></div><div class="card"><p>Part 2</p><div class="big">1908</div></div></div>
 <section class="notes"><h2>Approach</h2><p>From every <code>X</code>, read four letters in each of the eight directions and count the <code>XMAS</code>es. For part 2, from every <code>A</code>, check that both diagonals read <code>MAS</code> one way or the other.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="word-search.html">Open it full size</a>.</p><iframe class="viz" src="word-search.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="word-search.html">Open it full size</a>.</p><iframe class="viz" src="word-search.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day04.py <span>Python, 27 lines</span></summary><pre><code class="language-python">import fileinput
 
 grid = [line.strip() for line in fileinput.input(&quot;input.txt&quot;) if line.strip()]
@@ -49,6 +49,6 @@ print(&quot;Part 2:&quot;, sum({at(r - 1, c - 1), at(r + 1, c + 1)} == {&quot;M&
 <nav class="pager"><a href="../day03/index.html">&larr; Day 3</a><a href="../day05/index.html">Day 5 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

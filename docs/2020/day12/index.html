@@ -20,7 +20,7 @@
 <section class="notes"><h2>Approach</h2><p>A direct simulation with x and y, where north is <code>-y</code>.</p>
 <ul><li><b>Part 1:</b> the instructions move the ferry or turn its heading. Headings are the four unit vectors, and turns go through an angle table.</li><li><b>Part 2:</b> the same letters move a waypoint kept relative to the ship. A rotation by 90 degrees maps <code>(x, y)</code> to <code>(-y, x)</code>, and <code>F n</code> moves the ship <code>n</code> times by the waypoint.</li></ul>
 <p>The answer is the Manhattan distance from the start.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="rain-risk.html">Open it full size</a>.</p><iframe class="viz" src="rain-risk.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="rain-risk.html">Open it full size</a>.</p><iframe class="viz" src="rain-risk.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day12.py <span>Python, 130 lines</span></summary><pre><code class="language-python">elements = []
 
 def parse_file(fname):
@@ -154,6 +154,6 @@ part2()
 <nav class="pager"><a href="../day11/index.html">&larr; Day 11</a><a href="../day13/index.html">Day 13 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

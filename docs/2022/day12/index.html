@@ -19,7 +19,7 @@
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">420</div></div><div class="card"><p>Part 2</p><div class="big">414</div></div></div>
 <section class="notes"><h2>Approach</h2><p>Heights run from a to z, and a step may climb at most one. A networkx directed graph has an edge wherever a step is allowed, and the shortest path from S to E is part 1. Part 2 takes the shortest from any <code>a</code>.</p>
 <p>Searching backwards from E gives every square's distance in one BFS.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="hill-climbing.html">Open it full size</a>.</p><iframe class="viz" src="hill-climbing.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="hill-climbing.html">Open it full size</a>.</p><iframe class="viz" src="hill-climbing.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day12.py <span>Python, 107 lines</span></summary><pre><code class="language-python">import fileinput
 
 import networkx as nx
@@ -130,6 +130,6 @@ assert part_2() == 414
 <nav class="pager"><a href="../day11/index.html">&larr; Day 11</a><a href="../day13/index.html">Day 13 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

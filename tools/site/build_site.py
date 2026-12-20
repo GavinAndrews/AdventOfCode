@@ -5,14 +5,17 @@
 What goes in, for every YYYY/dayNN folder:
   * notes.md            the approach, written by hand (see notes_format below)
   * the solution files  .py, .kt, .ipynb next to it, shown as code
-  * the visualisation   visualisation/<page>.html, copied with the real puzzle
-                        input taken out (see public_visualisation)
+  * the visualisation   visualisation/<page>.html, copied whole, with the views
+                        computed from the real input, unless its data holds the
+                        input itself; then only its test datasets (see
+                        public_visualisation)
   * the title           the "--- Day N: Title ---" line of dayNN.txt
   * the answers         the "Your puzzle answer was" lines of dayNN.txt
 
-What never goes in: input.txt, dayNN.txt or any other puzzle text. Advent of
-Code's author asks that inputs and puzzle text are not republished, so they
-stay in the repository only and the site links to adventofcode.com instead.
+What never goes in: input.txt (or its text inside a page or a code file),
+dayNN.txt or any other puzzle text. Advent of Code's author asks that inputs
+and puzzle text are not republished, so they stay in the repository only and
+the site links to adventofcode.com instead.
 
 notes_format: notes.md starts with a front-matter block
 
@@ -140,7 +143,12 @@ def discover():
 # ---------------------------------------------------------------- visualisations
 
 def public_visualisation(info):
-    """The visualisation with the real input taken out, or (None, reason).
+    """(page, None, mode) for the visualisation's public copy, or (None, reason, None).
+
+    The whole page goes in (mode "full"), "Your input" views and all, when none of
+    the real input's text survives in it: the views show what was computed from
+    the input, not the input. Otherwise the page falls back to its test data
+    (mode "examples"), as below.
 
     Every page is template.html with /*DATA*/null replaced by a JSON object of
     datasets (example, input, ...). The public copy keeps every test dataset
@@ -153,27 +161,29 @@ def public_visualisation(info):
         return None, "no template"
     tpl = open(tpl_path, encoding="utf-8").read()
     page = open(info["viz"], encoding="utf-8").read()
+    if not input_leak(page, os.path.join(info["dir"], "input.txt")):
+        return page, None, "full"
     if tpl.count("/*DATA*/null") != 1:
-        return None, "template has no single data slot"
+        return None, "template has no single data slot", None
     i = tpl.index("/*DATA*/null")
     data, end = json.JSONDecoder().raw_decode(page, i)
     if isinstance(data, list):
         public = [d for d in data if not (isinstance(d, dict) and d.get("name") == "input")]
         if not public:
-            return None, "uses only the real input"
+            return None, "uses only the real input, and its data holds the input", None
     elif isinstance(data, dict):
         # Pages with an "input" dataset hold the test data alongside it: keep every test
         # dataset. Pages without one were built from the real input alone.
         if "input" not in data:
-            return None, "uses only the real input"
+            return None, "uses only the real input, and its data holds the input", None
         keep = {k: v for k, v in data.items() if k != "input"}
         if not keep:
-            return None, "uses only the real input"
+            return None, "uses only the real input, and its data holds the input", None
         first = next((k for k in EXAMPLE_KEYS if k in keep), next(iter(keep)))
         public = dict(keep)
         public["input"] = keep[first][0] if first == "examples" else keep[first]
     else:
-        return None, "unexpected data"
+        return None, "unexpected data", None
     out = page[:i] + json.dumps(public, separators=(",", ":")) + page[end:]
     shim = """<script>window.addEventListener('load',()=>{for(const b of document.querySelectorAll('button')){
 if(/^\\s*Your input/.test(b.textContent)){const pressed=b.getAttribute('aria-pressed')==='true';b.style.display='none';
@@ -182,8 +192,8 @@ for(const o of document.querySelectorAll('option'))if(/^\\s*Your input/.test(o.t
     out = out.replace("</body>", shim + "\n</body>")
     leak = input_leak(out, os.path.join(info["dir"], "input.txt"))
     if leak:
-        return None, f"real input would leak ({leak})"
-    return out, None
+        return None, f"real input would leak ({leak})", None
+    return out, None, "examples"
 
 
 TOKEN = re.compile(r"[A-Za-z]+|\d+|[^\sA-Za-z\d,\"'\[\]{}()]")
@@ -286,7 +296,7 @@ def page(title, body, depth, extra_head=""):
 {body}
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>
 """
@@ -315,14 +325,16 @@ def source_block(info, name):
             f'<pre><code class="language-{HL[ext]}">{esc(code)}</code></pre></details>')
 
 
-def day_page(info, prev, nxt, viz_name, viz_note):
+def day_page(info, prev, nxt, viz_name, viz_note, viz_mode=None):
     y, n = info["year"], info["day"]
     nav = (f'<a href="../day{prev["day"]:02d}/index.html">&larr; Day {prev["day"]}</a>' if prev else "<span></span>") + \
           (f'<a href="../day{nxt["day"]:02d}/index.html">Day {nxt["day"]} &rarr;</a>' if nxt else "<span></span>")
     ans = "".join(f'<div class="card"><p>Part {k + 1}</p><div class="big">{esc(a)}</div></div>' for k, a in enumerate(info["answers"]))
     notes = markdown(info["notes"]) if info["notes"] else '<p class="mute">No write-up yet.</p>'
     if viz_name:
-        viz = (f'<section><h2>Visualisation</h2><p class="mute">Running on the puzzle\'s example. '
+        runs = ("On the puzzle's example and on my own input (the input itself is not published)."
+                if viz_mode == "full" else "Running on the puzzle's example; the view of my own input would show the input itself.")
+        viz = (f'<section><h2>Visualisation</h2><p class="mute">{runs} '
                f'<a href="{viz_name}">Open it full size</a>.</p>'
                f'<iframe class="viz" src="{viz_name}" loading="lazy" title="Visualisation"></iframe></section>')
     else:
@@ -372,7 +384,7 @@ def home_page(years):
     total = sum(len(d) for d in years.values())
     body = f"""<h1>Advent of Code, {min(years)} to {max(years)}</h1>
 <p class="lede">Every puzzle from {len(years)} years of <a href="https://adventofcode.com/">Advent of Code</a>, {total} days in all: how each was approached,
-the algorithms behind it, the code, and an interactive visualisation running on the puzzle's example. The first three years were written in Kotlin,
+the algorithms behind it, the code, and an interactive visualisation running on the puzzle's example and, where it doesn't give the input away, on my own input. The first three years were written in Kotlin,
 the rest in Python. The <a href="algorithms.html">algorithms page</a> collects every technique across all the years.</p>
 <div class="years">{''.join(cards)}</div>"""
     return page("Advent of Code: a journey", body, 0)
@@ -417,22 +429,25 @@ def main():
             os.makedirs(out_dir)
             viz_name, note = None, None
             if d["viz"]:
-                content, why = public_visualisation(d)
+                content, why, mode = public_visualisation(d)
                 if content:
                     viz_name = os.path.basename(d["viz"])
                     open(os.path.join(out_dir, viz_name), "w", encoding="utf-8", newline="\n").write(content)
-                    d["public_viz"] = True
+                    d["public_viz"] = mode
+                    if mode == "examples":
+                        skipped.append(f"{y}/{d['day']:02d}: examples only (the input view shows the input)")
                 else:
                     skipped.append(f"{y}/{d['day']:02d}: {why}")
-                    note = "This day's visualisation runs on the real puzzle input, which is not published here."
-            html_ = day_page(d, days[k - 1] if k else None, days[k + 1] if k + 1 < len(days) else None, viz_name, note)
+                    note = "This day's visualisation draws the puzzle input itself, which is not published here."
+            html_ = day_page(d, days[k - 1] if k else None, days[k + 1] if k + 1 < len(days) else None, viz_name, note, d.get("public_viz"))
             open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8", newline="\n").write(html_)
         open(os.path.join(OUT, str(y), "index.html"), "w", encoding="utf-8", newline="\n").write(year_page(y, days))
     open(os.path.join(OUT, "index.html"), "w", encoding="utf-8", newline="\n").write(home_page(years))
     open(os.path.join(OUT, "algorithms.html"), "w", encoding="utf-8", newline="\n").write(algorithms_page(years))
     n = sum(len(d) for d in years.values())
     print(f"built {n} days in {len(years)} years into {OUT}")
-    print(f"{sum(1 for ds in years.values() for d in ds if d.get('public_viz'))} visualisations published, "
+    print(f"{sum(1 for ds in years.values() for d in ds if d.get('public_viz'))} visualisations published "
+          f"({sum(1 for ds in years.values() for d in ds if d.get('public_viz') == 'full')} with my input), "
           f"{sum(1 for ds in years.values() for d in ds if d['notes'])} notes")
     for s in skipped:
         print("  not published:", s)

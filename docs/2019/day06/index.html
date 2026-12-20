@@ -21,7 +21,7 @@
 <ul><li><b>Part 1:</b> every object orbits everything on its path up to COM, directly or indirectly. So the checksum is the sum of every node's depth.</li><li><b>Part 2:</b> walk up from YOU (<code>rsearch</code>) to the first ancestor that SAN is also under: the nearest object both orbit. The transfers are the two depths below it, less one each, because the route runs between the objects YOU and SAN orbit, not YOU and SAN themselves.</li></ul>
 <p>The map is 1,070 objects, up to 282 orbits deep. The page draws it as a radial tree, with COM in the middle and each ring one orbit further out. On it the route climbs 219 steps to the common ancestor, then goes down 85.</p>
 <p><code>day06Test.py</code> imported from <code>src.day06</code>, a path left over from an older layout; it now imports locally, and all 4 tests pass. The main ran only part 1. It now checks the puzzle's two examples (<code>test.txt</code>, <code>test2.txt</code>), then prints both parts. Building the tree takes about 10 seconds, because <code>find_roots</code> scans all the relations at every level.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="universal-orbit-map.html">Open it full size</a>.</p><iframe class="viz" src="universal-orbit-map.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input (the input itself is not published). <a href="universal-orbit-map.html">Open it full size</a>.</p><iframe class="viz" src="universal-orbit-map.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day06.py <span>Python, 119 lines</span></summary><pre><code class="language-python">from treelib import Tree
 
 
@@ -169,6 +169,6 @@ if __name__ == &#x27;__main__&#x27;:
 <nav class="pager"><a href="../day05/index.html">&larr; Day 5</a><a href="../day07/index.html">Day 7 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

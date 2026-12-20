@@ -15,13 +15,13 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2017</a> / Day 19</p>
 <h1><span class="mute">2017 Day 19:</span> A Series of Tubes</h1>
 <p><a href="https://adventofcode.com/2017/day/19">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#grid">Grid walking</a><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">ITSZCJNMUO</div></div><div class="card"><p>Part 2</p><div class="big">17420</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
-<section><h2>Solution</h2><details class="code" open><summary>day19.py <span>Python, 31 lines</span></summary><pre><code class="language-python">import fileinput
-
-grid = [line.rstrip(&quot;\n&quot;) for line in fileinput.input(&quot;input.txt&quot;)]
+<section class="notes"><h2>Approach</h2><p>The packet enters at the <code>|</code> in the top row heading down. It goes straight on through crossings and letters, and at a <code>+</code> turns left or right, whichever way the path continues (the cell there isn't a space). The walk stops when the cell ahead is a space or off the map.</p>
+<ul><li><b>Part 1:</b> the letters collected in order: ITSZCJNMUO.</li><li><b>Part 2:</b> the number of cells visited, counting the first: 17,420.</li></ul>
+<p>Directions are (dr, dc); the two turns at a <code>+</code> are (dc, dr) and (−dc, −dr). The solution used to run at module level. It now has <code>read_grid</code> and <code>follow</code> functions (with a trace hook for the page), and the main checks the puzzle's example (<code>test.txt</code>: ABCDEF, 38) first.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="a-series-of-tubes.html">Open it full size</a>.</p><iframe class="viz" src="a-series-of-tubes.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day19.py <span>Python, 41 lines</span></summary><pre><code class="language-python">import fileinput
 
 # Part 1: the letters seen, in order, following the path.
 #
@@ -33,26 +33,38 @@ grid = [line.rstrip(&quot;\n&quot;) for line in fileinput.input(&quot;input.txt&
 # Part 2: how many steps the packet takes (counting the starting cell).
 
 
-def at(r, c):
-    return grid[r][c] if 0 &lt;= r &lt; len(grid) and 0 &lt;= c &lt; len(grid[r]) else &quot; &quot;
+def read_grid(path):
+    return [line.rstrip(&quot;\n&quot;) for line in fileinput.input(path)]
 
 
-r, c, dr, dc = 0, grid[0].index(&quot;|&quot;), 1, 0
-letters, steps = [], 0
-while at(r, c) != &quot; &quot;:
-    ch = at(r, c)
-    steps += 1
-    if ch.isalpha():
-        letters.append(ch)
-    elif ch == &quot;+&quot;:  # step 1: turn towards the path
-        dr, dc = next((tr, tc) for tr, tc in ((dc, dr), (-dc, -dr)) if at(r + tr, c + tc) != &quot; &quot;)
-    r, c = r + dr, c + dc
-print(&quot;Part 1:&quot;, &quot;&quot;.join(letters))
-print(&quot;Part 2:&quot;, steps)
+def follow(grid, trace=None):
+    def at(r, c):
+        return grid[r][c] if 0 &lt;= r &lt; len(grid) and 0 &lt;= c &lt; len(grid[r]) else &quot; &quot;
+
+    r, c, dr, dc = 0, grid[0].index(&quot;|&quot;), 1, 0
+    letters, steps = [], 0
+    while at(r, c) != &quot; &quot;:  # step 2
+        ch = at(r, c)
+        steps += 1
+        if trace is not None:
+            trace(r, c)
+        if ch.isalpha():
+            letters.append(ch)
+        elif ch == &quot;+&quot;:  # step 1: turn towards the path
+            dr, dc = next((tr, tc) for tr, tc in ((dc, dr), (-dc, -dr)) if at(r + tr, c + tc) != &quot; &quot;)
+        r, c = r + dr, c + dc
+    return &quot;&quot;.join(letters), steps
+
+
+if __name__ == &#x27;__main__&#x27;:
+    assert follow(read_grid(&quot;test.txt&quot;)) == (&quot;ABCDEF&quot;, 38)
+    letters, steps = follow(read_grid(&quot;input.txt&quot;))
+    print(&quot;Part 1:&quot;, letters)
+    print(&quot;Part 2:&quot;, steps)
 </code></pre></details></section>
 <nav class="pager"><a href="../day18/index.html">&larr; Day 18</a><a href="../day20/index.html">Day 20 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

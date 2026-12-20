@@ -15,11 +15,14 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2017</a> / Day 21</p>
 <h1><span class="mute">2017 Day 21:</span> Fractal Art</h1>
 <p><a href="https://adventofcode.com/2017/day/21">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#grid">Grid walking</a><a class="chip" href="../../algorithms.html#hash-map">Hash maps and counters</a><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">173</div></div><div class="card"><p>Part 2</p><div class="big">2456178</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
-<section><h2>Solution</h2><details class="code" open><summary>day21.py <span>Python, 47 lines</span></summary><pre><code class="language-python">import fileinput
+<section class="notes"><h2>Approach</h2><p>The art starts as a 3 × 3 glider. Each iteration splits the grid into 2 × 2 squares if its size is even, else 3 × 3, and replaces every square with its rule's output, one size larger.</p>
+<p>A rule matches any rotation or flip of its pattern. So when reading the rules, the solution stores all 8 versions of each pattern, keyed by the pattern's bytes and size. Then each square is a single dictionary lookup on <code>square.tobytes()</code>, and <code>np.block</code> joins the outputs back into the next grid.</p>
+<ul><li><b>Part 1:</b> pixels on after 5 iterations (18 × 18): 173.</li><li><b>Part 2:</b> after 18 iterations the grid is 2,187 × 2,187, still fine with numpy: 2,456,178 pixels on, about 51%.</li></ul>
+<p>The solution used to run at module level. It now has <code>read_rules</code>, <code>enhance</code> and <code>pixels_on</code> functions, and the main checks the puzzle's example (<code>test.txt</code>: 12 after 2 iterations) first.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input (the input itself is not published). <a href="fractal-art.html">Open it full size</a>.</p><iframe class="viz" src="fractal-art.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day21.py <span>Python, 56 lines</span></summary><pre><code class="language-python">import fileinput
 
 import numpy as np
 
@@ -28,14 +31,17 @@ def to_grid(text):
     return np.array([[ch == &quot;#&quot; for ch in row] for row in text.split(&quot;/&quot;)], dtype=bool)
 
 
-rules = {}
-for line in fileinput.input(&quot;input.txt&quot;):
-    if line.strip():
-        src, dst = map(to_grid, line.strip().split(&quot; =&gt; &quot;))
-        # step 2: every rotation and flip of a pattern uses the same rule
-        for g in (src, np.fliplr(src)):
-            for k in range(4):
-                rules[np.rot90(g, k).tobytes() + bytes([len(src)])] = dst
+def read_rules(path):
+    rules = {}
+    for line in fileinput.input(path):
+        if line.strip():
+            src, dst = map(to_grid, line.strip().split(&quot; =&gt; &quot;))
+            # step 2: every rotation and flip of a pattern uses the same rule
+            for g in (src, np.fliplr(src)):
+                for k in range(4):
+                    rules[np.rot90(g, k).tobytes() + bytes([len(src)])] = dst
+    return rules
+
 
 START = to_grid(&quot;.#./..#/###&quot;)
 
@@ -51,7 +57,7 @@ START = to_grid(&quot;.#./..#/###&quot;)
 # Part 2: after 18 iterations (a grid of 2,187 x 2,187: fine with numpy).
 
 
-def enhance(g):
+def enhance(g, rules):
     n = len(g)
     k = 2 if n % 2 == 0 else 3
     blocks = n // k
@@ -59,16 +65,22 @@ def enhance(g):
     return np.block(out)
 
 
-g = START
-for i in range(1, 19):
-    g = enhance(g)
-    if i == 5:
-        print(&quot;Part 1:&quot;, int(g.sum()))
-print(&quot;Part 2:&quot;, int(g.sum()))
+def pixels_on(rules, iterations):
+    g = START
+    for _ in range(iterations):
+        g = enhance(g, rules)
+    return int(g.sum())
+
+
+if __name__ == &#x27;__main__&#x27;:
+    assert pixels_on(read_rules(&quot;test.txt&quot;), 2) == 12
+    rules = read_rules(&quot;input.txt&quot;)
+    print(&quot;Part 1:&quot;, pixels_on(rules, 5))
+    print(&quot;Part 2:&quot;, pixels_on(rules, 18))
 </code></pre></details></section>
 <nav class="pager"><a href="../day20/index.html">&larr; Day 20</a><a href="../day22/index.html">Day 22 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

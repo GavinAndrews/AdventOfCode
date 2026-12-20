@@ -15,13 +15,15 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2017</a> / Day 24</p>
 <h1><span class="mute">2017 Day 24:</span> Electromagnetic Moat</h1>
 <p><a href="https://adventofcode.com/2017/day/24">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#dfs">Depth-first search</a><a class="chip" href="../../algorithms.html#backtracking">Backtracking</a><a class="chip" href="../../algorithms.html#recursion">Recursion</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">2006</div></div><div class="card"><p>Part 2</p><div class="big">1994</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
-<section><h2>Solution</h2><details class="code" open><summary>day24.py <span>Python, 29 lines</span></summary><pre><code class="language-python">import fileinput
-
-parts = [tuple(map(int, line.strip().split(&quot;/&quot;))) for line in fileinput.input(&quot;input.txt&quot;) if line.strip()]
+<section class="notes"><h2>Approach</h2><p>A bridge starts at a 0 port. Each next component must have a port matching the free end, and its other port becomes the new free end. Each component can be used once.</p>
+<p>A recursive generator builds every possible bridge depth-first, yielding (length, strength, path) for each, and the parts are two <code>max</code> calls over the list:</p>
+<ul><li><b>Part 1:</b> the highest strength, here 2,006 from a bridge of 33 components.</li><li><b>Part 2:</b> the highest (length, strength), strength 1,994 from one of the bridges of 34 components.</li></ul>
+<p>The input's 57 components make 568,546 bridges, built in about 4 seconds. The path is a linked pair (last component, rest of the path), so extending it costs nothing; <code>unwind</code> turns it into a list for the page. Carrying a tuple instead made the search 2.5 times slower.</p>
+<p>The solution used to run at module level. It now has <code>read_parts</code>, <code>bridges</code>, <code>unwind</code> and <code>solve</code> functions, and the main checks the puzzle's example (<code>test.txt</code>: 31 and 19) first.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input (the input itself is not published). <a href="electromagnetic-moat.html">Open it full size</a>.</p><iframe class="viz" src="electromagnetic-moat.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day24.py <span>Python, 49 lines</span></summary><pre><code class="language-python">import fileinput
 
 # Part 1: the strength of the strongest bridge.
 #
@@ -33,24 +35,46 @@ parts = [tuple(map(int, line.strip().split(&quot;/&quot;))) for line in fileinpu
 #
 # Part 2: the strength of the longest bridge (strongest among the longest).
 #
-# 3. Collect (length, strength) for every bridge; part 1 takes the best
-#    strength, part 2 the best (length, strength) pair.
+# 3. Collect (length, strength, path) for every bridge; part 1 takes the
+#    best strength, part 2 the best (length, strength) pair. The path, a
+#    linked pair (last component, rest of the path), is kept for the
+#    visualisation; unwind() turns it into a list.
 
 
-def bridges(end, used, length, strength):
-    yield length, strength
+def read_parts(path):
+    return [tuple(map(int, line.strip().split(&quot;/&quot;))) for line in fileinput.input(path) if line.strip()]
+
+
+def bridges(parts, end=0, used=frozenset(), length=0, strength=0, path=None):
+    yield length, strength, path
     for i, (a, b) in enumerate(parts):
-        if i not in used and end in (a, b):
-            yield from bridges(b if a == end else a, used | {i}, length + 1, strength + a + b)
+        if i not in used and end in (a, b):  # step 1
+            yield from bridges(parts, b if a == end else a, used | {i}, length + 1, strength + a + b, (i, path))
 
 
-found = list(bridges(0, frozenset(), 0, 0))
-print(&quot;Part 1:&quot;, max(s for _, s in found))
-print(&quot;Part 2:&quot;, max(found)[1])  # step 3
+def unwind(path):
+    &quot;&quot;&quot;The components of a bridge in order, from its (last, (previous, ...)) path.&quot;&quot;&quot;
+    out = []
+    while path:
+        i, path = path
+        out.append(i)
+    return out[::-1]
+
+
+def solve(parts):
+    found = list(bridges(parts))  # step 2
+    return max(s for _, s, _ in found), max(found, key=lambda f: f[:2])[1]  # step 3
+
+
+if __name__ == &#x27;__main__&#x27;:
+    assert solve(read_parts(&quot;test.txt&quot;)) == (31, 19)
+    part1, part2 = solve(read_parts(&quot;input.txt&quot;))
+    print(&quot;Part 1:&quot;, part1)
+    print(&quot;Part 2:&quot;, part2)
 </code></pre></details></section>
 <nav class="pager"><a href="../day23/index.html">&larr; Day 23</a><a href="../day25/index.html">Day 25 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>

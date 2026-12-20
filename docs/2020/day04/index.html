@@ -21,7 +21,7 @@
 <ul><li><b>Part 1:</b> counts the passports with all seven required fields (<code>cid</code> is optional).</li><li><b>Part 2:</b> also checks every value. The three years must be four digits within their ranges, and the height must be in cm or in, each with its own range. The hair colour is matched with <code>^#[0-9a-f]{6}$</code>, the eye colour must be one of seven, and the passport ID with <code>^[0-9]{9}$</code>.</li></ul>
 <p><code>solve(part)</code> runs the same checks for both parts and, for part 1, ignores the invalid values.</p>
 <p><code>test.txt</code> is the puzzle's first example. <code>test2.txt</code> and <code>test3.txt</code> (added from the puzzle text) are its four valid and four invalid passports for part 2.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="passport-processing.html">Open it full size</a>.</p><iframe class="viz" src="passport-processing.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="passport-processing.html">Open it full size</a>.</p><iframe class="viz" src="passport-processing.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day04.py <span>Python, 129 lines</span></summary><pre><code class="language-python">import fileinput
 import re
 
@@ -154,6 +154,6 @@ print(solve(2))
 <nav class="pager"><a href="../day03/index.html">&larr; Day 3</a><a href="../day05/index.html">Day 5 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
 </body>
 </html>
