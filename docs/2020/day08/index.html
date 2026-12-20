@@ -15,10 +15,12 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2020</a> / Day 8</p>
 <h1><span class="mute">2020 Day 8:</span> Handheld Halting</h1>
 <p><a href="https://adventofcode.com/2020/day/8">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#virtual-machine">Virtual machine</a><a class="chip" href="../../algorithms.html#cycle-detection">Cycle detection</a><a class="chip" href="../../algorithms.html#brute-force">Brute force</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">1087</div></div><div class="card"><p>Part 2</p><div class="big">780</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
+<section class="notes"><h2>Approach</h2><p>A three-instruction machine: <code>acc</code>, <code>jmp</code> and <code>nop</code>. The solution builds it in the style of its Intcode machine from 2019, with an instruction class per opcode and a table from opcode to instruction.</p>
+<p><b>Part 1:</b> the machine records each instruction pointer in a set as it executes. The first time one repeats, the program is looping, and the answer is the accumulator.</p>
+<p><b>Part 2:</b> exactly one <code>jmp</code> or <code>nop</code> is corrupt. The solution flips each in turn, on a deep copy of the program, and runs it. The run that steps exactly one past the last instruction (an overrun) is the fix, and its accumulator is the answer. That tries at most a few hundred runs of a few hundred steps each. A faster method works backwards from the end to find the instructions that can reach it, but the brute force is instant.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="handheld-halting.html">Open it full size</a>.</p><iframe class="viz" src="handheld-halting.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day08.py <span>Python, 171 lines</span></summary><pre><code class="language-python">import copy
 
 

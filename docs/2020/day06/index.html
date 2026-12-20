@@ -15,10 +15,13 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2020</a> / Day 6</p>
 <h1><span class="mute">2020 Day 6:</span> Custom Customs</h1>
 <p><a href="https://adventofcode.com/2020/day/6">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#sets">Sets and set algebra</a><a class="chip" href="../../algorithms.html#hash-map">Hash maps and counters</a><a class="chip" href="../../algorithms.html#parsing">Parsing</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">7283</div></div><div class="card"><p>Part 2</p><div class="big">3520</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
+<section class="notes"><h2>Approach</h2><p>The groups are separated by blank lines, and each person's answers sit on one line.</p>
+<ul><li><b>Part 1:</b> counts, per group, the questions anyone answered yes to: the union of the people's sets.</li><li><b>Part 2:</b> counts the questions everyone answered: the intersection.</li></ul>
+<p>The first solution is a generator that yields each group. It counts each letter in a dictionary, and a letter whose count equals the group's size was answered by everyone. Below it, marked "Another Solution", is the same in three lines of <code>map</code>, <code>partial</code> and <code>reduce(set.union, ...)</code> / <code>reduce(set.intersection, ...)</code>.</p>
+<p><code>test.txt</code> is a single group of four people who all answered <code>a</code>. The puzzle's own five-group example is now in <code>test2.txt</code>.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="custom-customs.html">Open it full size</a>.</p><iframe class="viz" src="custom-customs.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day06.py <span>Python, 66 lines</span></summary><pre><code class="language-python">import fileinput
 
 lines = list(fileinput.input(files=&quot;input.txt&quot;))

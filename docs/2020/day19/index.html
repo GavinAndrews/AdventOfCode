@@ -15,10 +15,12 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2020</a> / Day 19</p>
 <h1><span class="mute">2020 Day 19:</span> Monster Messages</h1>
 <p><a href="https://adventofcode.com/2020/day/19">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#regex">Regular expressions</a><a class="chip" href="../../algorithms.html#grammar">Grammars and rewriting</a><a class="chip" href="../../algorithms.html#recursive-descent">Recursive descent</a><a class="chip" href="../../algorithms.html#input-structure">Exploiting the input&#x27;s structure</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">291</div></div><div class="card"><p>Part 2</p><div class="big">409</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
+<section class="notes"><h2>Approach</h2><p>The rules are a grammar, and the solution compiles it into one regular expression: recursively substitute each rule into rule 0, turning alternatives into <code>|</code> groups.</p>
+<p>In part 2, rules 8 and 11 loop (<code>8: 42 | 42 8</code>, <code>11: 42 31 | 42 11 31</code>), which no regular expression can express exactly. The solution unrolls them to a fixed depth of 20, which is enough because the messages are finite. On the real input that makes a pattern of about 60,000 characters, and Python's <code>re</code> copes.</p>
+<p>The structure underneath: rule 0 is <code>8 11</code>, and rules 42 and 31 each match 128 fixed strings of length 8. So a valid part 2 message is <code>m</code> chunks of 42 then <code>n</code> chunks of 31, with <code>m &gt; n &gt;= 1</code>. The visualisation checks every message that way.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="monster-messages.html">Open it full size</a>.</p><iframe class="viz" src="monster-messages.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day19.py <span>Python, 45 lines</span></summary><pre><code class="language-python">import re
 
 lines = (x.strip() for x in open(&#x27;input.txt&#x27;))

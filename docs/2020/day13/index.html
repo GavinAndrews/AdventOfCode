@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2020 Day 13: Shuttle Search</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2020</a> / Day 13</p>
+<h1><span class="mute">2020 Day 13:</span> Shuttle Search</h1>
+<p><a href="https://adventofcode.com/2020/day/13">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#chinese-remainder">Chinese remainder theorem</a><a class="chip" href="../../algorithms.html#modular-arithmetic">Modular arithmetic</a><a class="chip" href="../../algorithms.html#number-theory">Number theory</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">136</div></div><div class="card"><p>Part 2</p><div class="big">305068317272992</div></div></div>
+<section class="notes"><h2>Approach</h2><p><b>Part 1:</b> bus <code>b</code> leaves at every multiple of <code>b</code>, so after arriving at <code>T</code> the wait for it is <code>(-T) mod b</code>. The answer is the shortest wait times its bus.</p>
+<p><b>Part 2:</b> the bus at position <code>i</code> must leave at <code>t + i</code>, so <code>t ≡ -i (mod b)</code> for every bus. That is the Chinese remainder theorem, and the IDs are prime, so a solution exists. The solution builds it one bus at a time:</p>
+<ol><li>Once <code>t ≡ r (mod M)</code> suits the buses so far, with <code>M</code> the product of their IDs, every time that suits them is <code>r + M·k</code>.</li><li>The next bus needs <code>r + M·k ≡ -i (mod b)</code>, so <code>k = (-i - r) · M⁻¹ mod b</code>, with the inverse from <code>pow(M, -1, b)</code>.</li><li>Set <code>r += M·k</code> and <code>M *= b</code>.</li></ol>
+<p>Each bus is one modular inverse, with no search, and after the last bus <code>r</code> is the earliest time. The file also checks the five examples from the puzzle.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="shuttle-search.html">Open it full size</a>.</p><iframe class="viz" src="shuttle-search.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day13.py <span>Python, 55 lines</span></summary><pre><code class="language-python">INPUT_FILE = &#x27;input.txt&#x27;
+#INPUT_FILE = &#x27;test.txt&#x27;
+
+# Part 1: bus b leaves at every multiple of b, so after arriving at time T it
+#    next leaves at the first multiple of b not before T, after a wait of
+#    (-T) mod b. Take the bus with the shortest wait; answer bus * wait.
+#
+# Part 2: find the earliest t where the bus at position i in the list leaves
+#    at t + i, for every bus (x is no constraint). That is a set of remainders,
+#        t = -i (mod b)   for each bus b at position i,
+#    the Chinese remainder theorem. The bus IDs are all prime, so a solution
+#    exists and repeats every product of the IDs.
+# 1. Build the answer one bus at a time. Suppose t = r (mod M) suits every bus
+#    so far, where M is the product of their IDs. Every time that suits them
+#    is r + M*k for some whole k.
+# 2. For the next bus b at position i we need r + M*k = -i (mod b), so
+#        k = (-i - r) * M^-1 (mod b).
+#    M is a product of other primes, so it has an inverse mod b,
+#    pow(M, -1, b). That gives k directly, with no search.
+# 3. The new r is r + M*k (now below M*b), and M becomes M*b. After the
+#    last bus, r is the earliest t, since every solution is r plus a multiple
+#    of the product.
+
+
+def read(fname):
+    lines = [l.strip() for l in open(fname) if l.strip()]
+    arrive = int(lines[0])
+    buses = [(i, int(b)) for i, b in enumerate(lines[1].split(&quot;,&quot;)) if b != &quot;x&quot;]
+    return arrive, buses
+
+
+def part1(arrive, buses):
+    wait, bus = min((-arrive % b, b) for _, b in buses)
+    return bus * wait
+
+
+def part2(buses):
+    r, m = 0, 1
+    for i, b in buses:
+        k = (-i - r) * pow(m, -1, b) % b  # step 2
+        r, m = r + m * k, m * b  # step 3
+    return r
+
+
+if __name__ == &#x27;__main__&#x27;:
+    assert part1(*read(&#x27;test.txt&#x27;)) == 295
+    assert part2(read(&#x27;test.txt&#x27;)[1]) == 1068781
+    assert part2(read(&#x27;test2.txt&#x27;)[1]) == 779210
+    for text, t in [(&quot;17,x,13,19&quot;, 3417), (&quot;67,7,59,61&quot;, 754018), (&quot;67,7,x,59,61&quot;, 1261476), (&quot;1789,37,47,1889&quot;, 1202161486)]:
+        assert part2([(i, int(b)) for i, b in enumerate(text.split(&quot;,&quot;)) if b != &quot;x&quot;]) == t
+
+    arrive, buses = read(INPUT_FILE)
+    print(f&quot;Part 1: {part1(arrive, buses)}&quot;)
+    print(f&quot;Part 2: {part2(buses)}&quot;)
+</code></pre></details></section>
+<nav class="pager"><a href="../day12/index.html">&larr; Day 12</a><a href="../day14/index.html">Day 14 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

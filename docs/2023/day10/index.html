@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2023 Day 10: Pipe Maze</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2023</a> / Day 10</p>
+<h1><span class="mute">2023 Day 10:</span> Pipe Maze</h1>
+<p><a href="https://adventofcode.com/2023/day/10">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#grid">Grid walking</a><a class="chip" href="../../algorithms.html#shoelace-pick">Shoelace formula and Pick&#x27;s theorem</a><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">6931</div></div><div class="card"><p>Part 2</p><div class="big">357</div></div></div>
+<section class="notes"><h2>Approach</h2><p>S hides a pipe: it must join the two neighbours whose pipes open back towards it, which fixes what S is. From there the loop is a plain walk, since every tile has exactly two openings. Leave by the side you didn't come in by until you are back at S.</p>
+<p><b>Part 1:</b> the farthest point either way round is half the loop's length.</p>
+<p><b>Part 2:</b> counts the tiles inside the loop. The loop's tile centres are the corners of a simple polygon. The shoelace formula gives its area <code>A</code>, and Pick's theorem, <code>A = I + B/2 - 1</code> with <code>B</code> the loop's tiles, gives the inside count <code>I = A - B/2 + 1</code>. Squeezing between pipes needs no special handling.</p>
+<p>The puzzle's three part 2 examples are now <code>test4.txt</code> to <code>test6.txt</code> (4, 8 and 10 tiles). <code>test3.txt</code> holds Day 8's example. The visualisation finds the inside tiles a second way, by crossing the loop along each row.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="pipe-maze.html">Open it full size</a>.</p><iframe class="viz" src="pipe-maze.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day10.py <span>Python, 82 lines</span></summary><pre><code class="language-python">INPUT_FILE = &#x27;input.txt&#x27;
+#INPUT_FILE = &#x27;test.txt&#x27;
+
+# Each pipe joins two of its four sides: | north-south, - east-west, and the
+# bends L (north-east), J (north-west), 7 (south-west), F (south-east).
+OPEN = {&quot;|&quot;: &quot;NS&quot;, &quot;-&quot;: &quot;EW&quot;, &quot;L&quot;: &quot;NE&quot;, &quot;J&quot;: &quot;NW&quot;, &quot;7&quot;: &quot;SW&quot;, &quot;F&quot;: &quot;SE&quot;}
+STEP = {&quot;N&quot;: (-1, 0), &quot;S&quot;: (1, 0), &quot;E&quot;: (0, 1), &quot;W&quot;: (0, -1)}
+BACK = {&quot;N&quot;: &quot;S&quot;, &quot;S&quot;: &quot;N&quot;, &quot;E&quot;: &quot;W&quot;, &quot;W&quot;: &quot;E&quot;}
+
+# 1. S hides the pipe under it. It must join exactly the two neighbours that
+#    have a pipe opening back towards S, so look at all four and pick the pipe
+#    with those two sides. (In every example and input exactly two neighbours
+#    point back at S; a third would make S ambiguous.)
+#
+# 2. Walk the loop. From S, leave by one of its sides. At each tile, the way
+#    out is the side that is not the one just come in by. Stop on reaching S
+#    again. Every tile has exactly two openings, so this needs no search and
+#    nothing is visited twice.
+#
+# 3. Part 1: the farthest point, going either way round, is half the loop&#x27;s
+#    length.
+#
+# 4. Part 2: the tiles inside the loop. The loop&#x27;s tile centres are the
+#    corners of a polygon that never crosses itself, so:
+#    - the shoelace formula gives its area A, the sum of x_i*y_(i+1) -
+#      x_(i+1)*y_i around the loop, halved;
+#    - Pick&#x27;s theorem links that area to the whole-number points:
+#      A = I + B/2 - 1, where B is the number of points on the boundary (the
+#      loop&#x27;s tiles) and I the number strictly inside;
+#    - so I = A - B/2 + 1, the tiles enclosed. Squeezing between pipes needs
+#      no special care, because a tile between two parallel pipes that are
+#      both part of the loop is simply not inside the polygon.
+
+
+def read(fname):
+    return [l.rstrip(&quot;\n&quot;) for l in open(fname) if l.strip()]
+
+
+def start_pipe(rows):  # step 1
+    r, c = next((r, row.index(&quot;S&quot;)) for r, row in enumerate(rows) if &quot;S&quot; in row)
+    sides = &quot;&quot;
+    for d in &quot;NSEW&quot;:
+        dr, dc = STEP[d]
+        nr, nc = r + dr, c + dc
+        if 0 &lt;= nr &lt; len(rows) and 0 &lt;= nc &lt; len(rows[nr]) and BACK[d] in OPEN.get(rows[nr][nc], &quot;&quot;):
+            sides += d
+    pipe = next(p for p, o in OPEN.items() if set(o) == set(sides))
+    return (r, c), pipe
+
+
+def loop(rows):  # step 2
+    start, pipe = start_pipe(rows)
+    tiles, came_in, (r, c) = [start], None, start
+    out = OPEN[pipe][0]
+    while True:
+        dr, dc = STEP[out]
+        r, c = r + dr, c + dc
+        if (r, c) == start:
+            return tiles
+        tiles.append((r, c))
+        came_in = BACK[out]
+        out = OPEN[rows[r][c]].replace(came_in, &quot;&quot;)
+
+
+def part1(rows):
+    return len(loop(rows)) // 2  # step 3
+
+
+def part2(rows):
+    tiles = loop(rows)
+    twice_area = abs(sum(r1 * c2 - r2 * c1 for (r1, c1), (r2, c2) in zip(tiles, tiles[1:] + tiles[:1])))
+    return twice_area // 2 - len(tiles) // 2 + 1  # step 4: Pick&#x27;s theorem
+
+
+if __name__ == &#x27;__main__&#x27;:
+    assert part1(read(&#x27;test.txt&#x27;)) == 4 and part1(read(&#x27;test2.txt&#x27;)) == 8
+    assert part2(read(&#x27;test4.txt&#x27;)) == 4 and part2(read(&#x27;test5.txt&#x27;)) == 8 and part2(read(&#x27;test6.txt&#x27;)) == 10
+
+    rows = read(INPUT_FILE)
+    print(f&quot;Part 1: {part1(rows)}&quot;)
+    print(f&quot;Part 2: {part2(rows)}&quot;)
+</code></pre></details></section>
+<nav class="pager"><a href="../day09/index.html">&larr; Day 9</a><a href="../day11/index.html">Day 11 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

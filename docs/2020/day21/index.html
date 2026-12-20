@@ -15,10 +15,11 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2020</a> / Day 21</p>
 <h1><span class="mute">2020 Day 21:</span> Allergen Assessment</h1>
 <p><a href="https://adventofcode.com/2020/day/21">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#sets">Sets and set algebra</a><a class="chip" href="../../algorithms.html#constraint-propagation">Constraint propagation</a><a class="chip" href="../../algorithms.html#parsing">Parsing</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">1930</div></div><div class="card"><p>Part 2</p><div class="big">spcqmzfg,rpf,dzqlq,pflk,bltrbvz,xbdh,spql,bltzkxx</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
+<section class="notes"><h2>Approach</h2><p>Each allergen is in exactly one ingredient, so that ingredient must appear in every food that lists the allergen. Intersecting those foods' ingredient sets gives each allergen's candidates. Any ingredient outside every candidate set is safe, and part 1 counts their appearances.</p>
+<p>Part 2 eliminates like a sudoku: an allergen down to one candidate fixes that ingredient, which is removed from every other allergen's set, round after round until each has one. The canonical list is the ingredients sorted by allergen.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="allergens.html">Open it full size</a>.</p><iframe class="viz" src="allergens.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day21.py <span>Python, 47 lines</span></summary><pre><code class="language-python">import fileinput
 
 FNAME=&quot;input.txt&quot;

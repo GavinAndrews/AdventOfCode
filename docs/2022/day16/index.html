@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2022 Day 16: Proboscidea Volcanium</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2022</a> / Day 16</p>
+<h1><span class="mute">2022 Day 16:</span> Proboscidea Volcanium</h1>
+<p><a href="https://adventofcode.com/2022/day/16">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#bfs">Breadth-first search</a><a class="chip" href="../../algorithms.html#dfs">Depth-first search</a><a class="chip" href="../../algorithms.html#bit-manipulation">Bit manipulation</a><a class="chip" href="../../algorithms.html#state-space-search">State-space search</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">1595</div></div><div class="card"><p>Part 2</p><div class="big">2189</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Only about 15 of the valves have any flow; the rest are corridors. A breadth-first search from <code>AA</code> and from each flowing valve gives the minutes between every pair that matters.</p>
+<p>A depth-first search then walks every order of opening the flowing valves that fits in the time. Each step goes to an unopened valve, at a cost of the distance plus one minute, and that valve releases its flow for every minute left. The deadline keeps this to tens of thousands of routes. For each set of opened valves (a bitmask) it records the best pressure any route achieves and that route. Every partial route counts, since you can stop and wait.</p>
+<ul><li><b>Part 1:</b> 30 minutes alone, so the best entry in the table.</li><li><b>Part 2:</b> you and an elephant each have 26 minutes and never open the same valve. The answer is the best <code>best[A] + best[B]</code> with <code>A &amp; B == 0</code>, from one table. With the sets sorted best first, the inner loop stops as soon as no pair left can beat the best so far.</li></ul>
+<p>Both parts run in about half a second.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="valves.html">Open it full size</a>.</p><iframe class="viz" src="valves.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day16.py <span>Python, 100 lines</span></summary><pre><code class="language-python">import re
+from collections import deque
+
+INPUT_FILE = &#x27;input.txt&#x27;
+#INPUT_FILE = &#x27;test.txt&#x27;
+
+# 1. The tunnels are a graph of ~60 valves, but only ~15 have any flow; the
+#    rest are just corridors. A breadth-first search from AA and from each
+#    valve with flow gives the minutes between every pair of valves that
+#    matter, so the walk becomes &quot;go to a useful valve, open it, repeat&quot;.
+#
+# 2. A valve opened with t minutes left releases flow * t in all. Walk every
+#    order of useful valves that fits in the time with a depth-first search,
+#    from AA. Each step goes to an unopened valve, at a cost of the distance
+#    plus 1 minute to open it, and stops when nothing more is in reach. The
+#    deadline cuts the walk short: there are a few tens of thousands of
+#    routes, not 15!.
+#
+# 3. Record, for every set of opened valves (a bitmask), the best pressure any
+#    route opening exactly that set achieves, and that route. A route&#x27;s
+#    pressure is known as soon as each valve opens, so every partial route
+#    counts too: you can stop and wait at any point.
+#
+# Part 1: 30 minutes alone, so the best value in the table.
+#
+# 4. Part 2: 26 minutes, with an elephant working alongside. The two never open
+#    the same valve, so the answer is the best pair of disjoint sets,
+#        best[A] + best[B]   with   A &amp; B == 0,
+#    from one table for 26 minutes. Sort the sets by pressure, best first. For
+#    each A, only a B scoring at least (best so far - best[A]) can help, so
+#    break out of the inner loop as soon as the scores fall below that.
+
+
+def read(fname):
+    flow, tunnels = {}, {}
+    for v, f, us in re.findall(r&quot;Valve (\w+) has flow rate=(\d+); tunnels? leads? to valves? (.*)&quot;, open(fname).read()):
+        flow[v], tunnels[v] = int(f), us.split(&quot;, &quot;)
+    return flow, tunnels
+
+
+def distances(flow, tunnels):  # step 1
+    useful = [v for v in sorted(flow) if flow[v]]
+    dist = {}
+    for start in [&quot;AA&quot;] + useful:
+        seen, queue = {start: 0}, deque([start])
+        while queue:
+            u = queue.popleft()
+            for w in tunnels[u]:
+                if w not in seen:
+                    seen[w] = seen[u] + 1
+                    queue.append(w)
+        dist[start] = {v: seen[v] for v in useful}
+    return useful, dist
+
+
+def routes(flow, tunnels, minutes):
+    &quot;&quot;&quot;Best pressure, and its plan [(valve, minute opened)], for each set of valves.&quot;&quot;&quot;
+    useful, dist = distances(flow, tunnels)
+    bit = {v: 1 &lt;&lt; i for i, v in enumerate(useful)}
+    best = {}
+
+    def walk(at, left, mask, pressure, plan):  # step 2
+        if pressure &gt; best.get(mask, (-1,))[0]:
+            best[mask] = (pressure, plan)  # step 3
+        for v in useful:
+            t = left - dist[at][v] - 1
+            if t &gt; 0 and not mask &amp; bit[v]:
+                walk(v, t, mask | bit[v], pressure + flow[v] * t, plan + [(v, minutes - t)])
+
+    walk(&quot;AA&quot;, minutes, 0, 0, [])
+    return best
+
+
+def part1(flow, tunnels):
+    pressure, plan = max(routes(flow, tunnels, 30).values())
+    return pressure, [plan]
+
+
+def part2(flow, tunnels):
+    ranked = sorted(routes(flow, tunnels, 26).items(), key=lambda kv: -kv[1][0])
+    top, plans = 0, None
+    for i, (a, (pa, plan_a)) in enumerate(ranked):
+        if 2 * pa &lt; top:
+            break  # even pairing A with itself could not beat the best
+        for b, (pb, plan_b) in ranked[i:]:
+            if pa + pb &lt;= top:
+                break  # step 4: the rest of the list scores lower still
+            if not a &amp; b:
+                top, plans = pa + pb, [plan_a, plan_b]
+    return top, plans
+
+
+if __name__ == &#x27;__main__&#x27;:
+    example = read(&#x27;test.txt&#x27;)
+    assert part1(*example)[0] == 1651 and part2(*example)[0] == 1707
+
+    flow, tunnels = read(INPUT_FILE)
+    print(f&quot;Part 1: {part1(flow, tunnels)[0]}&quot;)
+    print(f&quot;Part 2: {part2(flow, tunnels)[0]}&quot;)
+</code></pre></details></section>
+<nav class="pager"><a href="../day15/index.html">&larr; Day 15</a><a href="../day17/index.html">Day 17 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

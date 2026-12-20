@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2022 Day 14: Regolith Reservoir</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2022</a> / Day 14</p>
+<h1><span class="mute">2022 Day 14:</span> Regolith Reservoir</h1>
+<p><a href="https://adventofcode.com/2022/day/14">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a><a class="chip" href="../../algorithms.html#grid">Grid walking</a><a class="chip" href="../../algorithms.html#stack">Stack</a><a class="chip" href="../../algorithms.html#flood-fill">Flood fill</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">728</div></div><div class="card"><p>Part 2</p><div class="big">27623</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Draw the rock paths into a set of squares. Each grain falls from <code>(500, 0)</code>: down if it can, else down-left, else down-right, and otherwise it comes to rest.</p>
+<p><b>Part 1</b> drops grains until one falls past the lowest rock. Each grain follows the previous grain's path as far as the square that grain filled. So the path is kept on a stack: a new grain starts from the top of it, and a grain that comes to rest is popped. Every square is pushed and popped about once.</p>
+<p><b>Part 2</b> adds a floor two below the lowest rock, and the sand piles up until it blocks the source. The pile then holds exactly the squares sand can reach, so nothing is simulated. Row by row, a square is reachable if it isn't rock and one of the three squares above it was reachable. The answer is the total. That is a flood fill shaped like a triangle with the rock cut out.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="regolith.html">Open it full size</a>.</p><iframe class="viz" src="regolith.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day14.py <span>Python, 76 lines</span></summary><pre><code class="language-python">INPUT_FILE = &#x27;input.txt&#x27;
+#INPUT_FILE = &#x27;test.txt&#x27;
+
+SOURCE = (500, 0)
+
+# 1. The rock paths are straight horizontal or vertical runs between the listed
+#    points. Mark every square on them in a set of (x, y); y grows downwards.
+#
+# Part 1: grains fall from (500, 0): down if that square is free, else
+#    down-left, else down-right; when none is free the grain rests there.
+#    Stop when a grain falls below the lowest rock, since it falls for ever.
+# 2. Grains need not start from the top. Each grain follows the path of the
+#    grain before it as far as the square that grain filled, since nothing
+#    else on that path has changed. So keep the path as a stack: a new grain
+#    starts from the top of it, and when a grain comes to rest it is popped.
+#    Every square is then pushed and popped about once, rather than each grain
+#    falling the whole height.
+#
+# Part 2: there is a floor at lowest rock + 2, and the sand piles up until it
+#    blocks the source. The pile then fills every square that sand can reach,
+#    so count those row by row rather than drop grains one at a time.
+# 3. Row 0 holds just the source. A square in the next row can be reached if
+#    it is not rock and one of the three squares above it (up-left, up,
+#    up-right) was reached. Row floor - 1 is the last row sand can stand on.
+#    Any reachable square does fill, because sand lands on everything below it
+#    first. The answer is the total of the reachable squares.
+
+
+def read(fname):
+    rock = set()
+    for line in open(fname):
+        if not line.strip():
+            continue
+        pts = [tuple(map(int, p.split(&quot;,&quot;))) for p in line.strip().split(&quot; -&gt; &quot;)]
+        for (x1, y1), (x2, y2) in zip(pts, pts[1:]):  # step 1
+            for x in range(min(x1, x2), max(x1, x2) + 1):
+                for y in range(min(y1, y2), max(y1, y2) + 1):
+                    rock.add((x, y))
+    return rock
+
+
+def part1(rock):
+    lowest = max(y for _, y in rock)
+    filled = set(rock)
+    path = [SOURCE]  # step 2
+    grains = 0
+    while True:
+        x, y = path[-1]
+        if y &gt; lowest:
+            return grains
+        for nx in (x, x - 1, x + 1):
+            if (nx, y + 1) not in filled:
+                path.append((nx, y + 1))
+                break
+        else:
+            filled.add(path.pop())
+            grains += 1
+
+
+def part2(rock):
+    floor = max(y for _, y in rock) + 2
+    row, total = {SOURCE[0]}, 1  # step 3
+    for y in range(1, floor):
+        row = {nx for x in row for nx in (x - 1, x, x + 1) if (nx, y) not in rock}
+        total += len(row)
+    return total
+
+
+if __name__ == &#x27;__main__&#x27;:
+    example = read(&#x27;test.txt&#x27;)
+    assert part1(example) == 24 and part2(example) == 93
+
+    rock = read(INPUT_FILE)
+    print(f&quot;Part 1: {part1(rock)}&quot;)
+    print(f&quot;Part 2: {part2(rock)}&quot;)
+</code></pre></details></section>
+<nav class="pager"><a href="../day13/index.html">&larr; Day 13</a><a href="../day15/index.html">Day 15 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

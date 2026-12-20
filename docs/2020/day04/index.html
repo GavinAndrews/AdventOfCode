@@ -15,10 +15,13 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2020</a> / Day 4</p>
 <h1><span class="mute">2020 Day 4:</span> Passport Processing</h1>
 <p><a href="https://adventofcode.com/2020/day/4">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#parsing">Parsing</a><a class="chip" href="../../algorithms.html#regex">Regular expressions</a><a class="chip" href="../../algorithms.html#hash-map">Hash maps and counters</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">226</div></div><div class="card"><p>Part 2</p><div class="big">160</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
+<section class="notes"><h2>Approach</h2><p>Passports are separated by blank lines, and a generator joins each one's lines into a single string. Each passport is read into a dictionary of <code>key:value</code> fields.</p>
+<ul><li><b>Part 1:</b> counts the passports with all seven required fields (<code>cid</code> is optional).</li><li><b>Part 2:</b> also checks every value. The three years must be four digits within their ranges, and the height must be in cm or in, each with its own range. The hair colour is matched with <code>^#[0-9a-f]{6}$</code>, the eye colour must be one of seven, and the passport ID with <code>^[0-9]{9}$</code>.</li></ul>
+<p><code>solve(part)</code> runs the same checks for both parts and, for part 1, ignores the invalid values.</p>
+<p><code>test.txt</code> is the puzzle's first example. <code>test2.txt</code> and <code>test3.txt</code> (added from the puzzle text) are its four valid and four invalid passports for part 2.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="passport-processing.html">Open it full size</a>.</p><iframe class="viz" src="passport-processing.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day04.py <span>Python, 129 lines</span></summary><pre><code class="language-python">import fileinput
 import re
 

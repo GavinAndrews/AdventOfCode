@@ -15,10 +15,11 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2020</a> / Day 2</p>
 <h1><span class="mute">2020 Day 2:</span> Password Philosophy</h1>
 <p><a href="https://adventofcode.com/2020/day/2">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#parsing">Parsing</a><a class="chip" href="../../algorithms.html#grammar">Grammars and rewriting</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">469</div></div><div class="card"><p>Part 2</p><div class="big">267</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
+<section class="notes"><h2>Approach</h2><p>Each line is a policy and a password, <code>lo-hi letter: password</code>. The solution parses it with a <code>ply</code> lexer and a small yacc grammar: a range, a candidate letter, a colon, then the password. An exclusive lexer state reads the text after the colon as a single token. That is a full parser generator for a one-line format, used here to try <code>ply</code> out. <code>example.py</code> alongside it is PLY's own calculator sample.</p>
+<ul><li><b>Part 1:</b> the letter must appear between <code>lo</code> and <code>hi</code> times.</li><li><b>Part 2:</b> exactly one of positions <code>lo</code> and <code>hi</code> (counting from 1) holds the letter, <code>at_first ^ at_second</code>.</li></ul></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="password-philosophy.html">Open it full size</a>.</p><iframe class="viz" src="password-philosophy.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day02.py <span>Python, 135 lines</span></summary><pre><code class="language-python">import fileinput
 
 import ply.lex as lex

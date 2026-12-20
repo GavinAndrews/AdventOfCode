@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2022 Day 19: Not Enough Minerals</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2022</a> / Day 19</p>
+<h1><span class="mute">2022 Day 19:</span> Not Enough Minerals</h1>
+<p><a href="https://adventofcode.com/2022/day/19">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#branch-and-bound">Branch and bound</a><a class="chip" href="../../algorithms.html#dfs">Depth-first search</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">1624</div></div><div class="card"><p>Part 2</p><div class="big">12628</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Each blueprint is a depth-first search for the most geodes in the time. Three ideas keep it small:</p>
+<ul><li><b>Branch on the next robot, not on each minute:</b> wait, collecting, until the next robot is affordable, then build it. A robot whose material nothing mines yet is never chosen.</li><li><b>Cap the robots:</b> never have more of a kind than any recipe can spend in a minute, because the factory builds only one robot a minute. Stop once the stock covers every minute left as well.</li><li><b>Bound:</b> a geode robot built at minute <code>t</code> is credited with all <code>T - t</code> geodes at once. Even one more geode robot every remaining minute adds at most <code>left × (left - 1) / 2</code>, so a branch that cannot beat the best so far is dropped. Trying geode robots first finds a good answer early.</li></ul>
+<p>Part 1 sums <code>id × best</code> over the blueprints in 24 minutes. Part 2 multiplies the best of the first three in 32 minutes. Both take about 7 seconds.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="robot-factory.html">Open it full size</a>.</p><iframe class="viz" src="robot-factory.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day19.py <span>Python, 93 lines</span></summary><pre><code class="language-python">import math
+import re
+
+INPUT_FILE = &#x27;input.txt&#x27;
+#INPUT_FILE = &#x27;test.txt&#x27;
+
+# Each blueprint gives the cost of four robots (ore, clay, obsidian, geode).
+# One robot of each kind mines one of its material a minute, the factory
+# builds one robot a minute, and the question is the most geodes in T minutes.
+# Searching minute by minute (wait, or build one of four) is far too big, so:
+#
+# 1. Branch on which robot to build next, not on what to do each minute: wait,
+#    collecting, until it is affordable, then build it. That skips all the
+#    pointless waiting choices. A robot needs something to pay for it being
+#    mined already (no obsidian robot without a clay robot), or it is never
+#    affordable.
+# 2. Never build more robots of a kind than any recipe can spend in one
+#    minute (the factory makes only one robot a minute, so more could never
+#    be used). Stop building it once the stock already covers every minute
+#    left as well. Geode robots have no limit.
+# 3. A geode robot built at minute t cracks T - t geodes by the end, so count
+#    them all when it is built. That makes a bound easy: even building a geode
+#    robot in every remaining minute adds at most left * (left - 1) / 2. If
+#    that cannot beat the best found so far, drop the branch. Trying the geode
+#    robot first finds a good answer early, so the bound bites sooner.
+# 4. Part 1 adds id * best over every blueprint in 24 minutes; part 2
+#    multiplies the best of the first three in 32 minutes.
+
+
+def read(fname):
+    bps = []
+    for line in open(fname):
+        n = list(map(int, re.findall(r&quot;\d+&quot;, line)))
+        if n:
+            # costs[k] = (ore, clay, obsidian) for robot k: 0 ore, 1 clay, 2 obsidian, 3 geode
+            bps.append((n[0], [(n[1], 0, 0), (n[2], 0, 0), (n[3], n[4], 0), (n[5], 0, n[6])]))
+    return bps
+
+
+def best(costs, T):
+    &quot;&quot;&quot;The most geodes in T minutes, and a plan that gets them: [minute built, robot].&quot;&quot;&quot;
+    cap = [max(c[0] for c in costs), costs[2][1], costs[3][2]]  # step 2
+    found = [0, []]
+
+    def dfs(t, robots, stock, geodes, plan):
+        left = T - t
+        if geodes &gt; found[0]:
+            found[0], found[1] = geodes, list(plan)
+        if geodes + left * (left - 1) // 2 &lt;= found[0]:  # step 3
+            return
+        for k in (3, 2, 1, 0):
+            if k &lt; 3 and (robots[k] &gt;= cap[k] or stock[k] &gt;= cap[k] * left):  # step 2
+                continue
+            need = costs[k]
+            wait = 0
+            for m in range(3):
+                if need[m] &gt; stock[m]:
+                    if robots[m] == 0:
+                        break  # step 1: nothing mines this yet
+                    wait = max(wait, -(-(need[m] - stock[m]) // robots[m]))
+            else:
+                dt = wait + 1  # step 1: collect for `wait` minutes, then a minute to build
+                if t + dt &gt;= T:
+                    continue
+                new_stock = [stock[m] + robots[m] * dt - need[m] for m in range(3)]
+                new_robots = list(robots)
+                if k &lt; 3:
+                    new_robots[k] += 1
+                plan.append([t + dt, k])
+                dfs(t + dt, new_robots, new_stock, geodes + (T - t - dt if k == 3 else 0), plan)
+                plan.pop()
+
+    dfs(0, [1, 0, 0], [0, 0, 0], 0, [])
+    return found[0], found[1]
+
+
+def part1(bps):
+    return sum(i * best(costs, 24)[0] for i, costs in bps)
+
+
+def part2(bps):
+    return math.prod(best(costs, 32)[0] for _, costs in bps[:3])
+
+
+if __name__ == &#x27;__main__&#x27;:
+    example = read(&#x27;test.txt&#x27;)
+    assert [best(c, 24)[0] for _, c in example] == [9, 12]
+    assert [best(c, 32)[0] for _, c in example] == [56, 62]
+
+    bps = read(INPUT_FILE)
+    print(f&quot;Part 1: {part1(bps)}&quot;)
+    print(f&quot;Part 2: {part2(bps)}&quot;)
+</code></pre></details></section>
+<nav class="pager"><a href="../day18/index.html">&larr; Day 18</a><a href="../day20/index.html">Day 20 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

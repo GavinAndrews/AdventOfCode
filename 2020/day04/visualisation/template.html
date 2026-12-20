@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Passport Processing</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--surf:#181412;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--teal:#38b39b;--orange:#f0602f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1440px;margin:0 auto;display:grid;gap:14px}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+h1 b{color:var(--teal);white-space:nowrap}
+.lede{color:var(--mute);margin:0;max-width:100ch}
+.lede b{color:var(--ink);font-weight:600}
+code{font:14px ui-monospace,Consolas,monospace;color:var(--ink)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.top input[type=range]{flex:1 1 260px}
+.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:minmax(92px,auto);border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;padding:0 14px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+.btn{min-height:44px;min-width:84px;padding:0 16px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+.btn:hover{background:#28221f}
+select{min-height:44px;padding:0 10px;border:1px solid var(--edge);border-radius:6px;background:var(--panel)}
+input[type=range]{min-height:44px;margin:0;accent-color:var(--teal)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:16px;align-items:start}
+.col{display:grid;gap:12px}
+.fig{position:relative;border:1px solid var(--edge);border-radius:6px;background:var(--surf);overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.tall{height:clamp(420px,calc(100vh - 330px),760px)}
+.mid{height:300px}.short{height:220px}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:6px}
+.card p b{color:var(--ink);font-weight:600}
+.status{min-height:150px;font-variant-numeric:tabular-nums}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{font:700 28px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:14px}
+.legend span{display:inline-flex;gap:7px;align-items:center}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:2px}
+.legend i.ln{height:2px;width:22px;border-radius:0}
+.tip{position:fixed;pointer-events:none;z-index:9;background:#0d0b0a;border:1px solid var(--edge);border-radius:6px;padding:8px 10px;font-size:14px;line-height:1.4;max-width:340px;display:none;font-variant-numeric:tabular-nums}
+.tip b{font-weight:600}
+table.t{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;width:100%}
+table.t th,table.t td{padding:3px 8px;border-bottom:1px solid #2b2420;text-align:right}
+table.t th{color:var(--mute);font-weight:500}
+table.t td:first-child,table.t th:first-child{text-align:left}
+.scroll{max-height:340px;overflow:auto}
+@media(max-width:1100px){.main{grid-template-columns:minmax(0,1fr)}}
+
+#gFig{height:clamp(420px,calc(100vh - 320px),620px)}
+.fields td:first-child{font-family:ui-monospace,Consolas,monospace}
+.fields td.ok{color:#00a888}.fields td.bad{color:#e76624}.fields td.miss{color:#7a6f68}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1><b id="h1"></b> passports have every field; <b id="h2"></b> are also valid</h1>
+  <p class="lede">Passports are separated by blank lines, and each is a set of <code>key:value</code> fields. <b>Part 1</b> needs the seven required fields (<code>cid</code> is optional). <b>Part 2</b> also checks each value: the three years in range, the height in cm or in, the hair colour a <code>#</code> and six hex digits, the eye colour one of seven, and the passport ID nine digits. Your solution reads each passport into a dictionary and runs the checks field by field, mostly with regular expressions. Each row of the grid is a passport and each column a field; click a row to read it.</p>
+  <div class="top"><div class="seg" id="dSeg" role="group" aria-label="Puzzle input"></div><div class="seg" id="pSeg" role="group" aria-label="Part"></div></div>
+  <div class="main">
+    <div class="col">
+      <div class="fig" id="gFig"><canvas role="img" aria-label="Every passport by every field: present, missing or invalid"></canvas></div>
+      <div class="legend"><span><i style="background:#338ced"></i>present and valid</span><span><i style="background:#2a2420"></i>missing</span><span><i style="background:#e76624"></i>present but invalid (part 2)</span><span><i style="background:#00a888"></i>the passport counts</span></div>
+    </div>
+    <div class="col">
+      <div class="card status" id="status" aria-live="polite"></div>
+      <div class="card"><h2 id="pt"></h2><table class="t fields" id="pf"></table></div>
+      <div class="answers"><div class="card"><p>Part 1: all fields present</p><div class="big" id="a1"></div></div><div class="card"><p>Part 2: all fields valid</p><div class="big" id="a2"></div></div></div>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const ALL=/*DATA*/null;
+// ---- kit: shared helpers (same in every day's page)
+const $=id=>document.getElementById(id);
+const fmt=n=>typeof n==='number'?n.toLocaleString('en-GB'):String(n);
+const PAL=['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23'];
+const COL={bg:'#141110',surf:'#181412',edge:'#3a322e',ink:'#f0ebe7',mute:'#a89d95',grid:'#2b2420',teal:'#38b39b',orange:'#f0602f'};
+const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>{const A=hex2rgb(a),B=hex2rgb(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+// A canvas filling a .fig element, redrawn when its size changes.
+function Fig(id,draw){
+  const el=$(id),cv=el.querySelector('canvas')||el.appendChild(document.createElement('canvas')),ctx=cv.getContext('2d');
+  const f={el,cv,ctx,w:0,h:0,dpr:1,draw,key:''};
+  f.size=()=>{const k=[el.clientWidth,el.clientHeight,devicePixelRatio].join();if(k===f.key)return false;f.key=k;
+    f.dpr=devicePixelRatio||1;f.w=el.clientWidth;f.h=el.clientHeight;cv.width=Math.round(f.w*f.dpr);cv.height=Math.round(f.h*f.dpr);return true;};
+  f.redraw=()=>{if(!f.w)f.size();ctx.setTransform(f.dpr,0,0,f.dpr,0,0);ctx.fillStyle=COL.surf;ctx.fillRect(0,0,f.w,f.h);f.draw&&f.draw(ctx,f.w,f.h);};
+  new ResizeObserver(()=>requestAnimationFrame(()=>{if(f.size())f.redraw();})).observe(el);
+  f.size();return f;
+}
+// Segmented buttons: seg('dataSeg',[['example','Example'],...],key,onpick)
+function seg(id,opts,initial,onpick){
+  const el=$(id);el.innerHTML='';const bs={};
+  for(const [k,label] of opts){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{pick(k);onpick(k);};el.appendChild(b);bs[k]=b;}
+  const pick=k=>{for(const j in bs)bs[j].setAttribute('aria-pressed',j===String(k));};pick(initial);return pick;
+}
+// Play button + range slider over frames 0..n.
+function Player(onset,{play='play',step='step',delay=()=>60,stride=()=>1}={}){
+  const P={n:0,k:0,on:false,t:0};
+  P.set=k=>{P.k=Math.max(0,Math.min(P.n,k));$(step).value=P.k;onset(P.k);};
+  P.reset=(n,k=0)=>{P.stop();P.n=n;$(step).max=n;P.set(k);};
+  const tick=()=>{if(P.k>=P.n){P.stop();return;}P.set(P.k+stride(P.k));P.t=setTimeout(tick,delay(P.k));};
+  P.start=()=>{if(P.k>=P.n)P.set(0);P.on=true;$(play).textContent='Pause';P.t=setTimeout(tick,200);};
+  P.stop=()=>{P.on=false;clearTimeout(P.t);$(play).textContent='Play';};
+  $(play).onclick=()=>P.on?P.stop():P.start();
+  $(step).oninput=e=>{P.stop();P.set(+e.target.value);};
+  return P;
+}
+// Tooltip.
+const TIP=(()=>{const d=document.createElement('div');d.className='tip';document.body.appendChild(d);
+  return {show(e,html){d.innerHTML=html;d.style.display='block';const r=d.getBoundingClientRect();
+    let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;d.style.left=x+'px';d.style.top=y+'px';},
+    hide(){d.style.display='none';}};})();
+// Fit a W x H grid of cells into a w x h box; returns {cell,x0,y0}.
+function fitGrid(w,h,W,H,pad=8,dpr=1){const cell=Math.max(.2,Math.min((w-2*pad)/W,(h-2*pad)/H));const c=cell>=2?Math.floor(cell*dpr)/dpr:cell;
+  return {cell:c,x0:Math.floor((w-W*c)/2),y0:Math.floor((h-H*c)/2)};}
+// Paint a W x H grid with rgb(i) -> [r,g,b] (or null for background), crisp.
+const _off=document.createElement('canvas');
+function paintGrid(ctx,W,H,rgb,g){const o=_off;o.width=W;o.height=H;const ox=o.getContext('2d'),img=ox.createImageData(W,H),bg=hex2rgb(COL.surf);
+  for(let i=0;i<W*H;i++){const c=rgb(i)||bg;img.data[i*4]=c[0];img.data[i*4+1]=c[1];img.data[i*4+2]=c[2];img.data[i*4+3]=255;}
+  ox.putImageData(img,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(o,g.x0,g.y0,W*(g.cw||g.cell),H*(g.ch||g.cell));}
+// Line chart. series: [{v:[...],color,label}] ; opts {x0:1, mark:k, ylab, xlab, log, bars}
+function chart(ctx,w,h,series,o={}){
+  const L=o.L||56,R=12,T=12,B=28,n=Math.max(...series.map(s=>s.v.length)),x0=o.x0??0;
+  let lo=o.min??0,hi=o.max??series.reduce((m,s)=>s.v.reduce((a,b)=>b>a?b:a,m),-Infinity);
+  if(o.min===undefined){lo=Math.min(0,series.reduce((m,s)=>s.v.reduce((a,b)=>b<a?b:a,m),Infinity));}
+  if(hi===lo)hi=lo+1;
+  const tr=o.log?v=>Math.log10(Math.max(1,v)):v=>v,TL=tr(o.log?1:lo),TH=tr(hi);
+  const X=k=>L+(w-L-R)*(n<=1?.5:(o.bars?(k+.5)/n:k/(n-1))),Y=v=>h-B-(h-T-B)*(tr(v)-TL)/(TH-TL);
+  ctx.font='12px Barlow,sans-serif';ctx.fillStyle=COL.mute;ctx.textAlign='right';ctx.textBaseline='middle';ctx.lineWidth=1;
+  const ticks=o.log?Array.from({length:Math.floor(TH/Math.ceil(TH/5))+1},(_,i)=>10**(i*Math.ceil(TH/5))):[lo,hi-lo>20?Math.round((lo+hi)/2):(lo+hi)/2,hi];
+  for(const t of ticks){ctx.strokeStyle=COL.grid;ctx.beginPath();ctx.moveTo(L,Y(t));ctx.lineTo(w-R,Y(t));ctx.stroke();ctx.fillText(short(t),L-6,Y(t));}
+  ctx.textAlign='center';const every=niceEvery(n);for(let k=0;k<n;k+=every)ctx.fillText(fmt(k+x0),X(k),h-B+14);
+  if(o.xlab){ctx.textAlign='right';const tw=ctx.measureText(o.xlab).width;ctx.fillStyle=COL.surf;ctx.fillRect(w-R-tw-4,T-2,tw+6,16);ctx.fillStyle=COL.mute;ctx.fillText(o.xlab,w-R,T+6);}
+  if(o.ylab){ctx.textAlign='left';ctx.fillText(o.ylab,L+4,T+6);}
+  for(const s of series){ctx.strokeStyle=s.color;ctx.fillStyle=s.color;ctx.lineWidth=2;
+    if(o.bars){const bw=Math.max(1,(w-L-R)/n-(n<80?2:0));s.v.forEach((v,k)=>{const y=Y(v),y0=Y(Math.max(lo,0));ctx.fillStyle=s.colors?s.colors[k]:s.color;ctx.fillRect(X(k)-bw/2,Math.min(y,y0),bw,Math.max(1,Math.abs(y0-y)));});}
+    else{ctx.beginPath();s.v.forEach((v,k)=>k?ctx.lineTo(X(k),Y(v)):ctx.moveTo(X(k),Y(v)));ctx.stroke();}}
+  if(o.mark!=null&&o.mark>=0&&o.mark<n){ctx.strokeStyle=COL.ink;ctx.setLineDash([3,3]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(o.mark),T);ctx.lineTo(X(o.mark),h-B);ctx.stroke();ctx.setLineDash([]);
+    if(!o.bars)for(const s of series)if(o.mark<s.v.length){ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(X(o.mark),Y(s.v[o.mark]),4.5,0,7);ctx.fill();ctx.strokeStyle=COL.surf;ctx.lineWidth=2;ctx.stroke();}}
+  return {X,Y,L,R,T,B};
+}
+function niceEvery(n){for(const e of [1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,1e5,2e5,5e5,1e6])if(n/e<=10)return e;return 1e7;}
+function short(v){const a=Math.abs(v);if(a>=1e12)return (v/1e12).toFixed(a>=1e13?0:1)+'T';if(a>=1e9)return (v/1e9).toFixed(a>=1e10?0:1)+'B';if(a>=1e6)return (v/1e6).toFixed(a>=1e7?0:1)+'M';if(a>=1e4)return (v/1e3).toFixed(0)+'k';return fmt(Math.round(v*100)/100);}
+// Which dataset to start with: #example / #input / #anything
+const HASH=location.hash.slice(1);
+// ---- end kit
+
+const F=['byr','iyr','eyr','hgt','hcl','ecl','pid','cid'];
+const NAME={byr:'Birth Year',iyr:'Issue Year',eyr:'Expiration Year',hgt:'Height',hcl:'Hair Color',ecl:'Eye Color',pid:'Passport ID',cid:'Country ID'};
+const yr=(lo,hi)=>s=>/^\d{4}$/.test(s)&&+s>=lo&&+s<=hi;
+const RULE={byr:[yr(1920,2002),'four digits, 1920 to 2002'],iyr:[yr(2010,2020),'four digits, 2010 to 2020'],eyr:[yr(2020,2030),'four digits, 2020 to 2030'],
+  hgt:[s=>{const m=s.match(/^(\d+)(cm|in)$/);return !!m&&(m[2]==='cm'?+m[1]>=150&&+m[1]<=193:+m[1]>=59&&+m[1]<=76);},'150 to 193 cm, or 59 to 76 in'],
+  hcl:[s=>/^#[0-9a-f]{6}$/.test(s),'# then six hex digits'],ecl:[s=>['amb','blu','brn','gry','grn','hzl','oth'].includes(s),'amb blu brn gry grn hzl oth'],
+  pid:[s=>/^\d{9}$/.test(s),'nine digits'],cid:[()=>true,'optional, not checked']};
+let D,part=2,V,sel=0,GEO=null;
+function setup(){V=D.passports.map(p=>{const st=F.map(f=>!(f in p)?0:RULE[f][0](p[f])?1:2);const has=st.slice(0,7).every(s=>s>0),ok=st.slice(0,7).every(s=>s===1);return {st,has,ok};});
+  console.assert(V.filter(v=>v.has).length===D.answers[0],'part 1');console.assert(V.filter(v=>v.ok).length===D.answers[1],'part 2');sel=0;}
+const gf=Fig('gFig',(c,w,h)=>{const n=V.length,pt=26,pl=50,cols=Math.max(1,Math.ceil(n/Math.max(1,Math.floor((h-pt-10)/Math.max(2,Math.min(26,(h-pt-10)/n)))))),per=Math.ceil(n/cols),
+  rh=Math.min(26,(h-pt-10)/per),bw=(w-pl-10)/cols,cw=Math.min(40,(bw-18)/F.length);GEO={pt,pl,rh,bw,cw,per,n};
+  for(let b=0;b<cols;b++){const bx=pl+b*bw;c.fillStyle=COL.mute;c.font='11px Barlow,sans-serif';c.textAlign='center';if(cw>=18)F.forEach((f,j)=>c.fillText(f,bx+(j+.5)*cw,pt-8));
+    for(let r=0;r<per;r++){const i=b*per+r;if(i>=n)break;const v=V[i],y=pt+r*rh,good=part===1?v.has:v.ok;
+      v.st.forEach((s,j)=>{c.fillStyle=s===0?'#2a2420':s===2&&part===2&&j<7?PAL[1]:PAL[0];if(j===7&&s===0)c.fillStyle='#1f1b18';c.fillRect(bx+j*cw+.5,y+.5,cw-1,Math.max(1,rh-1));});
+      c.fillStyle=good?COL.teal:'#2a2420';c.fillRect(bx+F.length*cw+3,y+.5,Math.max(3,cw*.4),Math.max(1,rh-1));
+      if(i===sel){c.strokeStyle=COL.ink;c.lineWidth=2;c.strokeRect(bx-1,y-.5,F.length*cw+6+Math.max(3,cw*.4),rh+1);c.lineWidth=1;}}
+    if(b===0&&rh>=14){c.textAlign='right';c.fillStyle=COL.mute;for(let r=0;r<per&&r<n;r++)c.fillText(r+1,pl-8,pt+r*rh+rh*.7);}}});
+const at=e=>{const r=$('gFig').getBoundingClientRect(),x=e.clientX-r.left-GEO.pl,y=e.clientY-r.top-GEO.pt;if(x<0||y<0)return null;const b=Math.floor(x/GEO.bw),row=Math.floor(y/GEO.rh),i=b*GEO.per+row,j=Math.floor((x-b*GEO.bw)/GEO.cw);
+  return row<GEO.per&&i<GEO.n?{i,j}:null;};
+$('gFig').onmousemove=e=>{if(!GEO)return;const h=at(e);if(!h)return TIP.hide();const p=D.passports[h.i];if(h.j<0||h.j>=F.length)return TIP.show(e,`Passport ${h.i+1}`);const f=F[h.j],st=V[h.i].st[h.j];
+  TIP.show(e,`Passport ${h.i+1}, <b>${f}</b> (${NAME[f]})<br>${st===0?'missing':`<code>${esc(p[f])}</code>: ${st===1?'valid':'invalid'}`}<br><span style="color:var(--mute)">${RULE[f][1]}</span>`);};
+$('gFig').onmouseleave=()=>TIP.hide();$('gFig').onclick=e=>{const h=at(e);if(h){sel=h.i;show();}};
+function show(){gf.redraw();const v=V[sel],p=D.passports[sel];
+  const miss=F.slice(0,7).map((f,j)=>[f,V.filter(v=>v.st[j]===0).length]),bad=F.slice(0,7).map((f,j)=>[f,V.filter(v=>v.st[j]===2).length]);
+  $('status').innerHTML=`<h2>${V.length} passport${V.length===1?'':'s'}</h2><p><b>${D.answers[0]}</b> have all seven required fields${part===2?`, and <b>${D.answers[1]}</b> of those pass every check`:''}.</p><p>${part===1?'Missing most often: '+miss.filter(m=>m[1]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(m=>`${m[0]} (${m[1]})`).join(', '):'Invalid most often: '+bad.filter(m=>m[1]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(m=>`${m[0]} (${m[1]})`).join(', ')||'none'}.</p>`;
+  $('pt').textContent=`Passport ${sel+1}: ${part===1?(v.has?'counts':'missing a field'):(v.ok?'valid':v.has?'a field fails its check':'missing a field')}`;
+  $('pf').innerHTML=F.map((f,j)=>{const s=v.st[j],cl=s===0?'miss':s===1||part===1||j===7?'ok':'bad';return `<tr><td>${f}</td><td class="${cl}">${s===0?(j===7?'(optional)':'missing'):esc(p[f])}</td><td style="color:var(--mute)">${part===2?RULE[f][1]:NAME[f]}</td></tr>`;}).join('');}
+function pick(k){D=ALL[k];setup();$("gFig").style.height=V.length<=20?(V.length*26+44)+"px":"";$('a1').textContent=D.answers[0];$('a2').textContent=D.answers[1];$('h1').textContent=D.answers[0];$('h2').textContent=D.answers[1];show();}
+seg('pSeg',[['1','Part 1'],['2','Part 2']],'2',k=>{part=+k;show();});
+const k0=['example','invalid','valid'].find(k=>HASH.startsWith(k))||'input';
+seg('dSeg',[['example','Example'],['invalid','Four invalid'],['valid','Four valid'],['input','Your input']],k0,pick);
+pick(k0);
+}
+</script>
+</body>
+</html>

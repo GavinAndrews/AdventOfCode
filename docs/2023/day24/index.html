@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2023 Day 24: Never Tell Me The Odds</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2023</a> / Day 24</p>
+<h1><span class="mute">2023 Day 24:</span> Never Tell Me The Odds</h1>
+<p><a href="https://adventofcode.com/2023/day/24">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#line-intersection">Line intersection</a><a class="chip" href="../../algorithms.html#linear-algebra">Linear equations</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">20434</div></div><div class="card"><p>Part 2</p><div class="big">1025127405449117</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Everything is done in exact arithmetic, because the positions are around 10^14.</p>
+<p><b>Part 1:</b> in x and y only, two paths <code>p1 + s·v1</code> and <code>p2 + t·v2</code> meet where <code>s·v1 - t·v2 = p2 - p1</code>. Cramer's rule gives <code>s</code> and <code>t</code>, and parallel paths have no crossing. A crossing counts when both <code>s</code> and <code>t</code> are non-negative and it lies inside the test area.</p>
+<p><b>Part 2:</b> the rock, thrown from <code>P</code> with velocity <code>V</code>, hits stone <code>i</code> when <code>P - p_i = t_i (v_i - V)</code>. So <code>(P - p_i) × (V - v_i) = 0</code>. Expanded, the only nonlinear term, <code>P × V</code>, is the same for every stone. Subtracting the equations for two stones leaves three equations linear in <code>P</code> and <code>V</code>. Stones 0 and 1, and 0 and 2, give six equations in six unknowns, which Gauss-Jordan elimination over <code>Fraction</code>s solves exactly. The answer is <code>Px + Py + Pz</code>.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="hailstones.html">Open it full size</a>.</p><iframe class="viz" src="hailstones.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day24.py <span>Python, 105 lines</span></summary><pre><code class="language-python">import re
+from fractions import Fraction
+from itertools import combinations
+
+INPUT_FILE = &#x27;input.txt&#x27;
+AREA = (200000000000000, 400000000000000)
+
+# Each hailstone is a position p and a velocity v; at time t it is at p + t*v.
+# Everything is done in exact arithmetic (integers and Fractions): the
+# positions are around 10^14, too big for floats to be trusted.
+#
+# 1. Part 1, in x and y only. Two paths p1 + s*v1 and p2 + t*v2 meet where
+#        s*v1 - t*v2 = p2 - p1,
+#    two linear equations in s and t. Cramer&#x27;s rule solves them, and there is
+#    no crossing if the determinant is 0 (parallel paths). A crossing counts
+#    if s &gt;= 0 and t &gt;= 0 (it is in both stones&#x27; futures, not their pasts)
+#    and it lies inside the test area.
+#
+# 2. Part 2: a rock thrown from P with velocity V hits every stone i at some
+#    time t_i:  P + t_i*V = p_i + t_i*v_i,  so  P - p_i = t_i*(v_i - V).
+#    The vectors P - p_i and V - v_i point the same way, so their cross
+#    product is zero:  (P - p_i) x (V - v_i) = 0.
+#    Expanded, that is  P x V - P x v_i - p_i x V + p_i x v_i = 0. The only
+#    nonlinear part, P x V, is the same for every stone. So subtracting the
+#    equations for two stones cancels it and leaves three equations linear in
+#    the six unknowns (Px, Py, Pz, Vx, Vy, Vz).
+#
+# 3. Stones 0 and 1 give three equations and stones 0 and 2 three more: six
+#    linear equations in six unknowns. Gauss-Jordan elimination with Fractions
+#    solves them exactly. The answer is Px + Py + Pz.
+
+
+def read(fname):
+    return [tuple(map(int, re.findall(r&quot;-?\d+&quot;, l))) for l in open(fname) if l.strip()]
+
+
+def crossing(a, b):  # step 1
+    x1, y1, _, vx1, vy1, _ = a
+    x2, y2, _, vx2, vy2, _ = b
+    det = vx1 * -vy2 - vy1 * -vx2
+    if det == 0:
+        return None
+    s = Fraction((x2 - x1) * -vy2 - (y2 - y1) * -vx2, det)
+    t = Fraction(vx1 * (y2 - y1) - vy1 * (x2 - x1), det)
+    return s, t, x1 + s * vx1, y1 + s * vy1
+
+
+def part1(stones, lo, hi):
+    count = 0
+    for a, b in combinations(stones, 2):
+        c = crossing(a, b)
+        if c and c[0] &gt;= 0 and c[1] &gt;= 0 and lo &lt;= c[2] &lt;= hi and lo &lt;= c[3] &lt;= hi:
+            count += 1
+    return count
+
+
+def cross_rows(a, b):
+    &quot;&quot;&quot;Step 2: the two stones&#x27; cross-product equations, subtracted: 3 rows over (Px, Py, Pz, Vx, Vy, Vz, constant).&quot;&quot;&quot;
+    def rows(x, y, z, u, v, w):
+        # the parts of  - P x v - p x V + p x v  for this stone (P x V cancels)
+        return [
+            ([0, -w, v, 0, z, -y], y * w - z * v),
+            ([w, 0, -u, -z, 0, x], z * u - x * w),
+            ([-v, u, 0, y, -x, 0], x * v - y * u),
+        ]
+    out = []
+    for (ca, ka), (cb, kb) in zip(rows(*a), rows(*b)):
+        out.append([p - q for p, q in zip(ca, cb)] + [kb - ka])
+    return out
+
+
+def solve_linear(rows):
+    &quot;&quot;&quot;Gauss-Jordan elimination on an augmented matrix, in Fractions.&quot;&quot;&quot;
+    m = [[Fraction(v) for v in r] for r in rows]
+    n = len(m)
+    for col in range(n):
+        piv = next(r for r in range(col, n) if m[r][col] != 0)
+        m[col], m[piv] = m[piv], m[col]
+        m[col] = [v / m[col][col] for v in m[col]]
+        for r in range(n):
+            if r != col and m[r][col] != 0:
+                f = m[r][col]
+                m[r] = [a - f * b for a, b in zip(m[r], m[col])]
+    return [r[-1] for r in m]
+
+
+def rock(stones):  # step 3
+    P = solve_linear(cross_rows(stones[0], stones[1]) + cross_rows(stones[0], stones[2]))
+    assert all(v.denominator == 1 for v in P)
+    return [int(v) for v in P]
+
+
+def part2(stones):
+    return sum(rock(stones)[:3])
+
+
+if __name__ == &#x27;__main__&#x27;:
+    example = read(&#x27;test.txt&#x27;)
+    assert part1(example, 7, 27) == 2 and part2(example) == 47
+    assert rock(example) == [24, 13, 10, -3, 1, 2]
+
+    stones = read(INPUT_FILE)
+    print(f&quot;Part 1: {part1(stones, *AREA)}&quot;)
+    print(f&quot;Part 2: {part2(stones)}&quot;)
+</code></pre></details></section>
+<nav class="pager"><a href="../day23/index.html">&larr; Day 23</a><a href="../day25/index.html">Day 25 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

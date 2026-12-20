@@ -15,10 +15,12 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2020</a> / Day 11</p>
 <h1><span class="mute">2020 Day 11:</span> Seating System</h1>
 <p><a href="https://adventofcode.com/2020/day/11">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#cellular-automaton">Cellular automaton</a><a class="chip" href="../../algorithms.html#grid">Grid walking</a><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">2254</div></div><div class="card"><p>Part 2</p><div class="big">2004</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
+<section class="notes"><h2>Approach</h2><p>The seats form a cellular automaton. Each round, an empty seat with no occupied neighbours fills, and an occupied seat with too many occupied neighbours empties. The grid is kept as a flat list, and each round writes into a copy until a round changes nothing.</p>
+<ul><li><b>Part 1:</b> counts the 8 adjacent seats and empties a seat at 4.</li><li><b>Part 2:</b> looks along each of the 8 directions to the first seat it can see, and empties at 5. Those visible neighbours never change, so <code>get_neighbours</code> works them out once per seat and caches them in <code>part_map</code>.</li></ul>
+<p>The occupied count swings up and down for a while before it settles: 69 rounds for part 1 on the input, 83 for part 2. The script as committed runs only part 2.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="seating-system.html">Open it full size</a>.</p><iframe class="viz" src="seating-system.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day11.py <span>Python, 169 lines</span></summary><pre><code class="language-python">def part1():
     pass
 

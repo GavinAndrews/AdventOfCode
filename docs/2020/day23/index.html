@@ -15,10 +15,12 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2020</a> / Day 23</p>
 <h1><span class="mute">2020 Day 23:</span> Crab Cups</h1>
 <p><a href="https://adventofcode.com/2020/day/23">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a><a class="chip" href="../../algorithms.html#linked-list">Linked list / circular buffer</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">82635947</div></div><div class="card"><p>Part 2</p><div class="big">157047826689</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
+<section class="notes"><h2>Approach</h2><p>Part 1 plays 100 moves on a Python list: take the three cups after the current one, count down to the destination label, and splice them back in after it.</p>
+<p>Part 2 has a million cups and ten million moves, where every list splice would cost a million steps. So it uses a linked list of <code>Node</code>s, plus a dict from label to node. A move then changes just three <code>right</code> pointers, and finding the destination is a dictionary lookup.</p>
+<p>The same thing fits in one array, <code>next[label]</code>. The visualisation runs part 2 that way in the browser, on an <code>Int32Array</code>.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="crab-cups.html">Open it full size</a>.</p><iframe class="viz" src="crab-cups.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day23.py <span>Python, 85 lines</span></summary><pre><code class="language-python">import copy
 
 

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Shuttle Search</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--surf:#181412;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--teal:#38b39b;--orange:#f0602f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1440px;margin:0 auto;display:grid;gap:14px}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+h1 b{color:var(--teal);white-space:nowrap}
+.lede{color:var(--mute);margin:0;max-width:100ch}
+.lede b{color:var(--ink);font-weight:600}
+code{font:14px ui-monospace,Consolas,monospace;color:var(--ink)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.top input[type=range]{flex:1 1 260px}
+.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:minmax(92px,auto);border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;padding:0 14px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+.btn{min-height:44px;min-width:84px;padding:0 16px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+.btn:hover{background:#28221f}
+select{min-height:44px;padding:0 10px;border:1px solid var(--edge);border-radius:6px;background:var(--panel)}
+input[type=range]{min-height:44px;margin:0;accent-color:var(--teal)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:16px;align-items:start}
+.col{display:grid;gap:12px}
+.fig{position:relative;border:1px solid var(--edge);border-radius:6px;background:var(--surf);overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.tall{height:clamp(420px,calc(100vh - 330px),760px)}
+.mid{height:300px}.short{height:220px}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:6px}
+.card p b{color:var(--ink);font-weight:600}
+.status{min-height:150px;font-variant-numeric:tabular-nums}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{font:700 28px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:14px}
+.legend span{display:inline-flex;gap:7px;align-items:center}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:2px}
+.legend i.ln{height:2px;width:22px;border-radius:0}
+.tip{position:fixed;pointer-events:none;z-index:9;background:#0d0b0a;border:1px solid var(--edge);border-radius:6px;padding:8px 10px;font-size:14px;line-height:1.4;max-width:340px;display:none;font-variant-numeric:tabular-nums}
+.tip b{font-weight:600}
+table.t{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;width:100%}
+table.t th,table.t td{padding:3px 8px;border-bottom:1px solid #2b2420;text-align:right}
+table.t th{color:var(--mute);font-weight:500}
+table.t td:first-child,table.t th:first-child{text-align:left}
+.scroll{max-height:340px;overflow:auto}
+@media(max-width:1100px){.main{grid-template-columns:minmax(0,1fr)}}
+
+#tFig{height:300px}
+#sFig{height:280px}
+.st td,.st th{white-space:nowrap}
+.st tr.cur td{background:#28221f;color:#fff}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1>Bus <b id="hb"></b> leaves first; the buses line up at <b id="h2"></b></h1>
+  <p class="lede"><b>Part 1</b>: bus <i>b</i> leaves at every multiple of <i>b</i>, so after arriving at <i>T</i> the wait for it is (bus <i>b</i> leaves at every multiple of <i>b</i>, so your solution counts up from your arrival until some bus divides the time (the timeline).minus;<i>T</i>) mod <i>b</i>; your solution takes the shortest wait (the timeline). <b>Part 2</b> wants a time <i>t</i> where the bus at position <i>i</i> leaves at <i>t + i</i>, for every bus: a set of remainders, the Chinese remainder problem. Your solution builds the answer one bus at a time. Once <i>t</i> = <i>r</i> (mod <i>M</i>) suits the buses so far, with <i>M</i> the product of their IDs (they are prime), every time that suits them is <i>r</i> + <i>M</i>&middot;<i>k</i>; the next bus fixes <i>k</i> = (&minus;<i>i</i> &minus; <i>r</i>) &middot; <i>M</i><sup>&minus;1</sup> mod <i>b</i>, found with a modular inverse rather than a search. Each bus adds its ID to the period, which grows to fifteen digits.</p>
+  <div class="top"><div class="seg" id="dSeg" role="group" aria-label="Puzzle input"></div><button type="button" class="btn" id="play">Play</button><input type="range" id="step" min="0" max="5" value="0" aria-label="Bus added"></div>
+  <div class="main">
+    <div class="col">
+      <div class="fig" id="tFig"><canvas role="img" aria-label="Departures of every bus around your arrival time"></canvas></div>
+      <div class="legend"><span><i class="ln" style="background:#f0ebe7"></i>your arrival</span><span><i style="background:#338ced"></i>a departure</span><span><i style="background:#e76624"></i>the first bus you can take</span></div>
+      <div class="fig" id="sFig"><canvas role="img" aria-label="The period after each bus, log scale"></canvas></div>
+      <div class="legend"><span><i style="background:#338ced"></i>period after this bus (log scale)</span><span><i style="background:#00a888"></i>k, the multiplier for that bus</span></div>
+    </div>
+    <div class="col">
+      <div class="card status" id="status" aria-live="polite"></div>
+      <div class="card"><div class="scroll"><table class="t st" id="tab"></table></div></div>
+      <div class="answers"><div class="card"><p>Part 1: bus &times; wait</p><div class="big" id="a1"></div></div><div class="card"><p>Part 2: earliest time</p><div class="big" id="a2"></div></div></div>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const ALL={"example":{"target":939,"buses":[[0,7],[1,13],[4,59],[6,31],[7,19]],"best":[59,944],"steps":[{"bus":7,"index":0,"k":0,"offset":"0","repeat":"7"},{"bus":13,"index":1,"k":11,"offset":"77","repeat":"91"},{"bus":59,"index":4,"k":3,"offset":"350","repeat":"5369"},{"bus":31,"index":6,"k":13,"offset":"70147","repeat":"166439"},{"bus":19,"index":7,"k":6,"offset":"1068781","repeat":"3162341"}],"answers":[295,"1068781"]},"input":{"target":1000340,"buses":[[0,13],[7,37],[13,401],[27,17],[32,19],[36,23],[42,29],[44,613],[85,41]],"best":[17,1000348],"steps":[{"bus":13,"index":0,"k":0,"offset":"0","repeat":"13"},{"bus":37,"index":7,"k":8,"offset":"104","repeat":"481"},{"bus":401,"index":13,"k":184,"offset":"88608","repeat":"192881"},{"bus":17,"index":27,"k":14,"offset":"2788942","repeat":"3278977"},{"bus":19,"index":32,"k":8,"offset":"29020758","repeat":"62300563"},{"bus":23,"index":36,"k":18,"offset":"1150430892","repeat":"1432912949"},{"bus":29,"index":42,"k":11,"offset":"16912473331","repeat":"41554475521"},{"bus":613,"index":44,"k":598,"offset":"24866488834889","repeat":"25472893494373"},{"bus":41,"index":85,"k":11,"offset":"305068317272992","repeat":"1044388633269293"}],"answers":[136,"305068317272992"]}};
+// ---- kit: shared helpers (same in every day's page)
+const $=id=>document.getElementById(id);
+const fmt=n=>typeof n==='number'?n.toLocaleString('en-GB'):String(n);
+const PAL=['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23'];
+const COL={bg:'#141110',surf:'#181412',edge:'#3a322e',ink:'#f0ebe7',mute:'#a89d95',grid:'#2b2420',teal:'#38b39b',orange:'#f0602f'};
+const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>{const A=hex2rgb(a),B=hex2rgb(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+// A canvas filling a .fig element, redrawn when its size changes.
+function Fig(id,draw){
+  const el=$(id),cv=el.querySelector('canvas')||el.appendChild(document.createElement('canvas')),ctx=cv.getContext('2d');
+  const f={el,cv,ctx,w:0,h:0,dpr:1,draw,key:''};
+  f.size=()=>{const k=[el.clientWidth,el.clientHeight,devicePixelRatio].join();if(k===f.key)return false;f.key=k;
+    f.dpr=devicePixelRatio||1;f.w=el.clientWidth;f.h=el.clientHeight;cv.width=Math.round(f.w*f.dpr);cv.height=Math.round(f.h*f.dpr);return true;};
+  f.redraw=()=>{if(!f.w)f.size();ctx.setTransform(f.dpr,0,0,f.dpr,0,0);ctx.fillStyle=COL.surf;ctx.fillRect(0,0,f.w,f.h);f.draw&&f.draw(ctx,f.w,f.h);};
+  new ResizeObserver(()=>requestAnimationFrame(()=>{if(f.size())f.redraw();})).observe(el);
+  f.size();return f;
+}
+// Segmented buttons: seg('dataSeg',[['example','Example'],...],key,onpick)
+function seg(id,opts,initial,onpick){
+  const el=$(id);el.innerHTML='';const bs={};
+  for(const [k,label] of opts){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{pick(k);onpick(k);};el.appendChild(b);bs[k]=b;}
+  const pick=k=>{for(const j in bs)bs[j].setAttribute('aria-pressed',j===String(k));};pick(initial);return pick;
+}
+// Play button + range slider over frames 0..n.
+function Player(onset,{play='play',step='step',delay=()=>60,stride=()=>1}={}){
+  const P={n:0,k:0,on:false,t:0};
+  P.set=k=>{P.k=Math.max(0,Math.min(P.n,k));$(step).value=P.k;onset(P.k);};
+  P.reset=(n,k=0)=>{P.stop();P.n=n;$(step).max=n;P.set(k);};
+  const tick=()=>{if(P.k>=P.n){P.stop();return;}P.set(P.k+stride(P.k));P.t=setTimeout(tick,delay(P.k));};
+  P.start=()=>{if(P.k>=P.n)P.set(0);P.on=true;$(play).textContent='Pause';P.t=setTimeout(tick,200);};
+  P.stop=()=>{P.on=false;clearTimeout(P.t);$(play).textContent='Play';};
+  $(play).onclick=()=>P.on?P.stop():P.start();
+  $(step).oninput=e=>{P.stop();P.set(+e.target.value);};
+  return P;
+}
+// Tooltip.
+const TIP=(()=>{const d=document.createElement('div');d.className='tip';document.body.appendChild(d);
+  return {show(e,html){d.innerHTML=html;d.style.display='block';const r=d.getBoundingClientRect();
+    let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;d.style.left=x+'px';d.style.top=y+'px';},
+    hide(){d.style.display='none';}};})();
+// Fit a W x H grid of cells into a w x h box; returns {cell,x0,y0}.
+function fitGrid(w,h,W,H,pad=8,dpr=1){const cell=Math.max(.2,Math.min((w-2*pad)/W,(h-2*pad)/H));const c=cell>=2?Math.floor(cell*dpr)/dpr:cell;
+  return {cell:c,x0:Math.floor((w-W*c)/2),y0:Math.floor((h-H*c)/2)};}
+// Paint a W x H grid with rgb(i) -> [r,g,b] (or null for background), crisp.
+const _off=document.createElement('canvas');
+function paintGrid(ctx,W,H,rgb,g){const o=_off;o.width=W;o.height=H;const ox=o.getContext('2d'),img=ox.createImageData(W,H),bg=hex2rgb(COL.surf);
+  for(let i=0;i<W*H;i++){const c=rgb(i)||bg;img.data[i*4]=c[0];img.data[i*4+1]=c[1];img.data[i*4+2]=c[2];img.data[i*4+3]=255;}
+  ox.putImageData(img,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(o,g.x0,g.y0,W*(g.cw||g.cell),H*(g.ch||g.cell));}
+// Line chart. series: [{v:[...],color,label}] ; opts {x0:1, mark:k, ylab, xlab, log, bars}
+function chart(ctx,w,h,series,o={}){
+  const L=o.L||56,R=12,T=12,B=28,n=Math.max(...series.map(s=>s.v.length)),x0=o.x0??0;
+  let lo=o.min??0,hi=o.max??series.reduce((m,s)=>s.v.reduce((a,b)=>b>a?b:a,m),-Infinity);
+  if(o.min===undefined){lo=Math.min(0,series.reduce((m,s)=>s.v.reduce((a,b)=>b<a?b:a,m),Infinity));}
+  if(hi===lo)hi=lo+1;
+  const tr=o.log?v=>Math.log10(Math.max(1,v)):v=>v,TL=tr(o.log?1:lo),TH=tr(hi);
+  const X=k=>L+(w-L-R)*(n<=1?.5:(o.bars?(k+.5)/n:k/(n-1))),Y=v=>h-B-(h-T-B)*(tr(v)-TL)/(TH-TL);
+  ctx.font='12px Barlow,sans-serif';ctx.fillStyle=COL.mute;ctx.textAlign='right';ctx.textBaseline='middle';ctx.lineWidth=1;
+  const ticks=o.log?Array.from({length:Math.floor(TH/Math.ceil(TH/5))+1},(_,i)=>10**(i*Math.ceil(TH/5))):[lo,hi-lo>20?Math.round((lo+hi)/2):(lo+hi)/2,hi];
+  for(const t of ticks){ctx.strokeStyle=COL.grid;ctx.beginPath();ctx.moveTo(L,Y(t));ctx.lineTo(w-R,Y(t));ctx.stroke();ctx.fillText(short(t),L-6,Y(t));}
+  ctx.textAlign='center';const every=niceEvery(n);for(let k=0;k<n;k+=every)ctx.fillText(fmt(k+x0),X(k),h-B+14);
+  if(o.xlab){ctx.textAlign='right';const tw=ctx.measureText(o.xlab).width;ctx.fillStyle=COL.surf;ctx.fillRect(w-R-tw-4,T-2,tw+6,16);ctx.fillStyle=COL.mute;ctx.fillText(o.xlab,w-R,T+6);}
+  if(o.ylab){ctx.textAlign='left';ctx.fillText(o.ylab,L+4,T+6);}
+  for(const s of series){ctx.strokeStyle=s.color;ctx.fillStyle=s.color;ctx.lineWidth=2;
+    if(o.bars){const bw=Math.max(1,(w-L-R)/n-(n<80?2:0));s.v.forEach((v,k)=>{const y=Y(v),y0=Y(Math.max(lo,0));ctx.fillStyle=s.colors?s.colors[k]:s.color;ctx.fillRect(X(k)-bw/2,Math.min(y,y0),bw,Math.max(1,Math.abs(y0-y)));});}
+    else{ctx.beginPath();s.v.forEach((v,k)=>k?ctx.lineTo(X(k),Y(v)):ctx.moveTo(X(k),Y(v)));ctx.stroke();}}
+  if(o.mark!=null&&o.mark>=0&&o.mark<n){ctx.strokeStyle=COL.ink;ctx.setLineDash([3,3]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(o.mark),T);ctx.lineTo(X(o.mark),h-B);ctx.stroke();ctx.setLineDash([]);
+    if(!o.bars)for(const s of series)if(o.mark<s.v.length){ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(X(o.mark),Y(s.v[o.mark]),4.5,0,7);ctx.fill();ctx.strokeStyle=COL.surf;ctx.lineWidth=2;ctx.stroke();}}
+  return {X,Y,L,R,T,B};
+}
+function niceEvery(n){for(const e of [1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,1e5,2e5,5e5,1e6])if(n/e<=10)return e;return 1e7;}
+function short(v){const a=Math.abs(v);if(a>=1e12)return (v/1e12).toFixed(a>=1e13?0:1)+'T';if(a>=1e9)return (v/1e9).toFixed(a>=1e10?0:1)+'B';if(a>=1e6)return (v/1e6).toFixed(a>=1e7?0:1)+'M';if(a>=1e4)return (v/1e3).toFixed(0)+'k';return fmt(Math.round(v*100)/100);}
+// Which dataset to start with: #example / #input / #anything
+const HASH=location.hash.slice(1);
+// ---- end kit
+
+let D;
+function setup(){const ids=D.buses.map(b=>b[1]);let t=D.target;while(!ids.some(b=>t%b===0))t++;const bus=ids.find(b=>t%b===0);console.assert(bus*(t-D.target)===D.answers[0],'part 1');
+  const T=BigInt(D.answers[1]);for(const [i,b] of D.buses)console.assert((T+BigInt(i))%BigInt(b)===0n,'bus '+b);
+  let off=BigInt(D.buses[0][0]),rep=BigInt(D.buses[0][1]);for(const [i,b] of D.buses.slice(1)){let k=0;while((off+BigInt(i))%BigInt(b)!==0n){off+=rep;k++;}rep*=BigInt(b);}console.assert(off===T,'a plain search agrees');}
+const tf=Fig('tFig',(c,w,h)=>{const ids=D.buses.map(b=>b[1]),span=Math.max(...ids)*1.15,lo=D.target-span*.12,hi=D.target+span,pl=64,X=t=>pl+(w-pl-14)*(t-lo)/(hi-lo),rh=(h-40)/ids.length;
+  ids.forEach((b,r)=>{const y=12+r*rh+rh/2;c.fillStyle=COL.mute;c.font='12px Barlow,sans-serif';c.textAlign='right';c.fillText('bus '+b,pl-8,y+4);
+    c.strokeStyle=COL.grid;c.beginPath();c.moveTo(pl,y);c.lineTo(w-14,y);c.stroke();
+    for(let t=Math.ceil(lo/b)*b;t<=hi;t+=b){const first=b===D.best[0]&&t===D.best[1];c.fillStyle=first?PAL[1]:PAL[0];c.beginPath();c.arc(X(t),y,first?7:4,0,7);c.fill();}});
+  const xa=X(D.target);c.strokeStyle=COL.ink;c.setLineDash([4,4]);c.beginPath();c.moveTo(xa,6);c.lineTo(xa,h-26);c.stroke();c.setLineDash([]);
+  c.fillStyle=COL.ink;c.textAlign='center';c.font='12px Barlow,sans-serif';c.fillText('arrive '+fmt(D.target),xa,h-10);const rb=ids.indexOf(D.best[0]),yb=12+rb*rh+rh/2;c.fillStyle=PAL[1];c.textAlign='left';c.font='600 12px Barlow,sans-serif';c.fillText(`bus ${D.best[0]} at ${fmt(D.best[1])}, ${D.best[1]-D.target} min wait`,X(D.best[1])+12,yb-9);});
+const sf=Fig('sFig',(c,w,h)=>{const S=D.steps,n=S.length,pl=56,pb=40,pt=12,W=w-pl-14,H=h-pt-pb,bw=W/n,lg=v=>Math.log10(Number(v)),mx=Math.ceil(lg(S.at(-1).repeat));
+  c.strokeStyle=COL.grid;c.fillStyle=COL.mute;c.font='11px Barlow,sans-serif';c.textAlign='right';for(let e=0;e<=mx;e+=Math.max(1,Math.ceil(mx/5))){const y=pt+H*(1-e/mx);c.beginPath();c.moveTo(pl,y);c.lineTo(pl+W,y);c.stroke();c.fillText('1e'+e,pl-6,y+4);}
+  S.forEach((s,i)=>{const x=pl+i*bw,bh=H*lg(s.repeat)/mx;c.globalAlpha=i<=P.k?1:.25;c.fillStyle=PAL[0];c.fillRect(x+bw*.2,pt+H-bh,bw*.6,bh);
+    if(i&&s.k!==undefined){c.fillStyle=COL.teal;c.font='600 12px Barlow,sans-serif';c.textAlign='center';c.fillText('k='+s.k,x+bw/2,pt+H-bh-6);}
+    c.fillStyle=COL.mute;c.font='12px Barlow,sans-serif';c.textAlign='center';c.fillText(s.bus,x+bw/2,h-22);c.globalAlpha=1;});
+  c.fillText('bus added, in order',pl+W/2,h-5);});
+function show(){sf.redraw();const s=D.steps[P.k];
+  $('tab').innerHTML='<tr><th>bus</th><th>position</th><th>k</th><th>t so far</th><th>repeats every</th></tr>'+D.steps.map((x,i)=>`<tr class="${i===P.k?'cur':''}"><td>${x.bus}</td><td>${x.index}</td><td>${i?x.k:'-'}</td><td>${i<=P.k?BigInt(x.offset).toLocaleString('en-GB'):''}</td><td>${i<=P.k?BigInt(x.repeat).toLocaleString('en-GB'):''}</td></tr>`).join('');
+  if(P.k===0){$('status').innerHTML=`<h2>Start with bus ${s.bus}</h2><p>Time ${s.offset} suits it (position ${s.index}), and so does every ${s.bus} minutes after.</p>`;return;}
+  const prev=D.steps[P.k-1];$('status').innerHTML=`<h2>Add bus ${s.bus}</h2><p>It must leave <b>${s.index}</b> minutes after t, so t = &minus;${s.index} (mod ${s.bus}). The times that suit the earlier buses are ${BigInt(prev.offset).toLocaleString('en-GB')} + ${BigInt(prev.repeat).toLocaleString('en-GB')}&middot;k, and the inverse of ${BigInt(prev.repeat).toLocaleString('en-GB')} mod ${s.bus} gives <b>k = ${s.k}</b>.</p><p>Now t = <b>${BigInt(s.offset).toLocaleString('en-GB')}</b>, repeating every ${BigInt(prev.repeat).toLocaleString('en-GB')} &times; ${s.bus} = ${BigInt(s.repeat).toLocaleString('en-GB')}.</p>`;}
+const P=Player(show,{delay:()=>900});
+function pick(k){D=ALL[k];setup();tf.redraw();$('a1').textContent=fmt(D.answers[0]);$('a2').textContent=BigInt(D.answers[1]).toLocaleString('en-GB');$('hb').textContent=D.best[0];$('h2').textContent=BigInt(D.answers[1]).toLocaleString('en-GB');P.reset(D.steps.length-1,D.steps.length-1);}
+const k0=HASH.startsWith('example')?'example':'input';
+seg('dSeg',[['example','Example'],['input','Your input']],k0,pick);
+pick(k0);
+}
+</script>
+</body>
+</html>

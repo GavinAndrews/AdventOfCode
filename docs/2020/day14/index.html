@@ -15,10 +15,12 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2020</a> / Day 14</p>
 <h1><span class="mute">2020 Day 14:</span> Docking Data</h1>
 <p><a href="https://adventofcode.com/2020/day/14">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#bit-manipulation">Bit manipulation</a><a class="chip" href="../../algorithms.html#hash-map">Hash maps and counters</a><a class="chip" href="../../algorithms.html#parsing">Parsing</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">7817357407588</div></div><div class="card"><p>Part 2</p><div class="big">4335927555692</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
+<section class="notes"><h2>Approach</h2><p>The program sets 36-bit masks and writes values to a sparse memory, kept as a dict.</p>
+<ul><li><b>Part 1:</b> a mask overwrites bits of the value. The solution turns it into an AND mask (1 wherever the mask is X or 1) and an OR mask (1 where it is 1), so each write is <code>value &amp; and_mask | or_mask</code>.</li><li><b>Part 2:</b> the mask applies to the address instead. A 1 sets the bit, and each X floats, so the value is written to every address you get by setting the X bits to each combination: <code>2^k</code> addresses for <code>k</code> X bits. The solution counts <code>index</code> from 0 to <code>2^k - 1</code> and spreads its bits onto the X positions.</li></ul>
+<p>The answer to each part is the sum of the memory. Part 2 must not be run on the first example, whose 34 floating bits would mean billions of addresses.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="docking-data.html">Open it full size</a>.</p><iframe class="viz" src="docking-data.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day14.py <span>Python, 111 lines</span></summary><pre><code class="language-python">import re
 
 lines = []

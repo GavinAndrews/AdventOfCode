@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2022 Day 13: Distress Signal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2022</a> / Day 13</p>
+<h1><span class="mute">2022 Day 13:</span> Distress Signal</h1>
+<p><a href="https://adventofcode.com/2022/day/13">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#recursive-descent">Recursive descent</a><a class="chip" href="../../algorithms.html#parsing">Parsing</a><a class="chip" href="../../algorithms.html#sorting">Custom sorting</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">5808</div></div><div class="card"><p>Part 2</p><div class="big">22713</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Packets are nested lists of integers, read by a small recursive-descent parser rather than <code>eval</code>. <code>order(a, b)</code> returns -1, 0 or 1 and recurses:</p>
+<ul><li>two integers compare as numbers;</li><li>two lists compare item by item, and the first item that decides wins; if one list runs out first, the shorter comes first;</li><li>an integer against a list is first wrapped as <code>[n]</code>.</li></ul>
+<p><b>Part 1:</b> adds the 1-based numbers of the pairs already in order.</p>
+<p><b>Part 2:</b> needs the dividers' positions once everything is sorted, but nothing is sorted. A divider's position is one plus the number of packets that order before it, and <code>[[6]]</code> also has <code>[[2]]</code> before it. So the answer is <code>(before([[2]]) + 1) × (before([[6]]) + 2)</code>.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="distress-signal.html">Open it full size</a>.</p><iframe class="viz" src="distress-signal.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day13.py <span>Python, 84 lines</span></summary><pre><code class="language-python">INPUT_FILE = &#x27;input.txt&#x27;
+#INPUT_FILE = &#x27;test.txt&#x27;
+
+# 1. Reading a packet.
+#    A packet is a list of integers and lists. A small recursive-descent
+#    reader turns the text into Python lists: on &#x27;[&#x27; read items until &#x27;]&#x27;,
+#    each item being a nested list or a run of digits. (eval would work too,
+#    but would run whatever the file holds.)
+#
+# 2. Comparing two packets: order(a, b) is -1 if a comes first, 1 if b does,
+#    and 0 if neither decides.
+#    - two integers: the smaller comes first;
+#    - two lists: compare item by item, and the first item that decides,
+#      decides; if one list runs out first, the shorter list comes first;
+#    - an integer against a list: wrap the integer as [n] and compare lists.
+#
+# 3. Part 1: add up the 1-based numbers of the pairs already in order.
+#
+# 4. Part 2: the positions of the dividers [[2]] and [[6]] once every packet
+#    is sorted. No sort is needed: a divider&#x27;s position is 1 plus the number
+#    of packets that come before it, and [[6]] also comes after [[2]]. So
+#    count, for each divider, the packets that order before it.
+
+
+def parse(text):
+    pos = 0
+
+    def item():
+        nonlocal pos
+        if text[pos] == &quot;[&quot;:
+            pos += 1
+            out = []
+            while text[pos] != &quot;]&quot;:
+                out.append(item())
+                if text[pos] == &quot;,&quot;:
+                    pos += 1
+            pos += 1
+            return out
+        start = pos
+        while text[pos].isdigit():
+            pos += 1
+        return int(text[start:pos])
+
+    return item()
+
+
+def order(a, b):
+    if isinstance(a, int) and isinstance(b, int):
+        return (a &gt; b) - (a &lt; b)
+    if isinstance(a, int):
+        a = [a]
+    if isinstance(b, int):
+        b = [b]
+    for x, y in zip(a, b):
+        r = order(x, y)
+        if r:
+            return r
+    return (len(a) &gt; len(b)) - (len(a) &lt; len(b))
+
+
+def read(fname):
+    return [parse(l.strip()) for l in open(fname) if l.strip()]
+
+
+def part1(packets):
+    pairs = zip(packets[0::2], packets[1::2])
+    return sum(i for i, (a, b) in enumerate(pairs, 1) if order(a, b) &lt; 0)
+
+
+def part2(packets):
+    two, six = [[2]], [[6]]
+    before_two = sum(1 for p in packets if order(p, two) &lt; 0)
+    before_six = sum(1 for p in packets if order(p, six) &lt; 0)
+    return (before_two + 1) * (before_six + 2)  # step 4: [[2]] itself also comes before [[6]]
+
+
+if __name__ == &#x27;__main__&#x27;:
+    example = read(&#x27;test.txt&#x27;)
+    assert part1(example) == 13 and part2(example) == 140
+
+    packets = read(INPUT_FILE)
+    print(f&quot;Part 1: {part1(packets)}&quot;)
+    print(f&quot;Part 2: {part2(packets)}&quot;)
+</code></pre></details></section>
+<nav class="pager"><a href="../day12/index.html">&larr; Day 12</a><a href="../day14/index.html">Day 14 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

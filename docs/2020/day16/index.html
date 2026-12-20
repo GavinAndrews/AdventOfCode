@@ -15,10 +15,13 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2020</a> / Day 16</p>
 <h1><span class="mute">2020 Day 16:</span> Ticket Translation</h1>
 <p><a href="https://adventofcode.com/2020/day/16">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#parsing">Parsing</a><a class="chip" href="../../algorithms.html#constraint-propagation">Constraint propagation</a><a class="chip" href="../../algorithms.html#intervals">Interval arithmetic</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">23122</div></div><div class="card"><p>Part 2</p><div class="big">362974212989</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
+<section class="notes"><h2>Approach</h2><p>The input has three sections, parsed with a small state machine: the rules (each two ranges), your ticket, and the nearby tickets.</p>
+<p><b>Part 1</b> adds up the nearby values that fit no rule, and drops any ticket that holds one.</p>
+<p><b>Part 2</b> works out which rule goes with which position. The solution states it as a constraint problem for <b>z3</b>: an integer position per rule, all distinct, and an implication that if rule <code>r</code> is at position <code>i</code>, every valid ticket's value at <code>i</code> fits <code>r</code>. z3 finds the assignment, and the answer multiplies your ticket's six <code>departure</code> fields.</p>
+<p>The possibility table has a staircase shape: one rule fits 1 position, the next 2, and so on up to 20. So plain elimination settles every field in 20 rounds, and that is what the visualisation shows. (z3 doesn't import in this <code>.venv</code>, so the visualisation's build uses elimination.)</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="ticket-fields.html">Open it full size</a>.</p><iframe class="viz" src="ticket-fields.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day16.py <span>Python, 101 lines</span></summary><pre><code class="language-python">import re
 from enum import Enum
 

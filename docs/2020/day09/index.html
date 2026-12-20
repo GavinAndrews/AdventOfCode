@@ -15,10 +15,12 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2020</a> / Day 9</p>
 <h1><span class="mute">2020 Day 9:</span> Encoding Error</h1>
 <p><a href="https://adventofcode.com/2020/day/9">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#sliding-window">Sliding window</a><a class="chip" href="../../algorithms.html#brute-force">Brute force</a><a class="chip" href="../../algorithms.html#deque">Deque</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">373803594</div></div><div class="card"><p>Part 2</p><div class="big">51152360</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
+<section class="notes"><h2>Approach</h2><p><b>Part 1</b> keeps the last 25 numbers in a <code>deque</code> and tests each new number against every pair in it, with <code>itertools.permutations</code>. The first number with no pair that sums to it is the answer. The window then slides on: <code>popleft</code> the oldest number, <code>append</code> the newest.</p>
+<p><b>Part 2</b> looks for a contiguous run of at least two numbers that sums to that answer. It tries every start and every length, and answers with the run's smallest plus largest number. Every number is positive, so a running sum with two pointers would find the run in one pass, but the brute force is quick enough for 1,000 numbers.</p>
+<p><code>day09.py</code> hard-codes the window (25) and part 2's target, so it runs only on the input. The visualisation's build works the example, with its window of 5, in the same way.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="encoding-error.html">Open it full size</a>.</p><iframe class="viz" src="encoding-error.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day09.py <span>Python, 68 lines</span></summary><pre><code class="language-python">import itertools
 from collections import deque
 

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2019 Day 22: Slam Shuffle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2019</a> / Day 22</p>
+<h1><span class="mute">2019 Day 22:</span> Slam Shuffle</h1>
+<p><a href="https://adventofcode.com/2019/day/22">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">6289</div></div><div class="card"><p>Part 2</p><div class="big">58348342289943</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>__init__.py <span>Python, 1 lines</span></summary><pre><code class="language-python"></code></pre></details><details class="code" open><summary>day22.py <span>Python, 83 lines</span></summary><pre><code class="language-python">INPUT_FILE = &#x27;input.txt&#x27;
+
+# 1. Each technique moves the card at position p to a new position, and every
+#    one of them is a linear map p -&gt; a*p + b (mod n) for a deck of n cards:
+#      deal into new stack:      p -&gt; n - 1 - p        a = -1, b = -1
+#      cut k:                    p -&gt; p - k            a =  1, b = -k
+#      deal with increment k:    p -&gt; k * p            a =  k, b =  0
+#    (A negative cut works by the same formula, because of the mod.)
+#
+# 2. Doing f(p) = a*p + b then g(p) = c*p + d gives g(f(p)) = (c*a)*p + (c*b + d),
+#    another map of the same form. So the whole shuffle, however long, comes
+#    down to one pair (a, b), worked out once.
+#
+# 3. Part 1: where does card 2019 end up in a deck of 10,007? Apply (a, b) to 2019.
+#
+# 4. Part 2: a deck of 119,315,717,514,047 cards shuffled 101,741,582,076,661
+#    times, and the question is the other way round: which card ends at
+#    position 2020?
+#    - Repeating the shuffle m times is the map composed with itself m times.
+#      Composing is associative, so it can be done by repeated squaring, as with
+#      a power: about 47 squarings and 47 compositions, not 10^14 shuffles.
+#    - Running backwards: if q = A*p + B, then p = (q - B) * A^-1 (mod n). n is
+#      prime and A is not a multiple of it, so A has an inverse,
+#      pow(A, -1, n) (Fermat&#x27;s little theorem).
+
+
+def read(fname):
+    return [l.strip() for l in open(fname) if l.strip()]
+
+
+def shuffle_map(lines, n):
+    a, b = 1, 0  # the identity, p -&gt; p
+    for line in lines:
+        if line == &quot;deal into new stack&quot;:
+            c, d = -1, -1
+        elif line.startswith(&quot;cut&quot;):
+            c, d = 1, -int(line.split()[-1])
+        else:
+            c, d = int(line.split()[-1]), 0
+        a, b = c * a % n, (c * b + d) % n  # step 2: then do this technique
+    return a, b
+
+
+def compose(f, g, n):  # f then g
+    (a, b), (c, d) = f, g
+    return c * a % n, (c * b + d) % n
+
+
+def repeat(f, times, n):  # step 4: f done `times` times, by repeated squaring
+    result, power = (1, 0), f
+    while times:
+        if times &amp; 1:
+            result = compose(result, power, n)
+        power = compose(power, power, n)
+        times &gt;&gt;= 1
+    return result
+
+
+def deck_after(lines, n):  # the deck, top first, for checking the examples
+    a, b = shuffle_map(lines, n)
+    deck = [None] * n
+    for card in range(n):
+        deck[(a * card + b) % n] = card
+    return deck
+
+
+if __name__ == &#x27;__main__&#x27;:
+    assert deck_after(read(&#x27;test.txt&#x27;), 10) == [0, 3, 6, 9, 2, 5, 8, 1, 4, 7]
+    assert deck_after(read(&#x27;test2.txt&#x27;), 10) == [3, 0, 7, 4, 1, 8, 5, 2, 9, 6]
+    assert deck_after(read(&#x27;test3.txt&#x27;), 10) == [6, 3, 0, 7, 4, 1, 8, 5, 2, 9]
+    assert deck_after(read(&#x27;test4.txt&#x27;), 10) == [9, 2, 5, 8, 1, 4, 7, 0, 3, 6]
+    assert repeat((3, 4), 5, 10007) == (3 ** 5 % 10007, 4 * (1 + 3 + 9 + 27 + 81) % 10007)
+
+    lines = read(INPUT_FILE)
+
+    n = 10007
+    a, b = shuffle_map(lines, n)
+    print(f&quot;Part 1: {(a * 2019 + b) % n}&quot;)  # step 3
+
+    n, times = 119315717514047, 101741582076661
+    A, B = repeat(shuffle_map(lines, n), times, n)
+    print(f&quot;Part 2: {(2020 - B) * pow(A, -1, n) % n}&quot;)  # step 4: run backwards from position 2020
+</code></pre></details></section>
+<nav class="pager"><a href="../day21/index.html">&larr; Day 21</a><a href="../day23/index.html">Day 23 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

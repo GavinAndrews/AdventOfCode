@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Encoding Error</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--surf:#181412;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--teal:#38b39b;--orange:#f0602f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1440px;margin:0 auto;display:grid;gap:14px}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+h1 b{color:var(--teal);white-space:nowrap}
+.lede{color:var(--mute);margin:0;max-width:100ch}
+.lede b{color:var(--ink);font-weight:600}
+code{font:14px ui-monospace,Consolas,monospace;color:var(--ink)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.top input[type=range]{flex:1 1 260px}
+.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:minmax(92px,auto);border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;padding:0 14px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+.btn{min-height:44px;min-width:84px;padding:0 16px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+.btn:hover{background:#28221f}
+select{min-height:44px;padding:0 10px;border:1px solid var(--edge);border-radius:6px;background:var(--panel)}
+input[type=range]{min-height:44px;margin:0;accent-color:var(--teal)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:16px;align-items:start}
+.col{display:grid;gap:12px}
+.fig{position:relative;border:1px solid var(--edge);border-radius:6px;background:var(--surf);overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.tall{height:clamp(420px,calc(100vh - 330px),760px)}
+.mid{height:300px}.short{height:220px}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:6px}
+.card p b{color:var(--ink);font-weight:600}
+.status{min-height:150px;font-variant-numeric:tabular-nums}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{font:700 28px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:14px}
+.legend span{display:inline-flex;gap:7px;align-items:center}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:2px}
+.legend i.ln{height:2px;width:22px;border-radius:0}
+.tip{position:fixed;pointer-events:none;z-index:9;background:#0d0b0a;border:1px solid var(--edge);border-radius:6px;padding:8px 10px;font-size:14px;line-height:1.4;max-width:340px;display:none;font-variant-numeric:tabular-nums}
+.tip b{font-weight:600}
+table.t{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;width:100%}
+table.t th,table.t td{padding:3px 8px;border-bottom:1px solid #2b2420;text-align:right}
+table.t th{color:var(--mute);font-weight:500}
+table.t td:first-child,table.t th:first-child{text-align:left}
+.scroll{max-height:340px;overflow:auto}
+@media(max-width:1100px){.main{grid-template-columns:minmax(0,1fr)}}
+
+#nFig{height:400px}
+.win{font:14px ui-monospace,Consolas,monospace;display:flex;flex-wrap:wrap;gap:4px 10px}
+.win span{padding:1px 5px;border-radius:3px;background:#211c19}
+.win span.p{background:#00a888;color:#fff}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1><b id="h1"></b> breaks the rule; the weakness is <b id="h2"></b></h1>
+  <p class="lede">After a preamble, every number should be the sum of two different numbers among the <b id="nw"></b> before it. <b>Part 1</b> slides that window along and, for each number, tries every pair in the window (your solution uses <code>itertools.permutations</code> on a deque) until one number has no pair. <b>Part 2</b> looks for a contiguous run of at least two numbers that adds up to it: your solution tries every start and every length, and the answer is the run's smallest plus largest number. For your input the chart uses a log scale, because the numbers grow.</p>
+  <div class="top"><div class="seg" id="dSeg" role="group" aria-label="Puzzle input"></div><div class="seg" id="pSeg" role="group" aria-label="Part"></div><button type="button" class="btn" id="play">Play</button><input type="range" id="step" min="0" max="5" value="0" aria-label="Step"></div>
+  <div class="main">
+    <div class="col">
+      <div class="fig" id="nFig"><canvas role="img" aria-label="Every number in the list, log scale, with the window or run marked"></canvas></div>
+      <div class="legend" id="leg"></div>
+    </div>
+    <div class="col">
+      <div class="card status" id="status" aria-live="polite"></div>
+      <div class="card"><h2 id="wt"></h2><div class="win" id="win"></div></div>
+      <div class="answers"><div class="card"><p>Part 1: the invalid number</p><div class="big" id="a1"></div></div><div class="card"><p>Part 2: smallest + largest of the run</p><div class="big" id="a2"></div></div></div>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const ALL={"example":{"nums":[35,20,15,25,47,40,62,55,65,95,102,117,150,182,127,219,299,277,309,576],"window":5,"answers":[127,62]},"input":{"nums":[35,20,15,25,47,40,62,55,65,95,102,117,150,182,127,219,299,277,309,576],"window":5,"answers":[127,62]}};
+// ---- kit: shared helpers (same in every day's page)
+const $=id=>document.getElementById(id);
+const fmt=n=>typeof n==='number'?n.toLocaleString('en-GB'):String(n);
+const PAL=['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23'];
+const COL={bg:'#141110',surf:'#181412',edge:'#3a322e',ink:'#f0ebe7',mute:'#a89d95',grid:'#2b2420',teal:'#38b39b',orange:'#f0602f'};
+const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>{const A=hex2rgb(a),B=hex2rgb(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+// A canvas filling a .fig element, redrawn when its size changes.
+function Fig(id,draw){
+  const el=$(id),cv=el.querySelector('canvas')||el.appendChild(document.createElement('canvas')),ctx=cv.getContext('2d');
+  const f={el,cv,ctx,w:0,h:0,dpr:1,draw,key:''};
+  f.size=()=>{const k=[el.clientWidth,el.clientHeight,devicePixelRatio].join();if(k===f.key)return false;f.key=k;
+    f.dpr=devicePixelRatio||1;f.w=el.clientWidth;f.h=el.clientHeight;cv.width=Math.round(f.w*f.dpr);cv.height=Math.round(f.h*f.dpr);return true;};
+  f.redraw=()=>{if(!f.w)f.size();ctx.setTransform(f.dpr,0,0,f.dpr,0,0);ctx.fillStyle=COL.surf;ctx.fillRect(0,0,f.w,f.h);f.draw&&f.draw(ctx,f.w,f.h);};
+  new ResizeObserver(()=>requestAnimationFrame(()=>{if(f.size())f.redraw();})).observe(el);
+  f.size();return f;
+}
+// Segmented buttons: seg('dataSeg',[['example','Example'],...],key,onpick)
+function seg(id,opts,initial,onpick){
+  const el=$(id);el.innerHTML='';const bs={};
+  for(const [k,label] of opts){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{pick(k);onpick(k);};el.appendChild(b);bs[k]=b;}
+  const pick=k=>{for(const j in bs)bs[j].setAttribute('aria-pressed',j===String(k));};pick(initial);return pick;
+}
+// Play button + range slider over frames 0..n.
+function Player(onset,{play='play',step='step',delay=()=>60,stride=()=>1}={}){
+  const P={n:0,k:0,on:false,t:0};
+  P.set=k=>{P.k=Math.max(0,Math.min(P.n,k));$(step).value=P.k;onset(P.k);};
+  P.reset=(n,k=0)=>{P.stop();P.n=n;$(step).max=n;P.set(k);};
+  const tick=()=>{if(P.k>=P.n){P.stop();return;}P.set(P.k+stride(P.k));P.t=setTimeout(tick,delay(P.k));};
+  P.start=()=>{if(P.k>=P.n)P.set(0);P.on=true;$(play).textContent='Pause';P.t=setTimeout(tick,200);};
+  P.stop=()=>{P.on=false;clearTimeout(P.t);$(play).textContent='Play';};
+  $(play).onclick=()=>P.on?P.stop():P.start();
+  $(step).oninput=e=>{P.stop();P.set(+e.target.value);};
+  return P;
+}
+// Tooltip.
+const TIP=(()=>{const d=document.createElement('div');d.className='tip';document.body.appendChild(d);
+  return {show(e,html){d.innerHTML=html;d.style.display='block';const r=d.getBoundingClientRect();
+    let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;d.style.left=x+'px';d.style.top=y+'px';},
+    hide(){d.style.display='none';}};})();
+// Fit a W x H grid of cells into a w x h box; returns {cell,x0,y0}.
+function fitGrid(w,h,W,H,pad=8,dpr=1){const cell=Math.max(.2,Math.min((w-2*pad)/W,(h-2*pad)/H));const c=cell>=2?Math.floor(cell*dpr)/dpr:cell;
+  return {cell:c,x0:Math.floor((w-W*c)/2),y0:Math.floor((h-H*c)/2)};}
+// Paint a W x H grid with rgb(i) -> [r,g,b] (or null for background), crisp.
+const _off=document.createElement('canvas');
+function paintGrid(ctx,W,H,rgb,g){const o=_off;o.width=W;o.height=H;const ox=o.getContext('2d'),img=ox.createImageData(W,H),bg=hex2rgb(COL.surf);
+  for(let i=0;i<W*H;i++){const c=rgb(i)||bg;img.data[i*4]=c[0];img.data[i*4+1]=c[1];img.data[i*4+2]=c[2];img.data[i*4+3]=255;}
+  ox.putImageData(img,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(o,g.x0,g.y0,W*(g.cw||g.cell),H*(g.ch||g.cell));}
+// Line chart. series: [{v:[...],color,label}] ; opts {x0:1, mark:k, ylab, xlab, log, bars}
+function chart(ctx,w,h,series,o={}){
+  const L=o.L||56,R=12,T=12,B=28,n=Math.max(...series.map(s=>s.v.length)),x0=o.x0??0;
+  let lo=o.min??0,hi=o.max??series.reduce((m,s)=>s.v.reduce((a,b)=>b>a?b:a,m),-Infinity);
+  if(o.min===undefined){lo=Math.min(0,series.reduce((m,s)=>s.v.reduce((a,b)=>b<a?b:a,m),Infinity));}
+  if(hi===lo)hi=lo+1;
+  const tr=o.log?v=>Math.log10(Math.max(1,v)):v=>v,TL=tr(o.log?1:lo),TH=tr(hi);
+  const X=k=>L+(w-L-R)*(n<=1?.5:(o.bars?(k+.5)/n:k/(n-1))),Y=v=>h-B-(h-T-B)*(tr(v)-TL)/(TH-TL);
+  ctx.font='12px Barlow,sans-serif';ctx.fillStyle=COL.mute;ctx.textAlign='right';ctx.textBaseline='middle';ctx.lineWidth=1;
+  const ticks=o.log?Array.from({length:Math.floor(TH/Math.ceil(TH/5))+1},(_,i)=>10**(i*Math.ceil(TH/5))):[lo,hi-lo>20?Math.round((lo+hi)/2):(lo+hi)/2,hi];
+  for(const t of ticks){ctx.strokeStyle=COL.grid;ctx.beginPath();ctx.moveTo(L,Y(t));ctx.lineTo(w-R,Y(t));ctx.stroke();ctx.fillText(short(t),L-6,Y(t));}
+  ctx.textAlign='center';const every=niceEvery(n);for(let k=0;k<n;k+=every)ctx.fillText(fmt(k+x0),X(k),h-B+14);
+  if(o.xlab){ctx.textAlign='right';const tw=ctx.measureText(o.xlab).width;ctx.fillStyle=COL.surf;ctx.fillRect(w-R-tw-4,T-2,tw+6,16);ctx.fillStyle=COL.mute;ctx.fillText(o.xlab,w-R,T+6);}
+  if(o.ylab){ctx.textAlign='left';ctx.fillText(o.ylab,L+4,T+6);}
+  for(const s of series){ctx.strokeStyle=s.color;ctx.fillStyle=s.color;ctx.lineWidth=2;
+    if(o.bars){const bw=Math.max(1,(w-L-R)/n-(n<80?2:0));s.v.forEach((v,k)=>{const y=Y(v),y0=Y(Math.max(lo,0));ctx.fillStyle=s.colors?s.colors[k]:s.color;ctx.fillRect(X(k)-bw/2,Math.min(y,y0),bw,Math.max(1,Math.abs(y0-y)));});}
+    else{ctx.beginPath();s.v.forEach((v,k)=>k?ctx.lineTo(X(k),Y(v)):ctx.moveTo(X(k),Y(v)));ctx.stroke();}}
+  if(o.mark!=null&&o.mark>=0&&o.mark<n){ctx.strokeStyle=COL.ink;ctx.setLineDash([3,3]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(o.mark),T);ctx.lineTo(X(o.mark),h-B);ctx.stroke();ctx.setLineDash([]);
+    if(!o.bars)for(const s of series)if(o.mark<s.v.length){ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(X(o.mark),Y(s.v[o.mark]),4.5,0,7);ctx.fill();ctx.strokeStyle=COL.surf;ctx.lineWidth=2;ctx.stroke();}}
+  return {X,Y,L,R,T,B};
+}
+function niceEvery(n){for(const e of [1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,1e5,2e5,5e5,1e6])if(n/e<=10)return e;return 1e7;}
+function short(v){const a=Math.abs(v);if(a>=1e12)return (v/1e12).toFixed(a>=1e13?0:1)+'T';if(a>=1e9)return (v/1e9).toFixed(a>=1e10?0:1)+'B';if(a>=1e6)return (v/1e6).toFixed(a>=1e7?0:1)+'M';if(a>=1e4)return (v/1e3).toFixed(0)+'k';return fmt(Math.round(v*100)/100);}
+// Which dataset to start with: #example / #input / #anything
+const HASH=location.hash.slice(1);
+// ---- end kit
+
+let D,part=1,S1,S2,BAD,RUN;
+function setup(){const a=D.nums,n=D.window;S1=[];
+  for(let k=n;k<a.length;k++){let pr=null;for(let i=k-n;i<k&&!pr;i++)for(let j=i+1;j<k;j++)if(a[i]+a[j]===a[k]&&a[i]!==a[j]){pr=[i,j];break;}S1.push({k,pr});if(!pr){BAD=k;break;}}
+  console.assert(a[BAD]===D.answers[0],'part 1');
+  S2=[];const t=a[BAD];for(let i=0;i<a.length;i++){let s=0,j=i;while(j<a.length&&s<t){s+=a[j];j++;}S2.push({i,j,s});if(s===t&&j-i>=2){RUN=[i,j];break;}}
+  const r=a.slice(RUN[0],RUN[1]);console.assert(Math.min(...r)+Math.max(...r)===D.answers[1],'part 2');}
+let GEO=null;
+const nf=Fig('nFig',(c,w,h)=>{const a=D.nums,N=a.length,pl=62,pb=34,pt=14,W=w-pl-14,H=h-pt-pb,mxv=Math.max(...a),LOG=mxv/Math.max(1,Math.min(...a))>1000,lo=LOG?Math.log10(Math.max(1,Math.min(...a)))-.3:0,hi=LOG?Math.log10(mxv):mxv,tr=v=>LOG?Math.log10(Math.max(1,v)):v,X=i=>pl+W*(i+.5)/N,Y=v=>pt+H*(1-(tr(v)-lo)/(hi-lo||1)),bw=Math.max(1,W/N*.7);GEO={pl,W,N};
+  c.strokeStyle=COL.grid;c.fillStyle=COL.mute;c.font='11px Barlow,sans-serif';c.textAlign='right';const tk=LOG?Array.from({length:Math.floor(hi)-Math.ceil(lo)+1},(_,i)=>10**(Math.ceil(lo)+i)):[0,1,2,3,4].map(k=>Math.round(mxv*k/4));for(const v of tk){const y=Y(v);c.beginPath();c.moveTo(pl,y);c.lineTo(pl+W,y);c.stroke();c.fillText(short(v),pl-6,y+4);}
+  c.textAlign='center';for(let k=0;k<=4;k++){const i=Math.round((N-1)*k/4);c.fillText(i+1,X(i),h-16);}c.fillText('position in the list',pl+W/2,h-2);
+  let hl=new Map();if(part===1){const s=S1[P.k];for(let i=s.k-D.window;i<s.k;i++)hl.set(i,'rgba(240,235,231,.22)');if(s.pr)s.pr.forEach(i=>hl.set(i,COL.teal));hl.set(s.k,s.pr?PAL[0]:PAL[1]);}
+  else{const s=S2[P.k];for(let i=s.i;i<s.j;i++)hl.set(i,s.s===D.nums[BAD]&&s.j-s.i>=2?COL.teal:'rgba(51,140,237,.6)');hl.set(BAD,PAL[1]);}
+  if(part===1){const s=S1[P.k];c.fillStyle='rgba(240,235,231,.06)';c.fillRect(X(s.k-D.window)-W/N/2,pt,W/N*D.window,H);}
+  for(let i=0;i<N;i++){const col=hl.get(i);c.fillStyle=col||'#4a403a';c.fillRect(X(i)-bw/2,Y(a[i]),bw,pt+H-Y(a[i]));}
+  if(part===2){const t=D.nums[BAD];c.strokeStyle=PAL[1];c.setLineDash([5,4]);c.beginPath();c.moveTo(pl,Y(t));c.lineTo(pl+W,Y(t));c.stroke();c.setLineDash([]);c.fillStyle=PAL[1];c.textAlign='left';c.fillText('target '+fmt(t),pl+4,Y(t)-5);}});
+$('nFig').onmousemove=e=>{if(!GEO)return;const r=$('nFig').getBoundingClientRect(),i=Math.floor((e.clientX-r.left-GEO.pl)/GEO.W*GEO.N);if(i<0||i>=GEO.N)return TIP.hide();TIP.show(e,`Number ${i+1}: <b>${fmt(D.nums[i])}</b>`);};
+$('nFig').onmouseleave=()=>TIP.hide();
+function show(){nf.redraw();const a=D.nums;
+  if(part===1){const s=S1[P.k];$('leg').innerHTML='<span><i style="background:#f0ebe7;opacity:.4"></i>the window</span><span><i style="background:#00a888"></i>the pair that adds up</span><span><i style="background:#338ced"></i>a valid number</span><span><i style="background:#e76624"></i>the number with no pair</span>';
+    $('status').innerHTML=s.pr?`<h2>Number ${s.k+1}: ${fmt(a[s.k])}</h2><p>${fmt(a[s.pr[0]])} + ${fmt(a[s.pr[1]])} = ${fmt(a[s.k])}, so it is valid. The window moves on one.</p>`:`<h2>Number ${s.k+1}: ${fmt(a[s.k])}</h2><p>No two different numbers in the previous ${D.window} add up to it: this is the answer to part 1.</p>`;
+    $('wt').textContent=`The previous ${D.window} numbers`;$('win').innerHTML=a.slice(s.k-D.window,s.k).map((v,i)=>`<span class="${s.pr&&s.pr.includes(s.k-D.window+i)?'p':''}">${fmt(v)}</span>`).join('');}
+  else{const s=S2[P.k],t=a[BAD],hit=s.s===t&&s.j-s.i>=2;$('leg').innerHTML='<span><i style="background:#338ced"></i>the run being summed</span><span><i style="background:#00a888"></i>the run that adds up to the target</span><span><i style="background:#e76624"></i>the target</span>';
+    $('status').innerHTML=`<h2>Start at number ${s.i+1}</h2><p>${hit?`Numbers ${s.i+1} to ${s.j} add up to exactly <b>${fmt(t)}</b>.`:`Adding numbers ${s.i+1} to ${s.j} reaches ${fmt(s.s)}, ${s.s>t?'past':'short of'} the target, so try the next start.`}</p>${hit?`<p>Smallest ${fmt(Math.min(...a.slice(s.i,s.j)))} + largest ${fmt(Math.max(...a.slice(s.i,s.j)))} = <b>${fmt(D.answers[1])}</b>.</p>`:''}`;
+    $('wt').textContent=hit?`The run (${s.j-s.i} numbers)`:`From number ${s.i+1}`;const r=a.slice(s.i,s.j),mn=Math.min(...r),mx=Math.max(...r);$('win').innerHTML=r.slice(0,60).map(v=>`<span class="${hit&&(v===mn||v===mx)?'p':''}">${fmt(v)}</span>`).join('')+(r.length>60?' &hellip;':'');}}
+const P=Player(show,{delay:()=>D===ALL.example?600:30,stride:()=>D===ALL.example?1:(part===1?6:4)});
+function load(){const L=part===1?S1.length:S2.length;P.reset(L-1,L-1);}
+function pick(k){D=ALL[k];setup();$('nw').textContent=D.window;$('a1').textContent=fmt(D.answers[0]);$('a2').textContent=fmt(D.answers[1]);$('h1').textContent=fmt(D.answers[0]);$('h2').textContent=fmt(D.answers[1]);load();}
+seg('pSeg',[['1','Part 1'],['2','Part 2']],'1',k=>{part=+k;load();});
+const k0=HASH.startsWith('example')?'example':'input';
+seg('dSeg',[['example','Example'],['input','Your input']],k0,pick);
+pick(k0);
+}
+</script>
+<script>window.addEventListener('load',()=>{for(const b of document.querySelectorAll('button')){
+if(/^\s*Your input/.test(b.textContent)){const pressed=b.getAttribute('aria-pressed')==='true';b.style.display='none';
+if(pressed){const o=[...b.parentElement.querySelectorAll('button')].find(x=>x!==b);if(o)o.click();}}}
+for(const o of document.querySelectorAll('option'))if(/^\s*Your input/.test(o.textContent))o.remove();});</script>
+</body>
+</html>

@@ -15,10 +15,11 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2020</a> / Day 25</p>
 <h1><span class="mute">2020 Day 25:</span> Combo Breaker</h1>
 <p><a href="https://adventofcode.com/2020/day/25">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#modular-arithmetic">Modular arithmetic</a><a class="chip" href="../../algorithms.html#brute-force">Brute force</a></div>
 <div class="answers"></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
+<section class="notes"><h2>Approach</h2><p>The card and the door each publish 7 raised to a secret loop size, mod 20201227: a Diffie-Hellman handshake. Finding a loop size is a discrete logarithm, so the solution simply keeps multiplying by 7 until each public key comes up (about 12 million steps). The encryption key is then the door's public key raised to the card's loop size, which equals the card's key raised to the door's, since both are <code>7^(a*b)</code>.</p>
+<p><code>day25.py</code> has the public keys written in, and <code>day25b.py</code> replays the handshake from the loop sizes it found. Python's three-argument <code>pow</code> would do each transform in microseconds.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="handshake.html">Open it full size</a>.</p><iframe class="viz" src="handshake.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day25.py <span>Python, 54 lines</span></summary><pre><code class="language-python">#card_pk = 5764801
 #door_pk = 17807724
 

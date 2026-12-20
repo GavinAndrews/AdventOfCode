@@ -15,10 +15,12 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2020</a> / Day 5</p>
 <h1><span class="mute">2020 Day 5:</span> Binary Boarding</h1>
 <p><a href="https://adventofcode.com/2020/day/5">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#bit-manipulation">Bit manipulation</a><a class="chip" href="../../algorithms.html#closed-form">Closed-form formula</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">994</div></div><div class="card"><p>Part 2</p><div class="big">741</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
+<section class="notes"><h2>Approach</h2><p>Each boarding pass is a binary space partition. Seven F/B letters halve the 128 rows and three L/R letters halve the 8 seats, so the pass is a 10-bit binary number with B and R as 1. The seat ID, <code>row × 8 + column</code>, is that number itself. The solution swaps the letters for digits and calls <code>int(..., base=2)</code>.</p>
+<ul><li><b>Part 1:</b> the largest ID.</li><li><b>Part 2:</b> your seat is the one ID missing between the smallest and the largest. The solution sums the series from smallest to largest with <code>n(n+1)/2</code> twice and takes away the sum of the IDs.</li></ul>
+<p><code>test.txt</code> holds the four example passes from the puzzle. They have no gap, so they only check part 1.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="binary-boarding.html">Open it full size</a>.</p><iframe class="viz" src="binary-boarding.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day05.py <span>Python, 25 lines</span></summary><pre><code class="language-python">import fileinput
 
 lines = list(fileinput.input(files=&quot;input.txt&quot;))

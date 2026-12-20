@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Allergen Assessment</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--surf:#181412;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--teal:#38b39b;--orange:#f0602f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1440px;margin:0 auto;display:grid;gap:14px}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+h1 b{color:var(--teal);white-space:nowrap}
+.lede{color:var(--mute);margin:0;max-width:100ch}
+.lede b{color:var(--ink);font-weight:600}
+code{font:14px ui-monospace,Consolas,monospace;color:var(--ink)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.top input[type=range]{flex:1 1 260px}
+.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:minmax(92px,auto);border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;padding:0 14px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+.btn{min-height:44px;min-width:84px;padding:0 16px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+.btn:hover{background:#28221f}
+select{min-height:44px;padding:0 10px;border:1px solid var(--edge);border-radius:6px;background:var(--panel)}
+input[type=range]{min-height:44px;margin:0;accent-color:var(--teal)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:16px;align-items:start}
+.col{display:grid;gap:12px}
+.fig{position:relative;border:1px solid var(--edge);border-radius:6px;background:var(--surf);overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.tall{height:clamp(420px,calc(100vh - 330px),760px)}
+.mid{height:300px}.short{height:220px}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:6px}
+.card p b{color:var(--ink);font-weight:600}
+.status{min-height:150px;font-variant-numeric:tabular-nums}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{font:700 28px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:14px}
+.legend span{display:inline-flex;gap:7px;align-items:center}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:2px}
+.legend i.ln{height:2px;width:22px;border-radius:0}
+.tip{position:fixed;pointer-events:none;z-index:9;background:#0d0b0a;border:1px solid var(--edge);border-radius:6px;padding:8px 10px;font-size:14px;line-height:1.4;max-width:340px;display:none;font-variant-numeric:tabular-nums}
+.tip b{font-weight:600}
+table.t{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;width:100%}
+table.t th,table.t td{padding:3px 8px;border-bottom:1px solid #2b2420;text-align:right}
+table.t th{color:var(--mute);font-weight:500}
+table.t td:first-child,table.t th:first-child{text-align:left}
+.scroll{max-height:340px;overflow:auto}
+@media(max-width:1100px){.main{grid-template-columns:minmax(0,1fr)}}
+
+#iFig{height:300px}
+.mx td,.mx th{text-align:center!important;padding:6px 8px}
+.mx th.r,.mx td.r{text-align:left!important}
+.mx td.c{background:#3b2a1f;color:#f0ebe7}
+.mx td.x{color:#5b514b}
+.mx td.f{background:#00a888;color:#fff;font-weight:600}
+.mx td.nf{background:#123b33;color:#cfe;font-weight:600}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1><b id="h1"></b> appearances of ingredients that can't be allergens</h1>
+  <p class="lede">Each allergen is in exactly one ingredient, and a food that lists an allergen certainly contains that ingredient. So the ingredient must be in <b>every</b> food listing the allergen: your solution intersects those foods' ingredient sets, one per allergen (the chart, for the allergen you pick). Anything outside every intersection is safe, which is part 1. For part 2 the candidate sets are <b>eliminated</b> like a sudoku: an allergen with one candidate left fixes that ingredient, which is then removed from every other allergen's set, round after round until each has one.</p>
+  <div class="top"><div class="seg" id="dSeg" role="group" aria-label="Puzzle input"></div><select id="al" aria-label="Allergen"></select><button type="button" class="btn" id="play">Play</button><input type="range" id="step" min="0" max="5" value="0" aria-label="Elimination round"></div>
+  <div class="main">
+    <div class="col">
+      <div class="fig" id="iFig"><canvas role="img" aria-label="Candidate ingredients for the chosen allergen after intersecting each food that lists it"></canvas></div>
+      <div class="legend"><span><i style="background:#338ced"></i>ingredients in this food</span><span><i class="ln" style="background:#e76624"></i>candidates still in every food so far</span></div>
+      <div class="card"><h2>Elimination</h2><p id="elab"></p><div class="scroll" style="max-height:none"><table class="t mx" id="mx"></table></div></div>
+      <div class="legend"><span><i style="background:#3b2a1f"></i>still a candidate</span><span><i style="background:#00a888"></i>fixed this round</span><span><i style="background:#123b33"></i>fixed earlier</span><span>&middot; not a candidate</span></div>
+    </div>
+    <div class="col">
+      <div class="card status" id="status" aria-live="polite"></div>
+      <div class="answers"><div class="card"><p>Part 1: safe appearances</p><div class="big" id="a1"></div></div><div class="card"><p>Part 2: canonical dangerous list</p><div class="big" id="a2" style="font-size:18px"></div></div></div>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const ALL={"example":{"foods":[[["mxmxvkd","kfcds","sqjhc","nhms"],["dairy","fish"]],[["trh","fvjkl","sbzzf","mxmxvkd"],["dairy"]],[["sqjhc","fvjkl"],["soy"]],[["sqjhc","mxmxvkd","sbzzf"],["fish"]]],"answers":[5,"mxmxvkd,sqjhc,fvjkl"]},"input":{"foods":[[["rzfcn","jcpnmh","sjxxzrd","qpngxk","vpchddj","ccjjp","klcl","dk","bltzkxx","ttzd","fkszg","rhjbx","cnnd","shptr","mhvtp","zlcbnx","tplp","vgh","bltrbvz","qbrr","bhgpk","ffmgfz","tgfcl","kjfnqg","rpf","sncl","jvjmd","jgblz","ngzp","dvrhz","zphlmnb","spql","crsp","hqnnsm","hvlc","pxldx","pflk","rblzjb","bclc","dzqlq","zll","ndmz","lgccp","mpbsn","lzxgf","njdfc","zjdkj","mfnc","rznmz","nzhtc","xbdh","kqth","plmpl","bkqzk","krh","jsphx","sbtz","qlhqg","pqhd","cjf","xrjzvh","lgm","szh","nrbl","dtvsk","srhcd","vgzjp","mqmq","szcgft","rpjcjd","bbgz","ggqsr","hgcb"],["fish","eggs"]],[["xbdh","rpf","zlcbnx","mhvtp","bxcgf","jsphx","dpls","jrvxh","zvtvzc","bthckj","vkjd","tk","mccpbg","zdvcnx","cjf","bclc","cmlh","spcqmzfg","lhslfpx","kcmmj","mkhbznt","klcl","bqcjvv","qpngxk","srhcd","vrgk","bmnqp","sjxxzrd","mkt","mcgx","ffgs","cnnd","zbhmgm","nbrh","ztv","dzqlq","bltzkxx","nrbl","dk","bscmf","jqrq","fkszg","sncl","hgcb","xrjzvh","spql","ggqsr","pflk","tfn","jcpnmh"],["dairy","nuts","sesame"]],[["pflk","dpls","jvjmd","sbtz","hlk","rbxnc","mkpc","hrmdt","mkhbznt","pxldx","bltrbvz","krh","fxsrc","qpzcmf","cqzqvj","nhsx","blvlch","ffgs","ghvj","pqhd","bltzkxx","nbrh","dzqlq","lhslfpx","rgnz","njdfc","rtxfsp","vxmfmjjh","fpc","pmht","cftgsk","jqrq","frnz","spql","dpmcrh","bhgpk","hvlc","vgh","rpf","bvskjzc","zpcscz","hpdn","plmpl","xdjhhj","dsbj","bthckj","lzxgf","ljsmz","kjfnqg","rghrrt","xhlkscn","rhjbx","lgm","bbhvzz","nrbl","qlhqg","cdhfzl","ttzd","zxftz","xbdh","mflngx","gtgkt","rpjcjd","ztv"],["eggs","fish","peanuts"]],[["bscmf","rmngx","bchbc","kqth","pqhd","bbhvzz","njdfc","bltzkxx","bnnqz","fkszg","rhjbx","shkkk","shptr","nbrh","cjf","bltrbvz","xbdh","spcqmzfg","zdznn","tfn","bhgpk","vkjd","bsql","zxftz","jqrq","pflk","qtxgzpx","fpc","zphlmnb","dzqlq","rtjk","vpchddj","smktk","sbtz","hhppz","rtxfsp","qmbxq","zgfl","tprdg","zll","lgccp","mhlv","cnnd","jsphx","bthckj","kcmmj","hlk","tgfcl","jrvxh","qfkgx","spql","dk","qpngxk","ljsmz"],["wheat","dairy","peanuts"]],[["jpvrvr","nbrh","lvrp","crsp","xbdh","shkkk","jrvxh","bqcjvv","bvskjzc","mpbsn","pxldx","bbgz","txs","rbxnc","vrgk","cnnd","bltrbvz","rghrrt","lgm","xrjzvh","rznmz","zpcscz","srhcd","hffzvrj","spcqmzfg","ngzp","qpzcmf","dsrxrt","rpjcjd","spql","vdm","lhslfpx","bltzkxx","pflk","dpmcrh","krh","rrngl","dpls","tgfcl","dzqlq","xhlkscn","ztrgb"],["wheat","sesame"]],[["bscmf","dzqlq","ggqsr","czs","bltrbvz","bhgpk","dk","xrjzvh","xbdh","jgblz","rtxfsp","fzkxc","cftgsk","zdznn","blvlch","bltzkxx","btpdk","nqsdkrh","ttzd","spcqmzfg","fpc","qbrr","kbzmtz","sbtz","mxpn","bxxs","dsrxrt","pflk","sncl","hffzvrj","mfqvks","mfnc","hzfd","xdjhhj","mhlv","hpdn","nrbl","vdm","zbhmgm","qtxgzpx","rtjk","vpchddj","vkjd","lvrp","spql","zgfl","mpbsn","cjf","ftkqfrv","mccpbg","qlv","zvtvzc","tprdg"],["shellfish","wheat"]],[["smktk","xcq","fpfdkl","hcnmld","qpngxk","bxcgf","hzfd","pflk","frnz","zdvcnx","zdznn","dsbj","tplp","lgccp","vgzjp","mpbsn","qpzcmf","bltzkxx","pqhd","txs","spql","ksbr","vkjd","vdjjl","njdfc","fpc","qgkhxq","ccjjp","dfk","bxxs","vdm","rtjk","qtxgzpx","bltrbvz","rblzjb","tpvb","xbdh","lgm","hvlc","mqmq","djp","rbxnc","cqzqvj","rghrrt","pxldx","hhppz","rpf","cxhplp","srhcd","gbsvjgg","pmht","cfl","dtvsk","bclc","hgcb","dzqlq","rbprd","fzkxc","xzzl","bthckj","dvrhz","mcgx","tfn","mxpn","ftkqfrv","rhjbx","shptr","ztv","dk","krh","jqrq","ztrgb","mcvjsk","bnkgs","nbrh","nrbl","cftgsk","zjdkj","zbhmgm","hflzrt","qlhqg","tprdg"],["wheat"]],[["tk","sbtz","fpfdkl","bnnqz","tprdg","btpdk","xbdh","jvjmd","szcgft","rzfcn","ndmz","bqrpdxt","vrgk","dsrxrt","kqth","sncl","czs","cftgsk","lgm","hrmdt","rgnz","mhsr","hcnmld","bxxs","crsp","dpmcrh","lvrp","zpkl","bclc","ftkqfrv","rlcv","hzr","njdfc","ttzd","zgfl","bltrbvz","tplp","hgcb","rtjk","ztv","blvlch","mfnc","ffmgfz","zpcscz","zxftz","srhcd","pxldx","kcmmj","dvrhz","bbgz","rpf","zphlmnb","pflk","hqnnsm","ljsmrl","ngx","bxcgf","mfqvks","spql","djp","zjdkj","cdhfzl","vpchddj","spcqmzfg","sjxxzrd","qbrr","xrjzvh","hhgqp","bltzkxx"],["sesame","nuts"]],[["czstl","bclc","bltrbvz","jqrq","ztv","cxhplp","mpbsn","bchbc","dpmcrh","rpf","rhjbx","hpdn","ttzd","hvlc","rmngx","bqcjvv","tfn","rbprd","bkqzk","cfl","vzfg","mkt","bltzkxx","xzzl","zdvcnx","pflk","ztrgb","krsl","dzqlq","zvtvzc","nqsdkrh","kcmmj","bsql","mflngx","hzfd","qlhqg","krh","mfnc","sncl","btpdk","cdhfzl","ftkqfrv","hflzrt","tplp","xrjzvh","sbtz","ljsmz","spcqmzfg","xcq","hffzvrj","qpngxk","mxpn","gbsvjgg","plmpl","spql","cjf","rgnz","hlk","lhslfpx","mfqvks","ljsmrl","rzfcn","kjfnqg","rlcv","ffgs","bnkgs"],["nuts","peanuts"]],[["hzfd","ccjjp","frnz","dsrxrt","krsl","bltzkxx","txs","krh","hgcb","vgzjp","qpngxk","rpf","bvskjzc","jvjmd","qlv","sncl","sbtz","jrvxh","bsql","crscm","bscmf","rbxnc","hqff","djp","srhcd","vdm","nbrh","dzqlq","lgccp","bnnqz","btpdk","jsphx","tplp","nrbl","qfkgx","zdvcnx","qbrr","cftgsk","pflk","rmngx","rblzjb","mpbsn","xbdh","shkkk","ksbr","spql","zjdkj","xrjzvh","nqsdkrh","hlk","bltrbvz","rpjcjd","rznmz","vkjd","jcpnmh","bqrpdxt","zxftz","nhsx"],["sesame","eggs"]],[["rbprd","frnz","jpvrvr","sbtz","hcnmld","spql","rhjbx","jzcrblh","zphlmnb","lgccp","szcgft","dvrhz","dsbj","qlhqg","gbsvjgg","dzqlq","bltzkxx","shptr","bsql","qpzcmf","bbhvzz","csdbg","hvlc","zgfl","qbrr","djp","qpngxk","pmht","dfk","spcqmzfg","cftgsk","nhsx","lhslfpx","kjfnqg","zpcscz","pflk","zpkl","bqrpdxt","xbdh","cdhfzl","bhgpk","lgm","pxldx","bscmf","ztv","jsphx","lzxgf","bxcgf","dtvsk","kcmmj","gtgkt","cjf","tpvb","rpf","mflngx","cfl","nbrh","btpdk","czstl","fzkxc"],["shellfish","wheat"]],[["spql","rtjk","xdjhhj","fkszg","dtvsk","qpzcmf","spcqmzfg","cmlh","pxldx","hlk","mhlv","ffgs","tgfcl","jcpnmh","hrmdt","pqhd","rpf","vrgk","bnnqz","bvskjzc","dzqlq","mflngx","bltrbvz","zvtvzc","xbdh","ttzd","klcl","kcmmj","hflzrt","nrbl","bscmf","jgblz","lvrp","hzr","mccpbg","dsrxrt","hcnmld","vdjjl","bmnqp","jsphx","hffzvrj","vxmfmjjh","nbrh","pflk","vkjd","ndmz"],["shellfish","peanuts"]],[["mqmq","fxsrc","shkkk","pflk","rghrrt","klcl","gbsvjgg","rpf","ffgs","rrngl","bscmf","nrbl","ttzd","pqhd","tk","rzfcn","sbtz","krh","cjf","bltzkxx","rmngx","szcgft","mcvjsk","cftgsk","vzfg","mccpbg","vgzjp","bqcjvv","xbdh","vdm","zdznn","hvlc","dvrhz","zlcbnx","mhlv","ggqsr","rbxnc","cdhfzl","spql","tplp","ztv","djp","fzkxc","hzr","dzqlq","sncl","bgvng","kjfnqg","tvndt","hqff","ghvj","xrjzvh","dsbj","fpc","jcpnmh","dsrxrt","mkpc","szh","rblzjb","bchbc","jpvrvr","bclc","hhgqp","tfn","cnnd","vrgk","xcq","hlk","sjxxzrd","dk","spcqmzfg","ljsmrl","bhgpk","qpngxk","lhslfpx","ccjjp","fpfdkl","cxhplp","tgfcl"],["wheat","nuts"]],[["bkqzk","dzqlq","rpjcjd","spcqmzfg","kcmmj","ngzp","hpdn","bthckj","shptr","qmbxq","spql","xzzl","bbgz","zphlmnb","vdjjl","czs","cxhplp","fzkxc","sjxxzrd","smktk","zlcbnx","mfnc","nrbl","vdm","qlv","crsp","qbrr","mkt","srhcd","mxpn","qpngxk","xbdh","dpls","dvrhz","xrjzvh","bltzkxx","csdbg","bmnqp","mqmq","zvtvzc","gtgkt","bltrbvz","szh","hhppz","bxcgf","pflk","dsbj","klcl","mkhbznt","vgh","lzxgf","ljsmz","rlcv","btpdk","pqhd","qfkgx","mkpc","hrmdt","ccjjp","tplp"],["fish","wheat","nuts"]],[["szcgft","dfk","ksbr","zpkl","ffmgfz","mhvtp","dzqlq","rpf","hgcb","rgnz","pmht","ccjjp","nb","zgfl","kjfnqg","bltzkxx","qmbxq","bxxs","mhlv","rmngx","spcqmzfg","vkjd","spql","rtjk","bthckj","tplp","zll","nqsdkrh","cfl","xhlkscn","pflk","bgvng","gbsvjgg","vzfg","krh","hpdn","xbdh","bclc","ljsmz","pxldx","lzxgf","fpfdkl","kcmmj","zphlmnb","crscm","btpdk","jrvxh","ndmz","mpbsn","jcpnmh"],["fish"]],[["plmpl","crscm","bltzkxx","rbprd","nzhtc","mcgx","xdjhhj","lgccp","vrgk","zphlmnb","czs","lhslfpx","nqsdkrh","ghvj","shptr","spcqmzfg","mhlv","bltrbvz","jcpnmh","rpf","kjfnqg","spql","vgh","sjxxzrd","qlhqg","qtxgzpx","fxsrc","mhvtp","qbrr","njdfc","zgfl","dpmcrh","vxmfmjjh","nrbl","dzqlq","xcq","krh","lgm","dsbj","cnnd","jsphx","mkhbznt","mkpc","vpchddj","mcvjsk","rzfcn","zvtvzc","cqzqvj","bthckj","gtgkt","mxpn","hhppz","rghrrt","nb","xbdh","mhsr","cxhplp","ffgs","dpls","qgkhxq","qlv","qfkgx","vxkkgd","ttzd","szcgft","tplp","jgblz"],["shellfish","dairy"]],[["zbhmgm","bgvng","jcpnmh","btpdk","ksbr","rpf","txs","nhsx","dfk","qmbxq","zll","bltzkxx","rbxnc","qlv","ggqsr","kbzmtz","hzr","czstl","nbrh","dvrhz","pflk","srhcd","zdvcnx","spcqmzfg","shkkk","hvlc","cqzqvj","rlcv","crsp","bthckj","ztrgb","fzkxc","xhlkscn","rtxfsp","rznmz","bnkgs","tgfcl","blvlch","cmlh","bltrbvz","hcnmld","vdjjl","jpvrvr","qpngxk","xdjhhj","ffmgfz","xrjzvh","cdhfzl","ngzp","shptr","gtgkt","njdfc","mqmq","cxhplp","spql","vrgk","rghrrt","dsbj","krsl","bbhvzz","rgnz","vgh","ffgs","ghvj","mhsr","tplp","sncl","ngx","dzqlq","cftgsk","mcvjsk","bbgz","bvskjzc","qtxgzpx","hhppz","mkhbznt","cnnd"],["nuts","dairy","wheat"]],[["bclc","djp","jgblz","shptr","smktk","tpvb","mflngx","bltzkxx","jpvrvr","hcnmld","krsl","bbgz","rblzjb","tk","dzqlq","qfkgx","lgm","tgfcl","spql","vxmfmjjh","kjfnqg","hhppz","hpdn","bnnqz","xbdh","jcpnmh","ghvj","jrvxh","zdvcnx","pqhd","hqnnsm","bltrbvz","mcvjsk","krh","qlhqg","cftgsk","rmngx","kbzmtz","hlk","rzfcn","bxcgf","fkszg","gtgkt","bsql","hzfd","ndmz","bqrpdxt","mxpn","nzhtc","bscmf","ffmgfz","nhsx","spcqmzfg","shkkk","pflk","nb","rhjbx","qgkhxq","rznmz","ftkqfrv","kqth","vzfg","hzr","txs","gbsvjgg","rtjk","rbprd","ngx","ljsmrl","zlcbnx","xhlkscn","zpkl","qbrr"],["fish","wheat"]],[["mflngx","rpf","rblzjb","qpngxk","vgh","hpdn","mkhbznt","ljsmrl","jqrq","qlhqg","cnnd","spcqmzfg","zlcbnx","lzxgf","jrvxh","gtgkt","mhvtp","mhlv","jvjmd","rrngl","bnkgs","zgfl","ljsmz","spql","bqrpdxt","xbdh","qpzcmf","tprdg","ghvj","pxldx","xhlkscn","pflk","jgblz","ztv","pmht","nzhtc","mkpc","ztrgb","ngx","tplp","tgfcl","zpcscz","lvrp","dtvsk","bltrbvz","mkt","xrjzvh","mccpbg","bxxs","hflzrt","zxftz","tpvb","nb","bbgz","bxcgf","jcpnmh","ffmgfz","bltzkxx","hhgqp"],["peanuts","shellfish"]],[["mhlv","qpngxk","vkjd","bnkgs","rghrrt","mxpn","vpchddj","gtgkt","jzcrblh","dsrxrt","jgblz","xbdh","bltzkxx","vdm","bbgz","mcvjsk","gbsvjgg","spql","fxsrc","zpcscz","tpvb","nbrh","mfqvks","hvlc","zlcbnx","nzhtc","dpmcrh","dvrhz","shkkk","rpf","pflk","bqcjvv","cqzqvj","shptr","smktk","mkpc","crsp","nrbl","zpkl","fkszg","rpjcjd","dzqlq","hcnmld","hflzrt","mhvtp","qbrr","zgfl","dk","xdjhhj","pmht","szh","ttzd","mqmq","rgnz","bbhvzz","dpls","ffmgfz","btpdk","jcpnmh","bltrbvz","vzfg","vxmfmjjh","dtvsk","zll","cnnd","qtxgzpx","ndmz","sncl","ngzp","dfk","vxkkgd","bthckj","czs","czstl"],["eggs"]],[["tvndt","rpf","spql","vzfg","nbrh","zpcscz","hrmdt","bltzkxx","spcqmzfg","qtxgzpx","mcgx","dsbj","rpjcjd","bnnqz","hzr","vdm","dzqlq","kbzmtz","zpkl","jgblz","klcl","bltrbvz","rznmz","rbprd","ljsmz","njdfc","ghvj","dk","lvrp","gtgkt","nb","xzzl","mqmq","bscmf","jpvrvr","krsl","rlcv","mhvtp","bsql","ztrgb","fzkxc","bbhvzz","ztv","sbtz","xbdh","bhgpk","mccpbg","plmpl","bkqzk","mkpc","mhsr","xdjhhj","fkszg","rrngl","zbhmgm","ftkqfrv"],["fish"]],[["jgblz","jsphx","rlcv","gbsvjgg","dzqlq","cmlh","bqcjvv","shkkk","dtvsk","klcl","tplp","bxxs","qbrr","rznmz","spcqmzfg","czstl","zvtvzc","rbxnc","rpjcjd","xbdh","hgcb","vgh","qlhqg","ffmgfz","crsp","ttzd","tvndt","gtgkt","hlk","mhvtp","bmnqp","rmngx","mhsr","vkjd","kjfnqg","ksbr","zbhmgm","mccpbg","ztv","bltrbvz","kbzmtz","rgnz","bthckj","rpf","hflzrt","qmbxq","crscm","kqth","lgm","pmht","dsbj","bnnqz","blvlch","spql","pflk","hzfd"],["sesame","fish"]],[["zphlmnb","njdfc","ggqsr","bqrpdxt","ftkqfrv","zpkl","lgccp","ffgs","smktk","ccjjp","spcqmzfg","bkqzk","hpdn","rtjk","xbdh","sncl","xcq","zdznn","hqff","nhsx","fpc","jpvrvr","cjf","dfk","hflzrt","hlk","pqhd","mccpbg","bltrbvz","jzcrblh","mhlv","gtgkt","xdjhhj","rblzjb","rghrrt","zpcscz","qbrr","zvtvzc","mkhbznt","jvjmd","ttzd","mhvtp","dsbj","bltzkxx","tgfcl","ljsmrl","kqth","rbprd","kcmmj","hgcb","blvlch","pflk","ffmgfz","rmngx","hzfd","bbhvzz","zgfl","hqnnsm","tvndt","cqzqvj","nqsdkrh","spql","tplp","shptr","krh","tfn","ztrgb","crsp","ghvj","hzr","rpf","rhjbx","kjfnqg"],["peanuts","dairy"]],[["blvlch","mpbsn","spcqmzfg","smktk","nbrh","bchbc","bxxs","ghvj","mfqvks","qpzcmf","pxldx","ndmz","qbrr","qlv","hffzvrj","hrmdt","ffgs","nzhtc","frnz","vkjd","csdbg","kjfnqg","rzfcn","dtvsk","jrvxh","crsp","rbprd","krh","qlhqg","tprdg","mkhbznt","rhjbx","tvndt","jsphx","nb","shptr","hzfd","rpf","dpmcrh","mkt","jgblz","rghrrt","zlcbnx","bgvng","hqnnsm","pflk","cdhfzl","srhcd","bltrbvz","fpc","zdvcnx","xbdh","dzqlq","nrbl","vrgk","lhslfpx","bmnqp","bltzkxx","hgcb","dfk","jpvrvr","gbsvjgg","czstl","ffmgfz","vzfg"],["wheat"]],[["bsql","nzhtc","tvndt","dfk","klcl","zbhmgm","cxhplp","pflk","vpchddj","vdm","tfn","pxldx","vzfg","nhsx","nqsdkrh","ndmz","gtgkt","nrbl","mqmq","srhcd","bqcjvv","vkjd","smktk","qpzcmf","tk","cftgsk","jrvxh","hhgqp","kbzmtz","btpdk","hrmdt","bvskjzc","qtxgzpx","dvrhz","crscm","mhlv","nb","krh","zpkl","rrngl","zlcbnx","rpf","dpls","njdfc","dzqlq","bltrbvz","spcqmzfg","ftkqfrv","xcq","qbrr","rbprd","rzfcn","dk","ggqsr","rlcv","sbtz","mcgx","qmbxq","spql","fpfdkl","hlk","hflzrt","xbdh","fzkxc","zll","qgkhxq","csdbg","mhvtp","shkkk","szcgft"],["sesame","shellfish"]],[["bhgpk","spql","jzcrblh","bltrbvz","vxmfmjjh","cnnd","lgm","spcqmzfg","gtgkt","pflk","mpbsn","dk","vkjd","vrgk","bbgz","tprdg","bclc","zvtvzc","zpcscz","rblzjb","krh","gbsvjgg","bbhvzz","qlhqg","ksbr","mqmq","ccjjp","bgvng","hzr","zlcbnx","ndmz","hqnnsm","hrmdt","lgccp","blvlch","rbxnc","czs","ljsmz","qmbxq","jvjmd","zjdkj","kbzmtz","sncl","nrbl","rgnz","bmnqp","rrngl","cfl","rpf","bxcgf","nzhtc","dvrhz","tplp","dzqlq","dsrxrt","jpvrvr","ghvj","hvlc","vgh","klcl","zxftz","bsql","lvrp","hzfd","ttzd","rghrrt","qlv","bnkgs","rmngx","dsbj","xbdh","pmht","mkt","xrjzvh","hhppz","shptr","btpdk","bqcjvv","smktk","ggqsr","hgcb","tk","ljsmrl","hflzrt","tvndt","bnnqz"],["shellfish","dairy"]],[["txs","bqrpdxt","fxsrc","xdjhhj","bnnqz","bltrbvz","fpc","hhppz","qpngxk","spcqmzfg","rbprd","qgkhxq","jcpnmh","szcgft","rpf","hflzrt","csdbg","qlv","czstl","gtgkt","zxftz","lhslfpx","fkszg","zpkl","ffgs","ngx","djp","ztrgb","rmngx","bltzkxx","spql","lgm","mfqvks","vrgk","mflngx","tvndt","dzqlq","jvjmd","jpvrvr","zgfl","smktk","mcvjsk","bthckj","rtjk","mpbsn","bscmf","xbdh","qlhqg"],["shellfish","wheat"]],[["jsphx","dpmcrh","qmbxq","jzcrblh","bvskjzc","zdvcnx","fzkxc","jrvxh","xcq","mkhbznt","lgccp","mkpc","rpf","dpls","ngx","dk","bbgz","gtgkt","mccpbg","qlhqg","zpcscz","csdbg","sbtz","vgh","spql","dzqlq","ndmz","jvjmd","crscm","hgcb","qpngxk","rbxnc","qtxgzpx","bhgpk","zvtvzc","szh","djp","mflngx","vrgk","jgblz","njdfc","hzfd","nrbl","bchbc","sjxxzrd","spcqmzfg","vdm","xbdh","bltzkxx","fkszg","rblzjb","rpjcjd","hhppz","cfl","bthckj","pmht","cftgsk","pxldx","mcgx","mfqvks","bltrbvz","xhlkscn","hzr","tfn"],["sesame","shellfish"]],[["vzfg","bthckj","blvlch","rtjk","bqrpdxt","zvtvzc","bvskjzc","fpc","zphlmnb","nbrh","zxftz","xdjhhj","csdbg","cfl","xbdh","zdvcnx","frnz","zlcbnx","mkhbznt","xcq","czs","lzxgf","mhsr","spcqmzfg","szcgft","xhlkscn","ggqsr","tprdg","cqzqvj","qlv","bsql","mkpc","qlhqg","rpf","bbhvzz","dvrhz","jzcrblh","gtgkt","mflngx","bltrbvz","nb","bxxs","klcl","mqmq","pqhd","sncl","ftkqfrv","tfn","hpdn","qbrr","spql","ffmgfz","bltzkxx","dzqlq","lhslfpx","zbhmgm"],["eggs","fish"]],[["bbgz","xdjhhj","bclc","vkjd","szcgft","rrngl","mcgx","sjxxzrd","zpcscz","rpjcjd","jzcrblh","tgfcl","zjdkj","hhppz","dpls","tvndt","zlcbnx","bqcjvv","ngzp","mhsr","qpngxk","mpbsn","tfn","ngx","gbsvjgg","lgm","xcq","xbdh","cftgsk","mkpc","ztv","njdfc","rtjk","bqrpdxt","jqrq","szh","ttzd","cqzqvj","mhvtp","dpmcrh","qgkhxq","klcl","pflk","spcqmzfg","mflngx","rmngx","frnz","cxhplp","rzfcn","lhslfpx","hqnnsm","hpdn","hzfd","hcnmld","hffzvrj","blvlch","nrbl","hgcb","ztrgb","mkt","dzqlq","fzkxc","jgblz","ffmgfz","rhjbx","vrgk","xhlkscn","rghrrt","spql","vgh","vxmfmjjh","jvjmd","bltrbvz","jcpnmh","ggqsr","qlv","rlcv","zdznn","zll","xzzl","vxkkgd","qmbxq","hrmdt","pxldx","bkqzk","rpf"],["eggs"]],[["nb","dzqlq","jvjmd","bltrbvz","sbtz","hffzvrj","lgm","mfqvks","vdm","txs","ffgs","mqmq","qpngxk","hhgqp","njdfc","hrmdt","mcgx","qlv","nrbl","fkszg","rzfcn","bltzkxx","dfk","mhlv","vgzjp","spcqmzfg","hqnnsm","rpf","tplp","rpjcjd","hhppz","xbdh","bbgz","qgkhxq","hflzrt","blvlch","mfnc","bxxs","hqff","mxpn","fzkxc","cnnd","nzhtc","rghrrt","kjfnqg","qlhqg","bbhvzz","bnkgs","tvndt","bxcgf","spql","bmnqp","hvlc","xzzl"],["sesame","peanuts","eggs"]],[["ksbr","kjfnqg","mpbsn","qmbxq","qbrr","qgkhxq","gtgkt","mcvjsk","btpdk","mkt","dzqlq","ggqsr","rgnz","kbzmtz","rpf","bsql","tk","hhppz","zjdkj","bltrbvz","jpvrvr","tprdg","vgh","hzfd","szh","szcgft","hflzrt","hlk","rrngl","bbhvzz","gbsvjgg","kqth","bhgpk","vzfg","ljsmz","jcpnmh","mflngx","bmnqp","dsbj","mcgx","dsrxrt","klcl","rblzjb","xbdh","rpjcjd","bqrpdxt","mkhbznt","frnz","krh","smktk","hgcb","jrvxh","spcqmzfg","dtvsk","qlhqg","dvrhz","fzkxc","rlcv","txs","zpkl","cfl","zdznn","xhlkscn","lhslfpx","vxmfmjjh","nqsdkrh","rghrrt","bltzkxx","qpzcmf","jgblz","ccjjp","pflk","bclc","mqmq","shkkk","dk"],["dairy","nuts"]],[["tk","bqcjvv","pflk","mxpn","rgnz","rmngx","vdjjl","fpc","vrgk","ljsmz","mfqvks","vgh","ffgs","nhsx","bchbc","rpf","zll","dtvsk","nqsdkrh","vkjd","czstl","dzqlq","hqnnsm","zdvcnx","bltzkxx","hcnmld","spcqmzfg","srhcd","sncl","hgcb","ngx","rzfcn","jcpnmh","mqmq","nbrh","bbgz","dk","mflngx","bltrbvz","crscm","ndmz","spql","qfkgx","bgvng","zpkl","jrvxh","mfnc","zphlmnb","zbhmgm","sjxxzrd","dvrhz","ffmgfz","hrmdt","fzkxc","jqrq","cnnd","szh"],["nuts","shellfish"]],[["bchbc","zphlmnb","frnz","fzkxc","xbdh","zpkl","btpdk","csdbg","zbhmgm","nrbl","qpzcmf","rtjk","mxpn","cqzqvj","hhgqp","zpcscz","bgvng","mpbsn","shptr","hzfd","vdm","fkszg","lvrp","lzxgf","bltzkxx","dpmcrh","nzhtc","kbzmtz","vxkkgd","hflzrt","kqth","gtgkt","ggqsr","rghrrt","bclc","mfqvks","dtvsk","bltrbvz","vgh","tprdg","zvtvzc","txs","pxldx","bbhvzz","sncl","mhvtp","kjfnqg","hcnmld","krh","hzr","blvlch","qfkgx","spcqmzfg","qtxgzpx","bqrpdxt","krsl","rbxnc","dzqlq","rpf","pflk","fxsrc","zlcbnx","bxcgf","zdznn","jgblz"],["fish"]]],"answers":[1930,"spcqmzfg,rpf,dzqlq,pflk,bltrbvz,xbdh,spql,bltzkxx"]}};
+// ---- kit: shared helpers (same in every day's page)
+const $=id=>document.getElementById(id);
+const fmt=n=>typeof n==='number'?n.toLocaleString('en-GB'):String(n);
+const PAL=['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23'];
+const COL={bg:'#141110',surf:'#181412',edge:'#3a322e',ink:'#f0ebe7',mute:'#a89d95',grid:'#2b2420',teal:'#38b39b',orange:'#f0602f'};
+const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>{const A=hex2rgb(a),B=hex2rgb(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+// A canvas filling a .fig element, redrawn when its size changes.
+function Fig(id,draw){
+  const el=$(id),cv=el.querySelector('canvas')||el.appendChild(document.createElement('canvas')),ctx=cv.getContext('2d');
+  const f={el,cv,ctx,w:0,h:0,dpr:1,draw,key:''};
+  f.size=()=>{const k=[el.clientWidth,el.clientHeight,devicePixelRatio].join();if(k===f.key)return false;f.key=k;
+    f.dpr=devicePixelRatio||1;f.w=el.clientWidth;f.h=el.clientHeight;cv.width=Math.round(f.w*f.dpr);cv.height=Math.round(f.h*f.dpr);return true;};
+  f.redraw=()=>{if(!f.w)f.size();ctx.setTransform(f.dpr,0,0,f.dpr,0,0);ctx.fillStyle=COL.surf;ctx.fillRect(0,0,f.w,f.h);f.draw&&f.draw(ctx,f.w,f.h);};
+  new ResizeObserver(()=>requestAnimationFrame(()=>{if(f.size())f.redraw();})).observe(el);
+  f.size();return f;
+}
+// Segmented buttons: seg('dataSeg',[['example','Example'],...],key,onpick)
+function seg(id,opts,initial,onpick){
+  const el=$(id);el.innerHTML='';const bs={};
+  for(const [k,label] of opts){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{pick(k);onpick(k);};el.appendChild(b);bs[k]=b;}
+  const pick=k=>{for(const j in bs)bs[j].setAttribute('aria-pressed',j===String(k));};pick(initial);return pick;
+}
+// Play button + range slider over frames 0..n.
+function Player(onset,{play='play',step='step',delay=()=>60,stride=()=>1}={}){
+  const P={n:0,k:0,on:false,t:0};
+  P.set=k=>{P.k=Math.max(0,Math.min(P.n,k));$(step).value=P.k;onset(P.k);};
+  P.reset=(n,k=0)=>{P.stop();P.n=n;$(step).max=n;P.set(k);};
+  const tick=()=>{if(P.k>=P.n){P.stop();return;}P.set(P.k+stride(P.k));P.t=setTimeout(tick,delay(P.k));};
+  P.start=()=>{if(P.k>=P.n)P.set(0);P.on=true;$(play).textContent='Pause';P.t=setTimeout(tick,200);};
+  P.stop=()=>{P.on=false;clearTimeout(P.t);$(play).textContent='Play';};
+  $(play).onclick=()=>P.on?P.stop():P.start();
+  $(step).oninput=e=>{P.stop();P.set(+e.target.value);};
+  return P;
+}
+// Tooltip.
+const TIP=(()=>{const d=document.createElement('div');d.className='tip';document.body.appendChild(d);
+  return {show(e,html){d.innerHTML=html;d.style.display='block';const r=d.getBoundingClientRect();
+    let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;d.style.left=x+'px';d.style.top=y+'px';},
+    hide(){d.style.display='none';}};})();
+// Fit a W x H grid of cells into a w x h box; returns {cell,x0,y0}.
+function fitGrid(w,h,W,H,pad=8,dpr=1){const cell=Math.max(.2,Math.min((w-2*pad)/W,(h-2*pad)/H));const c=cell>=2?Math.floor(cell*dpr)/dpr:cell;
+  return {cell:c,x0:Math.floor((w-W*c)/2),y0:Math.floor((h-H*c)/2)};}
+// Paint a W x H grid with rgb(i) -> [r,g,b] (or null for background), crisp.
+const _off=document.createElement('canvas');
+function paintGrid(ctx,W,H,rgb,g){const o=_off;o.width=W;o.height=H;const ox=o.getContext('2d'),img=ox.createImageData(W,H),bg=hex2rgb(COL.surf);
+  for(let i=0;i<W*H;i++){const c=rgb(i)||bg;img.data[i*4]=c[0];img.data[i*4+1]=c[1];img.data[i*4+2]=c[2];img.data[i*4+3]=255;}
+  ox.putImageData(img,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(o,g.x0,g.y0,W*(g.cw||g.cell),H*(g.ch||g.cell));}
+// Line chart. series: [{v:[...],color,label}] ; opts {x0:1, mark:k, ylab, xlab, log, bars}
+function chart(ctx,w,h,series,o={}){
+  const L=o.L||56,R=12,T=12,B=28,n=Math.max(...series.map(s=>s.v.length)),x0=o.x0??0;
+  let lo=o.min??0,hi=o.max??series.reduce((m,s)=>s.v.reduce((a,b)=>b>a?b:a,m),-Infinity);
+  if(o.min===undefined){lo=Math.min(0,series.reduce((m,s)=>s.v.reduce((a,b)=>b<a?b:a,m),Infinity));}
+  if(hi===lo)hi=lo+1;
+  const tr=o.log?v=>Math.log10(Math.max(1,v)):v=>v,TL=tr(o.log?1:lo),TH=tr(hi);
+  const X=k=>L+(w-L-R)*(n<=1?.5:(o.bars?(k+.5)/n:k/(n-1))),Y=v=>h-B-(h-T-B)*(tr(v)-TL)/(TH-TL);
+  ctx.font='12px Barlow,sans-serif';ctx.fillStyle=COL.mute;ctx.textAlign='right';ctx.textBaseline='middle';ctx.lineWidth=1;
+  const ticks=o.log?Array.from({length:Math.floor(TH/Math.ceil(TH/5))+1},(_,i)=>10**(i*Math.ceil(TH/5))):[lo,hi-lo>20?Math.round((lo+hi)/2):(lo+hi)/2,hi];
+  for(const t of ticks){ctx.strokeStyle=COL.grid;ctx.beginPath();ctx.moveTo(L,Y(t));ctx.lineTo(w-R,Y(t));ctx.stroke();ctx.fillText(short(t),L-6,Y(t));}
+  ctx.textAlign='center';const every=niceEvery(n);for(let k=0;k<n;k+=every)ctx.fillText(fmt(k+x0),X(k),h-B+14);
+  if(o.xlab){ctx.textAlign='right';const tw=ctx.measureText(o.xlab).width;ctx.fillStyle=COL.surf;ctx.fillRect(w-R-tw-4,T-2,tw+6,16);ctx.fillStyle=COL.mute;ctx.fillText(o.xlab,w-R,T+6);}
+  if(o.ylab){ctx.textAlign='left';ctx.fillText(o.ylab,L+4,T+6);}
+  for(const s of series){ctx.strokeStyle=s.color;ctx.fillStyle=s.color;ctx.lineWidth=2;
+    if(o.bars){const bw=Math.max(1,(w-L-R)/n-(n<80?2:0));s.v.forEach((v,k)=>{const y=Y(v),y0=Y(Math.max(lo,0));ctx.fillStyle=s.colors?s.colors[k]:s.color;ctx.fillRect(X(k)-bw/2,Math.min(y,y0),bw,Math.max(1,Math.abs(y0-y)));});}
+    else{ctx.beginPath();s.v.forEach((v,k)=>k?ctx.lineTo(X(k),Y(v)):ctx.moveTo(X(k),Y(v)));ctx.stroke();}}
+  if(o.mark!=null&&o.mark>=0&&o.mark<n){ctx.strokeStyle=COL.ink;ctx.setLineDash([3,3]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(o.mark),T);ctx.lineTo(X(o.mark),h-B);ctx.stroke();ctx.setLineDash([]);
+    if(!o.bars)for(const s of series)if(o.mark<s.v.length){ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(X(o.mark),Y(s.v[o.mark]),4.5,0,7);ctx.fill();ctx.strokeStyle=COL.surf;ctx.lineWidth=2;ctx.stroke();}}
+  return {X,Y,L,R,T,B};
+}
+function niceEvery(n){for(const e of [1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,1e5,2e5,5e5,1e6])if(n/e<=10)return e;return 1e7;}
+function short(v){const a=Math.abs(v);if(a>=1e12)return (v/1e12).toFixed(a>=1e13?0:1)+'T';if(a>=1e9)return (v/1e9).toFixed(a>=1e10?0:1)+'B';if(a>=1e6)return (v/1e6).toFixed(a>=1e7?0:1)+'M';if(a>=1e4)return (v/1e3).toFixed(0)+'k';return fmt(Math.round(v*100)/100);}
+// Which dataset to start with: #example / #input / #anything
+const HASH=location.hash.slice(1);
+// ---- end kit
+
+let D,AL,cand,cols,rounds,al;
+function setup(){const F=D.foods;AL=[...new Set(F.flatMap(f=>f[1]))].sort();cand={};
+  for(const a of AL){let s=null;for(const [ing,als] of F)if(als.includes(a))s=s?new Set([...s].filter(x=>ing.includes(x))):new Set(ing);cand[a]=s;}
+  const risky=new Set(AL.flatMap(a=>[...cand[a]]));const safe=F.reduce((n,[ing])=>n+ing.filter(x=>!risky.has(x)).length,0);
+  console.assert(safe===D.answers[0],'part 1');
+  cols=[...risky].sort();
+  // elimination rounds: rounds[r] = {set per allergen, fixedAt per allergen}
+  let cur=Object.fromEntries(AL.map(a=>[a,new Set(cand[a])])),fixed={};rounds=[{cur:Object.fromEntries(AL.map(a=>[a,new Set(cur[a])])),fixed:{}}];
+  for(let r=1;r<=AL.length+1&&Object.keys(fixed).length<AL.length;r++){
+    const now=AL.filter(a=>!(a in fixed)&&cur[a].size===1);for(const a of now)fixed[a]=r;
+    const taken=new Set(now.map(a=>[...cur[a]][0]));for(const a of AL)if(!(a in fixed))for(const t of taken)cur[a].delete(t);
+    rounds.push({cur:Object.fromEntries(AL.map(a=>[a,new Set(cur[a])])),fixed:{...fixed}});}
+  const ans=AL.map(a=>[...rounds.at(-1).cur[a]][0]).join(',');console.assert(ans===D.answers[1],'part 2');}
+const ifg=Fig('iFig',(c,w,h)=>{const F=D.foods.filter(f=>f[1].includes(al));const pl=48,pb=34,pt=14,W=w-pl-16,H=h-pt-pb,mx=Math.max(...F.map(f=>f[0].length));
+  const bw=W/F.length;let s=null;const left=[];
+  F.forEach(([ing],i)=>{s=s?new Set([...s].filter(x=>ing.includes(x))):new Set(ing);left.push(s.size);});
+  c.strokeStyle=COL.grid;c.fillStyle=COL.mute;c.font='12px Barlow,sans-serif';c.textAlign='right';for(let i=0;i<=4;i++){const v=Math.round(mx*i/4),y=pt+H*(1-v/mx);c.beginPath();c.moveTo(pl,y);c.lineTo(w-16,y);c.stroke();c.fillText(v,pl-6,y+4);}
+  F.forEach(([ing],i)=>{const bh=H*ing.length/mx;c.fillStyle=PAL[0];c.globalAlpha=.55;c.fillRect(pl+i*bw+bw*.18,pt+H-bh,bw*.64,bh);c.globalAlpha=1;});
+  c.strokeStyle=PAL[1];c.lineWidth=2;c.beginPath();left.forEach((v,i)=>{const x=pl+(i+.5)*bw,y=pt+H*(1-v/mx);i?c.lineTo(x,y):c.moveTo(x,y);});c.stroke();
+  left.forEach((v,i)=>{const x=pl+(i+.5)*bw,y=pt+H*(1-v/mx);c.fillStyle=PAL[1];c.beginPath();c.arc(x,y,4,0,7);c.fill();if(i===left.length-1||F.length<8){c.fillStyle=COL.ink;c.textAlign='center';c.font='600 12px Barlow,sans-serif';c.fillText(v,x,y-9);}});
+  c.fillStyle=COL.mute;c.textAlign='center';c.font='12px Barlow,sans-serif';c.fillText(`the ${F.length} foods listing ${al}, in order`,pl+W/2,h-10);});
+function table(){const R=rounds[P.k];
+  $('mx').innerHTML=`<tr><th class="r">allergen</th>${cols.map(x=>`<th>${esc(x)}</th>`).join('')}</tr>`+AL.map(a=>`<tr><td class="r">${esc(a)}</td>${cols.map(x=>{const inn=R.cur[a].has(x),f=R.fixed[a];
+    return `<td class="${inn?(f===P.k?'f':f?'nf':'c'):'x'}">${inn?(f?'&#10003;':'?'):'&middot;'}</td>`;}).join('')}</tr>`).join('');
+  $('elab').textContent=P.k===0?'Round 0: the intersections. Each allergen’s row shows its candidate ingredients.':`Round ${P.k}: ${AL.filter(a=>R.fixed[a]===P.k).map(a=>a+' → '+[...R.cur[a]][0]).join(', ')} fixed (they had one candidate left), and removed from the other rows.`;}
+function show(){ifg.redraw();table();const R=rounds[P.k],left=AL.filter(a=>!R.fixed[a]).length;
+  $('status').innerHTML=`<h2>${esc(al)}</h2><p>Listed by <b>${D.foods.filter(f=>f[1].includes(al)).length}</b> of the ${D.foods.length} foods; <b>${cand[al].size}</b> ingredient${cand[al].size>1?'s are':' is'} in all of them: ${[...cand[al]].map(x=>'<code>'+esc(x)+'</code>').join(' ')}.</p><p>${cols.length} ingredients could hold an allergen; every other ingredient is safe, and they appear <b>${fmt(D.answers[0])}</b> times in the lists.</p><p>After round ${P.k} of the elimination, ${left?`${left} allergen${left>1?'s are':' is'} still undecided`:'every allergen has its ingredient'}.</p>`;}
+const P=Player(()=>{table();show();},{delay:()=>900});
+function pick(k){D=ALL[k];setup();al=AL[0];$('al').innerHTML=AL.map(a=>`<option>${esc(a)}</option>`).join('');
+  $('a1').textContent=fmt(D.answers[0]);$('a2').textContent=D.answers[1];$('h1').textContent=fmt(D.answers[0]);P.reset(rounds.length-1,0);}
+$('al').onchange=e=>{al=e.target.value;show();};
+const k0=HASH.startsWith('example')?'example':'input';
+seg('dSeg',[['example','Example'],['input','Your input']],k0,pick);
+pick(k0);
+}
+</script>
+</body>
+</html>

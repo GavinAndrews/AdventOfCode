@@ -15,10 +15,12 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2020</a> / Day 12</p>
 <h1><span class="mute">2020 Day 12:</span> Rain Risk</h1>
 <p><a href="https://adventofcode.com/2020/day/12">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a><a class="chip" href="../../algorithms.html#grid">Grid walking</a><a class="chip" href="../../algorithms.html#manhattan-geometry">Manhattan geometry</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">2057</div></div><div class="card"><p>Part 2</p><div class="big">71504</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
+<section class="notes"><h2>Approach</h2><p>A direct simulation with x and y, where north is <code>-y</code>.</p>
+<ul><li><b>Part 1:</b> the instructions move the ferry or turn its heading. Headings are the four unit vectors, and turns go through an angle table.</li><li><b>Part 2:</b> the same letters move a waypoint kept relative to the ship. A rotation by 90 degrees maps <code>(x, y)</code> to <code>(-y, x)</code>, and <code>F n</code> moves the ship <code>n</code> times by the waypoint.</li></ul>
+<p>The answer is the Manhattan distance from the start.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="rain-risk.html">Open it full size</a>.</p><iframe class="viz" src="rain-risk.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day12.py <span>Python, 130 lines</span></summary><pre><code class="language-python">elements = []
 
 def parse_file(fname):
