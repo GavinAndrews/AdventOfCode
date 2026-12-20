@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Gift Shop</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--surf:#181412;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--teal:#38b39b;--orange:#f0602f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1440px;margin:0 auto;display:grid;gap:14px}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+h1 b{color:var(--teal);white-space:nowrap}
+.lede{color:var(--mute);margin:0;max-width:100ch}
+.lede b{color:var(--ink);font-weight:600}
+code{font:14px ui-monospace,Consolas,monospace;color:var(--ink)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.top input[type=range]{flex:1 1 260px}
+.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:minmax(92px,auto);border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;padding:0 14px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+.btn{min-height:44px;min-width:84px;padding:0 16px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+.btn:hover{background:#28221f}
+select{min-height:44px;padding:0 10px;border:1px solid var(--edge);border-radius:6px;background:var(--panel)}
+input[type=range]{min-height:44px;margin:0;accent-color:var(--teal)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:16px;align-items:start}
+.col{display:grid;gap:12px}
+.fig{position:relative;border:1px solid var(--edge);border-radius:6px;background:var(--surf);overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.tall{height:clamp(420px,calc(100vh - 330px),760px)}
+.mid{height:300px}.short{height:220px}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:6px}
+.card p b{color:var(--ink);font-weight:600}
+.status{min-height:150px;font-variant-numeric:tabular-nums}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{font:700 28px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:14px}
+.legend span{display:inline-flex;gap:7px;align-items:center}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:2px}
+.legend i.ln{height:2px;width:22px;border-radius:0}
+.tip{position:fixed;pointer-events:none;z-index:9;background:#0d0b0a;border:1px solid var(--edge);border-radius:6px;padding:8px 10px;font-size:14px;line-height:1.4;max-width:340px;display:none;font-variant-numeric:tabular-nums}
+.tip b{font-weight:600}
+table.t{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;width:100%}
+table.t th,table.t td{padding:3px 8px;border-bottom:1px solid #2b2420;text-align:right}
+table.t th{color:var(--mute);font-weight:500}
+table.t td:first-child,table.t th:first-child{text-align:left}
+.scroll{max-height:340px;overflow:auto}
+@media(max-width:1100px){.main{grid-template-columns:minmax(0,1fr)}}
+
+#list{max-height:520px;overflow:auto}
+#list button{display:grid;grid-template-columns:1fr auto auto;gap:12px;width:100%;text-align:left;border:0;border-bottom:1px solid #2b2420;background:none;padding:5px 8px;font:14px ui-monospace,Consolas,monospace;color:var(--mute);font-variant-numeric:tabular-nums}
+#list button[aria-pressed=true]{background:#2a3a35;color:var(--ink)}
+#list button:hover{background:#28221f}
+.ids{display:flex;flex-wrap:wrap;gap:6px;max-height:520px;overflow:auto;align-content:flex-start}
+.id{font:600 15px ui-monospace,Consolas,monospace;border:1px solid var(--edge);border-radius:5px;padding:3px 6px;background:var(--surf)}
+.id.two{border-color:#338ced}
+.id span:nth-child(odd){color:#f0ebe7}.id span:nth-child(even){color:#38b39b}
+.answers{grid-template-columns:1fr}
+td.pos{color:#38b39b}td.neg{color:#f0602f}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1>The repeated IDs add up to <b id="h1"></b></h1>
+  <p class="lede">An invalid ID is a block of digits written out again and again: 6464, 123123, 1111111. Rather than test every ID in the ranges, <b>build</b> them: a p-digit block h written out to L digits is h &times; m, with m = 1 + 10<sup>p</sup> + 10<sup>2p</sup> + &hellip;, so each (L, p) gives an evenly spaced run whose sum is a simple series.
+    Part 1 only allows two copies. Part 2 allows two or more, and then one ID can be built several ways (222222 is 2&times;6, 22&times;3 and 222&times;2). <b>Inclusion&ndash;exclusion</b> over the prime factors of L, the M&ouml;bius function, counts each exactly once.
+    Pick a range to see its invalid IDs (blocks alternate in colour) and the terms that add up to their total.</p>
+  <div class="top"><div class="seg" id="dSeg" role="group" aria-label="Puzzle input"></div></div>
+  <div class="main" style="grid-template-columns:minmax(0,360px) minmax(0,1fr) minmax(0,400px)">
+    <div class="card"><h2>Ranges</h2><p style="margin-bottom:6px">IDs found: part 1 / part 2.</p><div id="list" role="group" aria-label="Ranges"></div></div>
+    <div class="card"><h2 id="rt"></h2><p id="rs" style="margin-bottom:10px"></p><div class="ids" id="ids"></div>
+      <div class="legend" style="margin-top:10px"><span><i style="background:none;border:1px solid #338ced"></i>two copies: counts in part 1 and part 2</span><span><i style="background:none;border:1px solid #3a322e"></i>three or more copies: part 2 only</span></div></div>
+    <div class="col">
+      <div class="card"><h2>Inclusion&ndash;exclusion</h2><p style="margin-bottom:8px">For each ID length L in the range and each d &gt; 1 dividing L: blocks of length L/d, weighted by &minus;&mu;(d).</p><table class="t" id="terms"></table></div>
+      <div class="answers"><div class="card"><p>Part 1: two copies</p><div class="big" id="a1"></div></div><div class="card"><p>Part 2: two or more</p><div class="big" id="a2"></div></div></div>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const ALL={"example":{"name":"example","ranges":[{"lo":11,"hi":22,"ids":[[11,1],[22,1]],"terms":[[2,2,-1,33]]},{"lo":95,"hi":115,"ids":[[99,1],[111,1]],"terms":[[2,2,-1,99],[3,3,-1,111]]},{"lo":998,"hi":1012,"ids":[[999,1],[1010,2]],"terms":[[3,3,-1,999],[4,2,-1,1010],[4,4,0,0]]},{"lo":1188511880,"hi":1188511890,"ids":[[1188511885,5]],"terms":[[10,2,-1,1188511885],[10,5,-1,0],[10,10,1,0]]},{"lo":222220,"hi":222224,"ids":[[222222,1]],"terms":[[6,2,-1,222222],[6,3,-1,222222],[6,6,1,222222]]},{"lo":1698522,"hi":1698528,"ids":[],"terms":[[7,7,-1,0]]},{"lo":446443,"hi":446449,"ids":[[446446,3]],"terms":[[6,2,-1,446446],[6,3,-1,0],[6,6,1,0]]},{"lo":38593856,"hi":38593862,"ids":[[38593859,4]],"terms":[[8,2,-1,38593859],[8,4,0,0],[8,8,0,0]]},{"lo":565653,"hi":565659,"ids":[[565656,2]],"terms":[[6,2,-1,0],[6,3,-1,565656],[6,6,1,0]]},{"lo":824824821,"hi":824824827,"ids":[[824824824,3]],"terms":[[9,3,-1,824824824],[9,9,0,0]]},{"lo":2121212118,"hi":2121212124,"ids":[[2121212121,2]],"terms":[[10,2,-1,0],[10,5,-1,2121212121],[10,10,1,0]]}],"answers":[1227775554,4174379265]},"input":{"name":"input","ranges":[{"lo":4077,"hi":5314,"ids":[[4141,2],[4242,2],[4343,2],[4444,1],[4545,2],[4646,2],[4747,2],[4848,2],[4949,2],[5050,2],[5151,2],[5252,2]],"terms":[[4,2,-1,56358],[4,4,0,4444]]},{"lo":527473787,"hi":527596071,"ids":[[527527527,3]],"terms":[[9,3,-1,527527527],[9,9,0,0]]},{"lo":709,"hi":872,"ids":[[777,1]],"terms":[[3,3,-1,777]]},{"lo":2487,"hi":3128,"ids":[[2525,2],[2626,2],[2727,2],[2828,2],[2929,2],[3030,2]],"terms":[[4,2,-1,16665],[4,4,0,0]]},{"lo":6522872,"hi":6618473,"ids":[],"terms":[[7,7,-1,0]]},{"lo":69137,"hi":81535,"ids":[[77777,1]],"terms":[[5,5,-1,77777]]},{"lo":7276,"hi":8396,"ids":[[7373,2],[7474,2],[7575,2],[7676,2],[7777,1],[7878,2],[7979,2],[8080,2],[8181,2],[8282,2],[8383,2]],"terms":[[4,2,-1,86658],[4,4,0,7777]]},{"lo":93812865,"hi":93928569,"ids":[[93819381,4],[93829382,4],[93839383,4],[93849384,4],[93859385,4],[93869386,4],[93879387,4],[93889388,4],[93899389,4],[93909390,4],[93919391,4]],"terms":[[8,2,-1,1032563246],[8,4,0,0],[8,8,0,0]]},{"lo":283900,"hi":352379,"ids":[[284284,3],[285285,3],[286286,3],[287287,3],[288288,3],[289289,3],[290290,3],[291291,3],[292292,3],[292929,2],[293293,3],[294294,3],[295295,3],[296296,3],[297297,3],[298298,3],[299299,3],[300300,3],[301301,3],[302302,3],[303030,2],[303303,3],[304304,3],[305305,3],[306306,3],[307307,3],[308308,3],[309309,3],[310310,3],[311311,3],[312312,3],[313131,2],[313313,3],[314314,3],[315315,3],[316316,3],[317317,3],[318318,3],[319319,3],[320320,3],[321321,3],[322322,3],[323232,2],[323323,3],[324324,3],[325325,3],[326326,3],[327327,3],[328328,3],[329329,3],[330330,3],[331331,3],[332332,3],[333333,1],[334334,3],[335335,3],[336336,3],[337337,3],[338338,3],[339339,3],[340340,3],[341341,3],[342342,3],[343343,3],[343434,2],[344344,3],[345345,3],[346346,3],[347347,3],[348348,3],[349349,3],[350350,3],[351351,3],[352352,3]],"terms":[[6,2,-1,21963942],[6,3,-1,1909089],[6,6,1,333333]]},{"lo":72,"hi":83,"ids":[[77,1]],"terms":[[2,2,-1,77]]},{"lo":7373727756,"hi":7373754121,"ids":[[7373737373,2]],"terms":[[10,2,-1,0],[10,5,-1,7373737373],[10,10,1,0]]},{"lo":41389868,"hi":41438993,"ids":[[41394139,4],[41404140,4],[41414141,2],[41424142,4],[41434143,4]],"terms":[[8,2,-1,207070705],[8,4,0,41414141],[8,8,0,0]]},{"lo":5757,"hi":6921,"ids":[[5757,2],[5858,2],[5959,2],[6060,2],[6161,2],[6262,2],[6363,2],[6464,2],[6565,2],[6666,1],[6767,2],[6868,2]],"terms":[[4,2,-1,75750],[4,4,0,6666]]},{"lo":85,"hi":102,"ids":[[88,1],[99,1]],"terms":[[2,2,-1,187],[3,3,-1,0]]},{"lo":2,"hi":16,"ids":[[11,1]],"terms":[[2,2,-1,11]]},{"lo":205918,"hi":243465,"ids":[[206206,3],[207207,3],[208208,3],[209209,3],[210210,3],[211211,3],[212121,2],[212212,3],[213213,3],[214214,3],[215215,3],[216216,3],[217217,3],[218218,3],[219219,3],[220220,3],[221221,3],[222222,1],[223223,3],[224224,3],[225225,3],[226226,3],[227227,3],[228228,3],[229229,3],[230230,3],[231231,3],[232232,3],[232323,2],[233233,3],[234234,3],[235235,3],[236236,3],[237237,3],[238238,3],[239239,3],[240240,3],[241241,3],[242242,3],[242424,2],[243243,3]],"terms":[[6,2,-1,8539531],[6,3,-1,909090],[6,6,1,222222]]},{"lo":842786811,"hi":842935210,"ids":[[842842842,3]],"terms":[[9,3,-1,842842842],[9,9,0,0]]},{"lo":578553879,"hi":578609405,"ids":[[578578578,3]],"terms":[[9,3,-1,578578578],[9,9,0,0]]},{"lo":9881643,"hi":10095708,"ids":[[9999999,1],[10001000,4],[10011001,4],[10021002,4],[10031003,4],[10041004,4],[10051005,4],[10061006,4],[10071007,4],[10081008,4],[10091009,4]],"terms":[[7,7,-1,9999999],[8,2,-1,100460045],[8,4,0,0],[8,8,0,0]]},{"lo":771165,"hi":985774,"ids":[[771771,3],[772772,3],[773773,3],[774774,3],[775775,3],[776776,3],[777777,1],[778778,3],[779779,3],[780780,3],[781781,3],[782782,3],[783783,3],[784784,3],[785785,3],[786786,3],[787787,3],[787878,2],[788788,3],[789789,3],[790790,3],[791791,3],[792792,3],[793793,3],[794794,3],[795795,3],[796796,3],[797797,3],[797979,2],[798798,3],[799799,3],[800800,3],[801801,3],[802802,3],[803803,3],[804804,3],[805805,3],[806806,3],[807807,3],[808080,2],[808808,3],[809809,3],[810810,3],[811811,3],[812812,3],[813813,3],[814814,3],[815815,3],[816816,3],[817817,3],[818181,2],[818818,3],[819819,3],[820820,3],[821821,3],[822822,3],[823823,3],[824824,3],[825825,3],[826826,3],[827827,3],[828282,2],[828828,3],[829829,3],[830830,3],[831831,3],[832832,3],[833833,3],[834834,3],[835835,3],[836836,3],[837837,3],[838383,2],[838838,3],[839839,3],[840840,3],[841841,3],[842842,3],[843843,3],[844844,3],[845845,3],[846846,3],[847847,3],[848484,2],[848848,3],[849849,3],[850850,3],[851851,3],[852852,3],[853853,3],[854854,3],[855855,3],[856856,3],[857857,3],[858585,2],[858858,3],[859859,3],[860860,3],[861861,3],[862862,3],[863863,3],[864864,3],[865865,3],[866866,3],[867867,3],[868686,2],[868868,3],[869869,3],[870870,3],[871871,3],[872872,3],[873873,3],[874874,3],[875875,3],[876876,3],[877877,3],[878787,2],[878878,3],[879879,3],[880880,3],[881881,3],[882882,3],[883883,3],[884884,3],[885885,3],[886886,3],[887887,3],[888888,1],[889889,3],[890890,3],[891891,3],[892892,3],[893893,3],[894894,3],[895895,3],[896896,3],[897897,3],[898898,3],[898989,2],[899899,3],[900900,3],[901901,3],[902902,3],[903903,3],[904904,3],[905905,3],[906906,3],[907907,3],[908908,3],[909090,2],[909909,3],[910910,3],[911911,3],[912912,3],[913913,3],[914914,3],[915915,3],[916916,3],[917917,3],[918918,3],[919191,2],[919919,3],[920920,3],[921921,3],[922922,3],[923923,3],[924924,3],[925925,3],[926926,3],[927927,3],[928928,3],[929292,2],[929929,3],[930930,3],[931931,3],[932932,3],[933933,3],[934934,3],[935935,3],[936936,3],[937937,3],[938938,3],[939393,2],[939939,3],[940940,3],[941941,3],[942942,3],[943943,3],[944944,3],[945945,3],[946946,3],[947947,3],[948948,3],[949494,2],[949949,3],[950950,3],[951951,3],[952952,3],[953953,3],[954954,3],[955955,3],[956956,3],[957957,3],[958958,3],[959595,2],[959959,3],[960960,3],[961961,3],[962962,3],[963963,3],[964964,3],[965965,3],[966966,3],[967967,3],[968968,3],[969696,2],[969969,3],[970970,3],[971971,3],[972972,3],[973973,3],[974974,3],[975975,3],[976976,3],[977977,3],[978978,3],[979797,2],[979979,3],[980980,3],[981981,3],[982982,3],[983983,3],[984984,3]],"terms":[[6,2,-1,187972785],[6,3,-1,18454527],[6,6,1,1666665]]},{"lo":592441,"hi":692926,"ids":[[592592,3],[593593,3],[594594,3],[595595,3],[595959,2],[596596,3],[597597,3],[598598,3],[599599,3],[600600,3],[601601,3],[602602,3],[603603,3],[604604,3],[605605,3],[606060,2],[606606,3],[607607,3],[608608,3],[609609,3],[610610,3],[611611,3],[612612,3],[613613,3],[614614,3],[615615,3],[616161,2],[616616,3],[617617,3],[618618,3],[619619,3],[620620,3],[621621,3],[622622,3],[623623,3],[624624,3],[625625,3],[626262,2],[626626,3],[627627,3],[628628,3],[629629,3],[630630,3],[631631,3],[632632,3],[633633,3],[634634,3],[635635,3],[636363,2],[636636,3],[637637,3],[638638,3],[639639,3],[640640,3],[641641,3],[642642,3],[643643,3],[644644,3],[645645,3],[646464,2],[646646,3],[647647,3],[648648,3],[649649,3],[650650,3],[651651,3],[652652,3],[653653,3],[654654,3],[655655,3],[656565,2],[656656,3],[657657,3],[658658,3],[659659,3],[660660,3],[661661,3],[662662,3],[663663,3],[664664,3],[665665,3],[666666,1],[667667,3],[668668,3],[669669,3],[670670,3],[671671,3],[672672,3],[673673,3],[674674,3],[675675,3],[676676,3],[676767,2],[677677,3],[678678,3],[679679,3],[680680,3],[681681,3],[682682,3],[683683,3],[684684,3],[685685,3],[686686,3],[686868,2],[687687,3],[688688,3],[689689,3],[690690,3],[691691,3],[692692,3]],"terms":[[6,2,-1,64906842],[6,3,-1,6414135],[6,6,1,666666]]},{"lo":7427694,"hi":7538897,"ids":[],"terms":[[7,7,-1,0]]},{"lo":977,"hi":1245,"ids":[[999,1],[1010,2],[1111,1],[1212,2]],"terms":[[3,3,-1,999],[4,2,-1,3333],[4,4,0,1111]]},{"lo":44435414,"hi":44469747,"ids":[[44444444,1],[44454445,4],[44464446,4]],"terms":[[8,2,-1,133363335],[8,4,0,44444444],[8,8,0,44444444]]},{"lo":74184149,"hi":74342346,"ids":[[74187418,4],[74197419,4],[74207420,4],[74217421,4],[74227422,4],[74237423,4],[74247424,4],[74257425,4],[74267426,4],[74277427,4],[74287428,4],[74297429,4],[74307430,4],[74317431,4],[74327432,4],[74337433,4]],"terms":[[8,2,-1,1188198808],[8,4,0,0],[8,8,0,0]]},{"lo":433590,"hi":529427,"ids":[[434343,2],[434434,3],[435435,3],[436436,3],[437437,3],[438438,3],[439439,3],[440440,3],[441441,3],[442442,3],[443443,3],[444444,1],[445445,3],[446446,3],[447447,3],[448448,3],[449449,3],[450450,3],[451451,3],[452452,3],[453453,3],[454454,3],[454545,2],[455455,3],[456456,3],[457457,3],[458458,3],[459459,3],[460460,3],[461461,3],[462462,3],[463463,3],[464464,3],[464646,2],[465465,3],[466466,3],[467467,3],[468468,3],[469469,3],[470470,3],[471471,3],[472472,3],[473473,3],[474474,3],[474747,2],[475475,3],[476476,3],[477477,3],[478478,3],[479479,3],[480480,3],[481481,3],[482482,3],[483483,3],[484484,3],[484848,2],[485485,3],[486486,3],[487487,3],[488488,3],[489489,3],[490490,3],[491491,3],[492492,3],[493493,3],[494494,3],[494949,2],[495495,3],[496496,3],[497497,3],[498498,3],[499499,3],[500500,3],[501501,3],[502502,3],[503503,3],[504504,3],[505050,2],[505505,3],[506506,3],[507507,3],[508508,3],[509509,3],[510510,3],[511511,3],[512512,3],[513513,3],[514514,3],[515151,2],[515515,3],[516516,3],[517517,3],[518518,3],[519519,3],[520520,3],[521521,3],[522522,3],[523523,3],[524524,3],[525252,2],[525525,3],[526526,3],[527527,3],[528528,3]],"terms":[[6,2,-1,45740695],[6,3,-1,4797975],[6,6,1,444444]]},{"lo":19061209,"hi":19292668,"ids":[[19061906,4],[19071907,4],[19081908,4],[19091909,4],[19101910,4],[19111911,4],[19121912,4],[19131913,4],[19141914,4],[19151915,4],[19161916,4],[19171917,4],[19181918,4],[19191919,2],[19201920,4],[19211921,4],[19221922,4],[19231923,4],[19241924,4],[19251925,4],[19261926,4],[19271927,4],[19281928,4],[19291929,4]],"terms":[[8,2,-1,460246020],[8,4,0,19191919],[8,8,0,0]]},{"lo":531980,"hi":562808,"ids":[[532532,3],[533533,3],[534534,3],[535353,2],[535535,3],[536536,3],[537537,3],[538538,3],[539539,3],[540540,3],[541541,3],[542542,3],[543543,3],[544544,3],[545454,2],[545545,3],[546546,3],[547547,3],[548548,3],[549549,3],[550550,3],[551551,3],[552552,3],[553553,3],[554554,3],[555555,1],[556556,3],[557557,3],[558558,3],[559559,3],[560560,3],[561561,3],[562562,3]],"terms":[[6,2,-1,16973957],[6,3,-1,1636362],[6,6,1,555555]]},{"lo":34094,"hi":40289,"ids":[],"terms":[[5,5,-1,0]]},{"lo":4148369957,"hi":4148478173,"ids":[[4148441484,5]],"terms":[[10,2,-1,4148441484],[10,5,-1,0],[10,10,1,0]]},{"lo":67705780,"hi":67877150,"ids":[[67706770,4],[67716771,4],[67726772,4],[67736773,4],[67746774,4],[67756775,4],[67766776,4],[67776777,4],[67786778,4],[67796779,4],[67806780,4],[67816781,4],[67826782,4],[67836783,4],[67846784,4],[67856785,4],[67866786,4],[67876787,4]],"terms":[[8,2,-1,1220252013],[8,4,0,0],[8,8,0,0]]},{"lo":20,"hi":42,"ids":[[22,1],[33,1]],"terms":[[2,2,-1,55]]},{"lo":8501,"hi":10229,"ids":[[8585,2],[8686,2],[8787,2],[8888,1],[8989,2],[9090,2],[9191,2],[9292,2],[9393,2],[9494,2],[9595,2],[9696,2],[9797,2],[9898,2],[9999,1]],"terms":[[4,2,-1,139380],[4,4,0,18887],[5,5,-1,0]]},{"lo":1423280262,"hi":1423531012,"ids":[[1423314233,5],[1423414234,5],[1423514235,5]],"terms":[[10,2,-1,4270242702],[10,5,-1,0],[10,10,1,0]]},{"lo":1926,"hi":2452,"ids":[[2020,2],[2121,2],[2222,1],[2323,2],[2424,2]],"terms":[[4,2,-1,11110],[4,4,0,2222]]},{"lo":85940,"hi":109708,"ids":[[88888,1],[99999,1],[100100,3],[101010,2],[101101,3],[102102,3],[103103,3],[104104,3],[105105,3],[106106,3],[107107,3],[108108,3],[109109,3]],"terms":[[5,5,-1,188887],[6,2,-1,1046045],[6,3,-1,101010],[6,6,1,0]]},{"lo":293,"hi":351,"ids":[[333,1]],"terms":[[3,3,-1,333]]},{"lo":53,"hi":71,"ids":[[55,1],[66,1]],"terms":[[2,2,-1,121]]}],"answers":[13108371860,22471660255]}};
+// ---- kit: shared helpers (same in every day's page)
+const $=id=>document.getElementById(id);
+const fmt=n=>typeof n==='number'?n.toLocaleString('en-GB'):String(n);
+const PAL=['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23'];
+const COL={bg:'#141110',surf:'#181412',edge:'#3a322e',ink:'#f0ebe7',mute:'#a89d95',grid:'#2b2420',teal:'#38b39b',orange:'#f0602f'};
+const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>{const A=hex2rgb(a),B=hex2rgb(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+// A canvas filling a .fig element, redrawn when its size changes.
+function Fig(id,draw){
+  const el=$(id),cv=el.querySelector('canvas')||el.appendChild(document.createElement('canvas')),ctx=cv.getContext('2d');
+  const f={el,cv,ctx,w:0,h:0,dpr:1,draw,key:''};
+  f.size=()=>{const k=[el.clientWidth,el.clientHeight,devicePixelRatio].join();if(k===f.key)return false;f.key=k;
+    f.dpr=devicePixelRatio||1;f.w=el.clientWidth;f.h=el.clientHeight;cv.width=Math.round(f.w*f.dpr);cv.height=Math.round(f.h*f.dpr);return true;};
+  f.redraw=()=>{if(!f.w)f.size();ctx.setTransform(f.dpr,0,0,f.dpr,0,0);ctx.fillStyle=COL.surf;ctx.fillRect(0,0,f.w,f.h);f.draw&&f.draw(ctx,f.w,f.h);};
+  new ResizeObserver(()=>requestAnimationFrame(()=>{if(f.size())f.redraw();})).observe(el);
+  f.size();return f;
+}
+// Segmented buttons: seg('dataSeg',[['example','Example'],...],key,onpick)
+function seg(id,opts,initial,onpick){
+  const el=$(id);el.innerHTML='';const bs={};
+  for(const [k,label] of opts){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{pick(k);onpick(k);};el.appendChild(b);bs[k]=b;}
+  const pick=k=>{for(const j in bs)bs[j].setAttribute('aria-pressed',j===String(k));};pick(initial);return pick;
+}
+// Play button + range slider over frames 0..n.
+function Player(onset,{play='play',step='step',delay=()=>60,stride=()=>1}={}){
+  const P={n:0,k:0,on:false,t:0};
+  P.set=k=>{P.k=Math.max(0,Math.min(P.n,k));$(step).value=P.k;onset(P.k);};
+  P.reset=(n,k=0)=>{P.stop();P.n=n;$(step).max=n;P.set(k);};
+  const tick=()=>{if(P.k>=P.n){P.stop();return;}P.set(P.k+stride(P.k));P.t=setTimeout(tick,delay(P.k));};
+  P.start=()=>{if(P.k>=P.n)P.set(0);P.on=true;$(play).textContent='Pause';P.t=setTimeout(tick,200);};
+  P.stop=()=>{P.on=false;clearTimeout(P.t);$(play).textContent='Play';};
+  $(play).onclick=()=>P.on?P.stop():P.start();
+  $(step).oninput=e=>{P.stop();P.set(+e.target.value);};
+  return P;
+}
+// Tooltip.
+const TIP=(()=>{const d=document.createElement('div');d.className='tip';document.body.appendChild(d);
+  return {show(e,html){d.innerHTML=html;d.style.display='block';const r=d.getBoundingClientRect();
+    let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;d.style.left=x+'px';d.style.top=y+'px';},
+    hide(){d.style.display='none';}};})();
+// Fit a W x H grid of cells into a w x h box; returns {cell,x0,y0}.
+function fitGrid(w,h,W,H,pad=8,dpr=1){const cell=Math.max(.2,Math.min((w-2*pad)/W,(h-2*pad)/H));const c=cell>=2?Math.floor(cell*dpr)/dpr:cell;
+  return {cell:c,x0:Math.floor((w-W*c)/2),y0:Math.floor((h-H*c)/2)};}
+// Paint a W x H grid with rgb(i) -> [r,g,b] (or null for background), crisp.
+const _off=document.createElement('canvas');
+function paintGrid(ctx,W,H,rgb,g){const o=_off;o.width=W;o.height=H;const ox=o.getContext('2d'),img=ox.createImageData(W,H),bg=hex2rgb(COL.surf);
+  for(let i=0;i<W*H;i++){const c=rgb(i)||bg;img.data[i*4]=c[0];img.data[i*4+1]=c[1];img.data[i*4+2]=c[2];img.data[i*4+3]=255;}
+  ox.putImageData(img,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(o,g.x0,g.y0,W*(g.cw||g.cell),H*(g.ch||g.cell));}
+// Line chart. series: [{v:[...],color,label}] ; opts {x0:1, mark:k, ylab, xlab, log, bars}
+function chart(ctx,w,h,series,o={}){
+  const L=o.L||56,R=12,T=12,B=28,n=Math.max(...series.map(s=>s.v.length)),x0=o.x0??0;
+  let lo=o.min??0,hi=o.max??series.reduce((m,s)=>s.v.reduce((a,b)=>b>a?b:a,m),-Infinity);
+  if(o.min===undefined){lo=Math.min(0,series.reduce((m,s)=>s.v.reduce((a,b)=>b<a?b:a,m),Infinity));}
+  if(hi===lo)hi=lo+1;
+  const tr=o.log?v=>Math.log10(Math.max(1,v)):v=>v,TL=tr(o.log?1:lo),TH=tr(hi);
+  const X=k=>L+(w-L-R)*(n<=1?.5:(o.bars?(k+.5)/n:k/(n-1))),Y=v=>h-B-(h-T-B)*(tr(v)-TL)/(TH-TL);
+  ctx.font='12px Barlow,sans-serif';ctx.fillStyle=COL.mute;ctx.textAlign='right';ctx.textBaseline='middle';ctx.lineWidth=1;
+  const ticks=o.log?Array.from({length:Math.floor(TH/Math.ceil(TH/5))+1},(_,i)=>10**(i*Math.ceil(TH/5))):[lo,hi-lo>20?Math.round((lo+hi)/2):(lo+hi)/2,hi];
+  for(const t of ticks){ctx.strokeStyle=COL.grid;ctx.beginPath();ctx.moveTo(L,Y(t));ctx.lineTo(w-R,Y(t));ctx.stroke();ctx.fillText(short(t),L-6,Y(t));}
+  ctx.textAlign='center';const every=niceEvery(n);for(let k=0;k<n;k+=every)ctx.fillText(fmt(k+x0),X(k),h-B+14);
+  if(o.xlab){ctx.textAlign='right';const tw=ctx.measureText(o.xlab).width;ctx.fillStyle=COL.surf;ctx.fillRect(w-R-tw-4,T-2,tw+6,16);ctx.fillStyle=COL.mute;ctx.fillText(o.xlab,w-R,T+6);}
+  if(o.ylab){ctx.textAlign='left';ctx.fillText(o.ylab,L+4,T+6);}
+  for(const s of series){ctx.strokeStyle=s.color;ctx.fillStyle=s.color;ctx.lineWidth=2;
+    if(o.bars){const bw=Math.max(1,(w-L-R)/n-(n<80?2:0));s.v.forEach((v,k)=>{const y=Y(v),y0=Y(Math.max(lo,0));ctx.fillStyle=s.colors?s.colors[k]:s.color;ctx.fillRect(X(k)-bw/2,Math.min(y,y0),bw,Math.max(1,Math.abs(y0-y)));});}
+    else{ctx.beginPath();s.v.forEach((v,k)=>k?ctx.lineTo(X(k),Y(v)):ctx.moveTo(X(k),Y(v)));ctx.stroke();}}
+  if(o.mark!=null&&o.mark>=0&&o.mark<n){ctx.strokeStyle=COL.ink;ctx.setLineDash([3,3]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(o.mark),T);ctx.lineTo(X(o.mark),h-B);ctx.stroke();ctx.setLineDash([]);
+    if(!o.bars)for(const s of series)if(o.mark<s.v.length){ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(X(o.mark),Y(s.v[o.mark]),4.5,0,7);ctx.fill();ctx.strokeStyle=COL.surf;ctx.lineWidth=2;ctx.stroke();}}
+  return {X,Y,L,R,T,B};
+}
+function niceEvery(n){for(const e of [1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,1e5,2e5,5e5,1e6])if(n/e<=10)return e;return 1e7;}
+function short(v){const a=Math.abs(v);if(a>=1e12)return (v/1e12).toFixed(a>=1e13?0:1)+'T';if(a>=1e9)return (v/1e9).toFixed(a>=1e10?0:1)+'B';if(a>=1e6)return (v/1e6).toFixed(a>=1e7?0:1)+'M';if(a>=1e4)return (v/1e3).toFixed(0)+'k';return fmt(Math.round(v*100)/100);}
+// Which dataset to start with: #example / #input / #anything
+const HASH=location.hash.slice(1);
+// ---- end kit
+
+let D,sel=0;
+const twice=s=>s.length%2===0&&s.slice(0,s.length/2).repeat(2)===s;
+function show(i){sel=i;const r=D.ranges[i];for(const b of $('list').children)b.setAttribute('aria-pressed',+b.dataset.i===i);
+  const n1=r.ids.filter(([v])=>twice(String(v))).length,sum=r.ids.reduce((s,[v])=>s+v,0);
+  $('rt').textContent=`${fmt(r.lo)} – ${fmt(r.hi)}`;
+  $('rs').innerHTML=r.ids.length?`<b>${r.ids.length}</b> invalid ID${r.ids.length===1?'':'s'} in ${fmt(r.hi-r.lo+1)} IDs, ${n1} of them two copies. Their sum is <b>${fmt(sum)}</b>.`:`No invalid IDs among these ${fmt(r.hi-r.lo+1)} IDs.`;
+  $('ids').innerHTML=r.ids.slice(0,600).map(([v,p])=>{const s=String(v),parts=[];for(let j=0;j<s.length;j+=p)parts.push(`<span>${s.slice(j,j+p)}</span>`);return `<span class="id${twice(s)?' two':''}" title="block ${s.slice(0,p)} written ${s.length/p} times">${parts.join('')}</span>`;}).join('')+(r.ids.length>600?`<span class="id">and ${r.ids.length-600} more</span>`:'');
+  let h='<tr><th>L</th><th>d</th><th>block</th><th>&minus;&mu;(d)</th><th>block sum S(L, L/d)</th></tr>',tot=0;
+  for(const [L,d,mu,S] of r.terms){tot-=mu*S;if(!S&&!mu)continue;h+=`<tr><td>${L}</td><td>${d}</td><td>${L/d} digit${L/d===1?'':'s'}</td><td class="${mu<0?'pos':mu>0?'neg':''}">${mu?(-mu>0?'+1':'−1'):'0'}</td><td>${fmt(S)}</td></tr>`;}
+  $('terms').innerHTML=h+`<tr><td colspan="4">total</td><td><b>${fmt(tot)}</b></td></tr>`;
+  console.assert(tot===sum,'terms do not match the listed IDs');}
+function pick(k){D=ALL[k];
+  $('list').innerHTML=D.ranges.map((r,i)=>`<button type="button" data-i="${i}"><span>${r.lo}-${r.hi}</span><span>${r.ids.filter(([v])=>twice(String(v))).length}</span><b>${r.ids.length}</b></button>`).join('');
+  for(const b of $('list').children)b.onclick=()=>show(+b.dataset.i);
+  $('a1').textContent=fmt(D.answers[0]);$('a2').textContent=fmt(D.answers[1]);$('h1').textContent=fmt(D.answers[1]);
+  const best=D.ranges.reduce((b,r,i)=>r.terms.filter(t=>t[2]&&t[3]).length>D.ranges[b].terms.filter(t=>t[2]&&t[3]).length?i:b,0);show(best);}
+const k0=HASH.startsWith('example')?'example':'input';
+seg('dSeg',[['example','Example'],['input','Your input']],k0,pick);
+pick(k0);
+}
+</script>
+</body>
+</html>
