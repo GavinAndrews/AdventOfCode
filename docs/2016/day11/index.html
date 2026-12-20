@@ -19,7 +19,261 @@
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">31</div></div><div class="card"><p>Part 2</p><div class="big">55</div></div></div>
 <section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
 
-<section><h2>Solution</h2><details class="code"><summary>Day11.kt <span>Kotlin</span></summary><p class="mute" style="padding:0 16px 12px">Not shown: this file has the puzzle input written into it.</p></details></section>
+<section><h2>Solution</h2><details class="code" open><summary>Day11.kt <span>Kotlin, 255 lines</span></summary><pre><code class="language-kotlin">package aoc2016.day11
+
+import java.io.File
+
+//F4 .  .  .  .  .
+//F3 .  .  .  LG .
+//F2 .  HG .  .  .
+//F1 E  .  HM .  LM
+
+abstract class Item {
+    abstract var id: Int
+}
+
+data class Chip(override var id: Int) : Item() {
+    override fun toString(): String {
+        return &quot;C$id&quot;
+    }
+}
+
+data class Generator(override var id: Int) : Item() {
+    override fun toString(): String {
+        return &quot;G$id&quot;
+    }
+}
+
+data class Floor(val floorNumber: Int, val contents: List&lt;Item&gt;) {
+    fun isSafe(): Boolean {
+
+        val generators = contents.filter { it is Generator }
+        val chips = contents.filter { it is Chip }
+
+        val unMatchedGenerators = generators.filter { item -&gt; !chips.contains(Chip(item.id)) }
+        val unMatchedChips = chips.filter { item -&gt; !generators.contains(Generator(item.id)) }
+
+        return unMatchedChips.isEmpty() || generators.isEmpty()
+    }
+}
+
+data class Building(val floors: List&lt;Floor&gt;, val elevatorFloor: Floor) {
+    fun render() {
+        println(&quot;Building----------------------------&quot;)
+        for (f in floors.asReversed()) {
+            if (f.isSafe()) print(&quot; &quot;) else print(&quot;!&quot;)
+            print(f.floorNumber)
+            if (elevatorFloor === f) print(&quot;E&quot;) else print(&quot; &quot;)
+            for (item in f.contents) {
+                print(&quot; $item&quot;)
+            }
+            println()
+        }
+        println(&quot;------------------------------------&quot;)
+    }
+
+    fun simplify(): List&lt;List&lt;Int&gt;&gt; {
+
+        val ll: MutableList&lt;List&lt;Int&gt;&gt; = mutableListOf(listOf(elevatorFloor.floorNumber))
+
+        val map: MutableMap&lt;Item, Floor&gt; = mutableMapOf()
+        for (f in floors) {
+            for (i in f.contents) {
+                map.put(i, f)
+            }
+        }
+
+        for (f in floors.reversed()) {
+            val l: MutableList&lt;Int&gt; = mutableListOf()
+            for (i in f.contents) {
+                if (i is Chip) {
+                    val f2 = map.get(Generator(i.id))
+                    l.add(f2!!.floorNumber - f.floorNumber)
+                } else {
+                    val f2 = map.get(Chip(i.id))
+                    if (f2 == null) {
+                        println(&quot;Trouble at mill&quot;)
+                    }
+                    val delta = f2!!.floorNumber - f.floorNumber
+                    if (delta != 0) l.add(delta)
+                }
+            }
+            ll.add(l.sorted())
+        }
+
+        return ll
+    }
+
+    fun itemPairs(f: Floor): Set&lt;Pair&lt;Item, Item?&gt;&gt; {
+        val items = f.contents
+        val pairs: MutableSet&lt;Pair&lt;Item, Item?&gt;&gt; = mutableSetOf()
+
+        for (i1: Int in 0 until items.size) {
+            for (i2: Int in i1 until items.size) {
+                if (i1 == i2) {
+                    pairs.add(Pair(items[i1], null))
+                } else {
+                    pairs.add(Pair(items[i1], items[i2]))
+                }
+            }
+        }
+        return pairs
+    }
+
+    fun applyPair(nextFloor: Floor, pair: Pair&lt;Item, Item?&gt;): Building {
+        var list = elevatorFloor.contents.toMutableList().minus(pair.first)
+        if (pair.second != null) {
+            val second: Item = pair.second!!
+            list = list.minus(second)
+        }
+
+
+        val adjElevatorFloor = Floor(elevatorFloor.floorNumber, list)
+
+        var list2 = nextFloor.contents.toMutableList().plus(pair.first)
+        if (pair.second != null) {
+            val second: Item = pair.second!!
+            list2 = list2.plus(second)
+        }
+
+        val adjNextFloor = Floor(nextFloor.floorNumber, list2)
+
+        val newFloors = mutableListOf&lt;Floor&gt;()
+        for (f in floors) {
+            if (f.floorNumber == elevatorFloor.floorNumber) {
+                newFloors.add(adjElevatorFloor)
+            } else if (f.floorNumber == nextFloor.floorNumber) {
+                newFloors.add(adjNextFloor)
+            } else {
+                newFloors.add(f)
+            }
+        }
+        val newBuilding = Building(newFloors, adjNextFloor)
+        return newBuilding
+    }
+
+    fun isSafe(): Boolean {
+        val firstUnsafe = floors.find { floor -&gt; !floor.isSafe() }
+        return firstUnsafe == null
+    }
+
+    override fun equals(other: Any?): Boolean {
+        if (other is Building) {
+            return simplify().equals(other.simplify())
+        } else {
+            return false
+        }
+    }
+
+    override fun hashCode(): Int {
+        var h = 0
+        val s = simplify()
+        for (l in s) {
+            for (i in l) {
+                h += i
+            }
+            h *= 7
+        }
+        return h
+    }
+}
+
+data class State(val building: Building, val depth: Int, val path: List&lt;Pair&lt;Item, Item?&gt;&gt;)
+
+fun main(args: Array&lt;String&gt;) {
+
+//    val ff4 = Floor(3, listOf(Chip(1), Chip(2), Generator(1), Generator(2)))
+//    val ff3 = Floor(2, listOf())
+//    val ff2 = Floor(1, listOf())
+//    val ff1 = Floor(0, listOf())
+//    val bf = Building(listOf(ff1, ff2, ff3, ff4), ff4)
+//
+//    val f4 = Floor(3, listOf())
+//    val f3 = Floor(2, listOf(Generator(2)))
+//    val f2 = Floor(1, listOf(Generator(1)))
+//    val f1 = Floor(0, listOf(Chip(1), Chip(2)))
+//    val b = Building(listOf(f1, f2, f3, f4), f1)
+
+
+    // Part 2 finds an elerium and a dilithium generator and chip on the first floor as well;
+    // buildScenario(&quot;main/aoc2016/day11/input.txt&quot;) alone is part 1.
+    val (b, bf) = buildScenario(&quot;main/aoc2016/day11/input.txt&quot;, listOf(&quot;elerium&quot;, &quot;dilithium&quot;))
+
+    val initialState = State(b, 0, listOf())
+
+    val queue = mutableListOf&lt;State&gt;()
+    val visited: MutableSet&lt;Building&gt; = mutableSetOf()
+
+    queue.add(initialState)
+    visited.add(initialState.building)
+
+    while (queue.size &gt; 0) {
+        val current = queue.removeAt(0)
+
+        val b = current.building
+
+        val pairs = b.itemPairs(b.elevatorFloor)
+
+        // We can go up or down... UP FIRST
+        val upFloorNumber = b.elevatorFloor.floorNumber + 1
+        if (upFloorNumber &lt; current.building.floors.size) {
+            val nextFloor = b.floors[upFloorNumber]
+            processMove(pairs, b, nextFloor, visited, current, bf, queue)
+        }
+        // Now DOWN...
+        val downFloorNumber = b.elevatorFloor.floorNumber - 1
+        if (downFloorNumber&gt;=0) {
+            val nextFloor = b.floors[downFloorNumber]
+            processMove(pairs, b, nextFloor, visited, current, bf, queue)
+        }
+    }
+}
+
+// Read the floors from the input: each &quot;X generator&quot; and &quot;X-compatible microchip&quot; on a line is on that
+// floor, numbered from 0 at the bottom. Each element gets an id the first time it is seen. Any extra
+// elements go on the first floor as a chip and a generator. The goal is every item on the top floor,
+// with the elevator there too.
+private fun buildScenario(fname: String, extra: List&lt;String&gt; = listOf()): Pair&lt;Building, Building&gt; {
+    val ids = mutableMapOf&lt;String, Int&gt;()
+    fun id(element: String) = ids.getOrPut(element) { ids.size + 1 }
+
+    val pattern = Regex(&quot;&quot;&quot;(\w+)(-compatible microchip| generator)&quot;&quot;&quot;)
+    val contents = File(fname).readLines().filter { it.isNotBlank() }.map { line -&gt;
+        val items = mutableListOf&lt;Item&gt;()
+        for (m in pattern.findAll(line)) {
+            val (element, kind) = m.destructured
+            items += if (kind == &quot; generator&quot;) Generator(id(element)) else Chip(id(element))
+        }
+        items.toList()
+    }.toMutableList()
+    for (element in extra) {
+        contents[0] = contents[0] + Chip(id(element)) + Generator(id(element))
+    }
+
+    val floors = contents.mapIndexed { n, items -&gt; Floor(n, items) }
+    val top = floors.size - 1
+    val finalFloors = floors.map { f -&gt; Floor(f.floorNumber, if (f.floorNumber == top) contents.flatten() else listOf()) }
+    return Pair(Building(floors, floors[0]), Building(finalFloors, finalFloors[top]))
+}
+
+private fun processMove(pairs: Set&lt;Pair&lt;Item, Item?&gt;&gt;, b: Building, nextFloor: Floor, visited: MutableSet&lt;Building&gt;, current: State, bf: Building, queue: MutableList&lt;State&gt;) {
+    for (p in pairs) {
+        val b2 = b.applyPair(nextFloor, p)
+
+        if (!visited.contains(b2)) {
+            if (b2.isSafe()) {
+                val newState = State(b2, current.depth + 1, current.path.toMutableList().plus(p))
+                if (b2 == bf) {
+                    println(&quot;SOLUTION!!!! Depth = ${newState.depth}&quot;)
+                    println(newState)
+                } else {
+                    queue.add(newState)
+                    visited.add(b2)
+                }
+            }
+        }
+    }
+}</code></pre></details></section>
 <nav class="pager"><a href="../day10/index.html">&larr; Day 10</a><a href="../day12/index.html">Day 12 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;

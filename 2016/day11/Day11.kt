@@ -1,5 +1,7 @@
 package aoc2016.day11
 
+import java.io.File
+
 //F4 .  .  .  .  .
 //F3 .  .  .  LG .
 //F2 .  HG .  .  .
@@ -172,25 +174,9 @@ fun main(args: Array<String>) {
 //    val b = Building(listOf(f1, f2, f3, f4), f1)
 
 
-//    The first floor contains a thulium generator, a thulium-compatible microchip, a plutonium generator, and a strontium generator.
-//    The second floor contains a plutonium-compatible microchip and a strontium-compatible microchip.
-//    The third floor contains a promethium generator, a promethium-compatible microchip, a ruthenium generator, and a ruthenium-compatible microchip.
-//    The fourth floor contains nothing relevant.
-
-//    val ff4 = Floor(3, listOf(Chip(1), Chip(2), Chip(3), Chip(4), Chip(5), Generator(1), Generator(2), Generator(3), Generator(4), Generator(5)))
-//    val ff3 = Floor(2, listOf())
-//    val ff2 = Floor(1, listOf())
-//    val ff1 = Floor(0, listOf())
-//    val bf = Building(listOf(ff1, ff2, ff3, ff4), ff4)
-//
-//    val f4 = Floor(3, listOf())
-//    val f3 = Floor(2, listOf(Chip(4),Generator(4),Chip(5),Generator(5)))
-//    val f2 = Floor(1, listOf(Chip(2),Chip(3)))
-//    val f1 = Floor(0, listOf(Chip(1), Generator(1),Generator(2),Generator(3)))
-//    val b = Building(listOf(f1, f2, f3, f4), f1)
-
-
-    val (b, bf) = buildScenario()
+    // Part 2 finds an elerium and a dilithium generator and chip on the first floor as well;
+    // buildScenario("main/aoc2016/day11/input.txt") alone is part 1.
+    val (b, bf) = buildScenario("main/aoc2016/day11/input.txt", listOf("elerium", "dilithium"))
 
     val initialState = State(b, 0, listOf())
 
@@ -222,19 +208,31 @@ fun main(args: Array<String>) {
     }
 }
 
-private fun buildScenario(): Pair<Building, Building> {
-    val ff4 = Floor(3, listOf(Chip(1), Chip(2), Chip(3), Chip(4), Chip(5), Chip(6), Chip(7), Generator(1), Generator(2), Generator(3), Generator(4), Generator(5), Generator(6), Generator(7)))
-    val ff3 = Floor(2, listOf())
-    val ff2 = Floor(1, listOf())
-    val ff1 = Floor(0, listOf())
-    val bf = Building(listOf(ff1, ff2, ff3, ff4), ff4)
+// Read the floors from the input: each "X generator" and "X-compatible microchip" on a line is on that
+// floor, numbered from 0 at the bottom. Each element gets an id the first time it is seen. Any extra
+// elements go on the first floor as a chip and a generator. The goal is every item on the top floor,
+// with the elevator there too.
+private fun buildScenario(fname: String, extra: List<String> = listOf()): Pair<Building, Building> {
+    val ids = mutableMapOf<String, Int>()
+    fun id(element: String) = ids.getOrPut(element) { ids.size + 1 }
 
-    val f4 = Floor(3, listOf())
-    val f3 = Floor(2, listOf(Chip(4), Generator(4), Chip(5), Generator(5)))
-    val f2 = Floor(1, listOf(Chip(2), Chip(3)))
-    val f1 = Floor(0, listOf(Chip(1), Generator(1), Generator(2), Generator(3), Chip(6), Generator(6), Chip(7), Generator(7)))
-    val b = Building(listOf(f1, f2, f3, f4), f1)
-    return Pair(b, bf)
+    val pattern = Regex("""(\w+)(-compatible microchip| generator)""")
+    val contents = File(fname).readLines().filter { it.isNotBlank() }.map { line ->
+        val items = mutableListOf<Item>()
+        for (m in pattern.findAll(line)) {
+            val (element, kind) = m.destructured
+            items += if (kind == " generator") Generator(id(element)) else Chip(id(element))
+        }
+        items.toList()
+    }.toMutableList()
+    for (element in extra) {
+        contents[0] = contents[0] + Chip(id(element)) + Generator(id(element))
+    }
+
+    val floors = contents.mapIndexed { n, items -> Floor(n, items) }
+    val top = floors.size - 1
+    val finalFloors = floors.map { f -> Floor(f.floorNumber, if (f.floorNumber == top) contents.flatten() else listOf()) }
+    return Pair(Building(floors, floors[0]), Building(finalFloors, finalFloors[top]))
 }
 
 private fun processMove(pairs: Set<Pair<Item, Item?>>, b: Building, nextFloor: Floor, visited: MutableSet<Building>, current: State, bf: Building, queue: MutableList<State>) {

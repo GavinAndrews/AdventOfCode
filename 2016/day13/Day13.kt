@@ -1,5 +1,7 @@
 package aoc2016.day13
 
+import java.io.File
+
 fun func(x: Int, y: Int): Int {
     return x * x + 3 * x + 2 * x * y + y + y * y + favorite
 }
@@ -15,7 +17,7 @@ fun isOpen(x: Int, y: Int): Boolean {
     return bitsEven(func(x, y))
 }
 
-val favorite = 1362
+val favorite = File("main/aoc2016/day13/input.txt").readText().trim().toInt()
 
 data class Position(val x: Int, val y: Int) {
     fun neighbours(): List<Position> {

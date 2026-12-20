@@ -1,8 +1,7 @@
 #card_pk = 5764801
 #door_pk = 17807724
 
-card_pk = 14205034
-door_pk = 18047856
+card_pk, door_pk = map(int, open("input.txt").read().split())
 
 def iteration(n2, sn):
     #Set the value to itself multiplied by the subject number.

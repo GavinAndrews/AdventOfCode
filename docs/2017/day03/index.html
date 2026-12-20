@@ -105,7 +105,9 @@ fun calculateSum(accumulators : MutableMap&lt;Position, Int&gt;, current: Positi
 
     return total
 }
-</code></pre></details><details class="code" open><summary>Day3Test.kt <span>Kotlin, 29 lines</span></summary><pre><code class="language-kotlin">package aoc2017.day03
+</code></pre></details><details class="code" open><summary>Day3Test.kt <span>Kotlin, 31 lines</span></summary><pre><code class="language-kotlin">package aoc2017.day03
+
+import java.io.File
 
 import org.junit.Assert
 import org.junit.Test
@@ -123,12 +125,12 @@ class Day3Test {
 
     @Test
     fun testPart1() {
-        Assert.assertEquals(solve(312051).first!!.distance(), 430)
+        Assert.assertEquals(solve(File(&quot;main/aoc2017/day03/input.txt&quot;).readText().trim().toInt()).first!!.distance(), 430)
     }
 
     @Test
     fun testPart2() {
-        Assert.assertEquals(solve(312051).second, 312453)
+        Assert.assertEquals(solve(File(&quot;main/aoc2017/day03/input.txt&quot;).readText().trim().toInt()).second, 312453)
     }
 
 

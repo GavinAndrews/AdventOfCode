@@ -21,7 +21,8 @@ def check(n, part=1):
 
 def part(part_number=1):
     good = 0
-    for i in range(307237, 769058 + 1):
+    low, high = map(int, open("input.txt").read().strip().split("-"))
+    for i in range(low, high + 1):
         try:
             rc = check(i, part_number)
             good += 1

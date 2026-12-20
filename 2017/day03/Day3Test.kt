@@ -1,5 +1,7 @@
 package aoc2017.day03
 
+import java.io.File
+
 import org.junit.Assert
 import org.junit.Test
 
@@ -16,12 +18,12 @@ class Day3Test {
 
     @Test
     fun testPart1() {
-        Assert.assertEquals(solve(312051).first!!.distance(), 430)
+        Assert.assertEquals(solve(File("main/aoc2017/day03/input.txt").readText().trim().toInt()).first!!.distance(), 430)
     }
 
     @Test
     fun testPart2() {
-        Assert.assertEquals(solve(312051).second, 312453)
+        Assert.assertEquals(solve(File("main/aoc2017/day03/input.txt").readText().trim().toInt()).second, 312453)
     }
 
 

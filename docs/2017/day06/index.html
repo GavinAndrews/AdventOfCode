@@ -19,7 +19,72 @@
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">3156</div></div><div class="card"><p>Part 2</p><div class="big">1610</div></div></div>
 <section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
 
-<section><h2>Solution</h2><details class="code"><summary>Day6.kt <span>Kotlin</span></summary><p class="mute" style="padding:0 16px 12px">Not shown: this file has the puzzle input written into it.</p></details><details class="code" open><summary>Day6Test.kt <span>Kotlin, 3 lines</span></summary><pre><code class="language-kotlin">package aoc2017.day06
+<section><h2>Solution</h2><details class="code" open><summary>Day6.kt <span>Kotlin, 66 lines</span></summary><pre><code class="language-kotlin">package aoc2017.day06
+
+import aoc2016.day12.memory
+import java.io.File
+
+data class Memory (val registers: List&lt;Int&gt;) {
+    fun next(): Memory {
+
+        val ordered = registers.withIndex().sortedWith(compareByDescending&lt;IndexedValue&lt;Int&gt;&gt;({ it.value }).then(compareBy({it.index})))
+
+        val transferReg = ordered[0].index
+        val transferValue = ordered[0].value
+
+        val adjusted : MutableList&lt;Int&gt; = mutableListOf()
+
+        for (v in registers.withIndex()) {
+            if (v.index != transferReg) {
+                adjusted += v.value
+            } else
+            {
+                adjusted += 0
+            }
+        }
+
+        // Redistribute
+        var targetRegister = (transferReg+1) % registers.size
+        for (i in transferValue downTo 1) {
+            adjusted[targetRegister]++
+            targetRegister = (targetRegister+1) % registers.size
+        }
+
+        return Memory(adjusted)
+    }
+}
+
+fun main(args: Array&lt;String&gt;) {
+
+    var steps = 0
+    val seenMemory : MutableMap&lt;Memory,Int&gt; = mutableMapOf()
+
+    //val initial = listOf(0, 2, 7, 0)
+
+    val initial = File(&quot;main/aoc2017/day06/input.txt&quot;).readText().trim().split(Regex(&quot;\\s+&quot;)).map { it.toInt() }
+
+    var currentMemory : Memory = Memory(initial)
+    seenMemory += Pair(currentMemory, steps)
+
+    var done=false
+    while (!done) {
+        currentMemory = currentMemory.next()
+        println(currentMemory)
+
+        steps++
+
+        if (seenMemory.containsKey(currentMemory)) {
+            break
+        }
+
+        seenMemory += Pair(currentMemory, steps)
+    }
+
+    println(steps)
+    println(steps- seenMemory[currentMemory] as Int)
+
+}
+</code></pre></details><details class="code" open><summary>Day6Test.kt <span>Kotlin, 3 lines</span></summary><pre><code class="language-kotlin">package aoc2017.day06
 
 </code></pre></details></section>
 <nav class="pager"><a href="../day05/index.html">&larr; Day 5</a><a href="../day07/index.html">Day 7 &rarr;</a></nav>

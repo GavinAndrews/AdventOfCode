@@ -110,7 +110,9 @@ private fun checkHash(stem: String, i: Long): Pair&lt;String, String&gt;? {
     } else {
         return null
     }
-}</code></pre></details><details class="code" open><summary>Day5Test.kt <span>Kotlin, 31 lines</span></summary><pre><code class="language-kotlin">package aoc2016.day05
+}</code></pre></details><details class="code" open><summary>Day5Test.kt <span>Kotlin, 33 lines</span></summary><pre><code class="language-kotlin">package aoc2016.day05
+
+import java.io.File
 
 import org.junit.Assert
 import org.junit.Test
@@ -130,13 +132,13 @@ class Day5Test {
 
     @Test
     fun solveDay5Part1() {
-        val result = part1(&quot;reyedfim&quot;)
+        val result = part1(File(&quot;main/aoc2016/day05/input.txt&quot;).readText().trim())
         Assert.assertEquals(&quot;f97c354d&quot;, result.toLowerCase())
     }
 
     @Test
     fun solveDay5Part2() {
-        val result = part2(&quot;reyedfim&quot;)
+        val result = part2(File(&quot;main/aoc2016/day05/input.txt&quot;).readText().trim())
         Assert.assertEquals(&quot;863dde27&quot;, result.toLowerCase())
     }
 }

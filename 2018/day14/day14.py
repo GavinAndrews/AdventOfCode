@@ -1,4 +1,4 @@
-SEED=165061
+SEED = int(open("input.txt").read().strip())
 
 n = SEED
 

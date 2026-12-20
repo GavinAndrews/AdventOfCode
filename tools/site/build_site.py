@@ -230,6 +230,21 @@ def input_leak(page, input_path):
         s = lines[0]
         if any(s[k:k + 40] in page for k in range(0, len(s) - 40, max(1, len(s) // 20))):
             return "a run of the input"
+    text = "\n".join(lines)
+    if len(text) < 300:  # a short input (a key, a number or two) can be written straight into code
+        tests = " ".join(open(t, encoding="utf-8", errors="replace").read()
+                         for t in glob.glob(os.path.join(day_dir, "test*.txt")))
+        words = set()  # the puzzle's own wording ("target area", "position") is not the input
+        for t in glob.glob(os.path.join(day_dir, "day[0-9]*.txt")):
+            for l in open(t, encoding="utf-8", errors="replace"):
+                if "puzzle input" not in l.lower():  # "Your puzzle input is ckczppom." gives the key itself
+                    words |= set(re.findall(r"[A-Za-z]+", l))
+        keys = {k for k in re.findall(r"\d{4,}|[A-Za-z0-9]{6,}", text)
+                if not re.search(r"(?<!\w)" + re.escape(k) + r"(?!\w)", tests)
+                and not (k.isalpha() and k in words)}
+        found = [k for k in keys if re.search(r"(?<![\w.])" + re.escape(k) + r"(?![\w])", page.replace("_", ""))]
+        if found:
+            return "the input's " + ", ".join(sorted(found)[:3])
     nums = [l for l in lines if re.fullmatch(r"-?\d+", l)]
     if len(nums) >= 20:
         runs = [",".join(nums[k:k + 6]) for k in range(0, len(nums) - 6, max(1, len(nums) // 30))]

@@ -21,21 +21,7 @@ class Day15Test {
 
     @Test
     fun solveDay15Part1() {
-
-        val discs: List<Disc> = listOf(
-                //    Disc #1 has 7 positions; at time =0, it is at position 0.
-                Disc(1, 7, 0),
-                //    Disc #2 has 13 positions; at time =0, it is at position 0.
-                Disc(2, 13, 0),
-                //    Disc #3 has 3 positions; at time =0, it is at position 2.
-                Disc(3, 3, 2),
-                //    Disc #4 has 5 positions; at time =0, it is at position 2.
-                Disc(4, 5, 2),
-                //    Disc #5 has 17 positions; at time =0, it is at position 0.
-                Disc(5, 17, 0),
-                //    Disc #6 has 19 positions; at time =0, it is at position 7.
-                Disc(6, 19, 7)
-        )
+        val discs = readDiscs("main/aoc2016/day15/input.txt")
 
         val result = solve(discs, 0)
         Assert.assertEquals(121834, result)
@@ -43,23 +29,8 @@ class Day15Test {
 
     @Test
     fun solveDay15Part2() {
-
-        val discs: List<Disc> = listOf(
-                //    Disc #1 has 7 positions; at time =0, it is at position 0.
-                Disc(1, 7, 0),
-                //    Disc #2 has 13 positions; at time =0, it is at position 0.
-                Disc(2, 13, 0),
-                //    Disc #3 has 3 positions; at time =0, it is at position 2.
-                Disc(3, 3, 2),
-                //    Disc #4 has 5 positions; at time =0, it is at position 2.
-                Disc(4, 5, 2),
-                //    Disc #5 has 17 positions; at time =0, it is at position 0.
-                Disc(5, 17, 0),
-                //    Disc #6 has 19 positions; at time =0, it is at position 7.
-                Disc(6, 19, 7),
-                // new disc with 11 positions and starting at position 0
-                Disc(7,11,0)
-        )
+        // the puzzle adds a disc with 11 positions, starting at position 0, below the others
+        val discs = readDiscs("main/aoc2016/day15/input.txt") + Disc(7, 11, 0)
 
         val result = solve(discs, 0)
         Assert.assertEquals(3208099, result)

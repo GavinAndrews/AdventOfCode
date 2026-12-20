@@ -48,7 +48,9 @@ fun solve(stem:String, start:String=&quot;00000&quot;) : Long {
     }
 
     return seed
-}</code></pre></details><details class="code" open><summary>Day4Test.kt <span>Kotlin, 26 lines</span></summary><pre><code class="language-kotlin">package aoc2015.day04
+}</code></pre></details><details class="code" open><summary>Day4Test.kt <span>Kotlin, 28 lines</span></summary><pre><code class="language-kotlin">package aoc2015.day04
+
+import java.io.File
 
 import org.junit.Assert
 import org.junit.Test
@@ -64,13 +66,13 @@ class Day4Test {
 
     @Test
     fun testPart1() {
-        Assert.assertEquals(solve(&quot;ckczppom&quot;), 117946)
+        Assert.assertEquals(solve(File(&quot;main/aoc2015/day04/input.txt&quot;).readText().trim()), 117946)
     }
 
     @Test
     fun testPart2() {
         println(&quot;START: ${LocalDateTime.now()}&quot;)
-        Assert.assertEquals(solve(&quot;ckczppom&quot;,&quot;000000&quot;), 3938038)
+        Assert.assertEquals(solve(File(&quot;main/aoc2015/day04/input.txt&quot;).readText().trim(),&quot;000000&quot;), 3938038)
         println(&quot;STOP : ${LocalDateTime.now()}&quot;)
     }
 }</code></pre></details></section>

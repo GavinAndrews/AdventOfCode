@@ -84,7 +84,9 @@ fun dumpSet(bits: BitSet, hwm: Int) : String {
         s += if (bits.get(i)) &quot;1&quot; else &quot;0&quot;
     }
     return s
-}</code></pre></details><details class="code" open><summary>Day16Test.kt <span>Kotlin, 19 lines</span></summary><pre><code class="language-kotlin">package aoc2016.day16
+}</code></pre></details><details class="code" open><summary>Day16Test.kt <span>Kotlin, 21 lines</span></summary><pre><code class="language-kotlin">package aoc2016.day16
+
+import java.io.File
 
 import org.junit.Assert
 import org.junit.Test
@@ -93,13 +95,13 @@ class Day16Test {
 
     @Test
     fun solveDay16Part1() {
-        val solution = solve(&quot;10010000000110000&quot;,272)
+        val solution = solve(File(&quot;main/aoc2016/day16/input.txt&quot;).readText().trim(),272)
         Assert.assertEquals(&quot;10010110010011110&quot;, solution)
     }
 
     @Test
     fun solveDay16Part2() {
-        val solution = solve(&quot;10010000000110000&quot;,35651584)
+        val solution = solve(File(&quot;main/aoc2016/day16/input.txt&quot;).readText().trim(),35651584)
         Assert.assertEquals(&quot;01101011101100011&quot;, solution)
     }
 }</code></pre></details></section>

@@ -55,13 +55,11 @@ print(n)
 #     n = subject_number
 #     for loop_size in range(0,10000000):
 #         n = iteration(n)
-#         if n == 14205034:
+#         if n == card_pk:
 #             print(f"Solution: {n} {subject_number} {loop_size}")
 #             done = True
 #             break
 # print("Done")
 
-# Solution: 14205034 420 48945
-# Solution: 18047856 420 59445
 
 

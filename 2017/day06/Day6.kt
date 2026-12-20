@@ -1,6 +1,7 @@
 package aoc2017.day06
 
 import aoc2016.day12.memory
+import java.io.File
 
 data class Memory (val registers: List<Int>) {
     fun next(): Memory {
@@ -39,7 +40,7 @@ fun main(args: Array<String>) {
 
     //val initial = listOf(0, 2, 7, 0)
 
-    val initial = listOf(2,	8,	8,	5,	4,	2,	3,	1,	5,	5,	1,	2,	15,	13,	5,	14)
+    val initial = File("main/aoc2017/day06/input.txt").readText().trim().split(Regex("\\s+")).map { it.toInt() }
 
     var currentMemory : Memory = Memory(initial)
     seenMemory += Pair(currentMemory, steps)

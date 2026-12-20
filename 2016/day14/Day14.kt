@@ -1,5 +1,7 @@
 package aoc2016.day14
 
+import java.io.File
+
 import java.security.MessageDigest
 
 
@@ -69,7 +71,7 @@ fun extractQuintuples(s: String): List<Char> {
 
 fun main(args: Array<String>) {
 //    solve("abc")
-    val result = solve("zpqevtbw", false)
+    val result = solve(File("main/aoc2016/day14/input.txt").readText().trim(), false)
     println(result)
 }
 

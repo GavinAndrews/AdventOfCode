@@ -1,5 +1,7 @@
 package aoc2016.day17
 
+import java.io.File
+
 import org.junit.Assert
 import org.junit.Test
 
@@ -25,7 +27,7 @@ class Day17Test {
 
     @Test
     fun solveDay17Part1() {
-        val solution = solve("veumntbg",true)
+        val solution = solve(File("main/aoc2016/day17/input.txt").readText().trim(),true)
         Assert.assertEquals("DDRRULRDRD", solution!!.path)
     }
 
@@ -49,7 +51,7 @@ class Day17Test {
 
     @Test
     fun solveDay17Part2() {
-        val solution = solve("veumntbg",false)
+        val solution = solve(File("main/aoc2016/day17/input.txt").readText().trim(),false)
         Assert.assertEquals(536, solution!!.path.length)
     }
 

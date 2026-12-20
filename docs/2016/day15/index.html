@@ -19,7 +19,9 @@
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">121834</div></div><div class="card"><p>Part 2</p><div class="big">3208099</div></div></div>
 <section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
 
-<section><h2>Solution</h2><details class="code" open><summary>Day15.kt <span>Kotlin, 20 lines</span></summary><pre><code class="language-kotlin">package aoc2016.day15
+<section><h2>Solution</h2><details class="code" open><summary>Day15.kt <span>Kotlin, 31 lines</span></summary><pre><code class="language-kotlin">package aoc2016.day15
+
+import java.io.File
 
 data class Disc(val id:Int, val size:Int, val initial:Int) {
     fun getPosition(t:Int) : Int {
@@ -38,7 +40,54 @@ fun solve(discs:List&lt;Disc&gt;, t0 : Int) : Int {
     return t
 }
 
-</code></pre></details><details class="code"><summary>Day15Test.kt <span>Kotlin</span></summary><p class="mute" style="padding:0 16px 12px">Not shown: this file has the puzzle input written into it.</p></details></section>
+
+// One disc per line: &quot;Disc #1 has 5 positions; at time=0, it is at position 4.&quot;
+fun readDiscs(fname: String): List&lt;Disc&gt; {
+    val pattern = Regex(&quot;&quot;&quot;Disc #(\d+) has (\d+) positions; at time=0, it is at position (\d+)\.&quot;&quot;&quot;)
+    return File(fname).readLines().filter { it.isNotBlank() }.map { line -&gt;
+        val (id, size, initial) = pattern.find(line)!!.destructured
+        Disc(id.toInt(), size.toInt(), initial.toInt())
+    }
+}
+</code></pre></details><details class="code" open><summary>Day15Test.kt <span>Kotlin, 39 lines</span></summary><pre><code class="language-kotlin">package aoc2016.day15
+
+import org.junit.Assert
+import org.junit.Test
+
+class Day15Test {
+
+    @Test
+    fun solveDay15ExamplePart1() {
+
+        val discs: List&lt;Disc&gt; = listOf(
+                // Disc #1 has 5 positions; at time=0, it is at position 4.
+                Disc(1, 5, 4),
+                // Disc #2 has 2 positions; at time=0, it is at position 1.
+                Disc(2, 2, 1)
+        )
+
+        val result = solve(discs, 0)
+        Assert.assertEquals(5, result)
+    }
+
+    @Test
+    fun solveDay15Part1() {
+        val discs = readDiscs(&quot;main/aoc2016/day15/input.txt&quot;)
+
+        val result = solve(discs, 0)
+        Assert.assertEquals(121834, result)
+    }
+
+    @Test
+    fun solveDay15Part2() {
+        // the puzzle adds a disc with 11 positions, starting at position 0, below the others
+        val discs = readDiscs(&quot;main/aoc2016/day15/input.txt&quot;) + Disc(7, 11, 0)
+
+        val result = solve(discs, 0)
+        Assert.assertEquals(3208099, result)
+    }
+}
+</code></pre></details></section>
 <nav class="pager"><a href="../day14/index.html">&larr; Day 14</a><a href="../day16/index.html">Day 16 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;

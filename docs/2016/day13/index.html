@@ -19,7 +19,9 @@
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">82</div></div><div class="card"><p>Part 2</p><div class="big">138</div></div></div>
 <section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
 
-<section><h2>Solution</h2><details class="code" open><summary>Day13.kt <span>Kotlin, 85 lines</span></summary><pre><code class="language-kotlin">package aoc2016.day13
+<section><h2>Solution</h2><details class="code" open><summary>Day13.kt <span>Kotlin, 87 lines</span></summary><pre><code class="language-kotlin">package aoc2016.day13
+
+import java.io.File
 
 fun func(x: Int, y: Int): Int {
     return x * x + 3 * x + 2 * x * y + y + y * y + favorite
@@ -36,7 +38,7 @@ fun isOpen(x: Int, y: Int): Boolean {
     return bitsEven(func(x, y))
 }
 
-val favorite = 1362
+val favorite = File(&quot;main/aoc2016/day13/input.txt&quot;).readText().trim().toInt()
 
 data class Position(val x: Int, val y: Int) {
     fun neighbours(): List&lt;Position&gt; {
