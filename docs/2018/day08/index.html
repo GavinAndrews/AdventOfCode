@@ -15,13 +15,13 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2018</a> / Day 8</p>
 <h1><span class="mute">2018 Day 8:</span> Memory Maneuver</h1>
 <p><a href="https://adventofcode.com/2018/day/8">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#recursion">Recursion</a><a class="chip" href="../../algorithms.html#recursive-descent">Recursive descent</a><a class="chip" href="../../algorithms.html#trees">Trees</a><a class="chip" href="../../algorithms.html#parsing">Parsing</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">42501</div></div><div class="card"><p>Part 2</p><div class="big">30857</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
-<section><h2>Solution</h2><details class="code" open><summary>day08.py <span>Python, 36 lines</span></summary><pre><code class="language-python">import fileinput
-
-numbers = list(map(int, &quot;&quot;.join(fileinput.input(&quot;input.txt&quot;)).split()))
+<section class="notes"><h2>Approach</h2><p>The licence is a tree written out depth-first. Each node is a header (child count, metadata count), then its children, then its metadata. One recursive function reads a node starting at index <i>i</i> and returns where it ends, together with the node's metadata total and its value.</p>
+<ul><li><b>Part 1:</b> the sum of every metadata entry.</li><li><b>Part 2:</b> the root's value. A leaf's value is its metadata sum. A node with children adds up the values of the children its metadata entries name (1-based). A child named twice counts twice, and an entry with no such child counts nothing. Here only 106 of the 1,768 nodes feed the root's value.</li></ul>
+<p>The solution used to run at module level on a global list. <code>read</code> now takes the numbers as an argument, and the main checks the puzzle's example (<code>test.txt</code>: 138 and 66) first.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="memory-maneuver.html">Open it full size</a>.</p><iframe class="viz" src="memory-maneuver.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day08.py <span>Python, 40 lines</span></summary><pre><code class="language-python">import fileinput
 
 # Part 1: the sum of all metadata entries in the tree.
 #
@@ -34,13 +34,17 @@ numbers = list(map(int, &quot;&quot;.join(fileinput.input(&quot;input.txt&quot;)
 # children count 0) and the values of those are added up.
 
 
-def read(i):
+def read_numbers(path):
+    return list(map(int, &quot;&quot;.join(fileinput.input(path)).split()))
+
+
+def read(numbers, i=0):
     &quot;&quot;&quot;Read the node starting at numbers[i]; return (end index, metadata sum, value).&quot;&quot;&quot;
     n_children, n_meta = numbers[i], numbers[i + 1]
     i += 2
     total, child_values = 0, []
     for _ in range(n_children):
-        i, t, v = read(i)
+        i, t, v = read(numbers, i)
         total += t
         child_values.append(v)
     meta = numbers[i:i + n_meta]
@@ -51,9 +55,11 @@ def read(i):
     return i + n_meta, total + sum(meta), value
 
 
-_, metadata, root = read(0)
-print(&quot;Part 1:&quot;, metadata)
-print(&quot;Part 2:&quot;, root)
+if __name__ == &#x27;__main__&#x27;:
+    assert read(read_numbers(&quot;test.txt&quot;))[1:] == (138, 66)
+    _, metadata, root = read(read_numbers(&quot;input.txt&quot;))
+    print(&quot;Part 1:&quot;, metadata)
+    print(&quot;Part 2:&quot;, root)
 </code></pre></details></section>
 <nav class="pager"><a href="../day07/index.html">&larr; Day 7</a><a href="../day09/index.html">Day 9 &rarr;</a></nav>
 </main>

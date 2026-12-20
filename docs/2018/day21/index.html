@@ -15,10 +15,14 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2018</a> / Day 21</p>
 <h1><span class="mute">2018 Day 21:</span> Chronal Conversion</h1>
 <p><a href="https://adventofcode.com/2018/day/21">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#reverse-engineering">Reverse engineering</a><a class="chip" href="../../algorithms.html#virtual-machine">Virtual machine</a><a class="chip" href="../../algorithms.html#cycle-detection">Cycle detection</a><a class="chip" href="../../algorithms.html#bit-manipulation">Bit manipulation</a><a class="chip" href="../../algorithms.html#input-structure">Exploiting the input&#x27;s structure</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">11050031</div></div><div class="card"><p>Part 2</p><div class="big">11341721</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
+<section class="notes"><h2>Approach</h2><p>The activation system is Elfcode, the six-register machine from Days 16 and 19. Only one line reads register 0: an <code>eqrr</code> that halts the program when register 0 equals a value the outer loop has just computed.</p>
+<p>The solution doesn't run the Elfcode. It reverse-engineers the loop into Python:</p>
+<ul><li>Start each round with <code>a = c | 65536</code> and set <code>c</code> to the input's magic number (line 8's <code>seti</code>).</li><li>Then fold in <code>a</code>'s bytes one at a time: <code>c = ((c + (a &amp; 255)) &amp; 0xFFFFFF) * 65899 &amp; 0xFFFFFF</code>.</li><li>When <code>a</code> drops below 256, the round's <code>c</code> is the value checked against register 0.</li></ul>
+<ul><li><b>Part 1:</b> the first candidate. Register 0 set to it halts the program after the fewest instructions.</li><li><b>Part 2:</b> the candidates eventually repeat, and from then on the program would never meet a new one. So the last new candidate before the first repeat halts after the most instructions. There are 10,321 candidates; the repeat starts again from number 6,024.</li></ul>
+<p>The page's build runs the real Elfcode with part 1's answer to show it halts, after 1,848 instructions, and counts how often each line runs. The puzzle gives no example program, so the page uses only the input. It stays in the repo and is held back from the site.</p></section>
+<section><h2>Visualisation</h2><p class="mute">This day&#x27;s visualisation runs on the real puzzle input, which is not published here.</p></section>
 <section><h2>Solution</h2><details class="code" open><summary>day21.py <span>Python, 32 lines</span></summary><pre><code class="language-python"># Reverse Engineered Code
 
 

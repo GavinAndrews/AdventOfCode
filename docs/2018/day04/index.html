@@ -15,18 +15,18 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2018</a> / Day 4</p>
 <h1><span class="mute">2018 Day 4:</span> Repose Record</h1>
 <p><a href="https://adventofcode.com/2018/day/4">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#sorting">Custom sorting</a><a class="chip" href="../../algorithms.html#hash-map">Hash maps and counters</a><a class="chip" href="../../algorithms.html#parsing">Parsing</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">35623</div></div><div class="card"><p>Part 2</p><div class="big">23037</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
-<section><h2>Solution</h2><details class="code" open><summary>day04.py <span>Python, 32 lines</span></summary><pre><code class="language-python">import fileinput
+<section class="notes"><h2>Approach</h2><p>The records come shuffled, but their timestamps (<code>[1518-11-01 00:05]</code>) sort correctly as text, so sorting the lines puts them in time order. A walk through them then tracks the current guard. A "falls asleep" at minute <i>a</i> followed by a "wakes up" at minute <i>b</i> adds one to that guard's count for each minute from <i>a</i> to <i>b</i> − 1.</p>
+<ul><li><b>Strategy 1:</b> the guard with the most minutes asleep in total, times the minute that guard is most often asleep.</li><li><b>Strategy 2:</b> the guard and minute with the highest count of all, multiplied together.</li></ul>
+<p>The solution used to run at module level. It now has <code>read_records</code>, <code>sleep_minutes</code>, <code>part1</code> and <code>part2</code> functions, and the main checks the puzzle's example (<code>test.txt</code>: 240 and 4455) first.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="repose-record.html">Open it full size</a>.</p><iframe class="viz" src="repose-record.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day04.py <span>Python, 49 lines</span></summary><pre><code class="language-python">import fileinput
 import re
 from collections import Counter, defaultdict
 
-records = sorted(line.strip() for line in fileinput.input(&quot;input.txt&quot;) if line.strip())
-
-# Part 1: the guard who sleeps the most, times the minute he is most often
-# asleep.
+# Part 1: the guard who sleeps the most, times the minute that guard is most
+# often asleep.
 #
 # 1. The timestamps sort as text, so sorting puts the records in time order.
 # 2. Walk them: &quot;Guard #n begins shift&quot; sets the current guard; &quot;falls
@@ -36,20 +36,39 @@ records = sorted(line.strip() for line in fileinput.input(&quot;input.txt&quot;)
 # Part 2: of all guards, which one is most often asleep on the same minute?
 # Guard ID times that minute.
 
-asleep = defaultdict(Counter)  # guard -&gt; minute -&gt; times asleep
-for rec in records:  # step 2
-    minute = int(rec[15:17])
-    if m := re.search(r&quot;#(\d+)&quot;, rec):
-        guard = int(m[1])
-    elif &quot;falls asleep&quot; in rec:
-        start = minute
-    else:
-        asleep[guard].update(range(start, minute))
+def read_records(path):
+    return sorted(line.strip() for line in fileinput.input(path) if line.strip())  # step 1
 
-sleepiest = max(asleep, key=lambda g: asleep[g].total())
-print(&quot;Part 1:&quot;, sleepiest * asleep[sleepiest].most_common(1)[0][0])
-guard, (minute, _) = max(((g, c.most_common(1)[0]) for g, c in asleep.items()), key=lambda t: t[1][1])
-print(&quot;Part 2:&quot;, guard * minute)
+
+def sleep_minutes(records):
+    asleep = defaultdict(Counter)  # guard -&gt; minute -&gt; times asleep
+    for rec in records:  # step 2
+        minute = int(rec[15:17])
+        if m := re.search(r&quot;#(\d+)&quot;, rec):
+            guard = int(m[1])
+        elif &quot;falls asleep&quot; in rec:
+            start = minute
+        else:
+            asleep[guard].update(range(start, minute))
+    return asleep
+
+
+def part1(asleep):
+    sleepiest = max(asleep, key=lambda g: asleep[g].total())
+    return sleepiest * asleep[sleepiest].most_common(1)[0][0]
+
+
+def part2(asleep):
+    guard, (minute, _) = max(((g, c.most_common(1)[0]) for g, c in asleep.items()), key=lambda t: t[1][1])
+    return guard * minute
+
+
+if __name__ == &#x27;__main__&#x27;:
+    example = sleep_minutes(read_records(&quot;test.txt&quot;))
+    assert (part1(example), part2(example)) == (240, 4455)
+    asleep = sleep_minutes(read_records(&quot;input.txt&quot;))
+    print(&quot;Part 1:&quot;, part1(asleep))
+    print(&quot;Part 2:&quot;, part2(asleep))
 </code></pre></details></section>
 <nav class="pager"><a href="../day03/index.html">&larr; Day 3</a><a href="../day05/index.html">Day 5 &rarr;</a></nav>
 </main>

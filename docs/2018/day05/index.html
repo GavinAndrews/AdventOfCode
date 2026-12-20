@@ -15,14 +15,14 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2018</a> / Day 5</p>
 <h1><span class="mute">2018 Day 5:</span> Alchemical Reduction</h1>
 <p><a href="https://adventofcode.com/2018/day/5">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#stack">Stack</a><a class="chip" href="../../algorithms.html#brute-force">Brute force</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">10978</div></div><div class="card"><p>Part 2</p><div class="big">4840</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
-<section><h2>Solution</h2><details class="code" open><summary>day05.py <span>Python, 32 lines</span></summary><pre><code class="language-python">import fileinput
+<section class="notes"><h2>Approach</h2><p>Two neighbouring units react when they are the same letter in opposite cases, and both vanish, which can bring two new units together.</p>
+<ul><li><b>Part 1:</b> one pass with a stack. Each unit either cancels the unit on top of the stack (same letter, other case) or is pushed. A reaction only ever brings together the units on either side of it, and the stack compares exactly those, so one pass reaches the fully reacted polymer. Here 10,978 of 50,000 units are left.</li><li><b>Part 2:</b> remove every unit of one letter, react, and keep the shortest result over all 26 letters. Removing a letter and reacting can be done in either order, so each try starts from part 1's result rather than the full polymer. Removing s gives 4,840.</li></ul>
+<p>The solution used to run at module level. It now has <code>part1</code> and <code>part2</code> functions, and the main checks the puzzle's example (<code>test.txt</code>: 10 and 4) first.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="alchemical-reduction.html">Open it full size</a>.</p><iframe class="viz" src="alchemical-reduction.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day05.py <span>Python, 42 lines</span></summary><pre><code class="language-python">import fileinput
 import string
-
-polymer = &quot;&quot;.join(fileinput.input(&quot;input.txt&quot;)).strip()
 
 # Part 1: how many units remain after all reactions?
 #
@@ -46,10 +46,22 @@ def react(units):
     return stack
 
 
-reacted = &quot;&quot;.join(react(polymer))
-print(&quot;Part 1:&quot;, len(reacted))
-# removing a letter commutes with reacting, so start from the reacted polymer (much shorter)
-print(&quot;Part 2:&quot;, min(len(react(u for u in reacted if u.lower() != letter)) for letter in string.ascii_lowercase))
+def part1(polymer):
+    return len(react(polymer))
+
+
+def part2(polymer):
+    # removing a letter commutes with reacting, so start from the reacted polymer (much shorter)
+    reacted = &quot;&quot;.join(react(polymer))
+    return min(len(react(u for u in reacted if u.lower() != letter)) for letter in string.ascii_lowercase)
+
+
+if __name__ == &#x27;__main__&#x27;:
+    example = open(&quot;test.txt&quot;).read().strip()
+    assert (part1(example), part2(example)) == (10, 4)
+    polymer = &quot;&quot;.join(fileinput.input(&quot;input.txt&quot;)).strip()
+    print(&quot;Part 1:&quot;, part1(polymer))
+    print(&quot;Part 2:&quot;, part2(polymer))
 </code></pre></details></section>
 <nav class="pager"><a href="../day04/index.html">&larr; Day 4</a><a href="../day06/index.html">Day 6 &rarr;</a></nav>
 </main>

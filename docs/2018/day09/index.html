@@ -15,15 +15,16 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2018</a> / Day 9</p>
 <h1><span class="mute">2018 Day 9:</span> Marble Mania</h1>
 <p><a href="https://adventofcode.com/2018/day/9">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#deque">Deque</a><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a><a class="chip" href="../../algorithms.html#linked-list">Linked list / circular buffer</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">439341</div></div><div class="card"><p>Part 2</p><div class="big">3566801385</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
-<section><h2>Solution</h2><details class="code" open><summary>day09.py <span>Python, 36 lines</span></summary><pre><code class="language-python">import fileinput
+<section class="notes"><h2>Approach</h2><p>The marble circle is a deque with the current marble at its right end, so moving round the circle is a rotation and inserting or removing is an append or a pop at the end.</p>
+<ul><li>A normal marble goes between the marbles one and two clockwise of the current one: rotate left by 1, then append.</li><li>A multiple of 23 is kept. The player also takes the marble seven counter-clockwise (rotate right by 7, pop), and the marble clockwise of it becomes current (rotate left by 1).</li></ul>
+<ul><li><b>Part 1:</b> the winning score.</li><li><b>Part 2:</b> the same with the last marble 100 times larger: 7.2 million moves, each one O(1) in the deque. It runs in about a second.</li></ul>
+<p>The solution used to run at module level. It now has <code>read_game</code> and <code>high_score(players, last)</code> functions, and the main checks the puzzle's six games (<code>test.txt</code>–<code>test6.txt</code>) first.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="marble-mania.html">Open it full size</a>.</p><iframe class="viz" src="marble-mania.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day09.py <span>Python, 43 lines</span></summary><pre><code class="language-python">import fileinput
 import re
 from collections import deque
-
-players, last = map(int, re.findall(r&quot;\d+&quot;, &quot;&quot;.join(fileinput.input(&quot;input.txt&quot;))))
 
 # Part 1: the winning score.
 #
@@ -39,7 +40,11 @@ players, last = map(int, re.findall(r&quot;\d+&quot;, &quot;&quot;.join(fileinpu
 # the deque makes each O(1)).
 
 
-def high_score(last):
+def read_game(path):
+    return tuple(map(int, re.findall(r&quot;\d+&quot;, &quot;&quot;.join(fileinput.input(path)))))
+
+
+def high_score(players, last):
     circle, scores = deque([0]), [0] * players
     for marble in range(1, last + 1):
         if marble % 23:
@@ -52,8 +57,13 @@ def high_score(last):
     return max(scores)
 
 
-print(&quot;Part 1:&quot;, high_score(last))
-print(&quot;Part 2:&quot;, high_score(last * 100))
+if __name__ == &#x27;__main__&#x27;:
+    for name, best in ((&quot;test.txt&quot;, 32), (&quot;test2.txt&quot;, 8317), (&quot;test3.txt&quot;, 146373), (&quot;test4.txt&quot;, 2764),
+                       (&quot;test5.txt&quot;, 54718), (&quot;test6.txt&quot;, 37305)):
+        assert high_score(*read_game(name)) == best, name
+    players, last = read_game(&quot;input.txt&quot;)
+    print(&quot;Part 1:&quot;, high_score(players, last))
+    print(&quot;Part 2:&quot;, high_score(players, last * 100))
 </code></pre></details></section>
 <nav class="pager"><a href="../day08/index.html">&larr; Day 8</a><a href="../day10/index.html">Day 10 &rarr;</a></nav>
 </main>

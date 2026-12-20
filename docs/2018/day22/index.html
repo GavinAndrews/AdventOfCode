@@ -15,10 +15,12 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2018</a> / Day 22</p>
 <h1><span class="mute">2018 Day 22:</span> Mode Maze</h1>
 <p><a href="https://adventofcode.com/2018/day/22">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#dynamic-programming">Dynamic programming</a><a class="chip" href="../../algorithms.html#dijkstra">Dijkstra&#x27;s algorithm</a><a class="chip" href="../../algorithms.html#state-space-search">State-space search</a><a class="chip" href="../../algorithms.html#networkx">networkx library</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">6318</div></div><div class="card"><p>Part 2</p><div class="big">1075</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
+<section class="notes"><h2>Approach</h2><p>Each region's geologic index is built from its neighbours, row by row: x × 16807 on the top edge, y × 48271 on the left edge, and elsewhere the product of the erosion levels to the left and above. Erosion is (index + depth) mod 20183, and erosion mod 3 is the type: rocky, wet or narrow.</p>
+<ul><li><b>Part 1:</b> add up the types (0, 1, 2) over the rectangle from the mouth to the target.</li><li><b>Part 2:</b> each type allows two of the three tools: torch, climbing gear, or neither. A state is (x, y, tool). Moving to a neighbour with a tool both regions allow costs 1 minute, and switching tools in place costs 7. <code>networkx</code>'s Dijkstra finds the fastest route from (0, 0, torch) to (target, torch). The map extends 100 squares past the target, because the best route can wander beyond it.</li></ul>
+<p>The solution runs at module level on <code>input.txt</code>. The page's build executes its functions on the puzzle's example cave (<code>test.txt</code>: depth 510, target 10,10) as well, and records the route by standing in for <code>networkx</code>'s <code>dijkstra_path_length</code>. The input's route takes 1,015 steps and 10 tool changes. The page folds that long, narrow cave into bands.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="mode-maze.html">Open it full size</a>.</p><iframe class="viz" src="mode-maze.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day22.py <span>Python, 60 lines</span></summary><pre><code class="language-python">import networkx as nx
 
 rocky, wet, narrow = 0, 1, 2

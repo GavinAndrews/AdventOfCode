@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Repose Record</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--surf:#181412;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--teal:#38b39b;--orange:#f0602f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1440px;margin:0 auto;display:grid;gap:14px}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+h1 b{color:var(--teal);white-space:nowrap}
+.lede{color:var(--mute);margin:0;max-width:100ch}
+.lede b{color:var(--ink);font-weight:600}
+code{font:14px ui-monospace,Consolas,monospace;color:var(--ink)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.top input[type=range]{flex:1 1 260px}
+.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:minmax(92px,auto);border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;padding:0 14px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+.btn{min-height:44px;min-width:84px;padding:0 16px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+.btn:hover{background:#28221f}
+select{min-height:44px;padding:0 10px;border:1px solid var(--edge);border-radius:6px;background:var(--panel)}
+input[type=range]{min-height:44px;margin:0;accent-color:var(--teal)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:16px;align-items:start}
+.col{display:grid;gap:12px}
+.fig{position:relative;border:1px solid var(--edge);border-radius:6px;background:var(--surf);overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.tall{height:clamp(420px,calc(100vh - 330px),760px)}
+.mid{height:300px}.short{height:220px}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:6px}
+.card p b{color:var(--ink);font-weight:600}
+.status{min-height:150px;font-variant-numeric:tabular-nums}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{font:700 28px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:14px}
+.legend span{display:inline-flex;gap:7px;align-items:center}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:2px}
+.legend i.ln{height:2px;width:22px;border-radius:0}
+.tip{position:fixed;pointer-events:none;z-index:9;background:#0d0b0a;border:1px solid var(--edge);border-radius:6px;padding:8px 10px;font-size:14px;line-height:1.4;max-width:340px;display:none;font-variant-numeric:tabular-nums}
+.tip b{font-weight:600}
+table.t{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;width:100%}
+table.t th,table.t td{padding:3px 8px;border-bottom:1px solid #2b2420;text-align:right}
+table.t th{color:var(--mute);font-weight:500}
+table.t td:first-child,table.t th:first-child{text-align:left}
+.scroll{max-height:340px;overflow:auto}
+@media(max-width:1100px){.main{grid-template-columns:minmax(0,1fr)}}
+
+#hFig{height:clamp(240px,calc(100vh - 560px),460px)}
+#nFig{height:220px;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1 id="title"></h1>
+  <p class="lede">The records note when each guard's shift begins and when they fall asleep and wake during the midnight hour. They come shuffled, but the timestamps sort as text, so your solution sorts them and walks through. Each nap adds one to the count for every minute it covers. <b>Strategy 1</b> takes the guard asleep longest overall and the minute they are asleep most often. <b>Strategy 2</b> takes the single guard and minute with the highest count of all. Each answer is guard ID &times; minute.</p>
+  <div class="top"><div class="seg" id="dSeg" role="group" aria-label="Puzzle input"></div><div class="seg" id="vSeg" role="group" aria-label="Strategy"></div></div>
+  <div class="main">
+    <div class="col">
+      <div class="fig" id="hFig"><canvas role="img" aria-label="How often each guard is asleep at each minute past midnight"></canvas></div>
+      <div class="fig" id="nFig"><canvas role="img" aria-label="The chosen guard's nights"></canvas></div>
+      <div class="legend" id="leg"></div>
+    </div>
+    <div class="col">
+      <div class="card status" id="status" aria-live="polite"></div>
+      <div class="answers"><div class="card"><p>Strategy 1</p><div class="big" id="a1"></div></div><div class="card"><p>Strategy 2</p><div class="big" id="a2"></div></div></div>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const ALL={"example":{"guards":[10,99],"counts":[[0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,2,3,2,2,2,2,1,1,1,1,1,0,0,0,0,0]],"nights":[["11-01",10,[[5,25],[30,55]]],["11-01",99,[[40,50]]],["11-03",10,[[24,29]]],["11-04",99,[[36,46]]],["11-05",99,[[45,55]]]],"answers":[240,4455]},"input":{"guards":[103,109,239,277,433,677,727,739,1051,1097,1171,1249,1447,1709,1871,2251,2423,2593,2689,2887],"counts":[[0,0,0,1,1,1,1,1,1,1,1,1,2,2,2,2,2,4,5,5,5,5,4,5,5,7,8,8,8,8,9,9,9,9,8,10,9,9,11,10,8,8,8,7,7,7,7,7,6,5,5,5,5,5,2,1,0,1,0,0],[1,1,2,2,3,3,4,4,6,6,6,6,5,5,5,5,5,6,8,8,8,9,9,10,12,12,12,11,11,10,10,9,9,10,9,9,10,10,9,8,10,10,10,9,9,9,9,7,7,7,6,6,8,8,5,4,4,4,2,0],[0,0,0,0,0,0,0,0,1,1,1,2,2,3,3,3,3,3,3,3,4,4,4,4,4,4,5,6,6,6,5,5,5,5,6,6,6,5,5,5,6,6,6,6,6,6,7,9,8,8,7,5,4,3,3,3,3,2,1,0],[0,1,3,3,3,3,4,4,3,3,3,3,3,4,4,4,5,5,6,6,6,6,6,6,6,7,8,8,7,7,7,7,7,7,7,8,7,7,7,7,7,7,7,7,7,7,7,7,6,6,6,6,4,3,3,3,2,0,0,0],[0,0,0,0,0,0,0,1,1,1,2,3,4,4,4,4,4,4,4,4,4,5,5,4,4,5,6,6,7,7,6,6,5,5,4,6,6,7,6,7,9,9,8,8,10,9,9,10,10,8,8,7,6,6,7,4,4,1,0,0],[0,0,0,0,0,0,0,0,0,0,1,1,2,2,2,2,3,4,5,3,4,4,4,5,5,5,5,5,5,5,7,7,8,8,7,9,9,8,7,6,6,6,5,5,5,6,6,5,5,5,4,3,3,4,3,3,4,4,1,0],[2,2,2,2,2,2,2,4,5,5,6,6,3,3,3,3,4,7,9,9,9,9,9,9,9,9,9,9,9,9,10,10,10,9,10,10,9,9,10,9,9,9,10,10,10,10,11,11,11,13,12,12,11,10,8,9,10,5,1,0],[0,1,1,1,1,1,1,1,1,1,3,3,3,2,3,3,3,3,3,3,3,3,3,4,5,5,5,5,6,6,6,7,7,7,7,9,10,11,10,9,8,9,8,8,9,9,9,8,7,6,5,4,5,5,4,3,3,3,1,0],[0,0,0,0,0,0,1,1,2,2,2,3,3,3,4,3,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,3,3,3,4,4,4,3,3,3,3,3,4,4,4,4,3,4,3,3,2,1,0],[0,0,0,1,2,2,2,2,4,4,5,5,6,6,7,9,9,9,11,12,13,15,13,12,10,10,10,9,9,10,9,8,8,8,8,8,8,8,6,6,8,7,7,7,9,8,8,10,10,9,9,7,4,4,3,5,4,4,2,0],[0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,2,2,3,3,4,5,5,5,6,5,5,5,5,6,5,5,5,4,3,3,3,4,4,4,4,4,4,4,5,3,4,3,3,3,2,2,2,3,3,3,4,3,3,2,0],[0,0,1,1,1,2,2,2,2,2,2,2,3,3,3,3,4,5,5,5,5,5,5,5,5,5,4,3,3,3,3,3,3,3,2,2,2,2,2,2,2,2,2,2,2,2,3,3,3,4,5,5,4,3,3,4,4,3,1,0],[0,1,1,1,1,1,1,1,2,2,2,3,3,4,4,4,4,5,5,5,6,6,6,8,10,11,12,10,9,8,7,7,7,7,7,8,8,8,10,11,11,12,13,13,11,9,8,7,8,8,8,9,9,9,5,4,2,2,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,3,3,3,3,3,2,2,2,2,2,3,4,4,3,3,3,3,3,4,4,4,4,4,4,4,5,5,4,3,2,1,1,0],[0,1,1,1,1,3,3,3,3,3,3,4,4,4,4,5,8,8,6,6,6,6,6,6,6,8,8,7,8,10,9,10,10,10,12,12,11,10,10,10,9,9,8,8,8,7,7,7,8,7,8,8,8,7,5,6,5,2,2,0],[0,1,1,1,1,2,2,2,2,2,3,3,4,5,6,5,4,5,6,6,6,6,6,6,6,5,6,6,6,6,6,6,6,8,8,8,9,8,8,9,10,10,11,12,14,13,12,12,10,11,9,10,10,10,9,6,6,4,1,0],[0,0,0,0,1,2,2,2,2,2,4,3,4,4,4,3,6,6,6,7,7,7,6,6,7,7,7,6,8,8,10,10,12,13,13,13,13,12,11,12,11,10,10,10,8,8,8,6,5,6,7,8,8,6,5,3,3,2,0,0],[1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,3,3,3,4,4,5,5,5,4,4,4,4,4,5,4,5,7,9,9,9,9,9,9,9,11,11,12,11,12,13,12,12,12,11,11,8,8,7,5,6,4,4,2,1,0],[1,3,4,4,5,5,5,6,6,6,5,6,7,6,6,6,6,6,6,5,5,6,7,7,8,7,8,8,10,11,11,12,12,12,11,10,10,10,11,12,9,11,10,9,9,8,8,7,7,6,6,7,7,6,6,5,5,5,3,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,2,2,3,3,4,5,5,5,5,5,7,6,6,6,6,6,6,6,6,7,6,8,7,7,7,7,7,8,10,7,7,6,6,6,6,6,6,6,4,4,2,2,2,0,0]],"nights":[["02-15",433,[[28,45],[50,55]]],["02-17",677,[[38,42]]],["02-18",277,[[6,57]]],["02-19",109,[[21,34]]],["02-20",239,[[13,48]]],["02-20",1097,[[8,17],[21,45]]],["02-21",677,[[18,38],[47,48],[56,58]]],["02-23",2251,[[14,25],[42,54]]],["02-24",1097,[[15,27],[40,41],[44,57]]],["02-25",109,[[18,31]]],["02-25",2251,[[57,58]]],["02-27",1171,[[45,46],[57,59]]],["02-27",2887,[[25,53]]],["02-28",677,[[45,47],[54,58]]],["03-02",103,[[38,54]]],["03-03",2887,[[31,54]]],["03-03",1447,[[13,18],[26,27],[35,54]]],["03-04",239,[[34,51]]],["03-05",2251,[[39,54]]],["03-07",103,[[12,32],[38,53]]],["03-07",2593,[[43,51]]],["03-09",2423,[[16,57]]],["03-09",1871,[[50,54]]],["03-11",739,[[10,13],[31,40]]],["03-12",109,[[8,19],[23,27]]],["03-13",727,[[7,36],[49,50]]],["03-13",1097,[[8,31],[40,49],[53,59]]],["03-14",2689,[[1,45],[57,58]]],["03-16",727,[[26,52],[55,57]]],["03-17",109,[[24,56]]],["03-18",2423,[[10,41]]],["03-19",103,[[30,36]]],["03-20",739,[[37,42]]],["03-21",281,[]],["03-22",1447,[[23,46],[51,54]]],["03-22",433,[[11,34]]],["03-24",2423,[[30,42]]],["03-24",2593,[[40,46]]],["03-26",1871,[[16,36],[46,57]]],["03-26",2689,[[0,44]]],["03-27",1447,[[1,28],[38,55]]],["03-29",2251,[[44,45]]],["03-30",739,[[15,38],[44,49]]],["03-31",1871,[[48,52],[55,57]]],["04-01",433,[[26,30],[35,38],[44,57]]],["04-01",1447,[[26,52]]],["04-02",2251,[[44,48]]],["04-03",1871,[[5,18],[29,48]]],["04-05",739,[[35,51]]],["04-05",2887,[[17,55]]],["04-06",1097,[[14,52]]],["04-08",109,[[17,39]]],["04-09",2887,[[36,44]]],["04-09",103,[[3,22],[35,48]]],["04-11",2593,[[18,50]]],["04-12",677,[[23,50]]],["04-13",1447,[[18,45],[49,54]]],["04-13",727,[[0,26],[51,54]]],["04-15",1447,[[17,26]]],["04-16",433,[[33,47]]],["04-16",2423,[[24,37]]],["04-17",2593,[[47,53]]],["04-18",2423,[[4,11],[19,22],[39,48]]],["04-20",2593,[[41,53],[56,58]]],["04-21",2689,[[11,19],[38,57]]],["04-22",3121,[]],["04-22",2593,[[19,23],[28,47]]],["04-23",109,[[0,50]]],["04-25",1097,[[20,25],[44,52],[55,56]]],["04-26",821,[]],["04-27",739,[[14,48],[52,58]]],["04-28",433,[[37,57]]],["04-29",2251,[[49,57]]],["04-30",2251,[[43,56]]],["05-01",2251,[[33,50]]],["05-02",1171,[[28,29],[36,57]]],["05-02",2251,[[55,57]]],["05-04",1447,[[52,56]]],["05-04",2593,[[30,40],[46,55]]],["05-05",1171,[[5,32]]],["05-07",2887,[[42,55]]],["05-08",2251,[[40,46]]],["05-08",1249,[[2,26]]],["05-10",239,[[26,55]]],["05-10",1447,[[15,44],[48,54]]],["05-12",2593,[[32,48],[53,57]]],["05-13",677,[[35,54]]],["05-14",1709,[[25,32],[38,43],[52,53],[56,59]]],["05-14",2423,[[12,43]]],["05-16",727,[[17,22],[50,59]]],["05-16",2251,[[50,57]]],["05-17",2593,[[15,22],[39,50]]],["05-18",2251,[[1,55]]],["05-19",1171,[[31,44],[52,58]]],["05-20",727,[[38,57]]],["05-22",2689,[[31,40]]],["05-23",1871,[[15,40]]],["05-24",739,[[28,59]]],["05-25",1171,[[55,56]]],["05-25",109,[[18,20],[40,47]]],["05-27",1871,[[52,53]]],["05-27",1871,[[1,37],[48,57]]],["05-29",2251,[[10,48]]],["05-30",1871,[[16,27]]],["05-31",727,[[30,54]]],["05-31",281,[]],["06-02",1871,[[25,54]]],["06-03",1871,[[25,46]]],["06-03",433,[[10,32],[54,58]]],["06-05",1447,[[8,30],[38,58]]],["06-06",2423,[[16,38]]],["06-07",677,[[10,47]]],["06-07",2423,[[10,15],[28,32],[50,55]]],["06-09",677,[[53,59]]],["06-10",103,[[25,39]]],["06-11",1051,[[6,48],[54,56]]],["06-12",727,[[46,58]]],["06-13",739,[[35,47]]],["06-13",1171,[[17,40],[43,59]]],["06-14",2251,[[36,59]]],["06-15",2689,[[7,59]]],["06-16",2251,[[17,57]]],["06-17",277,[[1,8],[16,57]]],["06-19",103,[[23,43],[46,54]]],["06-19",727,[[17,58]]],["06-20",2689,[[44,55]]],["06-21",2423,[[31,39],[42,58]]],["06-23",433,[[40,42]]],["06-24",109,[[6,37],[40,55]]],["06-25",677,[[30,34]]],["06-25",1171,[[15,24],[40,44]]],["06-26",2689,[[41,59]]],["06-27",277,[[2,28],[35,53]]],["06-29",433,[[25,33],[44,45]]],["06-30",2593,[[44,56]]],["07-01",109,[[37,54],[57,58]]],["07-01",1051,[[14,19],[41,45]]],["07-03",2689,[[22,25],[28,47]]],["07-04",109,[[20,38]]],["07-05",2423,[[30,40],[51,53]]],["07-05",2593,[[39,47],[51,57]]],["07-07",2689,[[21,42]]],["07-08",677,[[35,38]]],["07-08",1871,[[31,42]]],["07-09",1249,[[5,43],[49,57]]],["07-10",239,[[46,52]]],["07-12",239,[[47,59]]],["07-12",2689,[[1,34]]],["07-14",1871,[[16,49]]],["07-15",727,[[18,58]]],["07-15",677,[[40,58]]],["07-16",2423,[[5,54]]],["07-18",1709,[[37,40]]],["07-18",1709,[[53,54]]],["07-20",1097,[[15,51]]],["07-21",1097,[[19,24],[48,53]]],["07-22",1249,[[16,52]]],["07-22",281,[]],["07-23",727,[[49,51]]],["07-24",2593,[[47,53]]],["07-26",677,[[12,39],[48,54]]],["07-27",2887,[[20,35],[43,46]]],["07-28",1249,[[12,27],[55,59]]],["07-29",2423,[[32,55]]],["07-30",239,[[40,57]]],["07-30",277,[[13,36]]],["08-01",239,[[8,53]]],["08-02",239,[[11,30],[49,51]]],["08-02",109,[[4,43],[52,59]]],["08-04",2423,[[33,58]]],["08-05",2593,[[10,48]]],["08-06",727,[[38,58]]],["08-06",2887,[[36,53]]],["08-08",677,[[16,19],[30,40]]],["08-09",2423,[[32,47]]],["08-10",2423,[[32,44],[49,53]]],["08-11",103,[[18,49]]],["08-12",1097,[[18,23],[40,51],[55,58]]],["08-13",1871,[[34,59]]],["08-13",433,[[12,55]]],["08-15",433,[[7,13],[47,55]]],["08-16",1097,[[21,26],[47,49],[57,58]]],["08-16",1249,[[28,34],[46,53]]],["08-17",109,[[19,30],[33,57]]],["08-19",1051,[[8,15],[48,53],[56,59]]],["08-20",1871,[[34,56]]],["08-21",2251,[[33,37]]],["08-22",2887,[[19,41],[46,58]]],["08-23",433,[[35,50]]],["08-24",277,[[23,56]]],["08-24",1709,[[23,25],[47,57]]],["08-26",727,[[7,50]]],["08-26",727,[[10,12],[22,39]]],["08-28",433,[[40,55]]],["08-28",1447,[[25,49]]],["08-30",1447,[[23,45]]],["08-30",2887,[[41,44]]],["09-01",727,[[17,57]]],["09-01",109,[[56,58]]],["09-03",2423,[[28,31],[39,47]]],["09-03",1097,[[3,40],[47,55]]],["09-05",2689,[[12,13],[28,40]]],["09-06",1097,[[10,52]]],["09-06",2689,[[4,53]]],["09-07",727,[[0,12],[16,23]]],["09-08",1709,[[45,55]]],["09-10",277,[[25,52]]],["09-10",1871,[[5,18],[28,45]]],["09-12",433,[[45,49]]],["09-12",2689,[[29,35],[39,59]]],["09-14",103,[[17,40]]],["09-14",2251,[[5,16],[56,58]]],["09-16",1709,[[43,56]]],["09-17",677,[[17,19],[32,37]]],["09-18",2593,[[20,59]]],["09-19",2593,[[32,50],[54,55]]],["09-20",109,[[24,47],[52,57]]],["09-20",2423,[[16,27],[43,44]]],["09-22",433,[[13,51]]],["09-22",727,[[8,12],[18,33],[42,53],[56,57]]],["09-24",1249,[[52,58]]],["09-25",109,[[8,29]]],["09-26",239,[[20,43],[47,49],[55,58]]],["09-26",2593,[[0,19],[22,29]]],["09-28",1171,[[20,49]]],["09-29",103,[[35,54],[57,58]]],["09-29",2593,[[31,45],[48,52]]],["09-30",1097,[[26,39]]],["10-01",1709,[[12,56]]],["10-02",739,[[10,15],[41,58]]],["10-04",2593,[[31,42]]],["10-05",2689,[[41,49]]],["10-06",1097,[[17,22],[25,38],[49,54]]],["10-07",2251,[[54,55]]],["10-07",1051,[[45,55]]],["10-08",103,[[25,40]]],["10-10",1051,[[38,44],[49,57]]],["10-10",739,[[36,55]]],["10-11",1447,[[42,56]]],["10-13",1871,[[29,59]]],["10-14",2251,[[13,55]]],["10-15",1249,[[17,28],[43,52],[56,58]]],["10-16",727,[[23,38]]],["10-17",2689,[[24,40]]],["10-18",281,[]],["10-19",2887,[[14,46]]],["10-19",103,[[17,55]]],["10-20",727,[[34,57]]],["10-22",2887,[[25,31],[43,44],[54,58]]],["10-23",1249,[[50,56]]],["10-24",1447,[[24,29],[41,47]]],["10-25",2251,[[18,50]]],["10-26",109,[[30,54],[57,59]]],["10-27",1051,[[11,16]]],["10-27",1051,[[31,58]]],["10-28",1171,[[23,33]]],["10-30",2887,[[13,26],[34,37]]],["10-31",103,[[32,46],[53,56]]],["10-31",109,[[2,12],[36,54]]],["11-02",433,[[21,23],[47,52],[55,57]]],["11-03",433,[[39,49]]],["11-03",1447,[[11,15],[20,44]]],["11-04",239,[[27,37],[43,50]]],["11-05",277,[[2,48]]],["11-07",2251,[[12,15],[26,50],[57,58]]],["11-08",739,[[23,54]]],["11-09",103,[[26,34]]],["11-09",2689,[[2,10],[26,43],[51,58]]],["11-10",739,[[1,39]]],["11-12",277,[[18,23],[26,52]]],["11-12",2251,[[51,55]]],["11-13",1097,[[4,24],[39,48],[55,59]]],["11-15",1097,[[18,22],[29,38]]],["11-16",677,[[20,51]]],["11-17",739,[[24,50]]],["11-18",1709,[[27,47]]],["11-19",1171,[[19,31]]],["11-19",821,[]],["11-21",1447,[[24,27],[39,58]]],["11-22",1871,[[11,30]]],["11-22",1097,[[12,30]]]],"answers":[35623,23037]}};
+// ---- kit: shared helpers (same in every day's page)
+const $=id=>document.getElementById(id);
+const fmt=n=>typeof n==='number'?n.toLocaleString('en-GB'):String(n);
+const PAL=['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23'];
+const COL={bg:'#141110',surf:'#181412',edge:'#3a322e',ink:'#f0ebe7',mute:'#a89d95',grid:'#2b2420',teal:'#38b39b',orange:'#f0602f'};
+const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>{const A=hex2rgb(a),B=hex2rgb(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+// A canvas filling a .fig element, redrawn when its size changes.
+function Fig(id,draw){
+  const el=$(id),cv=el.querySelector('canvas')||el.appendChild(document.createElement('canvas')),ctx=cv.getContext('2d');
+  const f={el,cv,ctx,w:0,h:0,dpr:1,draw,key:''};
+  f.size=()=>{const k=[el.clientWidth,el.clientHeight,devicePixelRatio].join();if(k===f.key)return false;f.key=k;
+    f.dpr=devicePixelRatio||1;f.w=el.clientWidth;f.h=el.clientHeight;cv.width=Math.round(f.w*f.dpr);cv.height=Math.round(f.h*f.dpr);return true;};
+  f.redraw=()=>{if(!f.w)f.size();ctx.setTransform(f.dpr,0,0,f.dpr,0,0);ctx.fillStyle=COL.surf;ctx.fillRect(0,0,f.w,f.h);f.draw&&f.draw(ctx,f.w,f.h);};
+  new ResizeObserver(()=>requestAnimationFrame(()=>{if(f.size())f.redraw();})).observe(el);
+  f.size();return f;
+}
+// Segmented buttons: seg('dataSeg',[['example','Example'],...],key,onpick)
+function seg(id,opts,initial,onpick){
+  const el=$(id);el.innerHTML='';const bs={};
+  for(const [k,label] of opts){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{pick(k);onpick(k);};el.appendChild(b);bs[k]=b;}
+  const pick=k=>{for(const j in bs)bs[j].setAttribute('aria-pressed',j===String(k));};pick(initial);return pick;
+}
+// Play button + range slider over frames 0..n.
+function Player(onset,{play='play',step='step',delay=()=>60,stride=()=>1}={}){
+  const P={n:0,k:0,on:false,t:0};
+  P.set=k=>{P.k=Math.max(0,Math.min(P.n,k));$(step).value=P.k;onset(P.k);};
+  P.reset=(n,k=0)=>{P.stop();P.n=n;$(step).max=n;P.set(k);};
+  const tick=()=>{if(P.k>=P.n){P.stop();return;}P.set(P.k+stride(P.k));P.t=setTimeout(tick,delay(P.k));};
+  P.start=()=>{if(P.k>=P.n)P.set(0);P.on=true;$(play).textContent='Pause';P.t=setTimeout(tick,200);};
+  P.stop=()=>{P.on=false;clearTimeout(P.t);$(play).textContent='Play';};
+  $(play).onclick=()=>P.on?P.stop():P.start();
+  $(step).oninput=e=>{P.stop();P.set(+e.target.value);};
+  return P;
+}
+// Tooltip.
+const TIP=(()=>{const d=document.createElement('div');d.className='tip';document.body.appendChild(d);
+  return {show(e,html){d.innerHTML=html;d.style.display='block';const r=d.getBoundingClientRect();
+    let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;d.style.left=x+'px';d.style.top=y+'px';},
+    hide(){d.style.display='none';}};})();
+// Fit a W x H grid of cells into a w x h box; returns {cell,x0,y0}.
+function fitGrid(w,h,W,H,pad=8,dpr=1){const cell=Math.max(.2,Math.min((w-2*pad)/W,(h-2*pad)/H));const c=cell>=2?Math.floor(cell*dpr)/dpr:cell;
+  return {cell:c,x0:Math.floor((w-W*c)/2),y0:Math.floor((h-H*c)/2)};}
+// Paint a W x H grid with rgb(i) -> [r,g,b] (or null for background), crisp.
+const _off=document.createElement('canvas');
+function paintGrid(ctx,W,H,rgb,g){const o=_off;o.width=W;o.height=H;const ox=o.getContext('2d'),img=ox.createImageData(W,H),bg=hex2rgb(COL.surf);
+  for(let i=0;i<W*H;i++){const c=rgb(i)||bg;img.data[i*4]=c[0];img.data[i*4+1]=c[1];img.data[i*4+2]=c[2];img.data[i*4+3]=255;}
+  ox.putImageData(img,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(o,g.x0,g.y0,W*(g.cw||g.cell),H*(g.ch||g.cell));}
+// Line chart. series: [{v:[...],color,label}] ; opts {x0:1, mark:k, ylab, xlab, log, bars}
+function chart(ctx,w,h,series,o={}){
+  const L=o.L||56,R=12,T=12,B=28,n=Math.max(...series.map(s=>s.v.length)),x0=o.x0??0;
+  let lo=o.min??0,hi=o.max??series.reduce((m,s)=>s.v.reduce((a,b)=>b>a?b:a,m),-Infinity);
+  if(o.min===undefined){lo=Math.min(0,series.reduce((m,s)=>s.v.reduce((a,b)=>b<a?b:a,m),Infinity));}
+  if(hi===lo)hi=lo+1;
+  const tr=o.log?v=>Math.log10(Math.max(1,v)):v=>v,TL=tr(o.log?1:lo),TH=tr(hi);
+  const X=k=>L+(w-L-R)*(n<=1?.5:(o.bars?(k+.5)/n:k/(n-1))),Y=v=>h-B-(h-T-B)*(tr(v)-TL)/(TH-TL);
+  ctx.font='12px Barlow,sans-serif';ctx.fillStyle=COL.mute;ctx.textAlign='right';ctx.textBaseline='middle';ctx.lineWidth=1;
+  const ticks=o.log?Array.from({length:Math.floor(TH/Math.ceil(TH/5))+1},(_,i)=>10**(i*Math.ceil(TH/5))):[lo,hi-lo>20?Math.round((lo+hi)/2):(lo+hi)/2,hi];
+  for(const t of ticks){ctx.strokeStyle=COL.grid;ctx.beginPath();ctx.moveTo(L,Y(t));ctx.lineTo(w-R,Y(t));ctx.stroke();ctx.fillText(short(t),L-6,Y(t));}
+  ctx.textAlign='center';const every=niceEvery(n);for(let k=0;k<n;k+=every)ctx.fillText(fmt(k+x0),X(k),h-B+14);
+  if(o.xlab){ctx.textAlign='right';const tw=ctx.measureText(o.xlab).width;ctx.fillStyle=COL.surf;ctx.fillRect(w-R-tw-4,T-2,tw+6,16);ctx.fillStyle=COL.mute;ctx.fillText(o.xlab,w-R,T+6);}
+  if(o.ylab){ctx.textAlign='left';ctx.fillText(o.ylab,L+4,T+6);}
+  for(const s of series){ctx.strokeStyle=s.color;ctx.fillStyle=s.color;ctx.lineWidth=2;
+    if(o.bars){const bw=Math.max(1,(w-L-R)/n-(n<80?2:0));s.v.forEach((v,k)=>{const y=Y(v),y0=Y(Math.max(lo,0));ctx.fillStyle=s.colors?s.colors[k]:s.color;ctx.fillRect(X(k)-bw/2,Math.min(y,y0),bw,Math.max(1,Math.abs(y0-y)));});}
+    else{ctx.beginPath();s.v.forEach((v,k)=>k?ctx.lineTo(X(k),Y(v)):ctx.moveTo(X(k),Y(v)));ctx.stroke();}}
+  if(o.mark!=null&&o.mark>=0&&o.mark<n){ctx.strokeStyle=COL.ink;ctx.setLineDash([3,3]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(o.mark),T);ctx.lineTo(X(o.mark),h-B);ctx.stroke();ctx.setLineDash([]);
+    if(!o.bars)for(const s of series)if(o.mark<s.v.length){ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(X(o.mark),Y(s.v[o.mark]),4.5,0,7);ctx.fill();ctx.strokeStyle=COL.surf;ctx.lineWidth=2;ctx.stroke();}}
+  return {X,Y,L,R,T,B};
+}
+function niceEvery(n){for(const e of [1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,1e5,2e5,5e5,1e6])if(n/e<=10)return e;return 1e7;}
+function short(v){const a=Math.abs(v);if(a>=1e12)return (v/1e12).toFixed(a>=1e13?0:1)+'T';if(a>=1e9)return (v/1e9).toFixed(a>=1e10?0:1)+'B';if(a>=1e6)return (v/1e6).toFixed(a>=1e7?0:1)+'M';if(a>=1e4)return (v/1e3).toFixed(0)+'k';return fmt(Math.round(v*100)/100);}
+// Which dataset to start with: #example / #input / #anything
+const HASH=location.hash.slice(1);
+// ---- end kit
+
+let D,view,TOT,G1,M1,G2,M2,MX,HB;
+const seq=t=>mix(mix(COL.surf,PAL[0],.12),PAL[0],t);
+const hf=Fig('hFig',(c,w,h)=>{if(!D)return;const n=D.guards.length,L=56,Rw=110,cw=(w-L-Rw-16)/60,rh=Math.min(28,(h-30)/n),sel=view==='p1'?[G1,M1]:[G2,M2];HB={L,cw,rh};c.font='11px Barlow,sans-serif';
+  for(let m=0;m<60;m+=10){c.fillStyle=COL.mute;c.textAlign='center';c.fillText(`00:${String(m).padStart(2,'0')}`,L+(m+.5)*cw,12);}
+  const tm=Math.max(...TOT);
+  D.guards.forEach((g,i)=>{const y=20+i*rh;c.fillStyle=i===sel[0]?COL.ink:COL.mute;c.textAlign='right';c.fillText(`#${g}`,L-6,y+rh*.68);
+    for(let m=0;m<60;m++){const v=D.counts[i][m];c.fillStyle=v?seq(v/MX):mix(COL.bg,COL.edge,.4);c.fillRect(L+m*cw+.5,y+.5,cw-1,rh-1);}
+    const bx=w-Rw-6;c.fillStyle=i===G1?PAL[2]:mix(COL.surf,PAL[0],.5);c.fillRect(bx,y+2,Rw*.7*TOT[i]/tm,rh-4);c.fillStyle=COL.mute;c.textAlign='left';c.fillText(TOT[i],bx+Rw*.7*TOT[i]/tm+4,y+rh*.68);});
+  const [gi,mi]=sel,y=20+gi*rh;c.strokeStyle=view==='p1'?PAL[2]:PAL[3];c.lineWidth=2.5;c.strokeRect(L+mi*cw,y,cw,rh);if(view==='p1'){c.lineWidth=1.5;c.strokeRect(L,y,60*cw,rh);}c.lineWidth=1;
+  c.fillStyle=COL.mute;c.textAlign='right';c.fillText('minutes asleep',w-6,12);});
+$('hFig').onmousemove=e=>{if(!HB)return;const r=$('hFig').getBoundingClientRect(),m=Math.floor((e.clientX-r.left-HB.L)/HB.cw),i=Math.floor((e.clientY-r.top-20)/HB.rh);if(m<0||m>59||i<0||i>=D.guards.length){TIP.hide();return;}TIP.show(e,`guard #${D.guards[i]}, 00:${String(m).padStart(2,'0')}: asleep on ${D.counts[i][m]} night${D.counts[i][m]===1?'':'s'}`);};
+$('hFig').onmouseleave=()=>TIP.hide();
+const nf=Fig('nFig',(c,w,h)=>{if(!D)return;const g=D.guards[view==='p1'?G1:G2],ns=D.nights.filter(n=>n[1]===g),L=56,cw=(w-L-16)/60,rh=Math.max(2,Math.min(20,(h-26)/ns.length)),mi=view==='p1'?M1:M2;c.font='11px Barlow,sans-serif';
+  c.fillStyle=COL.mute;c.textAlign='left';c.fillText(`guard #${g}'s ${ns.length} nights, minute by minute (asleep in blue)`,L,12);
+  ns.forEach((n,i)=>{const y=20+i*rh;c.fillStyle=mix(COL.bg,COL.edge,.4);c.fillRect(L,y,60*cw,rh-1);for(const [a,b] of n[2]){c.fillStyle=PAL[0];c.fillRect(L+a*cw,y,(b-a)*cw,rh-1);}if(rh>=11){c.fillStyle=COL.mute;c.textAlign='right';c.fillText(n[0],L-6,y+rh*.75);}});
+  c.strokeStyle=view==='p1'?PAL[2]:PAL[3];c.lineWidth=2;c.strokeRect(L+mi*cw,18,cw,ns.length*rh+2);c.lineWidth=1;});
+function show(){hf.redraw();nf.redraw();if(!D)return;const g1=D.guards[G1],g2=D.guards[G2];
+  $('status').innerHTML=view==='p1'?`<h2>Strategy 1</h2><p>Guard #${g1} sleeps the most: ${TOT[G1]} minutes in all (green bar). Their most frequent minute is 00:${String(M1).padStart(2,'0')}, asleep on ${D.counts[G1][M1]} nights.</p><p>${g1} &times; ${M1} = <b>${fmt(D.answers[0])}</b>.</p>`:`<h2>Strategy 2</h2><p>The darkest cell of all: guard #${g2} is asleep at 00:${String(M2).padStart(2,'0')} on ${D.counts[G2][M2]} nights, more than any other guard at any minute.</p><p>${g2} &times; ${M2} = <b>${fmt(D.answers[1])}</b>.</p>`;
+  $('leg').innerHTML=`<span><i style="background:${seq(.15)}"></i><i style="background:${seq(1)}"></i>nights asleep at that minute, few to many</span><span><i class="ln" style="background:${view==='p1'?PAL[2]:PAL[3]}"></i>the strategy's guard and minute</span><span>hover a cell for its count</span>`;}
+function pick(k){D=ALL[k];TOT=D.counts.map(r=>r.reduce((a,b)=>a+b,0));MX=Math.max(...D.counts.flat());G1=TOT.indexOf(Math.max(...TOT));M1=D.counts[G1].indexOf(Math.max(...D.counts[G1]));
+  let b=-1;D.counts.forEach((r,i)=>r.forEach((v,m)=>{if(v>b){b=v;G2=i;M2=m;}}));
+  console.assert(D.guards[G1]*M1===D.answers[0],'strategy 1');console.assert(D.guards[G2]*M2===D.answers[1],'strategy 2');
+  $('title').innerHTML=`Strategy 1 gives <b>${fmt(D.answers[0])}</b>; strategy 2 gives <b>${fmt(D.answers[1])}</b>`;$('a1').textContent=fmt(D.answers[0]);$('a2').textContent=fmt(D.answers[1]);show();}
+view=HASH.endsWith('p2')?'p2':'p1';
+seg('vSeg',[['p1','Strategy 1'],['p2','Strategy 2']],view,v=>{view=v;if(D)show();});
+const opts=[['example','Example']];if(ALL.input)opts.push(['input','Your input']);
+const k0=ALL[HASH.split('-')[0]]?HASH.split('-')[0]:ALL.input?'input':'example';
+seg('dSeg',opts,k0,pick);
+pick(k0);
+}
+</script>
+</body>
+</html>

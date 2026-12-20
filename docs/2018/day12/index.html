@@ -15,14 +15,14 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2018</a> / Day 12</p>
 <h1><span class="mute">2018 Day 12:</span> Subterranean Sustainability</h1>
 <p><a href="https://adventofcode.com/2018/day/12">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#cellular-automaton">Cellular automaton</a><a class="chip" href="../../algorithms.html#bit-manipulation">Bit manipulation</a><a class="chip" href="../../algorithms.html#sets">Sets and set algebra</a><a class="chip" href="../../algorithms.html#cycle-detection">Cycle detection</a><a class="chip" href="../../algorithms.html#closed-form">Closed-form formula</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">3793</div></div><div class="card"><p>Part 2</p><div class="big">4300000002414</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
-<section><h2>Solution</h2><details class="code" open><summary>day12.py <span>Python, 71 lines</span></summary><pre><code class="language-python">INPUT_FILE = &#x27;input.txt&#x27;
-#INPUT_FILE = &#x27;test.txt&#x27;
-
-# 1. Reading the notes.
+<section class="notes"><h2>Approach</h2><p>A one-dimensional cellular automaton. Each pot's next state depends on the five pots centred on it.</p>
+<ul><li>The row is kept as a set of pot numbers with plants, so it can grow in either direction.</li><li>Only the rules that produce a plant are kept, each as a 5-bit number. A window slides along the row, shifting in one pot at a time.</li></ul>
+<ul><li><b>Part 1:</b> run 20 generations and sum the pot numbers holding plants.</li><li><b>Part 2:</b> fifty billion generations is far too many to run. But the plants soon settle into a fixed shape that just slides along, here one pot per generation, from generation 159. Once the shape (the pot numbers less the first) is unchanged from the previous generation, every later generation adds step × plants to the sum. So the answer is the current sum plus (50,000,000,000 − generation) × step × plants.</li></ul>
+<p>The main now checks the puzzle's example (<code>test.txt</code>: 325) before printing the answers.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="subterranean-sustainability.html">Open it full size</a>.</p><iframe class="viz" src="subterranean-sustainability.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day12.py <span>Python, 70 lines</span></summary><pre><code class="language-python"># 1. Reading the notes.
 #    The row of pots is kept as the set of pot numbers holding a plant, so it
 #    can grow in both directions without bounds. Only the rules that give a
 #    plant matter: any window not listed (the example lists only those) leaves
@@ -86,9 +86,11 @@ def part2(state, grows, generations=50_000_000_000):
     return sum(state)
 
 
-state, grows = read(INPUT_FILE)
-print(f&quot;Part 1: {part1(state, grows)}&quot;)
-print(f&quot;Part 2: {part2(state, grows)}&quot;)
+if __name__ == &#x27;__main__&#x27;:
+    assert part1(*read(&quot;test.txt&quot;)) == 325
+    state, grows = read(&quot;input.txt&quot;)
+    print(f&quot;Part 1: {part1(state, grows)}&quot;)
+    print(f&quot;Part 2: {part2(state, grows)}&quot;)
 </code></pre></details></section>
 <nav class="pager"><a href="../day11/index.html">&larr; Day 11</a><a href="../day13/index.html">Day 13 &rarr;</a></nav>
 </main>

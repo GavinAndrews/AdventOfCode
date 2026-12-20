@@ -15,15 +15,14 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2018</a> / Day 2</p>
 <h1><span class="mute">2018 Day 2:</span> Inventory Management System</h1>
 <p><a href="https://adventofcode.com/2018/day/2">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#hash-map">Hash maps and counters</a><a class="chip" href="../../algorithms.html#brute-force">Brute force</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">5976</div></div><div class="card"><p>Part 2</p><div class="big">xretqmmonskvzupalfiwhcfdb</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
-<section><h2>Solution</h2><details class="code" open><summary>day02.py <span>Python, 23 lines</span></summary><pre><code class="language-python">import fileinput
+<section class="notes"><h2>Approach</h2><ul><li><b>Part 1:</b> count each ID's letters. The checksum is the number of IDs with some letter exactly twice, times the number with some letter exactly three times. An ID can count towards both.</li><li><b>Part 2:</b> the two IDs that differ at exactly one position, and the letters they share. With 250 IDs there are about 31,000 pairs, so the solution compares every one. Most pairs differ at 5 or 6 of the 26 positions; just one pair differs at a single position.</li></ul>
+<p>The solution used to run at module level. It now has <code>read_ids</code>, <code>part1</code> and <code>part2</code> functions, and the main checks the puzzle's two examples (<code>test.txt</code>: 12; <code>test2.txt</code>: fgij) first.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="inventory-management-system.html">Open it full size</a>.</p><iframe class="viz" src="inventory-management-system.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day02.py <span>Python, 34 lines</span></summary><pre><code class="language-python">import fileinput
 import itertools
 from collections import Counter
-
-ids = [line.strip() for line in fileinput.input(&quot;input.txt&quot;) if line.strip()]
 
 # Part 1: the checksum: (IDs with some letter exactly twice) x (IDs with
 # some letter exactly three times).
@@ -33,14 +32,27 @@ ids = [line.strip() for line in fileinput.input(&quot;input.txt&quot;) if line.s
 #
 # 1. Compare every pair of IDs (250 IDs is about 31,000 pairs).
 
-counts = [set(Counter(i).values()) for i in ids]
-print(&quot;Part 1:&quot;, sum(2 in c for c in counts) * sum(3 in c for c in counts))
+def read_ids(path):
+    return [line.strip() for line in fileinput.input(path) if line.strip()]
 
-for a, b in itertools.combinations(ids, 2):
-    same = [x for x, y in zip(a, b) if x == y]
-    if len(same) == len(a) - 1:
-        print(&quot;Part 2:&quot;, &quot;&quot;.join(same))
-        break
+
+def part1(ids):
+    counts = [set(Counter(i).values()) for i in ids]
+    return sum(2 in c for c in counts) * sum(3 in c for c in counts)
+
+
+def part2(ids):
+    for a, b in itertools.combinations(ids, 2):  # step 1
+        same = [x for x, y in zip(a, b) if x == y]
+        if len(same) == len(a) - 1:
+            return &quot;&quot;.join(same)
+
+
+if __name__ == &#x27;__main__&#x27;:
+    assert part1(read_ids(&quot;test.txt&quot;)) == 12 and part2(read_ids(&quot;test2.txt&quot;)) == &quot;fgij&quot;
+    ids = read_ids(&quot;input.txt&quot;)
+    print(&quot;Part 1:&quot;, part1(ids))
+    print(&quot;Part 2:&quot;, part2(ids))
 </code></pre></details></section>
 <nav class="pager"><a href="../day01/index.html">&larr; Day 1</a><a href="../day03/index.html">Day 3 &rarr;</a></nav>
 </main>

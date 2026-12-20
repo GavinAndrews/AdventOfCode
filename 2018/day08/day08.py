@@ -1,7 +1,5 @@
 import fileinput
 
-numbers = list(map(int, "".join(fileinput.input("input.txt")).split()))
-
 # Part 1: the sum of all metadata entries in the tree.
 #
 # 1. A node is: number of children, number of metadata entries, the
@@ -13,13 +11,17 @@ numbers = list(map(int, "".join(fileinput.input("input.txt")).split()))
 # children count 0) and the values of those are added up.
 
 
-def read(i):
+def read_numbers(path):
+    return list(map(int, "".join(fileinput.input(path)).split()))
+
+
+def read(numbers, i=0):
     """Read the node starting at numbers[i]; return (end index, metadata sum, value)."""
     n_children, n_meta = numbers[i], numbers[i + 1]
     i += 2
     total, child_values = 0, []
     for _ in range(n_children):
-        i, t, v = read(i)
+        i, t, v = read(numbers, i)
         total += t
         child_values.append(v)
     meta = numbers[i:i + n_meta]
@@ -30,6 +32,8 @@ def read(i):
     return i + n_meta, total + sum(meta), value
 
 
-_, metadata, root = read(0)
-print("Part 1:", metadata)
-print("Part 2:", root)
+if __name__ == '__main__':
+    assert read(read_numbers("test.txt"))[1:] == (138, 66)
+    _, metadata, root = read(read_numbers("input.txt"))
+    print("Part 1:", metadata)
+    print("Part 2:", root)

@@ -15,14 +15,13 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2018</a> / Day 1</p>
 <h1><span class="mute">2018 Day 1:</span> Chronal Calibration</h1>
 <p><a href="https://adventofcode.com/2018/day/1">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#sets">Sets and set algebra</a><a class="chip" href="../../algorithms.html#cycle-detection">Cycle detection</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">522</div></div><div class="card"><p>Part 2</p><div class="big">73364</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
-<section><h2>Solution</h2><details class="code" open><summary>day01.py <span>Python, 23 lines</span></summary><pre><code class="language-python">import fileinput
+<section class="notes"><h2>Approach</h2><ul><li><b>Part 1:</b> the frequency after applying every change once is just their sum.</li><li><b>Part 2:</b> keep going round the list with <code>itertools.cycle</code> and a set of every frequency seen, starting with 0, and stop at the first repeat. Each full pass shifts the whole path by part 1's sum, so a repeat comes when some pass's path lands on a value an earlier pass reached. Here that takes 141 passes, 144,424 changes in all.</li></ul>
+<p>The solution used to run at module level. It now has <code>read_changes</code> and <code>part2</code> functions, and the main checks the puzzle's five examples (<code>test.txt</code>–<code>test5.txt</code>) first.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="chronal-calibration.html">Open it full size</a>.</p><iframe class="viz" src="chronal-calibration.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day01.py <span>Python, 32 lines</span></summary><pre><code class="language-python">import fileinput
 import itertools
-
-changes = [int(line) for line in fileinput.input(&quot;input.txt&quot;) if line.strip()]
 
 # Part 1: the frequency after all the changes: their sum.
 #
@@ -32,15 +31,26 @@ changes = [int(line) for line in fileinput.input(&quot;input.txt&quot;) if line.
 # 1. Keep a running total over itertools.cycle(changes) and a set of the
 #    frequencies seen (starting with 0); stop at the first repeat.
 
-print(&quot;Part 1:&quot;, sum(changes))
+def read_changes(path):
+    return [int(line) for line in fileinput.input(path) if line.strip()]
 
-seen, freq = {0}, 0
-for change in itertools.cycle(changes):
-    freq += change
-    if freq in seen:
-        break
-    seen.add(freq)
-print(&quot;Part 2:&quot;, freq)
+
+def part2(changes):
+    seen, freq = {0}, 0
+    for change in itertools.cycle(changes):  # step 1
+        freq += change
+        if freq in seen:
+            return freq
+        seen.add(freq)
+
+
+if __name__ == &#x27;__main__&#x27;:
+    for name, total, twice in ((&quot;test.txt&quot;, 3, 2), (&quot;test2.txt&quot;, 0, 0), (&quot;test3.txt&quot;, 4, 10), (&quot;test4.txt&quot;, 4, 5), (&quot;test5.txt&quot;, 1, 14)):
+        changes = read_changes(name)
+        assert (sum(changes), part2(changes)) == (total, twice), name
+    changes = read_changes(&quot;input.txt&quot;)
+    print(&quot;Part 1:&quot;, sum(changes))
+    print(&quot;Part 2:&quot;, part2(changes))
 </code></pre></details></section>
 <nav class="pager"><span></span><a href="../day02/index.html">Day 2 &rarr;</a></nav>
 </main>

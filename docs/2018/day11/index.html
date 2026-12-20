@@ -15,10 +15,13 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2018</a> / Day 11</p>
 <h1><span class="mute">2018 Day 11:</span> Chronal Charge</h1>
 <p><a href="https://adventofcode.com/2018/day/11">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#dynamic-programming">Dynamic programming</a><a class="chip" href="../../algorithms.html#grid">Grid walking</a><a class="chip" href="../../algorithms.html#brute-force">Brute force</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">21,93</div></div><div class="card"><p>Part 2</p><div class="big">231,108,14</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
+<section class="notes"><h2>Approach</h2><p>Every cell of the 300 × 300 grid gets a power level from its coordinates and the serial number. Take rack ID <i>x</i> + 10, multiply by <i>y</i>, add the serial, multiply by the rack ID again, and keep the hundreds digit minus 5.</p>
+<ul><li><b>Part 1:</b> the 3 × 3 square with the largest total.</li><li><b>Part 2:</b> the square of any size with the largest total.</li></ul>
+<p>A summed-area (prefix-sum) table holds, at each cell, the sum of everything above and to its left. Any square's total is then four look-ups: the bottom-right corner, minus the strips above and to the left, plus the top-left corner that was taken away twice. For each size, numpy computes every square's total at once from four shifted slices of the table, and <code>argmax</code> finds the best. All 300 sizes take a fraction of a second.</p>
+<p>The best totals fall away as the squares grow. The average cell is −0.5, so a big square mostly collects small losses.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="chronal-charge.html">Open it full size</a>.</p><iframe class="viz" src="chronal-charge.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day11.py <span>Python, 70 lines</span></summary><pre><code class="language-python">import numpy as np
 
 INPUT_FILE = &#x27;input.txt&#x27;

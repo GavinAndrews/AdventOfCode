@@ -15,20 +15,24 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2018</a> / Day 7</p>
 <h1><span class="mute">2018 Day 7:</span> The Sum of Its Parts</h1>
 <p><a href="https://adventofcode.com/2018/day/7">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#topological-sort">Topological sort</a><a class="chip" href="../../algorithms.html#networkx">networkx library</a><a class="chip" href="../../algorithms.html#priority-queue">Priority queue</a><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a><a class="chip" href="../../algorithms.html#event-ordering">Priority-ordered events</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">DFOQPTELAYRVUMXHKWSGZBCJIN</div></div><div class="card"><p>Part 2</p><div class="big">1036</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
-<section><h2>Solution</h2><details class="code" open><summary>day07.py <span>Python, 41 lines</span></summary><pre><code class="language-python">import fileinput
+<section class="notes"><h2>Approach</h2><p>The instructions are a directed graph of steps, an edge running from each step to the steps that must wait for it.</p>
+<ul><li><b>Part 1:</b> the order of steps when the alphabetically first ready step is always done next. That is a lexicographic topological sort, which <code>networkx</code> provides as <code>lexicographical_topological_sort</code>.</li><li><b>Part 2:</b> five workers, and step X takes 60 seconds plus its place in the alphabet. Each step's remaining prerequisites are counted. Whenever a worker is free it takes the first ready step, and a heap of (finish time, step) jumps the clock to the next finish. A step becomes ready when its count reaches zero.</li></ul>
+<p>The solution used to run at module level. It now has <code>read_steps</code>, <code>part1</code> and <code>part2(steps, workers, base)</code> functions; <code>part2</code> also returns each step's start and finish for the page. The main checks the puzzle's example (<code>test.txt</code>: CABDFE, and 15 seconds with 2 workers and no base time).</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="the-sum-of-its-parts.html">Open it full size</a>.</p><iframe class="viz" src="the-sum-of-its-parts.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day07.py <span>Python, 55 lines</span></summary><pre><code class="language-python">import fileinput
 import heapq
 import re
 
 import networkx as nx
 
-steps = nx.DiGraph()
-for line in fileinput.input(&quot;input.txt&quot;):
-    if m := re.match(r&quot;Step (\w) must be finished before step (\w) can begin\.&quot;, line):
-        steps.add_edge(m[1], m[2])
+def read_steps(path):
+    steps = nx.DiGraph()
+    for line in fileinput.input(path):
+        if m := re.match(r&quot;Step (\w) must be finished before step (\w) can begin\.&quot;, line):
+            steps.add_edge(m[1], m[2])
+    return steps
 
 # Part 1: the order the steps are done in, picking the alphabetically first
 # ready step each time.
@@ -42,23 +46,35 @@ for line in fileinput.input(&quot;input.txt&quot;):
 #    ready step; jump the clock to the next finish; a step is ready when
 #    everything before it is finished.
 
-print(&quot;Part 1:&quot;, &quot;&quot;.join(nx.lexicographical_topological_sort(steps)))
+def part1(steps):
+    return &quot;&quot;.join(nx.lexicographical_topological_sort(steps))
 
-WORKERS, BASE = 5, 60
-waiting = {n: steps.in_degree(n) for n in steps}
-ready = sorted(n for n, d in waiting.items() if d == 0)
-busy, clock = [], 0  # heap of (finish time, step)
-while ready or busy:
-    while ready and len(busy) &lt; WORKERS:  # step 2
-        s = ready.pop(0)
-        heapq.heappush(busy, (clock + BASE + ord(s) - 64, s))
-    clock, done = heapq.heappop(busy)
-    for nxt in steps.successors(done):
-        waiting[nxt] -= 1
-        if waiting[nxt] == 0:
-            ready.append(nxt)
-    ready.sort()
-print(&quot;Part 2:&quot;, clock)
+
+# returns the finishing time and every step&#x27;s (step, start, finish)
+def part2(steps, workers=5, base=60):
+    waiting = {n: steps.in_degree(n) for n in steps}
+    ready = sorted(n for n, d in waiting.items() if d == 0)
+    busy, clock, log = [], 0, []  # heap of (finish time, step)
+    while ready or busy:
+        while ready and len(busy) &lt; workers:  # step 2
+            s = ready.pop(0)
+            heapq.heappush(busy, (clock + base + ord(s) - 64, s))
+            log.append((s, clock, clock + base + ord(s) - 64))
+        clock, done = heapq.heappop(busy)
+        for nxt in steps.successors(done):
+            waiting[nxt] -= 1
+            if waiting[nxt] == 0:
+                ready.append(nxt)
+        ready.sort()
+    return clock, log
+
+
+if __name__ == &#x27;__main__&#x27;:
+    example = read_steps(&quot;test.txt&quot;)
+    assert part1(example) == &quot;CABDFE&quot; and part2(example, 2, 0)[0] == 15
+    steps = read_steps(&quot;input.txt&quot;)
+    print(&quot;Part 1:&quot;, part1(steps))
+    print(&quot;Part 2:&quot;, part2(steps)[0])
 </code></pre></details></section>
 <nav class="pager"><a href="../day06/index.html">&larr; Day 6</a><a href="../day08/index.html">Day 8 &rarr;</a></nav>
 </main>

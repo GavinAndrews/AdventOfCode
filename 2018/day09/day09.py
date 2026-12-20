@@ -2,8 +2,6 @@ import fileinput
 import re
 from collections import deque
 
-players, last = map(int, re.findall(r"\d+", "".join(fileinput.input("input.txt"))))
-
 # Part 1: the winning score.
 #
 # 1. Keep the circle in a deque with the current marble at the right end;
@@ -18,7 +16,11 @@ players, last = map(int, re.findall(r"\d+", "".join(fileinput.input("input.txt")
 # the deque makes each O(1)).
 
 
-def high_score(last):
+def read_game(path):
+    return tuple(map(int, re.findall(r"\d+", "".join(fileinput.input(path)))))
+
+
+def high_score(players, last):
     circle, scores = deque([0]), [0] * players
     for marble in range(1, last + 1):
         if marble % 23:
@@ -31,5 +33,10 @@ def high_score(last):
     return max(scores)
 
 
-print("Part 1:", high_score(last))
-print("Part 2:", high_score(last * 100))
+if __name__ == '__main__':
+    for name, best in (("test.txt", 32), ("test2.txt", 8317), ("test3.txt", 146373), ("test4.txt", 2764),
+                       ("test5.txt", 54718), ("test6.txt", 37305)):
+        assert high_score(*read_game(name)) == best, name
+    players, last = read_game("input.txt")
+    print("Part 1:", high_score(players, last))
+    print("Part 2:", high_score(players, last * 100))

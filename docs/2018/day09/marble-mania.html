@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Marble Mania</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--surf:#181412;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--teal:#38b39b;--orange:#f0602f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1440px;margin:0 auto;display:grid;gap:14px}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+h1 b{color:var(--teal);white-space:nowrap}
+.lede{color:var(--mute);margin:0;max-width:100ch}
+.lede b{color:var(--ink);font-weight:600}
+code{font:14px ui-monospace,Consolas,monospace;color:var(--ink)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.top input[type=range]{flex:1 1 260px}
+.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:minmax(92px,auto);border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;padding:0 14px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+.btn{min-height:44px;min-width:84px;padding:0 16px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+.btn:hover{background:#28221f}
+select{min-height:44px;padding:0 10px;border:1px solid var(--edge);border-radius:6px;background:var(--panel)}
+input[type=range]{min-height:44px;margin:0;accent-color:var(--teal)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:16px;align-items:start}
+.col{display:grid;gap:12px}
+.fig{position:relative;border:1px solid var(--edge);border-radius:6px;background:var(--surf);overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.tall{height:clamp(420px,calc(100vh - 330px),760px)}
+.mid{height:300px}.short{height:220px}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:6px}
+.card p b{color:var(--ink);font-weight:600}
+.status{min-height:150px;font-variant-numeric:tabular-nums}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{font:700 28px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:14px}
+.legend span{display:inline-flex;gap:7px;align-items:center}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:2px}
+.legend i.ln{height:2px;width:22px;border-radius:0}
+.tip{position:fixed;pointer-events:none;z-index:9;background:#0d0b0a;border:1px solid var(--edge);border-radius:6px;padding:8px 10px;font-size:14px;line-height:1.4;max-width:340px;display:none;font-variant-numeric:tabular-nums}
+.tip b{font-weight:600}
+table.t{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;width:100%}
+table.t th,table.t td{padding:3px 8px;border-bottom:1px solid #2b2420;text-align:right}
+table.t th{color:var(--mute);font-weight:500}
+table.t td:first-child,table.t th:first-child{text-align:left}
+.scroll{max-height:340px;overflow:auto}
+@media(max-width:1100px){.main{grid-template-columns:minmax(0,1fr)}}
+
+#mFig{height:clamp(340px,calc(100vh - 450px),580px)}
+#pFig{height:130px;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1 id="title"></h1>
+  <p class="lede">The elves take turns placing numbered marbles in a circle. Each new marble goes between the marbles one and two places clockwise of the current one, and becomes current. Marbles that are multiples of 23 aren't placed. The player keeps that marble, and also takes the marble seven places counter-clockwise, which scores too; the marble clockwise of the removed one becomes current. <b>Part 1</b> is the winning score. <b>Part 2</b> plays on to a last marble 100 times larger. Your solution keeps the circle in a deque with the current marble at one end, so every move is a constant-time rotate.</p>
+  <div class="top"><div class="seg" id="dSeg" role="group" aria-label="Puzzle input"></div><button type="button" class="btn" id="play">Play</button><input type="range" id="step" min="0" max="5" value="0" aria-label="Turn"></div>
+  <div class="main">
+    <div class="col">
+      <div class="fig" id="mFig"><canvas role="img" aria-label="The game"></canvas></div>
+      <div class="fig" id="pFig"><canvas role="img" aria-label="The high score through part 2's game"></canvas></div>
+      <div class="legend" id="leg"></div>
+    </div>
+    <div class="col">
+      <div class="card status" id="status" aria-live="polite"></div>
+      <div class="answers"><div class="card"><p>Part 1: winning score</p><div class="big" id="a1"></div></div><div class="card"><p>Part 2: winning score</p><div class="big" id="a2"></div></div></div>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const ALL={"example":{"players":9,"last":25,"events":[[23,9,5]],"answers":[32,null],"circles":[[[0,1],1],[[1,0,2],2],[[0,2,1,3],3],[[2,1,3,0,4],4],[[1,3,0,4,2,5],5],[[3,0,4,2,5,1,6],6],[[0,4,2,5,1,6,3,7],7],[[4,2,5,1,6,3,7,0,8],8],[[2,5,1,6,3,7,0,8,4,9],9],[[5,1,6,3,7,0,8,4,9,2,10],10],[[1,6,3,7,0,8,4,9,2,10,5,11],11],[[6,3,7,0,8,4,9,2,10,5,11,1,12],12],[[3,7,0,8,4,9,2,10,5,11,1,12,6,13],13],[[7,0,8,4,9,2,10,5,11,1,12,6,13,3,14],14],[[0,8,4,9,2,10,5,11,1,12,6,13,3,14,7,15],15],[[8,4,9,2,10,5,11,1,12,6,13,3,14,7,15,0,16],16],[[4,9,2,10,5,11,1,12,6,13,3,14,7,15,0,16,8,17],17],[[9,2,10,5,11,1,12,6,13,3,14,7,15,0,16,8,17,4,18],18],[[2,10,5,11,1,12,6,13,3,14,7,15,0,16,8,17,4,18,9,19],19],[[10,5,11,1,12,6,13,3,14,7,15,0,16,8,17,4,18,9,19,2,20],20],[[5,11,1,12,6,13,3,14,7,15,0,16,8,17,4,18,9,19,2,20,10,21],21],[[11,1,12,6,13,3,14,7,15,0,16,8,17,4,18,9,19,2,20,10,21,5,22],22],[[2,20,10,21,5,22,11,1,12,6,13,3,14,7,15,0,16,8,17,4,18,19],21],[[20,10,21,5,22,11,1,12,6,13,3,14,7,15,0,16,8,17,4,18,19,2,24],22],[[10,21,5,22,11,1,12,6,13,3,14,7,15,0,16,8,17,4,18,19,2,24,20,25],23]]},"example2":{"players":10,"last":1618,"events":[[23,9,3],[46,17,6],[69,11,9],[92,15,2],[115,50,5],[138,58,8],[161,66,1],[184,33,4],[207,37,7],[230,99,0],[253,107,3],[276,45,6],[299,55,9],[322,140,2],[345,148,5],[368,156,8],[391,73,1],[414,77,4],[437,189,7],[460,197,0],[483,88,3],[506,95,6],[529,226,9],[552,238,2],[575,246,5],[598,252,8],[621,117,1],[644,279,4],[667,287,7],[690,128,0],[713,10,3],[736,139,6],[759,328,9],[782,336,2],[805,343,5],[828,64,8],[851,369,1],[874,377,4],[897,385,7],[920,74,0],[943,76,3],[966,418,6],[989,426,9],[1012,434,2],[1035,3,5],[1058,14,8],[1081,467,1],[1104,475,4],[1127,211,7],[1150,89,0],[1173,508,3],[1196,516,6],[1219,524,9],[1242,100,2],[1265,101,5],[1288,557,8],[1311,565,1],[1334,247,4],[1357,250,7],[1380,594,0],[1403,606,3],[1426,614,6],[1449,620,9],[1472,120,2],[1495,647,5],[1518,655,8],[1541,124,1],[1564,290,4],[1587,294,7],[1610,696,0]],"answers":[8317,null]},"example3":{"players":13,"last":7999,"events":[[23,9,10],[46,17,7],[69,11,4],[92,15,1],[115,50,11],[138,58,8],[161,66,5],[184,33,2],[207,37,12],[230,99,9],[253,107,6],[276,45,3],[299,55,0],[322,140,10],[345,148,7],[368,156,4],[391,73,1],[414,77,11],[437,189,8],[460,197,5],[483,88,2],[506,95,12],[529,226,9],[552,238,6],[575,246,3],[598,252,0],[621,117,10],[644,279,7],[667,287,4],[690,128,1],[713,10,11],[736,139,8],[759,328,5],[782,336,2],[805,343,12],[828,64,9],[851,369,6],[874,377,3],[897,385,0],[920,74,10],[943,76,7],[966,418,4],[989,426,1],[1012,434,11],[1035,3,8],[1058,14,5],[1081,467,2],[1104,475,12],[1127,211,9],[1150,89,6],[1173,508,3],[1196,516,0],[1219,524,10],[1242,100,7],[1265,101,4],[1288,557,1],[1311,565,11],[1334,247,8],[1357,250,5],[1380,594,2],[1403,606,12],[1426,614,9],[1449,620,6],[1472,120,3],[1495,647,0],[1518,655,10],[1541,124,7],[1564,290,4],[1587,294,1],[1610,696,11],[1633,704,8],[1656,711,5],[1679,312,2],[1702,737,12],[1725,745,9],[1748,753,6],[1771,330,3],[1794,334,0],[1817,786,10],[1840,794,7],[1863,802,4],[1886,352,1],[1909,356,11],[1932,835,8],[1955,843,5],[1978,71,2],[2001,374,12],[2024,876,9],[2047,884,6],[2070,892,3],[2093,392,0],[2116,396,10],[2139,925,7],[2162,933,4],[2185,175,1],[2208,410,11],[2231,962,8],[2254,974,5],[2277,982,2],[2300,988,12],[2323,80,9],[2346,1015,6],[2369,1023,3],[2392,447,0],[2415,194,10],[2438,196,7],[2461,1064,4],[2484,1072,1],[2507,1079,11],[2530,86,8],[2553,1105,5],[2576,1113,2],[2599,1121,12],[2622,38,9],[2645,93,6],[2668,1154,3],[2691,1162,0],[2714,1170,10],[2737,505,7],[2760,221,4],[2783,1203,1],[2806,1211,11],[2829,530,8],[2852,227,5],[2875,1244,2],[2898,1252,12],[2921,1260,9],[2944,547,6],[2967,550,3],[2990,1293,0],[3013,1301,10],[3036,566,7],[3059,569,4],[3082,1330,1],[3105,1342,11],[3128,1350,8],[3151,1356,5],[3174,591,2],[3197,1383,12],[3220,1391,9],[3243,110,6],[3266,609,3],[3289,613,0],[3312,1432,10],[3335,1440,7],[3358,1447,4],[3381,631,1],[3404,1473,11],[3427,1481,8],[3450,1489,5],[3473,649,2],[3496,653,12],[3519,1522,9],[3542,1530,6],[3565,1538,3],[3588,671,0],[3611,675,10],[3634,1571,7],[3657,1579,4],[3680,685,1],[3703,693,11],[3726,1612,8],[3749,1620,5],[3772,1628,2],[3795,130,12],[3818,715,9],[3841,1661,6],[3864,1669,3],[3887,133,0],[3910,314,10],[3933,1698,7],[3956,1710,4],[3979,1718,1],[4002,1724,11],[4025,326,8],[4048,1751,5],[4071,1759,2],[4094,766,12],[4117,137,9],[4140,60,6],[4163,1800,3],[4186,1808,0],[4209,1815,10],[4232,339,7],[4255,1841,4],[4278,1849,1],[4301,1857,11],[4324,803,8],[4347,351,5],[4370,1890,2],[4393,1898,12],[4416,1906,9],[4439,153,6],[4462,65,3],[4485,1939,0],[4508,1947,10],[4531,364,7],[4554,848,4],[4577,1980,1],[4600,1988,11],[4623,1996,8],[4646,866,5],[4669,164,2],[4692,2029,12],[4715,2037,9],[4738,885,6],[4761,888,3],[4784,2066,0],[4807,2078,10],[4830,2086,7],[4853,2092,4],[4876,910,1],[4899,2119,11],[4922,2127,8],[4945,919,5],[4968,928,2],[4991,932,12],[5014,2168,9],[5037,2176,6],[5060,2183,3],[5083,950,0],[5106,2209,10],[5129,2217,7],[5152,2225,4],[5175,968,1],[5198,972,11],[5221,2258,8],[5244,2266,5],[5267,2274,2],[5290,990,12],[5313,994,9],[5336,2307,6],[5359,2315,3],[5382,1004,0],[5405,1008,10],[5428,2348,7],[5451,2356,4],[5474,2364,1],[5497,444,11],[5520,446,8],[5543,2397,5],[5566,2405,2],[5589,450,12],[5612,195,9],[5635,2434,6],[5658,2446,3],[5681,2454,0],[5704,2460,10],[5727,458,7],[5750,2487,4],[5773,2495,1],[5796,1085,11],[5819,469,8],[5842,471,5],[5865,2536,2],[5888,2544,12],[5911,2551,9],[5934,1103,6],[5957,2577,3],[5980,2585,0],[6003,2593,10],[6026,488,7],[6049,489,4],[6072,2626,1],[6095,2634,11],[6118,2642,8],[6141,1145,5],[6164,1148,2],[6187,2675,12],[6210,2683,9],[6233,501,6],[6256,1167,3],[6279,2716,0],[6302,2724,10],[6325,2732,7],[6348,1185,4],[6371,1189,1],[6394,2765,11],[6417,2773,8],[6440,1204,5],[6463,1207,2],[6486,2802,12],[6509,2814,9],[6532,2822,6],[6555,2828,3],[6578,1229,0],[6601,2855,10],[6624,2863,7],[6647,233,4],[6670,1247,1],[6693,1251,11],[6716,2904,8],[6739,2912,5],[6762,2919,2],[6785,1269,12],[6808,2945,9],[6831,2953,6],[6854,2961,3],[6877,42,0],[6900,1291,10],[6923,2994,7],[6946,3002,4],[6969,3010,1],[6992,564,11],[7015,1313,8],[7038,3043,5],[7061,3051,2],[7084,1323,12],[7107,576,9],[7130,3084,6],[7153,3092,3],[7176,3100,0],[7199,248,10],[7222,18,7],[7245,3133,4],[7268,3141,1],[7291,108,11],[7314,589,8],[7337,3170,5],[7360,3182,2],[7383,3190,12],[7406,3196,9],[7429,601,6],[7452,3223,3],[7475,3231,0],[7498,1404,10],[7521,1401,7],[7544,111,4],[7567,3272,1],[7590,3280,11],[7613,3287,8],[7636,615,5],[7659,3313,2],[7682,3321,12],[7705,3329,9],[7728,1442,6],[7751,1446,3],[7774,3362,0],[7797,3370,10],[7820,3378,7],[7843,1464,4],[7866,635,1],[7889,3411,11],[7912,3419,8],[7935,114,5],[7958,1486,2],[7981,3452,12]],"answers":[146373,null]},"example4":{"players":17,"last":1104,"events":[[23,9,6],[46,17,12],[69,11,1],[92,15,7],[115,50,13],[138,58,2],[161,66,8],[184,33,14],[207,37,3],[230,99,9],[253,107,15],[276,45,4],[299,55,10],[322,140,16],[345,148,5],[368,156,11],[391,73,0],[414,77,6],[437,189,12],[460,197,1],[483,88,7],[506,95,13],[529,226,2],[552,238,8],[575,246,14],[598,252,3],[621,117,9],[644,279,15],[667,287,4],[690,128,10],[713,10,16],[736,139,5],[759,328,11],[782,336,0],[805,343,6],[828,64,12],[851,369,1],[874,377,7],[897,385,13],[920,74,2],[943,76,8],[966,418,14],[989,426,3],[1012,434,9],[1035,3,15],[1058,14,4],[1081,467,10],[1104,475,16]],"answers":[2764,null]},"example5":{"players":21,"last":6111,"events":[[23,9,2],[46,17,4],[69,11,6],[92,15,8],[115,50,10],[138,58,12],[161,66,14],[184,33,16],[207,37,18],[230,99,20],[253,107,1],[276,45,3],[299,55,5],[322,140,7],[345,148,9],[368,156,11],[391,73,13],[414,77,15],[437,189,17],[460,197,19],[483,88,0],[506,95,2],[529,226,4],[552,238,6],[575,246,8],[598,252,10],[621,117,12],[644,279,14],[667,287,16],[690,128,18],[713,10,20],[736,139,1],[759,328,3],[782,336,5],[805,343,7],[828,64,9],[851,369,11],[874,377,13],[897,385,15],[920,74,17],[943,76,19],[966,418,0],[989,426,2],[1012,434,4],[1035,3,6],[1058,14,8],[1081,467,10],[1104,475,12],[1127,211,14],[1150,89,16],[1173,508,18],[1196,516,20],[1219,524,1],[1242,100,3],[1265,101,5],[1288,557,7],[1311,565,9],[1334,247,11],[1357,250,13],[1380,594,15],[1403,606,17],[1426,614,19],[1449,620,0],[1472,120,2],[1495,647,4],[1518,655,6],[1541,124,8],[1564,290,10],[1587,294,12],[1610,696,14],[1633,704,16],[1656,711,18],[1679,312,20],[1702,737,1],[1725,745,3],[1748,753,5],[1771,330,7],[1794,334,9],[1817,786,11],[1840,794,13],[1863,802,15],[1886,352,17],[1909,356,19],[1932,835,0],[1955,843,2],[1978,71,4],[2001,374,6],[2024,876,8],[2047,884,10],[2070,892,12],[2093,392,14],[2116,396,16],[2139,925,18],[2162,933,20],[2185,175,1],[2208,410,3],[2231,962,5],[2254,974,7],[2277,982,9],[2300,988,11],[2323,80,13],[2346,1015,15],[2369,1023,17],[2392,447,19],[2415,194,0],[2438,196,2],[2461,1064,4],[2484,1072,6],[2507,1079,8],[2530,86,10],[2553,1105,12],[2576,1113,14],[2599,1121,16],[2622,38,18],[2645,93,20],[2668,1154,1],[2691,1162,3],[2714,1170,5],[2737,505,7],[2760,221,9],[2783,1203,11],[2806,1211,13],[2829,530,15],[2852,227,17],[2875,1244,19],[2898,1252,0],[2921,1260,2],[2944,547,4],[2967,550,6],[2990,1293,8],[3013,1301,10],[3036,566,12],[3059,569,14],[3082,1330,16],[3105,1342,18],[3128,1350,20],[3151,1356,1],[3174,591,3],[3197,1383,5],[3220,1391,7],[3243,110,9],[3266,609,11],[3289,613,13],[3312,1432,15],[3335,1440,17],[3358,1447,19],[3381,631,0],[3404,1473,2],[3427,1481,4],[3450,1489,6],[3473,649,8],[3496,653,10],[3519,1522,12],[3542,1530,14],[3565,1538,16],[3588,671,18],[3611,675,20],[3634,1571,1],[3657,1579,3],[3680,685,5],[3703,693,7],[3726,1612,9],[3749,1620,11],[3772,1628,13],[3795,130,15],[3818,715,17],[3841,1661,19],[3864,1669,0],[3887,133,2],[3910,314,4],[3933,1698,6],[3956,1710,8],[3979,1718,10],[4002,1724,12],[4025,326,14],[4048,1751,16],[4071,1759,18],[4094,766,20],[4117,137,1],[4140,60,3],[4163,1800,5],[4186,1808,7],[4209,1815,9],[4232,339,11],[4255,1841,13],[4278,1849,15],[4301,1857,17],[4324,803,19],[4347,351,0],[4370,1890,2],[4393,1898,4],[4416,1906,6],[4439,153,8],[4462,65,10],[4485,1939,12],[4508,1947,14],[4531,364,16],[4554,848,18],[4577,1980,20],[4600,1988,1],[4623,1996,3],[4646,866,5],[4669,164,7],[4692,2029,9],[4715,2037,11],[4738,885,13],[4761,888,15],[4784,2066,17],[4807,2078,19],[4830,2086,0],[4853,2092,2],[4876,910,4],[4899,2119,6],[4922,2127,8],[4945,919,10],[4968,928,12],[4991,932,14],[5014,2168,16],[5037,2176,18],[5060,2183,20],[5083,950,1],[5106,2209,3],[5129,2217,5],[5152,2225,7],[5175,968,9],[5198,972,11],[5221,2258,13],[5244,2266,15],[5267,2274,17],[5290,990,19],[5313,994,0],[5336,2307,2],[5359,2315,4],[5382,1004,6],[5405,1008,8],[5428,2348,10],[5451,2356,12],[5474,2364,14],[5497,444,16],[5520,446,18],[5543,2397,20],[5566,2405,1],[5589,450,3],[5612,195,5],[5635,2434,7],[5658,2446,9],[5681,2454,11],[5704,2460,13],[5727,458,15],[5750,2487,17],[5773,2495,19],[5796,1085,0],[5819,469,2],[5842,471,4],[5865,2536,6],[5888,2544,8],[5911,2551,10],[5934,1103,12],[5957,2577,14],[5980,2585,16],[6003,2593,18],[6026,488,20],[6049,489,1],[6072,2626,3],[6095,2634,5]],"answers":[54718,null]},"example6":{"players":30,"last":5807,"events":[[23,9,23],[46,17,16],[69,11,9],[92,15,2],[115,50,25],[138,58,18],[161,66,11],[184,33,4],[207,37,27],[230,99,20],[253,107,13],[276,45,6],[299,55,29],[322,140,22],[345,148,15],[368,156,8],[391,73,1],[414,77,24],[437,189,17],[460,197,10],[483,88,3],[506,95,26],[529,226,19],[552,238,12],[575,246,5],[598,252,28],[621,117,21],[644,279,14],[667,287,7],[690,128,0],[713,10,23],[736,139,16],[759,328,9],[782,336,2],[805,343,25],[828,64,18],[851,369,11],[874,377,4],[897,385,27],[920,74,20],[943,76,13],[966,418,6],[989,426,29],[1012,434,22],[1035,3,15],[1058,14,8],[1081,467,1],[1104,475,24],[1127,211,17],[1150,89,10],[1173,508,3],[1196,516,26],[1219,524,19],[1242,100,12],[1265,101,5],[1288,557,28],[1311,565,21],[1334,247,14],[1357,250,7],[1380,594,0],[1403,606,23],[1426,614,16],[1449,620,9],[1472,120,2],[1495,647,25],[1518,655,18],[1541,124,11],[1564,290,4],[1587,294,27],[1610,696,20],[1633,704,13],[1656,711,6],[1679,312,29],[1702,737,22],[1725,745,15],[1748,753,8],[1771,330,1],[1794,334,24],[1817,786,17],[1840,794,10],[1863,802,3],[1886,352,26],[1909,356,19],[1932,835,12],[1955,843,5],[1978,71,28],[2001,374,21],[2024,876,14],[2047,884,7],[2070,892,0],[2093,392,23],[2116,396,16],[2139,925,9],[2162,933,2],[2185,175,25],[2208,410,18],[2231,962,11],[2254,974,4],[2277,982,27],[2300,988,20],[2323,80,13],[2346,1015,6],[2369,1023,29],[2392,447,22],[2415,194,15],[2438,196,8],[2461,1064,1],[2484,1072,24],[2507,1079,17],[2530,86,10],[2553,1105,3],[2576,1113,26],[2599,1121,19],[2622,38,12],[2645,93,5],[2668,1154,28],[2691,1162,21],[2714,1170,14],[2737,505,7],[2760,221,0],[2783,1203,23],[2806,1211,16],[2829,530,9],[2852,227,2],[2875,1244,25],[2898,1252,18],[2921,1260,11],[2944,547,4],[2967,550,27],[2990,1293,20],[3013,1301,13],[3036,566,6],[3059,569,29],[3082,1330,22],[3105,1342,15],[3128,1350,8],[3151,1356,1],[3174,591,24],[3197,1383,17],[3220,1391,10],[3243,110,3],[3266,609,26],[3289,613,19],[3312,1432,12],[3335,1440,5],[3358,1447,28],[3381,631,21],[3404,1473,14],[3427,1481,7],[3450,1489,0],[3473,649,23],[3496,653,16],[3519,1522,9],[3542,1530,2],[3565,1538,25],[3588,671,18],[3611,675,11],[3634,1571,4],[3657,1579,27],[3680,685,20],[3703,693,13],[3726,1612,6],[3749,1620,29],[3772,1628,22],[3795,130,15],[3818,715,8],[3841,1661,1],[3864,1669,24],[3887,133,17],[3910,314,10],[3933,1698,3],[3956,1710,26],[3979,1718,19],[4002,1724,12],[4025,326,5],[4048,1751,28],[4071,1759,21],[4094,766,14],[4117,137,7],[4140,60,0],[4163,1800,23],[4186,1808,16],[4209,1815,9],[4232,339,2],[4255,1841,25],[4278,1849,18],[4301,1857,11],[4324,803,4],[4347,351,27],[4370,1890,20],[4393,1898,13],[4416,1906,6],[4439,153,29],[4462,65,22],[4485,1939,15],[4508,1947,8],[4531,364,1],[4554,848,24],[4577,1980,17],[4600,1988,10],[4623,1996,3],[4646,866,26],[4669,164,19],[4692,2029,12],[4715,2037,5],[4738,885,28],[4761,888,21],[4784,2066,14],[4807,2078,7],[4830,2086,0],[4853,2092,23],[4876,910,16],[4899,2119,9],[4922,2127,2],[4945,919,25],[4968,928,18],[4991,932,11],[5014,2168,4],[5037,2176,27],[5060,2183,20],[5083,950,13],[5106,2209,6],[5129,2217,29],[5152,2225,22],[5175,968,15],[5198,972,8],[5221,2258,1],[5244,2266,24],[5267,2274,17],[5290,990,10],[5313,994,3],[5336,2307,26],[5359,2315,19],[5382,1004,12],[5405,1008,5],[5428,2348,28],[5451,2356,21],[5474,2364,14],[5497,444,7],[5520,446,0],[5543,2397,23],[5566,2405,16],[5589,450,9],[5612,195,2],[5635,2434,25],[5658,2446,18],[5681,2454,11],[5704,2460,4],[5727,458,27],[5750,2487,20],[5773,2495,13],[5796,1085,6]],"answers":[37305,null]},"input":{"players":9,"last":25,"events":[[23,9,5]],"answers":[32,null],"circles":[[[0,1],1],[[1,0,2],2],[[0,2,1,3],3],[[2,1,3,0,4],4],[[1,3,0,4,2,5],5],[[3,0,4,2,5,1,6],6],[[0,4,2,5,1,6,3,7],7],[[4,2,5,1,6,3,7,0,8],8],[[2,5,1,6,3,7,0,8,4,9],9],[[5,1,6,3,7,0,8,4,9,2,10],10],[[1,6,3,7,0,8,4,9,2,10,5,11],11],[[6,3,7,0,8,4,9,2,10,5,11,1,12],12],[[3,7,0,8,4,9,2,10,5,11,1,12,6,13],13],[[7,0,8,4,9,2,10,5,11,1,12,6,13,3,14],14],[[0,8,4,9,2,10,5,11,1,12,6,13,3,14,7,15],15],[[8,4,9,2,10,5,11,1,12,6,13,3,14,7,15,0,16],16],[[4,9,2,10,5,11,1,12,6,13,3,14,7,15,0,16,8,17],17],[[9,2,10,5,11,1,12,6,13,3,14,7,15,0,16,8,17,4,18],18],[[2,10,5,11,1,12,6,13,3,14,7,15,0,16,8,17,4,18,9,19],19],[[10,5,11,1,12,6,13,3,14,7,15,0,16,8,17,4,18,9,19,2,20],20],[[5,11,1,12,6,13,3,14,7,15,0,16,8,17,4,18,9,19,2,20,10,21],21],[[11,1,12,6,13,3,14,7,15,0,16,8,17,4,18,9,19,2,20,10,21,5,22],22],[[2,20,10,21,5,22,11,1,12,6,13,3,14,7,15,0,16,8,17,4,18,19],21],[[20,10,21,5,22,11,1,12,6,13,3,14,7,15,0,16,8,17,4,18,19,2,24],22],[[10,21,5,22,11,1,12,6,13,3,14,7,15,0,16,8,17,4,18,19,2,24,20,25],23]]}};
+// ---- kit: shared helpers (same in every day's page)
+const $=id=>document.getElementById(id);
+const fmt=n=>typeof n==='number'?n.toLocaleString('en-GB'):String(n);
+const PAL=['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23'];
+const COL={bg:'#141110',surf:'#181412',edge:'#3a322e',ink:'#f0ebe7',mute:'#a89d95',grid:'#2b2420',teal:'#38b39b',orange:'#f0602f'};
+const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>{const A=hex2rgb(a),B=hex2rgb(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+// A canvas filling a .fig element, redrawn when its size changes.
+function Fig(id,draw){
+  const el=$(id),cv=el.querySelector('canvas')||el.appendChild(document.createElement('canvas')),ctx=cv.getContext('2d');
+  const f={el,cv,ctx,w:0,h:0,dpr:1,draw,key:''};
+  f.size=()=>{const k=[el.clientWidth,el.clientHeight,devicePixelRatio].join();if(k===f.key)return false;f.key=k;
+    f.dpr=devicePixelRatio||1;f.w=el.clientWidth;f.h=el.clientHeight;cv.width=Math.round(f.w*f.dpr);cv.height=Math.round(f.h*f.dpr);return true;};
+  f.redraw=()=>{if(!f.w)f.size();ctx.setTransform(f.dpr,0,0,f.dpr,0,0);ctx.fillStyle=COL.surf;ctx.fillRect(0,0,f.w,f.h);f.draw&&f.draw(ctx,f.w,f.h);};
+  new ResizeObserver(()=>requestAnimationFrame(()=>{if(f.size())f.redraw();})).observe(el);
+  f.size();return f;
+}
+// Segmented buttons: seg('dataSeg',[['example','Example'],...],key,onpick)
+function seg(id,opts,initial,onpick){
+  const el=$(id);el.innerHTML='';const bs={};
+  for(const [k,label] of opts){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{pick(k);onpick(k);};el.appendChild(b);bs[k]=b;}
+  const pick=k=>{for(const j in bs)bs[j].setAttribute('aria-pressed',j===String(k));};pick(initial);return pick;
+}
+// Play button + range slider over frames 0..n.
+function Player(onset,{play='play',step='step',delay=()=>60,stride=()=>1}={}){
+  const P={n:0,k:0,on:false,t:0};
+  P.set=k=>{P.k=Math.max(0,Math.min(P.n,k));$(step).value=P.k;onset(P.k);};
+  P.reset=(n,k=0)=>{P.stop();P.n=n;$(step).max=n;P.set(k);};
+  const tick=()=>{if(P.k>=P.n){P.stop();return;}P.set(P.k+stride(P.k));P.t=setTimeout(tick,delay(P.k));};
+  P.start=()=>{if(P.k>=P.n)P.set(0);P.on=true;$(play).textContent='Pause';P.t=setTimeout(tick,200);};
+  P.stop=()=>{P.on=false;clearTimeout(P.t);$(play).textContent='Play';};
+  $(play).onclick=()=>P.on?P.stop():P.start();
+  $(step).oninput=e=>{P.stop();P.set(+e.target.value);};
+  return P;
+}
+// Tooltip.
+const TIP=(()=>{const d=document.createElement('div');d.className='tip';document.body.appendChild(d);
+  return {show(e,html){d.innerHTML=html;d.style.display='block';const r=d.getBoundingClientRect();
+    let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;d.style.left=x+'px';d.style.top=y+'px';},
+    hide(){d.style.display='none';}};})();
+// Fit a W x H grid of cells into a w x h box; returns {cell,x0,y0}.
+function fitGrid(w,h,W,H,pad=8,dpr=1){const cell=Math.max(.2,Math.min((w-2*pad)/W,(h-2*pad)/H));const c=cell>=2?Math.floor(cell*dpr)/dpr:cell;
+  return {cell:c,x0:Math.floor((w-W*c)/2),y0:Math.floor((h-H*c)/2)};}
+// Paint a W x H grid with rgb(i) -> [r,g,b] (or null for background), crisp.
+const _off=document.createElement('canvas');
+function paintGrid(ctx,W,H,rgb,g){const o=_off;o.width=W;o.height=H;const ox=o.getContext('2d'),img=ox.createImageData(W,H),bg=hex2rgb(COL.surf);
+  for(let i=0;i<W*H;i++){const c=rgb(i)||bg;img.data[i*4]=c[0];img.data[i*4+1]=c[1];img.data[i*4+2]=c[2];img.data[i*4+3]=255;}
+  ox.putImageData(img,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(o,g.x0,g.y0,W*(g.cw||g.cell),H*(g.ch||g.cell));}
+// Line chart. series: [{v:[...],color,label}] ; opts {x0:1, mark:k, ylab, xlab, log, bars}
+function chart(ctx,w,h,series,o={}){
+  const L=o.L||56,R=12,T=12,B=28,n=Math.max(...series.map(s=>s.v.length)),x0=o.x0??0;
+  let lo=o.min??0,hi=o.max??series.reduce((m,s)=>s.v.reduce((a,b)=>b>a?b:a,m),-Infinity);
+  if(o.min===undefined){lo=Math.min(0,series.reduce((m,s)=>s.v.reduce((a,b)=>b<a?b:a,m),Infinity));}
+  if(hi===lo)hi=lo+1;
+  const tr=o.log?v=>Math.log10(Math.max(1,v)):v=>v,TL=tr(o.log?1:lo),TH=tr(hi);
+  const X=k=>L+(w-L-R)*(n<=1?.5:(o.bars?(k+.5)/n:k/(n-1))),Y=v=>h-B-(h-T-B)*(tr(v)-TL)/(TH-TL);
+  ctx.font='12px Barlow,sans-serif';ctx.fillStyle=COL.mute;ctx.textAlign='right';ctx.textBaseline='middle';ctx.lineWidth=1;
+  const ticks=o.log?Array.from({length:Math.floor(TH/Math.ceil(TH/5))+1},(_,i)=>10**(i*Math.ceil(TH/5))):[lo,hi-lo>20?Math.round((lo+hi)/2):(lo+hi)/2,hi];
+  for(const t of ticks){ctx.strokeStyle=COL.grid;ctx.beginPath();ctx.moveTo(L,Y(t));ctx.lineTo(w-R,Y(t));ctx.stroke();ctx.fillText(short(t),L-6,Y(t));}
+  ctx.textAlign='center';const every=niceEvery(n);for(let k=0;k<n;k+=every)ctx.fillText(fmt(k+x0),X(k),h-B+14);
+  if(o.xlab){ctx.textAlign='right';const tw=ctx.measureText(o.xlab).width;ctx.fillStyle=COL.surf;ctx.fillRect(w-R-tw-4,T-2,tw+6,16);ctx.fillStyle=COL.mute;ctx.fillText(o.xlab,w-R,T+6);}
+  if(o.ylab){ctx.textAlign='left';ctx.fillText(o.ylab,L+4,T+6);}
+  for(const s of series){ctx.strokeStyle=s.color;ctx.fillStyle=s.color;ctx.lineWidth=2;
+    if(o.bars){const bw=Math.max(1,(w-L-R)/n-(n<80?2:0));s.v.forEach((v,k)=>{const y=Y(v),y0=Y(Math.max(lo,0));ctx.fillStyle=s.colors?s.colors[k]:s.color;ctx.fillRect(X(k)-bw/2,Math.min(y,y0),bw,Math.max(1,Math.abs(y0-y)));});}
+    else{ctx.beginPath();s.v.forEach((v,k)=>k?ctx.lineTo(X(k),Y(v)):ctx.moveTo(X(k),Y(v)));ctx.stroke();}}
+  if(o.mark!=null&&o.mark>=0&&o.mark<n){ctx.strokeStyle=COL.ink;ctx.setLineDash([3,3]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(o.mark),T);ctx.lineTo(X(o.mark),h-B);ctx.stroke();ctx.setLineDash([]);
+    if(!o.bars)for(const s of series)if(o.mark<s.v.length){ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(X(o.mark),Y(s.v[o.mark]),4.5,0,7);ctx.fill();ctx.strokeStyle=COL.surf;ctx.lineWidth=2;ctx.stroke();}}
+  return {X,Y,L,R,T,B};
+}
+function niceEvery(n){for(const e of [1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,1e5,2e5,5e5,1e6])if(n/e<=10)return e;return 1e7;}
+function short(v){const a=Math.abs(v);if(a>=1e12)return (v/1e12).toFixed(a>=1e13?0:1)+'T';if(a>=1e9)return (v/1e9).toFixed(a>=1e10?0:1)+'B';if(a>=1e6)return (v/1e6).toFixed(a>=1e7?0:1)+'M';if(a>=1e4)return (v/1e3).toFixed(0)+'k';return fmt(Math.round(v*100)/100);}
+// Which dataset to start with: #example / #input / #anything
+const HASH=location.hash.slice(1);
+// ---- end kit
+
+let D,small,SC;
+const mf=Fig('mFig',(c,w,h)=>{if(!D)return;const k=P.k;
+  if(small){const [cir,cur]=D.circles[k],n=cir.length,cx=w/2,cy=h/2,R=Math.min(w,h)/2-40,r=Math.min(18,Math.PI*R/Math.max(n,8)*.8);c.font=`600 ${Math.round(r*.9)}px Barlow,sans-serif`;c.textAlign='center';
+    // marble 0 at the top, clockwise
+    const at0=cir.indexOf(0);cir.forEach((m,i)=>{const a=-Math.PI/2+2*Math.PI*((i-at0+n)%n)/n,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);c.fillStyle=i===cur?PAL[0]:COL.edge;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.fillStyle=COL.ink;c.fillText(m,x,y+r*.32);});
+    if((k+1)%23===0){c.fillStyle=COL.ink;c.font='600 15px Barlow,sans-serif';c.fillText(`player ${((k+1)%D.players)||D.players} scores ${k+1} + ${D.events[0][1]}`,cx,cy+5);}
+    return;}
+  const n=D.players,bw=(w-20)/n;let mx=1;for(const v of SC[SC.length-1])mx=Math.max(mx,v);const cur=SC[k],lead=cur.indexOf(Math.max(...cur)),ev=D.events[k];
+  for(let p=0;p<n;p++){const bh=(h-40)*cur[p]/mx;c.fillStyle=p===lead?PAL[2]:p===ev[2]?PAL[1]:PAL[0];c.fillRect(10+((p-1+n)%n)*bw,h-20-bh,Math.max(1,bw-(bw>3?1:0)),bh);}
+  c.fillStyle=COL.mute;c.font='11px Barlow,sans-serif';c.textAlign='left';c.fillText(`each player's score, players 1 to ${n}`,10,14);});
+const pf=Fig('pFig',(c,w,h)=>{if(!D||!D.best2)return;chart(c,w,h,[{v:D.best2.map(b=>b[1]),color:PAL[0]}],{});c.fillStyle=COL.mute;c.font='11px Barlow,sans-serif';c.textAlign='right';c.fillText(`part 2: the high score through ${fmt(D.last*100)} marbles`,w-10,12);});
+function show(){mf.redraw();if(!D)return;const k=P.k;
+  if(small){const [cir]=D.circles[k],m=k+1;$('status').innerHTML=`<h2>Marble ${m}</h2><p>Player ${((m-1)%D.players)+1} plays. ${cir.length} marbles in the circle; the current one is blue.</p>`+(m%23===0?`<p>23 is kept, along with ${D.events[0][1]}, seven back: ${m} + ${D.events[0][1]} = <b>${m+D.events[0][1]}</b>.</p>`:'')+(m===D.last?`<p>The high score is <b>${D.answers[0]}</b>.</p>`:'');return;}
+  const [m,t,p]=D.events[k],cur=SC[k],best=Math.max(...cur);
+  $('status').innerHTML=`<h2>Scoring turn ${k+1} of ${D.events.length}</h2><p>Marble ${fmt(m)}: player ${p||D.players} (orange) keeps it and takes ${fmt(t)}, scoring ${fmt(m+t)}.</p><p>The leader (green) has ${fmt(best)}.</p>`+(k===D.events.length-1?`<p>After marble ${fmt(D.last)} the winning score is <b>${fmt(D.answers[0])}</b>.</p>`:'')+(D.answers[1]?`<p>Part 2 plays on to marble ${fmt(D.last*100)}, about 7 million moves, and player ${D.winner2||D.players} wins with <b>${fmt(D.answers[1])}</b>.</p>`:'');}
+const P=Player(show,{delay:()=>small?600:D.events.length>500?12:60,stride:()=>!small&&D.events.length>1000?4:1});
+function pick(k){D=ALL[k];small=!!D.circles;$('pFig').style.display=D.best2?'':'none';
+  if(!small){SC=[];const s=Array(D.players).fill(0);for(const [m,t,p] of D.events){s[p]+=m+t;SC.push(s.slice());}console.assert(Math.max(...SC.at(-1))===D.answers[0],'part 1');}
+  else console.assert(D.events[0][0]+D.events[0][1]===D.answers[0],'part 1');
+  $('leg').innerHTML=small?`<span><i style="background:${PAL[0]}"></i>the current marble</span>`:`<span><i style="background:${PAL[0]}"></i>a player's score</span><span><i style="background:${PAL[1]}"></i>scoring this turn</span><span><i style="background:${PAL[2]}"></i>the leader</span>`;
+  $('title').innerHTML=`${D.players} players, last marble ${fmt(D.last)}: high score <b>${fmt(D.answers[0])}</b>`+(D.answers[1]?`; at ${fmt(D.last*100)}, <b>${fmt(D.answers[1])}</b>`:'');
+  $('a1').textContent=fmt(D.answers[0]);$('a2').textContent=D.answers[1]?fmt(D.answers[1]):'n/a';const n=small?D.circles.length:D.events.length;P.reset(n-1,n-1);}
+const opts=[['example','9 players'],['example2','10'],['example3','13'],['example4','17'],['example5','21'],['example6','30']];if(ALL.input)opts.push(['input','Your input']);
+const k0=ALL[HASH]?HASH:ALL.input?'input':'example';
+seg('dSeg',opts,k0,pick);
+pick(k0);
+}
+</script>
+<script>window.addEventListener('load',()=>{for(const b of document.querySelectorAll('button')){
+if(/^\s*Your input/.test(b.textContent)){const pressed=b.getAttribute('aria-pressed')==='true';b.style.display='none';
+if(pressed){const o=[...b.parentElement.querySelectorAll('button')].find(x=>x!==b);if(o)o.click();}}}
+for(const o of document.querySelectorAll('option'))if(/^\s*Your input/.test(o.textContent))o.remove();});</script>
+</body>
+</html>

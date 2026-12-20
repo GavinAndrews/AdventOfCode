@@ -15,14 +15,14 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2018</a> / Day 6</p>
 <h1><span class="mute">2018 Day 6:</span> Chronal Coordinates</h1>
 <p><a href="https://adventofcode.com/2018/day/6">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#manhattan-geometry">Manhattan geometry</a><a class="chip" href="../../algorithms.html#grid">Grid walking</a><a class="chip" href="../../algorithms.html#brute-force">Brute force</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">3401</div></div><div class="card"><p>Part 2</p><div class="big">49327</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
-<section><h2>Solution</h2><details class="code" open><summary>day06.py <span>Python, 41 lines</span></summary><pre><code class="language-python">import fileinput
+<section class="notes"><h2>Approach</h2><p>Each cell belongs to the coordinate nearest to it by Manhattan distance; a cell tied between two belongs to neither. The solution checks every cell of the coordinates' bounding box.</p>
+<ul><li><b>Part 1:</b> the largest finite area. An area that reaches the box's edge carries on for ever. Beyond the box, the nearest coordinate along any outward line never changes, so those areas don't count. Here 20 of the 50 areas are infinite, and the largest of the rest has 3,401 cells.</li><li><b>Part 2:</b> the cells whose total distance to every coordinate is under 10,000. Only the box needs checking, because stepping outwards from its edge moves away from every coordinate. An assert confirms that no qualifying cell touches the edge.</li></ul>
+<p>The solution used to run at module level. It now has <code>read_points</code> and <code>solve(points, limit)</code> functions, and the main checks the puzzle's example (<code>test.txt</code>: 17, and 16 with a limit of 32).</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="chronal-coordinates.html">Open it full size</a>.</p><iframe class="viz" src="chronal-coordinates.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day06.py <span>Python, 50 lines</span></summary><pre><code class="language-python">import fileinput
 from collections import Counter
-
-points = [tuple(map(int, line.split(&quot;,&quot;))) for line in fileinput.input(&quot;input.txt&quot;) if line.strip()]
 
 # Part 1: the size of the largest finite area (cells closer, by Manhattan
 # distance, to one point than to any other).
@@ -40,25 +40,36 @@ points = [tuple(map(int, line.split(&quot;,&quot;))) for line in fileinput.input
 #    further from every point (they are all inside), so if no edge cell
 #    qualifies, no cell outside does either. The assert checks that.
 
-xs, ys = [x for x, _ in points], [y for _, y in points]
-x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
-owner, infinite, region, edge_hits = Counter(), set(), 0, 0
-for x in range(x0, x1 + 1):
-    for y in range(y0, y1 + 1):
-        dists = [abs(x - px) + abs(y - py) for px, py in points]
-        best = min(dists)
-        on_edge = x in (x0, x1) or y in (y0, y1)
-        if dists.count(best) == 1:
-            i = dists.index(best)
-            owner[i] += 1
-            if on_edge:  # step 2
-                infinite.add(i)
-        if sum(dists) &lt; 10_000:
-            region += 1
-            edge_hits += on_edge
-assert edge_hits == 0  # step 3
-print(&quot;Part 1:&quot;, max(n for i, n in owner.items() if i not in infinite))
-print(&quot;Part 2:&quot;, region)
+def read_points(path):
+    return [tuple(map(int, line.split(&quot;,&quot;))) for line in fileinput.input(path) if line.strip()]
+
+
+def solve(points, limit=10_000):
+    xs, ys = [x for x, _ in points], [y for _, y in points]
+    x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+    owner, infinite, region, edge_hits = Counter(), set(), 0, 0
+    for x in range(x0, x1 + 1):
+        for y in range(y0, y1 + 1):
+            dists = [abs(x - px) + abs(y - py) for px, py in points]
+            best = min(dists)
+            on_edge = x in (x0, x1) or y in (y0, y1)
+            if dists.count(best) == 1:
+                i = dists.index(best)
+                owner[i] += 1
+                if on_edge:  # step 2
+                    infinite.add(i)
+            if sum(dists) &lt; limit:
+                region += 1
+                edge_hits += on_edge
+    assert edge_hits == 0  # step 3
+    return max(n for i, n in owner.items() if i not in infinite), region
+
+
+if __name__ == &#x27;__main__&#x27;:
+    assert solve(read_points(&quot;test.txt&quot;), 32) == (17, 16)
+    part1, part2 = solve(read_points(&quot;input.txt&quot;))
+    print(&quot;Part 1:&quot;, part1)
+    print(&quot;Part 2:&quot;, part2)
 </code></pre></details></section>
 <nav class="pager"><a href="../day05/index.html">&larr; Day 5</a><a href="../day07/index.html">Day 7 &rarr;</a></nav>
 </main>

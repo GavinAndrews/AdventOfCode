@@ -15,14 +15,14 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2018</a> / Day 10</p>
 <h1><span class="mute">2018 Day 10:</span> The Stars Align</h1>
 <p><a href="https://adventofcode.com/2018/day/10">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a><a class="chip" href="../../algorithms.html#input-structure">Exploiting the input&#x27;s structure</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">AJZNXHKE</div></div><div class="card"><p>Part 2</p><div class="big">10905</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
-<section><h2>Solution</h2><details class="code" open><summary>day10.py <span>Python, 53 lines</span></summary><pre><code class="language-python">import fileinput
+<section class="notes"><h2>Approach</h2><p>Each point moves in a straight line: at time <i>t</i> it is at position + <i>t</i> × velocity. The message appears when the points are packed tightest. The solution measures that as the smallest height (top row to bottom row). The height falls steadily until the message and rises after it, so it steps <i>t</i> forward until the next second would be taller.</p>
+<ul><li><b>Part 1:</b> the message. The solution prints the picture and reads it with a table of letter shapes (6 wide, 10 tall), holding the letters this input uses. Here it reads AJZNXHKE.</li><li><b>Part 2:</b> the number of seconds, 10,905.</li></ul>
+<p>The solution used to run at module level. It now has <code>read_points</code>, <code>settle</code>, <code>picture</code> and <code>read_letters</code> functions. The main checks the puzzle's example (<code>test.txt</code>: it settles after 3 seconds, 8 rows tall). The example spells HI in a smaller font that the letter table doesn't cover.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="the-stars-align.html">Open it full size</a>.</p><iframe class="viz" src="the-stars-align.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day10.py <span>Python, 70 lines</span></summary><pre><code class="language-python">import fileinput
 import re
-
-points = [tuple(map(int, re.findall(r&quot;-?\d+&quot;, line))) for line in fileinput.input(&quot;input.txt&quot;) if line.strip()]
 
 # Part 1: the message the points spell out.
 #
@@ -50,27 +50,46 @@ FONT = {
 SHAPES = {v: k for k, v in FONT.items()}
 
 
-def at(t):
+def read_points(path):
+    return [tuple(map(int, re.findall(r&quot;-?\d+&quot;, line))) for line in fileinput.input(path) if line.strip()]
+
+
+def at(points, t):
     return {(x + t * vx, y + t * vy) for x, y, vx, vy in points}
 
 
-def height(t):
+def height(points, t):
     ys = [y + t * vy for _, y, _, vy in points]
     return max(ys) - min(ys)
 
 
-t = 0
-while height(t + 1) &lt; height(t):  # step 1
-    t += 1
+def settle(points):
+    t = 0
+    while height(points, t + 1) &lt; height(points, t):  # step 1
+        t += 1
+    return t
 
-sky = at(t)
-x0, y0 = min(x for x, _ in sky), min(y for _, y in sky)
-width = max(x for x, _ in sky) - x0 + 1
-rows = [&quot;&quot;.join(&quot;#&quot; if (x0 + c, y0 + r) in sky else &quot;.&quot; for c in range(width)) for r in range(10)]
-print(&quot;\n&quot;.join(r.replace(&quot;.&quot;, &quot; &quot;) for r in rows))
-letters = &quot;&quot;.join(SHAPES.get(&quot;/&quot;.join(r[i:i + 6] for r in rows), &quot;?&quot;) for i in range(0, width, 8))  # step 2
-print(&quot;Part 1:&quot;, letters)
-print(&quot;Part 2:&quot;, t)
+
+def picture(points, t):
+    sky = at(points, t)
+    x0, y0 = min(x for x, _ in sky), min(y for _, y in sky)
+    width = max(x for x, _ in sky) - x0 + 1
+    return [&quot;&quot;.join(&quot;#&quot; if (x0 + c, y0 + r) in sky else &quot;.&quot; for c in range(width)) for r in range(height(points, t) + 1)]
+
+
+def read_letters(rows):
+    return &quot;&quot;.join(SHAPES.get(&quot;/&quot;.join(r[i:i + 6] for r in rows), &quot;?&quot;) for i in range(0, len(rows[0]), 8))  # step 2
+
+
+if __name__ == &#x27;__main__&#x27;:
+    example = read_points(&quot;test.txt&quot;)
+    assert settle(example) == 3 and len(picture(example, 3)) == 8  # the example spells HI, 8 rows tall
+    points = read_points(&quot;input.txt&quot;)
+    t = settle(points)
+    rows = picture(points, t)
+    print(&quot;\n&quot;.join(r.replace(&quot;.&quot;, &quot; &quot;) for r in rows))
+    print(&quot;Part 1:&quot;, read_letters(rows))
+    print(&quot;Part 2:&quot;, t)
 </code></pre></details></section>
 <nav class="pager"><a href="../day09/index.html">&larr; Day 9</a><a href="../day11/index.html">Day 11 &rarr;</a></nav>
 </main>

@@ -1,6 +1,3 @@
-INPUT_FILE = 'input.txt'
-#INPUT_FILE = 'test.txt'
-
 # 1. Reading the notes.
 #    The row of pots is kept as the set of pot numbers holding a plant, so it
 #    can grow in both directions without bounds. Only the rules that give a
@@ -65,6 +62,8 @@ def part2(state, grows, generations=50_000_000_000):
     return sum(state)
 
 
-state, grows = read(INPUT_FILE)
-print(f"Part 1: {part1(state, grows)}")
-print(f"Part 2: {part2(state, grows)}")
+if __name__ == '__main__':
+    assert part1(*read("test.txt")) == 325
+    state, grows = read("input.txt")
+    print(f"Part 1: {part1(state, grows)}")
+    print(f"Part 2: {part2(state, grows)}")
