@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2016 Day 4: Security Through Obscurity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2016</a> / Day 4</p>
+<h1><span class="mute">2016 Day 4:</span> Security Through Obscurity</h1>
+<p><a href="https://adventofcode.com/2016/day/4">The puzzle on adventofcode.com</a> &middot; Kotlin</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">137896</div></div><div class="card"><p>Part 2</p><div class="big">501</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>Day4.kt <span>Kotlin, 80 lines</span></summary><pre><code class="language-kotlin">package day04
+
+import java.io.File
+
+//aaaaa-bbb-z-y-x-123[abxyz] is a real room because the most common letters are a (5), b (3), and then a tie between x, y, and z, which are listed alphabetically.
+//a-b-c-d-e-f-g-h-987[abcde] is a real room because although the letters are all tied (1 of each), the first five are listed alphabetically.
+//not-a-real-room-404[oarel] is a real room.
+//totally-real-room-200[decoy] is not.
+
+fun main(args: Array&lt;String&gt;) {
+
+    var total = 0
+
+//    val lines = File(&quot;src/day04/test.txt&quot;).readLines()
+    val lines = File(&quot;main/aoc2016/day04/input.txt&quot;).readLines()
+    for (l in lines) {
+
+
+        val r = Regex(&quot;&quot;&quot;(.*)\-(\d+)\[(.*)\]&quot;&quot;&quot;)
+
+        val g : MatchResult? = r.matchEntire(l)
+
+        if (g != null) {
+            val rawLetters = g.groupValues[1]
+
+            val letters = rawLetters.replace(&quot;-&quot;, &quot;&quot;)
+            val sector = g.groupValues[2]
+            val checksum = g.groupValues[3]
+
+            val counters : MutableMap&lt;Char, Int&gt; = mutableMapOf()
+
+            for (l in letters) {
+                if (!counters.contains(l)) {
+                    counters.put(l, 0)
+                }
+                var current = counters.get(l)
+                val current1 = current!! +1
+                counters.put(l, current1)
+            }
+
+            val sorted = counters.entries.toList().sortedWith(compareByDescending&lt;MutableMap.MutableEntry&lt;Char, Int&gt;&gt; { it.value }.thenBy({ it.key }))
+
+            val calculatedChecksum = sorted.fold(&quot;&quot;){sum, element -&gt; sum + element.key}.substring(0, 5)
+
+            if (calculatedChecksum==checksum) {
+                total += sector.toInt()
+
+                val decrypted = decrypt(rawLetters, sector.toInt() )
+
+                if (decrypted.startsWith(&quot;northpole&quot;))
+                println(&quot;$decrypted $sector&quot;)
+            }
+
+        }
+    }
+    println(total)
+
+}
+
+fun decrypt(rawLetters: String, i: Int): String {
+
+    var s = &quot;&quot;
+    for (c in rawLetters) {
+        if (c.equals(&#x27;-&#x27;)) {
+            s+=c
+        } else
+        {
+            var offset = c.toInt()-&#x27;a&#x27;.toInt()
+            offset += i
+            offset %= 26
+            offset += &#x27;a&#x27;.toInt()
+            val newChar = offset.toChar()
+            s += newChar
+        }
+    }
+
+    return s
+
+}
+</code></pre></details></section>
+<nav class="pager"><a href="../day03/index.html">&larr; Day 3</a><a href="../day05/index.html">Day 5 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

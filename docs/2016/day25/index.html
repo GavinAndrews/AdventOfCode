@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2016 Day 25: Clock Signal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2016</a> / Day 25</p>
+<h1><span class="mute">2016 Day 25:</span> Clock Signal</h1>
+<p><a href="https://adventofcode.com/2016/day/25">The puzzle on adventofcode.com</a> &middot; Kotlin</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">175</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>Day25.kt <span>Kotlin, 180 lines</span></summary><pre><code class="language-kotlin">package aoc2016.day25
+
+import java.io.File
+
+var memory: MutableList&lt;Instruction&gt; = mutableListOf()
+var registers:MutableMap&lt;String,Int&gt; = mutableMapOf()
+var pc=0
+
+class RegOrLiteralRef(symbol : String) {
+
+    val isLiteral:Boolean
+    val symbol:String
+
+    init {
+        this.symbol = symbol
+        isLiteral = symbol.matches(Regex(&quot;&quot;&quot;-*\d+&quot;&quot;&quot;))
+    }
+
+    override fun toString(): String {
+        return &quot;RegOrLiteralRef(isLiteral=$isLiteral, symbol=&#x27;$symbol&#x27;)&quot;
+    }
+
+    fun  read(): Int {
+        if (isLiteral) {
+            return symbol.toInt()
+        } else
+        {
+            if (!registers.contains(symbol)) registers.put(symbol, 0)
+            return registers[symbol]!!
+        }
+    }
+
+    fun write(newValue : Int) {
+        registers.put(symbol, newValue)
+    }
+}
+
+abstract class Instruction {
+    abstract val opcode:String
+    abstract val operand1 : RegOrLiteralRef
+    abstract val operand2 : RegOrLiteralRef?
+    abstract fun execute()
+}
+
+class CPY(parts: List&lt;String&gt;) : Instruction() {
+    override val opcode = &quot;cpy&quot;
+
+    override val operand1 : RegOrLiteralRef = RegOrLiteralRef(parts[1])
+    override val operand2 : RegOrLiteralRef? = RegOrLiteralRef(parts[2])
+
+    override fun toString(): String {
+        return &quot;CPY(opcode=&#x27;$opcode&#x27;, operand1=$operand1, operand2=$operand2)&quot;
+    }
+
+    override fun execute() {
+        val arg = operand1.read()
+        operand2!!.write(arg)
+        pc++
+    }
+}
+
+class JNZ(parts: List&lt;String&gt;) : Instruction() {
+    override val opcode = &quot;jnz&quot;
+
+    override val operand1 : RegOrLiteralRef = RegOrLiteralRef(parts[1])
+    override val operand2 : RegOrLiteralRef? = RegOrLiteralRef(parts[2])
+
+    override fun toString(): String {
+        return &quot;JNZ(opcode=&#x27;$opcode&#x27;, operand1=$operand1, operand2=$operand2)&quot;
+    }
+    override fun execute() {
+        val arg = operand1.read()
+        val rel = operand2!!.read()
+        if (arg==0) {
+            pc++
+        } else
+        {
+            pc += rel
+        }
+    }
+}
+
+class INC(parts: List&lt;String&gt;) : Instruction() {
+    override val opcode = &quot;inc&quot;
+
+    override val operand1 : RegOrLiteralRef = RegOrLiteralRef(parts[1])
+    override val operand2 : RegOrLiteralRef? = null
+
+    override fun toString(): String {
+        return &quot;INC(opcode=&#x27;$opcode&#x27;, operand1=$operand1&quot;
+    }
+    override fun execute() {
+        var arg = operand1.read()
+        arg++
+        operand1.write(arg)
+        pc++
+    }
+}
+
+class OUT(parts: List&lt;String&gt;) : Instruction() {
+    override val opcode = &quot;out&quot;
+
+    override val operand1 : RegOrLiteralRef = RegOrLiteralRef(parts[1])
+    override val operand2 : RegOrLiteralRef? = null
+
+    override fun toString(): String {
+        return &quot;OUT(opcode=&#x27;$opcode&#x27;, operand1=$operand1&quot;
+    }
+    override fun execute() {
+        var arg = operand1.read()
+        print(arg.toChar())
+        pc++
+    }
+}
+
+class DEC(parts: List&lt;String&gt;) : Instruction() {
+    override val opcode = &quot;dec&quot;
+
+    override val operand1 : RegOrLiteralRef = RegOrLiteralRef(parts[1])
+    override val operand2 : RegOrLiteralRef? = null
+
+    override fun toString(): String {
+        return &quot;DEC(opcode=&#x27;$opcode&#x27;, operand1=$operand1&quot;
+    }
+    override fun execute() {
+        var arg = operand1.read()
+        arg--
+        operand1.write(arg)
+        pc++
+    }
+}
+
+
+fun main(args: Array&lt;String&gt;) {
+    println(&quot;Day25&quot;)
+
+//    val text = File(&quot;src/Day25/input.txt&quot;).readLines()
+    val text = File(&quot;main/aoc2016/day25/bonus.txt&quot;).readLines()
+    for (s in text) {
+        parseOp(s)
+    }
+
+    //registers.put(&quot;a&quot;, 175)
+
+    // Memory is Loaded...
+    while (pc&lt; memory.size) {
+        val op = memory[pc]
+//        print(&quot;Execute: PC($pc) $op&quot;)
+        op.execute()
+//        println(registers)
+    }
+
+    println(&quot;Final State: $registers&quot;)
+
+}
+
+
+fun parseOp(s:String) {
+    // Split into Parts
+    val parts = s.split(&quot; &quot;)
+
+    var op : Instruction? = null
+
+    val opcode = parts[0]
+    when (opcode) {
+        &quot;cpy&quot; -&gt; op = CPY(parts)
+        &quot;inc&quot; -&gt; op = INC(parts)
+        &quot;dec&quot; -&gt; op = DEC(parts)
+        &quot;jnz&quot; -&gt; op = JNZ(parts)
+        &quot;out&quot; -&gt; op = OUT(parts)
+        else -&gt; println(&quot;FAIL!!!!!!! $s&quot;)
+    }
+
+//    println(op)
+
+    if (op != null) {
+        memory.add(op)
+    }
+}
+</code></pre></details></section>
+<nav class="pager"><a href="../day24/index.html">&larr; Day 24</a><span></span></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

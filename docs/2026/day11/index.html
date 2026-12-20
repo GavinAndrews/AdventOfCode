@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2026 Day 11: Sprawling Warehouse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2026</a> / Day 11</p>
+<h1><span class="mute">2026 Day 11:</span> Sprawling Warehouse</h1>
+<p><a href="https://adventofcode.com/2026/day/11">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#intervals">Interval arithmetic</a><a class="chip" href="../../algorithms.html#reverse-engineering">Reverse engineering</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">5227723</div></div><div class="card"><p>Part 2</p><div class="big">165854596323440</div></div></div>
+<section class="notes"><h2>Approach</h2><p>The program is a straight list of <code>acc = acc + X</code> or <code>acc = X - acc</code> lines, some guarded by <code>if acc &lt; Y</code>. Part 1 just runs it.</p>
+<p>Part 2 counts every starting value that ends at 2026, and the constants are about 10^14. Running the number line forwards splits it into pieces that double at every guarded fold.</p>
+<p>Running backwards works instead. Keep the set of values that will end at 2026 as merged intervals. Undo each line: shift for <code>+ X</code>, flip for <code>X - acc</code>. For a guarded line, the set before it is <code>(undo(T) &amp; guard) | (T - guard)</code>. Touching intervals merge, so the set stays small (at most about 100k intervals), and the answer is its total size.</p></section>
+<section><h2>Visualisation</h2><p class="mute">This day&#x27;s visualisation runs on the real puzzle input, which is not published here.</p></section>
+<section><h2>Solution</h2><details class="code" open><summary>day11.py <span>Python, 135 lines</span></summary><pre><code class="language-python">import fileinput
+import re
+
+# Each line is &quot;acc = acc + X&quot; or &quot;acc = X - acc&quot;, optionally followed by
+# &quot;if acc &lt; Y&quot; or &quot;if acc &gt; Y&quot;. X and Y may be negative.
+LINE = re.compile(r&quot;acc = (?:acc \+ (-?\d+)|(-?\d+) - acc)(?: if acc ([&lt;&gt;]) (-?\d+))?&quot;)
+
+program = []
+for line in fileinput.input(&quot;input.txt&quot;):
+    line = line.strip()
+    if not line:
+        continue
+    match = LINE.fullmatch(line)
+    if not match:
+        raise ValueError(f&quot;can&#x27;t parse: {line!r}&quot;)
+    add, sub, op, y = match.groups()
+    # Each instruction becomes (kind, X, op, Y): kind &quot;+&quot; for acc + X, &quot;-&quot; for X - acc.
+    program.append((&quot;+&quot;, int(add), op, int(y) if y else None) if add is not None
+                   else (&quot;-&quot;, int(sub), op, int(y) if y else None))
+
+TARGET = 2026
+
+
+# Part 1: run the program
+#
+# 1. Start with acc = 2026 and run every line once, top to bottom. There are no
+#    jumps or loops.
+# 2. A line with a guard is skipped when the guard is false.
+# 3. Python integers are exact at any size, so the input&#x27;s ~1e14 constants are
+#    no problem. Example: 2026 -&gt; 3545.
+def run(acc):
+    for kind, x, op, y in program:
+        if op == &quot;&lt;&quot; and not acc &lt; y or op == &quot;&gt;&quot; and not acc &gt; y:
+            continue
+        acc = acc + x if kind == &quot;+&quot; else x - acc
+    return acc
+
+
+print(&quot;Part 1:&quot;, run(TARGET))
+
+
+# Part 2: count every location ID that the program maps to 2026
+#
+# 1. The input is now the unknown: any integer, including negatives. The
+#    constants are around 1e14, so trying values one by one is hopeless.
+#
+# 2. The shape of the program. Each instruction is x -&gt; x + X (a shift) or
+#    x -&gt; X - x (a reflection about X/2), and a guard cuts the number line at Y.
+#    So the whole program is a piecewise function whose pieces all have slope +1
+#    or -1, cut at the guard values.
+#
+# 3. Why running forwards fails. Push the whole number line through, splitting
+#    a piece wherever a guard cuts it; each piece is acc = +-x + b, so it holds
+#    at most one solution. That works on the example (48 pieces, 40 solutions)
+#    but not on the input. Every guarded reflection folds one stretch of the
+#    line over another, and later guards must cut every overlapping copy
+#    separately. The pieces roughly double at each fold and can&#x27;t be merged,
+#    because each carries its own formula. It ran for minutes without finishing.
+#
+# 4. Run backwards instead, refining a set of constraints. Keep T, the set of
+#    values that, at this point in the program, will end at 2026. Start with
+#    T = {2026} after the last line and step back one line at a time. For a line
+#    &quot;if guard G then apply h&quot;, a value ends up in T in one of two ways:
+#        - G holds and h(value) is in T:   h^-1(T) inside G
+#        - G fails and the value is in T:   T outside G
+#    so  T_before = (h^-1(T) &amp; G) | (T - G).  An unguarded line is just h^-1(T).
+#
+#    Undoing an instruction:
+#        - acc + X undoes to v - X:    [a, b] -&gt; [a - X, b - X]
+#        - X - acc is its own inverse: [a, b] -&gt; [X - b, X - a] (the ends swap)
+#    A guard is a half-line, so each step is shifting, flipping, clipping and
+#    merging intervals. Example trace, reading upwards from the last line:
+#        after line 12:  2026
+#        before line 12: 2385                  (acc + -359: just shifts)
+#        before line 11: 2384..2385            (fired from 2384, or skipped at 2385)
+#        before line 7:  2380, 2383..2384, 2389..2390, 2393   (the folds split it)
+#        before line 1:  the 40 IDs from 412 to 507
+#
+# 5. Why backwards stays small. T is only a set of values: every interval in it
+#    means the same thing, &quot;these values work&quot;. So overlapping or touching
+#    intervals merge back into one. That&#x27;s exactly what forwards couldn&#x27;t do.
+#    The real input peaks at 107,808 intervals and runs in well under a second.
+#
+# 6. Once every line is undone, T is exactly the set of location IDs that give
+#    2026, and the answer is the total size of its intervals. Example: 40.
+#    Each piece of a slope +-1 function has at most one solution, so the answer
+#    is finite. INF stands in for infinity: it is far beyond anything 183
+#    constants of ~1e14 can reach, and the final check confirms no interval got
+#    near it.
+#
+# (The portion library does the same with real infinities, merging and set
+# operators: T = (pre &amp; G) | (T - G) on its discrete-integer intervals. It gives
+# the same answer but takes ~12 s and its discrete API is marked experimental,
+# so this is written by hand.)
+INF = 10 ** 40
+
+
+def clip(intervals, lo, hi):
+    &quot;&quot;&quot;The parts of intervals inside [lo, hi].&quot;&quot;&quot;
+    return [(max(a, lo), min(b, hi)) for a, b in intervals if max(a, lo) &lt;= min(b, hi)]
+
+
+def merge(intervals):
+    &quot;&quot;&quot;Sort, and join intervals that overlap or touch (they&#x27;re integers, so [1,2] + [3,4] = [1,4]).&quot;&quot;&quot;
+    intervals.sort()
+    out = []
+    for a, b in intervals:
+        if out and a &lt;= out[-1][1] + 1:
+            out[-1] = (out[-1][0], max(out[-1][1], b))
+        else:
+            out.append((a, b))
+    return out
+
+
+targets = [(TARGET, TARGET)]
+for kind, x, op, y in reversed(program):
+    # Step 4: undo the instruction on every interval.
+    if kind == &quot;+&quot;:
+        undone = [(a - x, b - x) for a, b in targets]
+    else:
+        undone = [(x - b, x - a) for a, b in targets]
+    if op is None:
+        targets = merge(undone)
+        continue
+    # The guard G as a closed integer range, and the range where it fails.
+    if op == &quot;&lt;&quot;:
+        guard, fails = (-INF, y - 1), (y, INF)
+    else:
+        guard, fails = (y + 1, INF), (-INF, y)
+    targets = merge(clip(undone, *guard) + clip(targets, *fails))
+
+if any(abs(a) &gt;= INF // 10 or abs(b) &gt;= INF // 10 for a, b in targets):
+    raise ValueError(&quot;an interval reached INF: the answer may be infinite&quot;)  # step 6
+print(&quot;Part 2:&quot;, sum(b - a + 1 for a, b in targets))
+</code></pre></details></section>
+<nav class="pager"><a href="../day10/index.html">&larr; Day 10</a><a href="../day12/index.html">Day 12 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

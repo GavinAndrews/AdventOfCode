@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2017 Day 2: Corruption Checksum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2017</a> / Day 2</p>
+<h1><span class="mute">2017 Day 2:</span> Corruption Checksum</h1>
+<p><a href="https://adventofcode.com/2017/day/2">The puzzle on adventofcode.com</a> &middot; Kotlin</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">47623</div></div><div class="card"><p>Part 2</p><div class="big">312</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>Day2.kt <span>Kotlin, 83 lines</span></summary><pre><code class="language-kotlin">package aoc2017.day02
+
+import java.io.File
+
+enum class Part {
+    ONE, TWO
+}
+
+data class Position(val x:Int, val y:Int)
+
+fun solveFile(fname: String, part: Part = Part.ONE): Int {
+
+    val lines = File(fname).readLines()
+
+    val grid : MutableMap&lt;Position, Int&gt; = mutableMapOf()
+
+    var y=0
+
+    for (line in lines) {
+        val bits = line.split(&quot;\t&quot;.toRegex()).map(String::toInt)
+        for (x in 0 until bits.size) {
+            grid[Position(x,y)] = bits[x]
+        }
+        y++
+    }
+
+    val gridSize = y
+
+    return if (part==Part.ONE) part1(gridSize, grid) else part2(gridSize, grid)
+}
+
+private fun part2(gridSize: Int, grid: MutableMap&lt;Position, Int&gt;): Int {
+    var total = 0
+
+    for (row in 0 until gridSize) {
+        val list : MutableList&lt;Int&gt; = mutableListOf()
+        for (col in 0 until gridSize) {
+            list += grid[Position(col, row)] as Int
+        }
+
+        list.sortDescending()
+
+        var found : Int? = null
+
+        for ((i1,e1) in list.withIndex()) {
+            for ((i2,e2) in list.withIndex()) {
+                if (i1==i2) continue
+
+                if (((e1/e2)*e2 == e1)||((e2/e1)*e1 == e2)) {
+                    found = if (e1&gt;e2) e1/e2 else e2/e1
+                    break
+                }
+
+            }
+            if (found != null) break
+        }
+
+        total += found!!
+    }
+
+    return total
+}
+
+
+private fun part1(gridSize: Int, grid: MutableMap&lt;Position, Int&gt;): Int {
+    var total = 0
+
+    for (row in 0 until gridSize) {
+        var smallest: Int? = null
+        var largest: Int? = null
+        for (col in 0 until gridSize) {
+            val value: Int = grid[Position(col, row)] as Int
+            if (smallest == null) {
+
+            }
+            if ((smallest == null) || (smallest &gt; value)) smallest = value
+            if ((largest == null) || (largest &lt; value)) largest = value
+        }
+        val diff: Int = largest!! - smallest!!
+        total += diff
+    }
+    return total
+}</code></pre></details><details class="code" open><summary>Day2Test.kt <span>Kotlin, 19 lines</span></summary><pre><code class="language-kotlin">package aoc2017.day02
+
+import org.junit.Assert
+import org.junit.Test
+
+class Day2Test {
+
+    @Test
+    fun testPart1() {
+        Assert.assertEquals(solveFile(&quot;main/aoc2017/day02/input.txt&quot;, Part.ONE), 47623)
+    }
+
+    @Test
+    fun testPart2() {
+        Assert.assertEquals(solveFile(&quot;main/aoc2017/day02/input.txt&quot;, Part.TWO), 312)
+    }
+
+}
+</code></pre></details></section>
+<nav class="pager"><a href="../day01/index.html">&larr; Day 1</a><a href="../day03/index.html">Day 3 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

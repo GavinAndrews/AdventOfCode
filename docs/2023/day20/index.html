@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2023 Day 20: Pulse Propagation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2023</a> / Day 20</p>
+<h1><span class="mute">2023 Day 20:</span> Pulse Propagation</h1>
+<p><a href="https://adventofcode.com/2023/day/20">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a><a class="chip" href="../../algorithms.html#lcm-of-cycles">LCM of cycles</a><a class="chip" href="../../algorithms.html#reverse-engineering">Reverse engineering</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">898557000</div></div><div class="card"><p>Part 2</p><div class="big">238420328103151</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Simulate the pulses with a queue, in the order they are sent. Flip-flops toggle on a low pulse, and a conjunction sends low only when all its inputs last sent high. Part 1 counts the pulses over 1000 presses.</p>
+<p>Part 2 waits for a low pulse to reach <code>rx</code>, which never happens in reasonable time. <code>rx</code> is fed by one conjunction whose inputs each fire on their own cycle. In fact the network is four 12-bit binary counters. Time each input's first firing, and the answer is the LCM of the four times.</p></section>
+<section><h2>Visualisation</h2><p class="mute">This day&#x27;s visualisation runs on the real puzzle input, which is not published here.</p></section>
+<section><h2>Solution</h2><details class="code" open><summary>day20.py <span>Python, 102 lines</span></summary><pre><code class="language-python"># 1. part - What do you get if you multiply the total number of low pulses sent by the total number of high pulses sent?
+from collections import defaultdict
+import queue
+
+with open(&#x27;input.txt&#x27;) as f:
+    # input parsing
+    modules = defaultdict(lambda: {&quot;dest&quot;: [], &quot;type&quot;: None, &quot;val&quot;: dict()})
+    for line in f.readlines():
+        name, destinations = line.strip().split(&quot; -&gt; &quot;)
+        t, value = None, None
+        if name[0] in [&quot;%&quot;, &quot;&amp;&quot;]:  # if flip-flop or conjuction
+            t, name = name[0], name[1:]  # split type and name
+        module = modules[name]
+        module[&quot;dest&quot;] = destinations.split(&quot;, &quot;)
+        module[&quot;type&quot;] = t
+        if t == &quot;%&quot;:  # flip-flop has one value instead of a dictionary
+            module[&quot;val&quot;] = False
+
+        # init values for destinations which are conjuction modules
+        for d in module[&quot;dest&quot;]:
+            if type(modules[d][&quot;val&quot;]) is dict:
+                modules[d][&quot;val&quot;][name] = False
+
+    # simulation
+    counter = {False: 0, True: 0}  # pulse usage: False=low, True=high
+    for _ in range(1000):
+        pulses = queue.Queue()
+        pulses.put((&quot;button&quot;, False, &quot;broadcaster&quot;))  # start by pressing button - sending low (False)
+
+        while not pulses.empty():  # while there are pulses in circulation
+            u, p, v = pulses.get()  # u - sender, p - type of pulse, v - receiver
+
+            counter[p] += 1  # increment counter of pulse usage
+
+            if modules[v][&quot;type&quot;] == &#x27;&amp;&#x27;:  # conjuction module
+                modules[v][&quot;val&quot;][u] = p  # first updates its memory
+                p = not all(modules[v][&quot;val&quot;].values())  # NAND gate
+            elif modules[v][&quot;type&quot;] == &#x27;%&#x27;:  # flip-flop module
+                if p == True:
+                    continue  # high pulses get ignored
+                p = modules[v][&quot;val&quot;] = not modules[v][&quot;val&quot;]  # on -&gt; high, off -&gt; low
+
+            # send modified pulse to destination modules
+            for d in modules[v][&quot;dest&quot;]:
+                pulses.put((v, p, d))
+
+    print(counter[False] * counter[True])
+
+# 2. part - What is the fewest number of button presses required to deliver a single low pulse to the module named rx?
+from collections import defaultdict
+import queue
+import math
+
+with open(&#x27;input.txt&#x27;) as f:
+    # input parsing
+    modules = defaultdict(lambda: {&quot;dest&quot;: [], &quot;type&quot;: None, &quot;val&quot;: dict()})
+    for line in f.readlines():
+        name, destinations = line.strip().split(&quot; -&gt; &quot;)
+        t, value = None, None
+        if name[0] in [&quot;%&quot;, &quot;&amp;&quot;]:  # if flip-flop or conjuction
+            t, name = name[0], name[1:]  # split type and name
+        module = modules[name]
+        module[&quot;dest&quot;] = destinations.split(&quot;, &quot;)
+        module[&quot;type&quot;] = t
+        if t == &quot;%&quot;:  # flip-flop has one value instead of a dictionary
+            module[&quot;val&quot;] = False
+
+        # init values for destinations which are conjuction modules
+        for d in module[&quot;dest&quot;]:
+            if type(modules[d][&quot;val&quot;]) is dict:
+                modules[d][&quot;val&quot;][name] = False
+
+    conjuction_module_cycles = {}
+    for i in range(1, 5000):  # 5000 is a magic number
+        pulses = queue.Queue()
+        pulses.put((&quot;button&quot;, False, &quot;broadcaster&quot;))  # start by pressing button - sending low (False)
+
+        while not pulses.empty():  # while there are pulses in circulation
+            u, p, v = pulses.get()  # u - sender, p - type of pulse, v - receiver
+
+            counter[p] += 1  # increment counter of pulse usage
+
+            if modules[v][&quot;type&quot;] == &#x27;&amp;&#x27;:  # conjuction module
+                modules[v][&quot;val&quot;][u] = p  # first updates its memory
+                p = not all(modules[v][&quot;val&quot;].values())  # NAND gate
+
+                # CHANGE HERE: find how long it takes for conjuction module to produce low (False)
+                if p == False and v not in conjuction_module_cycles:
+                    conjuction_module_cycles[v] = i
+
+            elif modules[v][&quot;type&quot;] == &#x27;%&#x27;:  # flip-flop module
+                if p == True:
+                    continue  # high pulses get ignored
+                p = modules[v][&quot;val&quot;] = not modules[v][&quot;val&quot;]  # on -&gt; high, off -&gt; low
+
+            # send modified pulse to destination modules
+            for d in modules[v][&quot;dest&quot;]:
+                pulses.put((v, p, d))
+
+    # print(math.lcm(*conjuction_module_cycles))
+    print(math.prod(conjuction_module_cycles.values()))  # only prime numbers
+</code></pre></details></section>
+<nav class="pager"><a href="../day19/index.html">&larr; Day 19</a><a href="../day21/index.html">Day 21 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

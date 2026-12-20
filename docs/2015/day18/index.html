@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2015 Day 18: Like a GIF For Your Yard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2015</a> / Day 18</p>
+<h1><span class="mute">2015 Day 18:</span> Like a GIF For Your Yard</h1>
+<p><a href="https://adventofcode.com/2015/day/18">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">768</div></div><div class="card"><p>Part 2</p><div class="big">781</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>day18.py <span>Python, 41 lines</span></summary><pre><code class="language-python">import fileinput
+
+import numpy as np
+
+grid = np.array([[ch == &quot;#&quot; for ch in line.strip()] for line in fileinput.input(&quot;input.txt&quot;) if line.strip()], dtype=np.uint8)
+
+# Part 1: how many lights are on after 100 steps of a Game of Life?
+#
+# 1. A light that is on stays on with 2 or 3 neighbours on; a light that is
+#    off turns on with exactly 3. Lights off the edge count as off.
+# 2. With numpy, pad the grid with a ring of zeros and add up the 8 shifted
+#    copies to get every light&#x27;s neighbour count in one go.
+#
+# Part 2: the four corner lights are stuck on.
+#
+# 3. Switch the corners on at the start and again after every step.
+
+
+def step(g):
+    p = np.pad(g, 1)
+    h, w = g.shape
+    n = sum(p[1 + dr:1 + dr + h, 1 + dc:1 + dc + w] for dr in (-1, 0, 1) for dc in (-1, 0, 1) if dr or dc)  # step 2
+    return ((n == 3) | ((g == 1) &amp; (n == 2))).astype(np.uint8)
+
+
+def corners_on(g):  # step 3
+    g = g.copy()
+    g[0, 0] = g[0, -1] = g[-1, 0] = g[-1, -1] = 1
+    return g
+
+
+g = grid
+for _ in range(100):
+    g = step(g)
+print(&quot;Part 1:&quot;, int(g.sum()))
+
+g = corners_on(grid)
+for _ in range(100):
+    g = corners_on(step(g))
+print(&quot;Part 2:&quot;, int(g.sum()))
+</code></pre></details></section>
+<nav class="pager"><a href="../day17/index.html">&larr; Day 17</a><a href="../day19/index.html">Day 19 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

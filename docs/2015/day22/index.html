@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2015 Day 22: Wizard Simulator 20XX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2015</a> / Day 22</p>
+<h1><span class="mute">2015 Day 22:</span> Wizard Simulator 20XX</h1>
+<p><a href="https://adventofcode.com/2015/day/22">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">1269</div></div><div class="card"><p>Part 2</p><div class="big">1309</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>day22.py <span>Python, 88 lines</span></summary><pre><code class="language-python">import fileinput
+import heapq
+import re
+
+boss_hp, boss_damage = map(int, re.findall(r&quot;\d+&quot;, &quot;&quot;.join(fileinput.input(&quot;input.txt&quot;))))
+
+# Spells: name -&gt; (mana cost, effect turns or 0 for instant).
+SPELLS = {&quot;missile&quot;: (53, 0), &quot;drain&quot;: (73, 0), &quot;shield&quot;: (113, 6), &quot;poison&quot;: (173, 6), &quot;recharge&quot;: (229, 5)}
+
+# Part 1: the least mana you can spend and still win.
+#
+# 1. A fight state is (your hp, your mana, boss hp, turns left on shield,
+#    poison and recharge). Mana spent only ever goes up, so Dijkstra&#x27;s
+#    search, ordered by mana spent, reaches a winning state first at the
+#    cheapest total.
+# 2. One round = your turn then the boss&#x27;s turn. Effects tick at the start
+#    of both turns: shield gives 7 armor, poison does 3 damage, recharge
+#    gives 101 mana. You may not cast a spell whose effect is still running
+#    (after this turn&#x27;s tick), or one you can&#x27;t afford.
+# 3. The boss is dead as soon as its hp hits 0, at any point in the round.
+#    A dead boss goes back into the queue as a finished fight, and the
+#    answer is the first finished fight popped: returning as soon as one is
+#    found could miss a cheaper one still waiting in the queue.
+#
+# Part 2: hard mode: you lose 1 hp at the start of each of your turns, before
+# the effects, and die if that takes you to 0.
+
+
+def least_mana(hard):
+    start = (50, 500, boss_hp, 0, 0, 0)
+    heap, seen = [(0, start)], set()
+    while heap:
+        spent, state = heapq.heappop(heap)
+        if state in seen:
+            continue
+        seen.add(state)
+        hp, mana, boss, shield, poison, recharge = state
+        if boss &lt;= 0:  # step 3: a win only counts once it is the cheapest thing left in the queue
+            return spent
+        if hard:
+            hp -= 1
+            if hp &lt;= 0:
+                continue
+        # effects at the start of your turn (step 2)
+        if poison:
+            boss -= 3
+        if recharge:
+            mana += 101
+        shield, poison, recharge = max(0, shield - 1), max(0, poison - 1), max(0, recharge - 1)
+        if boss &lt;= 0:
+            heapq.heappush(heap, (spent, (hp, mana, 0, shield, poison, recharge)))
+            continue
+        for name, (cost, turns) in SPELLS.items():
+            if cost &gt; mana or (name == &quot;shield&quot; and shield) or (name == &quot;poison&quot; and poison) or (name == &quot;recharge&quot; and recharge):
+                continue
+            h, m, b, s, p, r = hp, mana - cost, boss, shield, poison, recharge
+            if name == &quot;missile&quot;:
+                b -= 4
+            elif name == &quot;drain&quot;:
+                b -= 2
+                h += 2
+            elif name == &quot;shield&quot;:
+                s = turns
+            elif name == &quot;poison&quot;:
+                p = turns
+            else:
+                r = turns
+            if b &lt;= 0:  # step 3
+                heapq.heappush(heap, (spent + cost, (h, m, 0, s, p, r)))
+                continue
+            # the boss&#x27;s turn: effects tick, then it attacks
+            armor = 7 if s else 0
+            if p:
+                b -= 3
+            if r:
+                m += 101
+            s, p, r = max(0, s - 1), max(0, p - 1), max(0, r - 1)
+            if b &lt;= 0:
+                heapq.heappush(heap, (spent + cost, (h, m, 0, s, p, r)))
+                continue
+            h -= max(1, boss_damage - armor)
+            if h &gt; 0:
+                heapq.heappush(heap, (spent + cost, (h, m, b, s, p, r)))
+
+
+print(&quot;Part 1:&quot;, least_mana(False))
+print(&quot;Part 2:&quot;, least_mana(True))
+</code></pre></details></section>
+<nav class="pager"><a href="../day21/index.html">&larr; Day 21</a><a href="../day23/index.html">Day 23 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2021 Day 18: Snailfish</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2021</a> / Day 18</p>
+<h1><span class="mute">2021 Day 18:</span> Snailfish</h1>
+<p><a href="https://adventofcode.com/2021/day/18">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#trees">Trees</a><a class="chip" href="../../algorithms.html#recursive-descent">Recursive descent</a><a class="chip" href="../../algorithms.html#stack">Stack</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">4433</div></div><div class="card"><p>Part 2</p><div class="big">4559</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Snailfish numbers are kept as a flat list of <code>[value, depth]</code>, which makes "the nearest number to the left or right" a neighbour in the list.</p>
+<p>To reduce a number, repeat until nothing changes:</p>
+<ul><li>explode the first pair nested four deep;</li><li>otherwise split the first number of 10 or more.</li></ul>
+<p>Magnitude collapses the pairs from the deepest level up. Part 2 tries every ordered pair of numbers.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="snailfish.html">Open it full size</a>.</p><iframe class="viz" src="snailfish.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day18.py <span>Python, 124 lines</span></summary><pre><code class="language-python">import fileinput
+
+lines = [line.strip() for line in fileinput.input(&quot;input.txt&quot;) if line.strip()]
+
+# Part 1: add the snailfish numbers in order, reducing after each addition,
+# and give the magnitude of the final sum.
+#
+# 1. Every rule only cares about the regular numbers, in left-to-right order,
+#    and how deeply each is nested: &quot;the first regular number to the left&quot;,
+#    &quot;nested inside four pairs&quot;, &quot;the leftmost number 10 or greater&quot;. So
+#    rather than a tree, store a snailfish number as a flat list of
+#    [value, depth] in reading order, where depth counts the brackets around
+#    the number. [[1,2],3] is [[1, 2], [2, 2], [3, 1]].
+# 2. Parsing: walk the text; &quot;[&quot; goes one deeper, &quot;]&quot; one shallower, and
+#    each digit run is a number at the current depth. (The input only has
+#    single digits, but reading runs costs nothing.)
+# 3. Adding two numbers wraps both in one more pair: concatenate the lists
+#    and add 1 to every depth.
+# 4. Explode: a pair nested inside four pairs has its numbers at depth 5.
+#    Nothing can be deeper (each addition goes one level deeper than an
+#    already reduced number, and is reduced right away), so the leftmost
+#    depth-5 number and the one after it are that pair. Add its left value
+#    to the number before it in the list and its right value to the number
+#    after it (if they exist), then replace the two with a 0 at depth 4.
+# 5. Split: the leftmost number of 10 or more becomes two numbers one level
+#    deeper, n // 2 and n - n // 2.
+# 6. Reduce: explode while anything can explode; only then split once, and
+#    go back to looking for explosions (a split can create a depth-5 pair).
+# 7. Magnitude: the deepest numbers always come in pairs of two neighbours
+#    (two adjacent numbers at the deepest level are the two sides of one
+#    pair). Repeatedly replace the leftmost deepest neighbours a, b with
+#    3a + 2b one level up, until one number is left.
+
+
+def parse(text):  # step 2
+    number, depth, i = [], 0, 0
+    while i &lt; len(text):
+        c = text[i]
+        if c == &quot;[&quot;:
+            depth += 1
+        elif c == &quot;]&quot;:
+            depth -= 1
+        elif c.isdigit():
+            j = i
+            while text[j + 1].isdigit():
+                j += 1
+            number.append([int(text[i:j + 1]), depth])
+            i = j
+        i += 1
+    return number
+
+
+def explode(number):  # step 4; returns True if something exploded
+    for i, (value, depth) in enumerate(number):
+        if depth &gt; 4:
+            (left, _), (right, _) = number[i], number[i + 1]
+            if i &gt; 0:
+                number[i - 1][0] += left
+            if i + 2 &lt; len(number):
+                number[i + 2][0] += right
+            number[i:i + 2] = [[0, depth - 1]]
+            return True
+    return False
+
+
+def split(number):  # step 5; returns True if something split
+    for i, (value, depth) in enumerate(number):
+        if value &gt;= 10:
+            number[i:i + 1] = [[value // 2, depth + 1], [value - value // 2, depth + 1]]
+            return True
+    return False
+
+
+def add(a, b):  # steps 3 and 6
+    number = [[value, depth + 1] for value, depth in a + b]
+    while explode(number) or split(number):  # `or` only splits once nothing explodes
+        pass
+    return number
+
+
+def magnitude(number):  # step 7
+    number = [pair[:] for pair in number]
+    while len(number) &gt; 1:
+        deepest = max(depth for _, depth in number)
+        i = next(i for i, (_, depth) in enumerate(number) if depth == deepest)
+        number[i:i + 2] = [[3 * number[i][0] + 2 * number[i + 1][0], deepest - 1]]
+    return number[0][0]
+
+
+def show(number):
+    &quot;&quot;&quot;Back to the puzzle&#x27;s bracket notation, for checking against its examples.&quot;&quot;&quot;
+    out, open_pairs = &quot;&quot;, []  # how many elements each open pair holds so far
+    for value, depth in number:
+        if open_pairs and open_pairs[-1] == 1:
+            out += &quot;,&quot;
+        while len(open_pairs) &lt; depth:  # open the pairs this number sits in
+            if open_pairs:
+                open_pairs[-1] += 1
+            out += &quot;[&quot;
+            open_pairs.append(0)
+        out += str(value)
+        open_pairs[-1] += 1
+        while open_pairs and open_pairs[-1] == 2:  # close every pair now complete
+            out += &quot;]&quot;
+            open_pairs.pop()
+    return out
+
+
+numbers = [parse(line) for line in lines]
+total = numbers[0]
+for number in numbers[1:]:
+    total = add(total, number)
+print(&quot;Part 1:&quot;, magnitude(total))
+
+# Part 2: the largest magnitude from adding just two different numbers.
+#
+# 8. Addition isn&#x27;t commutative (x + y puts x on the left, which weighs 3
+#    against 2, and reduction runs left to right), so try every ordered
+#    pair: 100 numbers give 100 * 99 = 9,900 sums, which is quick.
+# 9. add() builds a fresh list for its result, so the parsed numbers are
+#    never changed and each can be reused in many sums.
+
+print(&quot;Part 2:&quot;, max(magnitude(add(a, b)) for a in numbers for b in numbers if a is not b))
+</code></pre></details></section>
+<nav class="pager"><a href="../day17/index.html">&larr; Day 17</a><a href="../day19/index.html">Day 19 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

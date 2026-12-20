@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2020 Day 21: Allergen Assessment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2020</a> / Day 21</p>
+<h1><span class="mute">2020 Day 21:</span> Allergen Assessment</h1>
+<p><a href="https://adventofcode.com/2020/day/21">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">1930</div></div><div class="card"><p>Part 2</p><div class="big">spcqmzfg,rpf,dzqlq,pflk,bltrbvz,xbdh,spql,bltzkxx</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>day21.py <span>Python, 47 lines</span></summary><pre><code class="language-python">import fileinput
+
+FNAME=&quot;input.txt&quot;
+#FNAME=&quot;test.txt&quot;
+
+input_list = [line.strip() for line in fileinput.input(files=FNAME)]
+
+d = {}
+for i in input_list:
+    allerg = i.split(&quot; (contains &quot;)[1][:-1].split(&quot;, &quot;)
+    ingred = i.split(&quot; (contains &quot;)[0].split(&quot; &quot;)
+    for a in allerg:
+        s = d.get(a, False)
+        if s:
+            s &amp;= set(ingred)
+            d[a] = s
+        else:
+            d[a] = set(ingred)
+f = set()
+for i in d.values():
+    f |= i
+p1 = 0
+
+for i in input_list:
+    ingred = set(i.split(&quot; (contains &quot;)[0].split(&quot; &quot;))
+    p1 += len(ingred - f)
+
+print(f&quot;Solution to Part 1 is {p1}&quot;)
+new_dict = {}
+for k, v in d.items():
+    if len(v) == 1:
+        single_item = v
+        new_dict[k] = v
+
+while True:
+    new_set = set()
+    for k, v in d.items():
+        d[k] = v - single_item
+        if len(d[k]) == 1:
+            new_set |= d[k]
+            new_dict[k] = d[k]
+    if sum([len(i) for i in (list(d.values()))]) == 0:
+        break
+    single_item = new_set
+p2 = &quot;,&quot;.join([i[1].pop() for i in sorted(list(new_dict.items()))])
+
+print(f&quot;Solution for Part2 is {p2}&quot;)</code></pre></details></section>
+<nav class="pager"><a href="../day20/index.html">&larr; Day 20</a><a href="../day22/index.html">Day 22 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

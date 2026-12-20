@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trick Shot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--surf:#181412;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--teal:#38b39b;--orange:#f0602f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1440px;margin:0 auto;display:grid;gap:14px}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+h1 b{color:var(--teal);white-space:nowrap}
+.lede{color:var(--mute);margin:0;max-width:95ch}
+.lede b{color:var(--ink);font-weight:600}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:grid;grid-template-columns:minmax(0,260px) minmax(0,320px) minmax(0,1fr);gap:14px;align-items:center}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ctl button{min-height:44px;padding:0 16px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+.ctl button:hover{background:#28221f}
+.ctl label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer;color:var(--mute)}
+.ctl input{width:18px;height:18px;accent-color:var(--teal);margin:0}
+.main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+.col{display:grid;gap:12px}
+.fig{position:relative;border:1px solid var(--edge);border-radius:6px;background:var(--surf);overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+:root{--figH:clamp(360px,calc(100vh - 470px),640px)}
+#tFig{height:var(--figH)}
+#gFig{height:calc(var(--figH) - 150px);min-height:300px}
+#grid{cursor:crosshair}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:4px}
+.card p b{color:var(--ink);font-weight:600}
+.status{min-height:130px;font-variant-numeric:tabular-nums}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{font:700 28px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:14px}
+.legend span{display:inline-flex;gap:7px;align-items:center}
+@media(max-width:1000px){.main,.top{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1>Highest trick shot: <b id="hT"></b> &middot; launches that hit: <b id="hN"></b></h1>
+  <p class="lede">Each step the probe moves by its velocity, then drag pulls the x velocity 1 towards zero and gravity takes 1 off the y velocity.
+    On the way down a probe passes back through every height it rose through, so it returns to <b>y&nbsp;=&nbsp;0</b> falling at one more than it was launched upwards; the next step must not jump past the target&rsquo;s bottom row.
+    That caps the launch speed upwards, and sets the highest peak. Every square on the right is one launch velocity; click one to fly it.</p>
+  <div class="top">
+    <div class="seg" role="group" aria-label="Puzzle input">
+      <button type="button" id="dExample" aria-pressed="false">Example</button>
+      <button type="button" id="dInput" aria-pressed="true">Your input</button>
+    </div>
+    <div class="seg" role="group" aria-label="Trajectory view">
+      <button type="button" id="vWhole" aria-pressed="true">Whole flight</button>
+      <button type="button" id="vNear" aria-pressed="false">Near the target</button>
+    </div>
+    <div class="ctl">
+      <button type="button" id="play">Fire</button>
+      <button type="button" id="best">Highest shot</button>
+      <label><input type="checkbox" id="showAll"> Every hit, faintly</label>
+    </div>
+  </div>
+  <div class="main">
+    <div class="col">
+      <div class="fig" id="tFig"><canvas id="traj" role="img" aria-label="The probe's trajectory and the target area"></canvas></div>
+      <div class="legend">
+        <span><svg width="22" height="14"><rect x="1" y="1" width="20" height="12" fill="#38b39b" fill-opacity=".25" stroke="#38b39b"/></svg>target area</span>
+        <span><svg width="14" height="14"><circle cx="7" cy="7" r="3.5" fill="#f0ebe7"/></svg>probe after each step</span>
+        <span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="#f0602f"/></svg>first step inside the target</span>
+        <span><svg width="22" height="14"><line x1="1" y1="7" x2="21" y2="7" stroke="#a89d95" stroke-width="1.5" stroke-dasharray="4 3"/></svg>peak height</span>
+      </div>
+      <div class="card status" id="status" aria-live="polite"></div>
+    </div>
+    <div class="col">
+      <div class="fig" id="gFig"><canvas id="grid" role="img" aria-label="Every launch velocity: x velocity across, y velocity up; coloured if it hits, by peak height"></canvas></div>
+      <div class="legend">
+        <span><svg width="44" height="14"><defs><linearGradient id="g"><stop offset="0" stop-color="#1f4a40"/><stop offset="1" stop-color="#9fe8d6"/></linearGradient></defs><rect width="44" height="14" rx="3" fill="url(#g)"/></svg>hits, by peak height (square root scale)</span>
+        <span><svg width="14" height="14"><rect width="14" height="14" rx="2" fill="#241d1a"/></svg>misses</span>
+      </div>
+      <div class="pair">
+        <div class="card"><p>Part 1: highest peak</p><div class="big" id="a1"></div></div>
+        <div class="card"><p>Part 2: hits</p><div class="big" id="a2"></div></div>
+      </div>
+      <div class="card" id="hover"><p>Hover over the squares for a launch&rsquo;s result.</p></div>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const ALL={"example":{"name":"example","target":[20,30,-10,-5],"vx":[1,30],"vy":[-10,9],"hits":[[6,0,0,5],[6,1,1,5],[6,2,3,7],[6,3,6,9],[6,4,10,10],[6,5,15,12],[6,6,21,14],[6,7,28,16],[6,8,36,18],[6,9,45,20],[7,-1,0,4],[7,0,0,4],[7,1,1,5],[7,2,3,7],[7,3,6,9],[7,4,10,10],[7,5,15,12],[7,6,21,14],[7,7,28,16],[7,8,36,18],[7,9,45,20],[8,-2,0,3],[8,-1,0,3],[8,0,0,4],[8,1,1,5],[9,-2,0,3],[9,-1,0,3],[9,0,0,4],[10,-2,0,3],[10,-1,0,3],[11,-4,0,2],[11,-3,0,2],[11,-2,0,2],[11,-1,0,3],[12,-4,0,2],[12,-3,0,2],[12,-2,0,2],[13,-4,0,2],[13,-3,0,2],[13,-2,0,2],[14,-4,0,2],[14,-3,0,2],[14,-2,0,2],[15,-4,0,2],[15,-3,0,2],[15,-2,0,2],[20,-10,0,1],[20,-9,0,1],[20,-8,0,1],[20,-7,0,1],[20,-6,0,1],[20,-5,0,1],[21,-10,0,1],[21,-9,0,1],[21,-8,0,1],[21,-7,0,1],[21,-6,0,1],[21,-5,0,1],[22,-10,0,1],[22,-9,0,1],[22,-8,0,1],[22,-7,0,1],[22,-6,0,1],[22,-5,0,1],[23,-10,0,1],[23,-9,0,1],[23,-8,0,1],[23,-7,0,1],[23,-6,0,1],[23,-5,0,1],[24,-10,0,1],[24,-9,0,1],[24,-8,0,1],[24,-7,0,1],[24,-6,0,1],[24,-5,0,1],[25,-10,0,1],[25,-9,0,1],[25,-8,0,1],[25,-7,0,1],[25,-6,0,1],[25,-5,0,1],[26,-10,0,1],[26,-9,0,1],[26,-8,0,1],[26,-7,0,1],[26,-6,0,1],[26,-5,0,1],[27,-10,0,1],[27,-9,0,1],[27,-8,0,1],[27,-7,0,1],[27,-6,0,1],[27,-5,0,1],[28,-10,0,1],[28,-9,0,1],[28,-8,0,1],[28,-7,0,1],[28,-6,0,1],[28,-5,0,1],[29,-10,0,1],[29,-9,0,1],[29,-8,0,1],[29,-7,0,1],[29,-6,0,1],[29,-5,0,1],[30,-10,0,1],[30,-9,0,1],[30,-8,0,1],[30,-7,0,1],[30,-6,0,1],[30,-5,0,1]],"answers":[45,112]},"input":{"name":"example","target":[20,30,-10,-5],"vx":[1,30],"vy":[-10,9],"hits":[[6,0,0,5],[6,1,1,5],[6,2,3,7],[6,3,6,9],[6,4,10,10],[6,5,15,12],[6,6,21,14],[6,7,28,16],[6,8,36,18],[6,9,45,20],[7,-1,0,4],[7,0,0,4],[7,1,1,5],[7,2,3,7],[7,3,6,9],[7,4,10,10],[7,5,15,12],[7,6,21,14],[7,7,28,16],[7,8,36,18],[7,9,45,20],[8,-2,0,3],[8,-1,0,3],[8,0,0,4],[8,1,1,5],[9,-2,0,3],[9,-1,0,3],[9,0,0,4],[10,-2,0,3],[10,-1,0,3],[11,-4,0,2],[11,-3,0,2],[11,-2,0,2],[11,-1,0,3],[12,-4,0,2],[12,-3,0,2],[12,-2,0,2],[13,-4,0,2],[13,-3,0,2],[13,-2,0,2],[14,-4,0,2],[14,-3,0,2],[14,-2,0,2],[15,-4,0,2],[15,-3,0,2],[15,-2,0,2],[20,-10,0,1],[20,-9,0,1],[20,-8,0,1],[20,-7,0,1],[20,-6,0,1],[20,-5,0,1],[21,-10,0,1],[21,-9,0,1],[21,-8,0,1],[21,-7,0,1],[21,-6,0,1],[21,-5,0,1],[22,-10,0,1],[22,-9,0,1],[22,-8,0,1],[22,-7,0,1],[22,-6,0,1],[22,-5,0,1],[23,-10,0,1],[23,-9,0,1],[23,-8,0,1],[23,-7,0,1],[23,-6,0,1],[23,-5,0,1],[24,-10,0,1],[24,-9,0,1],[24,-8,0,1],[24,-7,0,1],[24,-6,0,1],[24,-5,0,1],[25,-10,0,1],[25,-9,0,1],[25,-8,0,1],[25,-7,0,1],[25,-6,0,1],[25,-5,0,1],[26,-10,0,1],[26,-9,0,1],[26,-8,0,1],[26,-7,0,1],[26,-6,0,1],[26,-5,0,1],[27,-10,0,1],[27,-9,0,1],[27,-8,0,1],[27,-7,0,1],[27,-6,0,1],[27,-5,0,1],[28,-10,0,1],[28,-9,0,1],[28,-8,0,1],[28,-7,0,1],[28,-6,0,1],[28,-5,0,1],[29,-10,0,1],[29,-9,0,1],[29,-8,0,1],[29,-7,0,1],[29,-6,0,1],[29,-5,0,1],[30,-10,0,1],[30,-9,0,1],[30,-8,0,1],[30,-7,0,1],[30,-6,0,1],[30,-5,0,1]],"answers":[45,112]}};
+const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-GB');
+const C={bg:'#181412',grid:'#2b2420',axis:'#474747',ink:'#f0ebe7',mute:'#a89d95',teal:'#38b39b',orange:'#f0602f',miss:'#241d1a'};
+let ds,hitMap,sel,view='whole',shown=Infinity,playing=false,timer=0;
+
+function simulate(vx,vy){ // the puzzle's rules; stops once it is inside the target or can't reach it
+  const [x1,x2,y1,y2]=ds.target,pts=[[0,0]];let x=0,y=0,hit=-1;
+  while(x<=x2&&y>=y1){x+=vx;y+=vy;vx-=Math.sign(vx);vy-=1;pts.push([x,y]);if(x>=x1&&x<=x2&&y>=y1&&y<=y2){hit=pts.length-1;break;}}
+  return {pts,hit};
+}
+function pick(key){
+  stop();ds=ALL[key];
+  $('dExample').setAttribute('aria-pressed',key==='example');$('dInput').setAttribute('aria-pressed',key==='input');
+  hitMap=new Map(ds.hits.map(h=>[h[0]+','+h[1],h]));
+  // Check this page's simulation against the build's landing steps.
+  for(let k=0;k<ds.hits.length;k+=Math.max(1,ds.hits.length>>7)){const [vx,vy,peak,steps]=ds.hits[k],s=simulate(vx,vy);
+    console.assert(s.hit===steps&&Math.max(...s.pts.map(p=>p[1]))===peak,'simulation disagrees for '+vx+','+vy);}
+  $('hT').textContent=fmt(ds.answers[0]);$('hN').textContent=fmt(ds.answers[1]);$('a1').textContent=fmt(ds.answers[0]);$('a2').textContent=fmt(ds.answers[1]);
+  allCache=null;sel=bestShot();shown=Infinity;drawGrid();drawTraj();
+}
+const bestShot=()=>{const b=ds.hits.reduce((a,h)=>h[2]>a[2]?h:a);return [b[0],b[1]];};
+
+// ---- Trajectory view.
+const tc=$('traj'),tx=tc.getContext('2d');let TW=0,TH=0,dpr=1,allCache=null;
+function frame(fl){
+  const [x1,x2,y1,y2]=ds.target;
+  if(view==='near')return [0,x2*1.08,y1-(y2-y1)*.25,Math.max(-y1*.5,10)];
+  const xs=fl.pts.map(p=>p[0]),ys=fl.pts.map(p=>p[1]);
+  return [Math.min(0,...xs),Math.max(x2,...xs)*1.04,Math.min(y1,...ys)-(y2-y1)*.1,Math.max(0,...ys)*1.06+(y2-y1)*.2];
+}
+let F,X,Y;
+function axes(f){
+  const L=64,R=18,T=18,B=40;F=f;
+  X=x=>L+(x-f[0])/(f[1]-f[0])*(TW-L-R);Y=y=>TH-B-(y-f[2])/(f[3]-f[2])*(TH-T-B);
+  tx.strokeStyle=C.grid;tx.fillStyle=C.mute;tx.font='12px Barlow,sans-serif';tx.lineWidth=1;
+  for(const [lo,hi,isX] of [[f[0],f[1],true],[f[2],f[3],false]]){
+    const raw=(hi-lo)/6,mag=10**Math.floor(Math.log10(raw)),step=[1,2,5,10].map(m=>m*mag).find(s=>s>=raw);
+    for(let v=Math.ceil(lo/step)*step+0;v<=hi;v+=step){tx.beginPath();
+      if(isX){tx.moveTo(X(v),T);tx.lineTo(X(v),TH-B);tx.stroke();tx.textAlign='center';tx.fillText(fmt(v),X(v),TH-B+16);}
+      else{tx.moveTo(L,Y(v));tx.lineTo(TW-R,Y(v));tx.stroke();tx.textAlign='right';tx.fillText(fmt(v),L-6,Y(v)+4);}}
+  }
+  tx.strokeStyle=C.axis;tx.beginPath();tx.moveTo(L,Y(0));tx.lineTo(TW-R,Y(0));tx.stroke();
+  tx.fillStyle=C.mute;tx.textAlign='center';tx.fillText('x',L+(TW-L-R)/2,TH-8);
+  tx.save();tx.translate(14,T+(TH-T-B)/2);tx.rotate(-Math.PI/2);tx.fillText('y',0,0);tx.restore();
+}
+function drawTraj(){
+  tx.setTransform(dpr,0,0,dpr,0,0);tx.fillStyle=C.bg;tx.fillRect(0,0,TW,TH);
+  const fl=simulate(...sel),[x1,x2,y1,y2]=ds.target,f=frame(fl);axes(f);
+  tx.save();tx.beginPath();tx.rect(64,18,TW-82,TH-58);tx.clip();
+  if($('showAll').checked){ // every hit, faintly; cached per view
+    const key=view+TW+'x'+TH+f.join();
+    if(!allCache||allCache.key!==key){
+      const o=document.createElement('canvas');o.width=tc.width;o.height=tc.height;const c=o.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
+      c.strokeStyle='rgba(56,179,155,.06)';c.lineWidth=1;
+      for(const [vx,vy] of ds.hits){const s=simulate(vx,vy);c.beginPath();s.pts.forEach(([x,y],k)=>k?c.lineTo(X(x),Y(y)):c.moveTo(X(x),Y(y)));c.stroke();}
+      allCache={key,o};
+    }
+    tx.setTransform(1,0,0,1,0,0);tx.drawImage(allCache.o,0,0);tx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  tx.fillStyle='rgba(56,179,155,.25)';tx.strokeStyle=C.teal;tx.lineWidth=1.5;
+  tx.fillRect(X(x1),Y(y2),X(x2)-X(x1),Y(y1)-Y(y2));tx.strokeRect(X(x1),Y(y2),X(x2)-X(x1),Y(y1)-Y(y2));
+  const n=Math.min(shown,fl.pts.length-1),pts=fl.pts.slice(0,n+1),peak=Math.max(...fl.pts.map(p=>p[1]));
+  if(n>=fl.pts.length-1||n===Infinity){tx.setLineDash([5,4]);tx.strokeStyle=C.mute;tx.lineWidth=1.2;tx.beginPath();tx.moveTo(X(F[0]),Y(peak));tx.lineTo(X(F[1]),Y(peak));tx.stroke();tx.setLineDash([]);}
+  tx.strokeStyle='rgba(240,235,231,.35)';tx.lineWidth=1;tx.beginPath();pts.forEach(([x,y],k)=>k?tx.lineTo(X(x),Y(y)):tx.moveTo(X(x),Y(y)));tx.stroke();
+  const r=pts.length>150?1.8:3.2;
+  pts.forEach(([x,y],k)=>{const last=k===fl.hit;tx.fillStyle=last?C.orange:C.ink;tx.beginPath();tx.arc(X(x),Y(y),last?5.5:r,0,7);tx.fill();});
+  tx.restore();
+  tx.fillStyle=C.ink;tx.font='600 13px Barlow,sans-serif';tx.textAlign='left';tx.fillText('S',X(0)+6,Y(0)-6);
+  status(fl,n,peak);
+}
+function status(fl,n,peak){
+  const [vx,vy]=sel,h=hitMap.get(vx+','+vy),el=$('status'),done=n>=fl.pts.length-1;
+  const [x,y]=fl.pts[n];
+  let s=`<h2>Launch velocity (${vx}, ${vy})</h2><p>Step <b>${fmt(n)}</b>${done?'':' (flying)'}: at <b>${fmt(x)},${fmt(y)}</b>.</p>`;
+  if(done)s+=h?h[3]===1?`<p><b>Hits</b> on the very first step: the velocity itself points into the target.`:`<p><b>Hits</b> on step ${fmt(h[3])}${peak>0?`, after peaking at <b>${fmt(peak)}</b>`:', never rising above the start'}.${peak===ds.answers[0]?' That is the highest any hit reaches: part 1.':''}</p>`
+    :`<p><b>Misses</b>: after step ${fmt(fl.pts.length-1)} it is ${x>ds.target[1]?'past the far edge':'below the bottom'} and can never come back.</p>`;
+  if(vy>0&&done)s+=`<p>Launched upwards at ${vy}, it comes back through y = 0 falling at ${vy+1}${-(vy+1)<ds.target[2]?', which jumps clean past the bottom row':''}.</p>`;
+  el.innerHTML=s;
+}
+
+// ---- Velocity grid: x velocity across, y velocity up.
+const gc=$('grid'),gx=gc.getContext('2d');let GW=0,GH=0,G;
+function drawGrid(){
+  gx.setTransform(dpr,0,0,dpr,0,0);gx.fillStyle=C.bg;gx.fillRect(0,0,GW,GH);
+  const [a,b]=ds.vx,[c,d]=ds.vy,L=48,R=10,T=12,B=40,cw=(GW-L-R)/(b-a+1),ch=(GH-T-B)/(d-c+1);
+  G={L,T,B,cw,ch,a,c,d};
+  const maxP=ds.answers[0];
+  gx.fillStyle=C.miss;gx.fillRect(L,T,cw*(b-a+1),ch*(d-c+1));
+  for(const [vx,vy,peak] of ds.hits){const t=Math.sqrt(peak/maxP);
+    gx.fillStyle=`rgb(${Math.round(31+128*t)},${Math.round(74+158*t)},${Math.round(64+150*t)})`;
+    const px=v=>Math.round((L+(v-a)*cw)*dpr)/dpr,py=v=>Math.round((T+(d-v)*ch)*dpr)/dpr;
+    gx.fillRect(px(vx),py(vy),Math.max(px(vx+1)-px(vx),1/dpr),Math.max(py(vy-1)-py(vy),1/dpr));}
+  // vy = 0 line and ticks
+  gx.strokeStyle=C.axis;gx.lineWidth=1;gx.beginPath();gx.moveTo(L,T+(d-0+.5)*ch);gx.lineTo(GW-R,T+(d-0+.5)*ch);gx.stroke();
+  gx.fillStyle=C.mute;gx.font='12px Barlow,sans-serif';gx.textAlign='right';
+  const ys=[c,Math.round(c/2),0,Math.round(d/2),d];for(const v of ys)gx.fillText(v,L-6,T+(d-v+.5)*ch+4);
+  gx.textAlign='center';for(const v of [a,Math.round((a+b)/2),b])gx.fillText(v,L+(v-a+.5)*cw,GH-B+16);
+  gx.fillText('x velocity',L+(GW-L-R)/2,GH-8);
+  gx.save();gx.translate(12,T+(GH-T-B)/2);gx.rotate(-Math.PI/2);gx.fillText('y velocity',0,0);gx.restore();
+  const [sx,sy]=sel;gx.strokeStyle=C.ink;gx.lineWidth=2;gx.strokeRect(L+(sx-a)*cw-3,T+(d-sy)*ch-3,Math.max(cw,1)+6,Math.max(ch,1)+6);
+}
+function cellAt(e){
+  const b=gc.getBoundingClientRect(),vx=Math.floor((e.clientX-b.left-G.L)/G.cw)+G.a,vy=G.d-Math.floor((e.clientY-b.top-G.T)/G.ch);
+  return vx>=ds.vx[0]&&vx<=ds.vx[1]&&vy>=ds.vy[0]&&vy<=ds.vy[1]?[vx,vy]:null;
+}
+gc.addEventListener('pointermove',e=>{
+  const v=cellAt(e),el=$('hover');if(!v){el.innerHTML='<p>Hover over the squares for a launch&rsquo;s result.</p>';return;}
+  const h=hitMap.get(v.join());
+  const why=v[1]>=ds.target[2]&&v[1]<=ds.target[3]&&v[0]>=ds.target[0]&&v[0]<=ds.target[1]?' &mdash; straight into the target on the first step':'';
+  el.innerHTML=h?`<p>Launch <b>(${v.join(', ')})</b>: hits on step <b>${fmt(h[3])}</b>, peak <b>${fmt(h[2])}</b>${why}.</p>`:`<p>Launch <b>(${v.join(', ')})</b>: misses.</p>`;
+});
+gc.addEventListener('click',e=>{const v=cellAt(e);if(v){sel=v;fire();drawGrid();}});
+
+// Fire: reveal the trajectory step by step, about 4 seconds at most.
+function fire(){
+  stop();const n=simulate(...sel).pts.length-1;shown=0;playing=true;$('play').textContent='Stop';
+  const dt=Math.max(12,Math.min(160,4000/n));
+  const step=()=>{shown++;drawTraj();if(shown>=n){stop();return;}timer=setTimeout(step,dt);};
+  drawTraj();timer=setTimeout(step,dt);
+}
+function stop(){playing=false;clearTimeout(timer);$('play').textContent='Fire';}
+$('play').onclick=()=>{if(playing){stop();shown=Infinity;drawTraj();}else fire();};
+$('best').onclick=()=>{sel=bestShot();drawGrid();fire();};
+$('showAll').onchange=drawTraj;
+$('dExample').onclick=()=>pick('example');$('dInput').onclick=()=>pick('input');
+$('vWhole').onclick=()=>{view='whole';$('vWhole').setAttribute('aria-pressed',true);$('vNear').setAttribute('aria-pressed',false);drawTraj();};
+$('vNear').onclick=()=>{view='near';$('vNear').setAttribute('aria-pressed',true);$('vWhole').setAttribute('aria-pressed',false);drawTraj();};
+
+let seen='';
+new ResizeObserver(()=>requestAnimationFrame(()=>{
+  const key=[$('tFig').clientWidth,$('tFig').clientHeight,$('gFig').clientWidth,$('gFig').clientHeight,window.devicePixelRatio].join();
+  if(key===seen)return;seen=key;dpr=window.devicePixelRatio||1;
+  TW=$('tFig').clientWidth;TH=$('tFig').clientHeight;GW=$('gFig').clientWidth;GH=$('gFig').clientHeight;
+  tc.width=Math.round(TW*dpr);tc.height=Math.round(TH*dpr);gc.width=Math.round(GW*dpr);gc.height=Math.round(GH*dpr);
+  allCache=null;if(ds){drawGrid();drawTraj();}
+})).observe(document.body);
+TW=$('tFig').clientWidth;TH=$('tFig').clientHeight;GW=$('gFig').clientWidth;GH=$('gFig').clientHeight;dpr=window.devicePixelRatio||1;
+tc.width=Math.round(TW*dpr);tc.height=Math.round(TH*dpr);gc.width=Math.round(GW*dpr);gc.height=Math.round(GH*dpr);
+pick(location.hash==='#example'?'example':'input');
+}
+</script>
+<script>window.addEventListener('load',()=>{for(const b of document.querySelectorAll('button')){
+if(/^\s*Your input/.test(b.textContent)){const pressed=b.getAttribute('aria-pressed')==='true';b.style.display='none';
+if(pressed){const o=[...b.parentElement.querySelectorAll('button')].find(x=>x!==b);if(o)o.click();}}}
+for(const o of document.querySelectorAll('option'))if(/^\s*Your input/.test(o.textContent))o.remove();});</script>
+</body>
+</html>

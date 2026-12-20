@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2021 Day 23: Amphipod</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2021</a> / Day 23</p>
+<h1><span class="mute">2021 Day 23:</span> Amphipod</h1>
+<p><a href="https://adventofcode.com/2021/day/23">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#dijkstra">Dijkstra&#x27;s algorithm</a><a class="chip" href="../../algorithms.html#state-space-search">State-space search</a><a class="chip" href="../../algorithms.html#priority-queue">Priority queue</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">16489</div></div><div class="card"><p>Part 2</p><div class="big">43413</div></div></div>
+<section class="notes"><h2>Approach</h2><p>A state is the whole burrow: the hallway and the rooms. An amphipod's only useful moves are from its room to a hallway spot, or from the hallway (or another room) into its own room once that room holds only its own kind.</p>
+<p>Dijkstra over those states, with a heap, gives the least energy. Part 2 unfolds the rooms to four deep.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="amphipods.html">Open it full size</a>.</p><iframe class="viz" src="amphipods.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day23.py <span>Python, 122 lines</span></summary><pre><code class="language-python">import fileinput
+import heapq
+
+lines = [line.rstrip(&quot;\n&quot;) for line in fileinput.input(&quot;input.txt&quot;) if line.strip()]
+
+# Part 1: the least energy to sort the amphipods into their rooms.
+#
+# 1. A state is the hallway (11 spaces) and the four rooms, each read from
+#    the top (next to the hallway) down. The rooms&#x27; doors are at hallway
+#    positions 2, 4, 6 and 8; room i belongs to type &quot;ABCD&quot;[i]. Moving costs
+#    1, 10, 100 or 1000 energy a step for A, B, C, D.
+# 2. The rules leave only a few kinds of useful move, each from one resting
+#    place to another in one go (no stopping half-way matters):
+#    - out of a room: the top amphipod of a room that still holds anyone
+#      who doesn&#x27;t belong there walks up and along to a free hallway space,
+#      never one of the four door spaces;
+#    - home: an amphipod (in the hallway, or on top of another room) walks
+#      to its own room, but only once that room holds nothing but its own
+#      type; it goes to the deepest free space.
+#    Either way, every hallway space it passes must be free.
+# 3. Moving out of a room an amphipod that is already home, with only its
+#    own type below, never helps, so those moves are left out. The rules
+#    also mean a hallway amphipod can only ever move home.
+# 4. That makes the states a graph with energy as the edge weight, so the
+#    least energy is a shortest path: Dijkstra&#x27;s algorithm from the start
+#    to the sorted state, with a heap. (networkx would need the whole graph
+#    built first; here the states are found as the search reaches them.)
+# 5. The cost of a move is steps * energy per step, where steps are the
+#    vertical steps out of a room (depth + 1), along the hallway, and down
+#    into the target room (depth + 1).
+
+ENERGY = {&quot;A&quot;: 1, &quot;B&quot;: 10, &quot;C&quot;: 100, &quot;D&quot;: 1000}
+DOORS = (2, 4, 6, 8)
+STOPS = [i for i in range(11) if i not in DOORS]
+
+
+def parse(lines):
+    rows = [[c for c in line if c in &quot;ABCD&quot;] for line in lines[2:]]
+    rows = [r for r in rows if r]
+    rooms = tuple(tuple(row[i] for row in rows) for i in range(4))
+    return (&quot;.&quot; * 11, rooms)
+
+
+def clear(hall, a, b):
+    &quot;&quot;&quot;Every hallway space strictly between a and b, and b itself, is free.&quot;&quot;&quot;
+    step = 1 if b &gt; a else -1
+    return all(hall[i] == &quot;.&quot; for i in range(a + step, b + step, step))
+
+
+def moves(state):  # steps 2, 3 and 5
+    hall, rooms = state
+
+    def home_ready(kind):
+        return all(c in (&quot;.&quot;, kind) for c in rooms[&quot;ABCD&quot;.index(kind)])
+
+    def go_home(kind, start, steps_so_far, hall2, rooms2):
+        r = &quot;ABCD&quot;.index(kind)
+        if not home_ready(kind) or not clear(hall2, start, DOORS[r]):
+            return None
+        room = rooms2[r]
+        d = max(i for i, c in enumerate(room) if c == &quot;.&quot;)
+        new_room = room[:d] + (kind,) + room[d + 1:]
+        cost = (steps_so_far + abs(DOORS[r] - start) + d + 1) * ENERGY[kind]
+        return cost, (hall2, rooms2[:r] + (new_room,) + rooms2[r + 1:])
+
+    # hallway -&gt; home
+    for h, kind in enumerate(hall):
+        if kind != &quot;.&quot;:
+            hall2 = hall[:h] + &quot;.&quot; + hall[h + 1:]
+            found = go_home(kind, h, 0, hall2, rooms)
+            if found:
+                yield found
+    # room -&gt; hallway, or room -&gt; home
+    for r, room in enumerate(rooms):
+        kind = &quot;ABCD&quot;[r]
+        if all(c in (&quot;.&quot;, kind) for c in room):
+            continue  # step 3: nobody here needs to leave
+        d = next(i for i, c in enumerate(room) if c != &quot;.&quot;)
+        mover = room[d]
+        rooms2 = rooms[:r] + (room[:d] + (&quot;.&quot;,) + room[d + 1:],) + rooms[r + 1:]
+        up = d + 1  # steps up to the hallway
+        if mover != kind:  # straight into its own room, if it is ready
+            found = go_home(mover, DOORS[r], up, hall, rooms2)
+            if found:
+                yield found
+        for h in STOPS:
+            if clear(hall, DOORS[r], h):
+                hall2 = hall[:h] + mover + hall[h + 1:]
+                yield (up + abs(h - DOORS[r])) * ENERGY[mover], (hall2, rooms2)
+
+
+def least_energy(start):  # step 4
+    depth = len(start[1][0])
+    goal = (&quot;.&quot; * 11, tuple((k,) * depth for k in &quot;ABCD&quot;))
+    best = {start: 0}
+    heap = [(0, start)]
+    while heap:
+        cost, state = heapq.heappop(heap)
+        if state == goal:
+            return cost
+        if cost &gt; best[state]:
+            continue
+        for step_cost, nxt in moves(state):
+            c = cost + step_cost
+            if c &lt; best.get(nxt, float(&quot;inf&quot;)):
+                best[nxt] = c
+                heapq.heappush(heap, (c, nxt))
+    raise ValueError(&quot;cannot be sorted&quot;)
+
+
+print(&quot;Part 1:&quot;, least_energy(parse(lines)))
+
+# Part 2: unfold the diagram. Two more rows go between the first and second
+# rows of amphipods, making each room 4 deep.
+#
+# 6. Insert the two lines and solve again. Nothing above assumed a depth of
+#    2 (the depth is read from the rooms), so the same search works. The
+#    state space is much bigger, so it takes longer.
+
+UNFOLDED = [&quot;  #D#C#B#A#&quot;, &quot;  #D#B#A#C#&quot;]
+print(&quot;Part 2:&quot;, least_energy(parse(lines[:3] + UNFOLDED + lines[3:])))
+</code></pre></details></section>
+<nav class="pager"><a href="../day22/index.html">&larr; Day 22</a><a href="../day24/index.html">Day 24 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

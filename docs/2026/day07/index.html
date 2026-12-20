@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2026 Day 7: Lava Flows</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2026</a> / Day 7</p>
+<h1><span class="mute">2026 Day 7:</span> Lava Flows</h1>
+<p><a href="https://adventofcode.com/2026/day/7">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#networkx">networkx library</a><a class="chip" href="../../algorithms.html#memoisation">Memoisation</a><a class="chip" href="../../algorithms.html#linear-algebra">Linear equations</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">11800,11207</div></div><div class="card"><p>Part 2</p><div class="big">11310,17924</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Each instruction places a location relative to others: an offset from one, or the midpoint of two. A networkx digraph links each location to the locations it needs, and a location may be described by several lines or by none.</p>
+<p>Part 1 works backwards from the wanted location with a memoised recursive <code>find</code>, trying each of its descriptions until one has all its inputs.</p>
+<p>In part 2 the wanted location <code>X</code> is never described: it only appears in other locations' descriptions, and rearranging one instruction at a time doesn't reach it. Every instruction becomes a linear equation in the locations' coordinates. Exact <code>Fraction</code> elimination over all of them together pins down <code>X</code>.</p></section>
+<section><h2>Visualisation</h2><p class="mute">This day&#x27;s visualisation runs on the real puzzle input, which is not published here.</p></section>
+<section><h2>Solution</h2><details class="code" open><summary>day07.py <span>Python, 235 lines</span></summary><pre><code class="language-python">import fileinput
+import re
+from abc import ABC, abstractmethod
+from fractions import Fraction
+
+import networkx as nx
+
+lines = [line.strip() for line in fileinput.input(files=&quot;input.txt&quot;)]
+
+
+class Operation(ABC):
+    &quot;&quot;&quot;One instruction: a way of working out where the location called name is.&quot;&quot;&quot;
+
+    def __init__(self, name):
+        self.name = name
+
+    @abstractmethod
+    def needs(self):
+        &quot;&quot;&quot;The names of the locations that must be known first.&quot;&quot;&quot;
+
+    @abstractmethod
+    def locate(self, *points):
+        &quot;&quot;&quot;Return this location&#x27;s (x, y), given the points of the locations it needs.&quot;&quot;&quot;
+
+    @abstractmethod
+    def equation(self):
+        &quot;&quot;&quot;The same instruction as an equation that doesn&#x27;t care which locations are known:
+        ({name: coefficient}, (x, y)), where the locations times their coefficients
+        add up to (x, y).&quot;&quot;&quot;
+
+    @abstractmethod
+    def label(self):
+        &quot;&quot;&quot;The instruction text after &#x27;NAME is &#x27;.&quot;&quot;&quot;
+
+    def __repr__(self):
+        return f&quot;{self.name} is {self.label()}&quot;
+
+
+class At(Operation):
+    def __init__(self, name, x, y):
+        super().__init__(name)
+        self.x = x
+        self.y = y
+
+    def needs(self):
+        return []
+
+    def locate(self):
+        return self.x, self.y
+
+    def equation(self):
+        return {self.name: 1}, (self.x, self.y)
+
+    def label(self):
+        return f&quot;at {self.x},{self.y}&quot;
+
+
+class From(Operation):
+    def __init__(self, name, dx, dy, start):
+        super().__init__(name)
+        self.dx = dx
+        self.dy = dy
+        self.start = start
+
+    def needs(self):
+        return [self.start]
+
+    def locate(self, start):
+        x, y = start
+        return x + self.dx, y + self.dy
+
+    def equation(self):
+        # name - start = (dx, dy)
+        return {self.name: 1, self.start: -1}, (self.dx, self.dy)
+
+    def label(self):
+        return f&quot;{self.dx:+},{self.dy:+} from {self.start}&quot;
+
+
+class Between(Operation):
+    def __init__(self, name, first, second):
+        super().__init__(name)
+        self.first = first
+        self.second = second
+
+    def needs(self):
+        return [self.first, self.second]
+
+    def locate(self, first, second):
+        # The puzzle&#x27;s halfway points are always whole numbers
+        return (first[0] + second[0]) // 2, (first[1] + second[1]) // 2
+
+    def equation(self):
+        # 2 * name - first - second = (0, 0)
+        return {self.name: 2, self.first: -1, self.second: -1}, (0, 0)
+
+    def label(self):
+        return f&quot;between {self.first} and {self.second}&quot;
+
+
+def parse_operation(line):
+    &quot;&quot;&quot;Turn one line of the instructions into an Operation.&quot;&quot;&quot;
+    if match := re.fullmatch(r&quot;(\w+) is at (-?\d+),(-?\d+)&quot;, line):
+        name, x, y = match.groups()
+        return At(name, int(x), int(y))
+    if match := re.fullmatch(r&quot;(\w+) is ([+-]\d+),([+-]\d+) from (\w+)&quot;, line):
+        name, dx, dy, start = match.groups()
+        return From(name, int(dx), int(dy), start)
+    if match := re.fullmatch(r&quot;(\w+) is between (\w+) and (\w+)&quot;, line):
+        return Between(*match.groups())
+    raise ValueError(f&quot;don&#x27;t understand: {line}&quot;)
+
+
+def build_graph(lines):
+    &quot;&quot;&quot;Each node is a location, with an edge to every location it needs.
+
+    A location can be described by several lines, or by none at all, so each node
+    keeps a list of its operations.&quot;&quot;&quot;
+    graph = nx.DiGraph()
+    for line in lines:
+        operation = parse_operation(line)
+        for name in [operation.name, *operation.needs()]:
+            if name not in graph:
+                graph.add_node(name, operations=[])
+        graph.nodes[operation.name][&quot;operations&quot;].append(operation)
+        for needed in operation.needs():
+            graph.add_edge(operation.name, needed)
+    return graph
+
+
+def find(graph, name, known):
+    &quot;&quot;&quot;Work backwards from name to locations we can pin down, and return its (x, y),
+    or None if there isn&#x27;t enough information. known remembers earlier results.&quot;&quot;&quot;
+    if name not in known:
+        known[name] = None
+        for operation in graph.nodes[name][&quot;operations&quot;]:
+            points = [find(graph, needed, known) for needed in operation.needs()]
+            if None not in points:
+                known[name] = operation.locate(*points)
+                break
+    return known[name]
+
+
+def eliminate(equation, name, solved):
+    &quot;&quot;&quot;Remove name from equation by subtracting a multiple of solved, in which name
+    has coefficient 1.&quot;&quot;&quot;
+    coefficients, (x, y) = equation
+    solved_coefficients, (sx, sy) = solved
+    factor = coefficients[name]
+    result = dict(coefficients)
+    for other, coefficient in solved_coefficients.items():
+        result[other] = result.get(other, 0) - factor * coefficient
+        if result[other] == 0:
+            del result[other]
+    return result, (x - factor * sx, y - factor * sy)
+
+
+def solve(operations):
+    &quot;&quot;&quot;Treat the operations as simultaneous equations (Gauss-Jordan elimination) and return
+    {name: (x, y)} for every location that they pin down.
+
+    Fractions keep the arithmetic exact.&quot;&quot;&quot;
+    solved = {}  # name -&gt; an equation for name, using only names that aren&#x27;t in solved
+    for operation in operations:
+        equation = operation.equation()
+        for name in operation.equation()[0]:
+            if name in solved:
+                equation = eliminate(equation, name, solved[name])
+        coefficients, (x, y) = equation
+        if not coefficients:  # nothing new: it must agree with what we already have
+            if (x, y) != (0, 0):
+                raise ValueError(f&quot;contradicts earlier instructions: {operation}&quot;)
+            continue
+        # Pick a location and scale the equation so that its coefficient is 1
+        name = next(iter(coefficients))
+        scale = Fraction(1) / coefficients[name]
+        equation = {n: c * scale for n, c in coefficients.items()}, (x * scale, y * scale)
+        for other in solved:
+            if name in solved[other][0]:
+                solved[other] = eliminate(solved[other], name, equation)
+        solved[name] = equation
+    # An equation with one name left says exactly where that location is
+    return {name: point for name, (coefficients, point) in solved.items() if len(coefficients) == 1}
+
+
+def all_operations(graph):
+    return [operation for _, operations in graph.nodes(data=&quot;operations&quot;) for operation in operations]
+
+
+def self_test():
+    &quot;&quot;&quot;Check against the worked example in the puzzle text.&quot;&quot;&quot;
+    example = &quot;&quot;&quot;A is at 10606,13707
+B is +17,-161 from A
+C is -91,+60 from D
+E is at 10379,13888
+G is +0,-0 from H
+SHOVEL is between F and C
+F is at 9960,13817
+D is between E and B&quot;&quot;&quot;.splitlines()
+    graph = build_graph(example)
+    known = {}
+    assert find(graph, &quot;SHOVEL&quot;, known) == (10185, 13797)
+    assert known[&quot;B&quot;] == (10623, 13546)
+    assert known[&quot;D&quot;] == (10501, 13717)
+    assert known[&quot;C&quot;] == (10410, 13777)
+    assert &quot;G&quot; not in known  # working backwards never visits unrelated locations
+    assert find(graph, &quot;G&quot;, known) is None  # H is never described
+
+    points = solve(all_operations(graph))
+    assert points[&quot;SHOVEL&quot;] == (10185, 13797)
+    assert &quot;G&quot; not in points and &quot;H&quot; not in points
+    # P and Q each depend on the other, so neither can be found on its own
+    puzzle = [&quot;A is at 0,0&quot;, &quot;P is between A and Q&quot;, &quot;Q is +10,+4 from P&quot;]
+    points = solve([parse_operation(line) for line in puzzle])
+    assert points == {&quot;A&quot;: (0, 0), &quot;P&quot;: (10, 4), &quot;Q&quot;: (20, 8)}
+    print(&quot;self-test passed&quot;)
+
+
+self_test()
+
+graph = build_graph(lines)
+print(graph.number_of_nodes(), &quot;locations,&quot;, graph.number_of_edges(), &quot;links&quot;)
+
+# Part 1
+known = {}
+x, y = find(graph, &quot;SHOVEL&quot;, known)
+print(f&quot;{x},{y}&quot;)
+
+# Part 2: X is never described, only used to describe something else, and rearranging
+# one instruction at a time doesn&#x27;t reach it. So solve all of the instructions together.
+points = solve(all_operations(graph))
+assert points[&quot;SHOVEL&quot;] == known[&quot;SHOVEL&quot;]
+x, y = points[&quot;X&quot;]
+print(f&quot;{x},{y}&quot;)
+</code></pre></details></section>
+<nav class="pager"><a href="../day06/index.html">&larr; Day 6</a><a href="../day08/index.html">Day 8 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

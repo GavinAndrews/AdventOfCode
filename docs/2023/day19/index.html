@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2023 Day 19: Aplenty</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2023</a> / Day 19</p>
+<h1><span class="mute">2023 Day 19:</span> Aplenty</h1>
+<p><a href="https://adventofcode.com/2023/day/19">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#intervals">Interval arithmetic</a><a class="chip" href="../../algorithms.html#recursive-descent">Recursive descent</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">418498</div></div><div class="card"><p>Part 2</p><div class="big">123331556462603</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Part 1 sends each part through the workflows from <code>in</code>: the first rule that passes says where to go next, until A or R.</p>
+<p>Part 2 sends a whole box of ratings instead, 1 to 4000 in each of <code>x</code>, <code>m</code>, <code>a</code> and <code>s</code>. Each rule cuts the box in two: the part that passes goes to the rule's target, and the rest goes on to the next rule. The answer is the sum of the volumes of the boxes that reach A.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="workflows.html">Open it full size</a>.</p><iframe class="viz" src="workflows.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day19.py <span>Python, 70 lines</span></summary><pre><code class="language-python">import re
+
+
+def parse_input(filename):
+    with open(filename, &#x27;r&#x27;) as file:
+        content = file.read().split(&#x27;\n\n&#x27;)
+
+    workflows = {}
+    for line in content[0].split(&#x27;\n&#x27;):
+        if not line:
+            continue
+        name, rules = re.match(r&#x27;(\w+)\{(.*)\}&#x27;, line).groups()
+        rules = rules.split(&#x27;,&#x27;)
+        workflows[name] = rules
+
+    parts = []
+    for line in content[1].split(&#x27;\n&#x27;):
+        if not line:
+            continue
+        part = {}
+        for attr in line[1:-1].split(&#x27;,&#x27;):
+            key, value = attr.split(&#x27;=&#x27;)
+            part[key] = int(value)
+        parts.append(part)
+
+    return workflows, parts
+
+
+def evaluate_part(part, workflows):
+    current_workflow = &#x27;in&#x27;
+
+    while True:
+        rules = workflows[current_workflow]
+        for rule in rules:
+            if &#x27;:&#x27; in rule:
+                condition, destination = rule.split(&#x27;:&#x27;)
+                if eval(condition, {&quot;__builtins__&quot;: None}, part):
+                    if destination == &#x27;A&#x27;:
+                        return True
+                    elif destination == &#x27;R&#x27;:
+                        return False
+                    else:
+                        current_workflow = destination
+                        break
+            else:
+                if rule == &#x27;A&#x27;:
+                    return True
+                elif rule == &#x27;R&#x27;:
+                    return False
+                else:
+                    current_workflow = rule
+                    break
+
+
+def main():
+    workflows, parts = parse_input(&#x27;input.txt&#x27;)
+    total = 0
+
+    for part2 in parts:
+        print(part2)
+        if evaluate_part(part2, workflows):
+            v2 = list(part2.values())
+            for v in v2:
+                total += v
+
+    print(total)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()</code></pre></details><details class="code" open><summary>day19b.py <span>Python, 124 lines</span></summary><pre><code class="language-python">import re
+
+INPUT_FILE_PATH = &#x27;input.txt&#x27;
+
+START_WF = &#x27;in&#x27;
+
+ACCEPT = &#x27;A&#x27;
+REJECT = &#x27;R&#x27;
+
+GREATER = &quot;&gt;&quot;
+LESS = &quot;&lt;&quot;
+
+&#x27;&#x27;&#x27;
+    IDEA:
+        Rule1;                      true_range_r1
+        !Rule1 &amp; Rule2              false_range_r1 ∩ true_range_r2
+        !Rule1 &amp; !Rule2 &amp; Rule3     false_range_r1 ∩ false_range_r2 ∩ true_range_r3
+        ....
+&#x27;&#x27;&#x27;
+
+
+def main():
+    global WF
+    _, WF = parse_input_file()
+
+    ranges_dict_0 = {
+        &#x27;x&#x27;: (1, 4000),
+        &#x27;m&#x27;: (1, 4000),
+        &#x27;a&#x27;: (1, 4000),
+        &#x27;s&#x27;: (1, 4000)
+    }
+
+    # Part 2
+    print(get_accepted_comb_number(ranges_dict_0, START_WF))
+
+
+def calculate_ranges_product(ranges):
+    product = 1
+    for start, end in ranges.values():
+        product *= end - start + 1
+    return product
+
+
+def get_accepted_comb_number(ranges, wf_name):
+    # BASE CASE (1)
+    if wf_name == REJECT:
+        return 0
+    # BASE CASE (2)
+    if wf_name == ACCEPT:
+        return calculate_ranges_product(ranges)
+
+    rules, default = WF[wf_name]  # rules: list of rules; default: default workflow name
+
+    total = 0
+    is_condition_impossible = False
+    for var, symb, num, target in rules:
+        start, end = ranges[var]
+        # Calculate the range for the true and false condition
+        if symb == LESS:
+            rule_true_range = (start, num - 1)
+            rule_false_range = (num, end)
+        else:  # symb == GREATER:
+            rule_true_range = (num + 1, end)
+            rule_false_range = (start, num)
+
+        if rule_true_range[0] &lt;= rule_true_range[1]:
+            ranges_copy = dict(ranges)
+            ranges_copy[var] = rule_true_range
+            total += get_accepted_comb_number(ranges_copy, target)
+
+        if rule_false_range[0] &lt;= rule_false_range[1]:
+            ranges = dict(ranges)
+            ranges[var] = rule_false_range
+        else:
+            # Impossible Condition
+            is_condition_impossible = True
+            break
+
+    if not is_condition_impossible:
+        total += get_accepted_comb_number(ranges, default)
+
+    return total
+
+
+def parse_input_file():
+    with open(INPUT_FILE_PATH, &#x27;r&#x27;) as f:
+        file = f.read()
+
+    wf_file, parts_file = file.split(&#x27;\n\n&#x27;)
+
+    # Parts parsing
+    parts = set()
+    regex = re.compile(&#x27;{x=(\d+),m=(\d+),a=(\d+),s=(\d+)}&#x27;)
+    for line in parts_file.split(&#x27;\n&#x27;):
+        match = re.fullmatch(regex, line)
+        parts.add(tuple(map(int, match.groups())))
+
+    # Workflow parsing
+    # NOTE: bad parsing TODO: regex
+    workflows = dict()
+    # regex = re.compile(&#x27;([a-zA-Z]+){(?:(?:([a-zA-Z]+)([&lt;&gt;])(\d+):([a-zA-Z]+),)+)([a-zA-Z]+)}&#x27;)
+    rule_regex = re.compile(&#x27;([a-zA-Z]+)([&lt;&gt;])(\d+):([a-zA-Z]+)&#x27;)
+    # rule_regex = re.compile(&#x27;([a-zA-Z]+[&lt;&gt;]\d+):([a-zA-Z]+)&#x27;)
+    for line in wf_file.split(&#x27;\n&#x27;):
+        # Name
+        index_of_curly = line.index(&#x27;{&#x27;)
+        name = line[:index_of_curly]
+        # Default rule
+        rest_line = line[index_of_curly + 1:len(line) - 1]
+        default = rest_line.split(&#x27;,&#x27;)[-1]
+        # Rules
+        rules = []
+        matches = re.findall(rule_regex, rest_line)
+        for match in matches:
+            rules.append((match[0], match[1], int(match[2]), match[3]))
+            # print(match[0], match[1], match[2], match[3])
+        workflows[name] = (rules, default)
+
+    return parts, workflows
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre></details></section>
+<nav class="pager"><a href="../day18/index.html">&larr; Day 18</a><a href="../day20/index.html">Day 20 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

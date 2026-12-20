@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amphipod</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--surf:#181412;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--teal:#38b39b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1440px;margin:0 auto;display:grid;gap:14px}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+h1 b{color:var(--teal);white-space:nowrap}
+.lede{color:var(--mute);margin:0;max-width:100ch}
+.lede b{color:var(--ink);font-weight:600}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:grid;grid-template-columns:minmax(0,260px) minmax(0,300px) auto minmax(0,1fr);gap:14px;align-items:center}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+#play{min-height:44px;min-width:84px;padding:0 16px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+#play:hover{background:#28221f}
+input[type=range]{width:100%;min-height:44px;margin:0;accent-color:var(--teal)}
+.main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.col{display:grid;gap:12px}
+.fig{position:relative;border:1px solid var(--edge);border-radius:6px;background:var(--surf);overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+#bFig{height:clamp(320px,calc(100vh - 560px),520px)}
+#eFig{height:150px}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:6px}
+.card p b{color:var(--ink);font-weight:600}
+.status{min-height:130px;font-variant-numeric:tabular-nums}
+.big{font:700 26px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.list{max-height:min(46vh,480px);overflow:auto;font-variant-numeric:tabular-nums}
+.list table{width:100%;border-collapse:collapse;font-size:14px}
+.list td{padding:3px 8px;border-top:1px solid #2b2420;white-space:nowrap}
+.list td:last-child{text-align:right}
+.list tr{cursor:pointer}
+.list tr:hover td{background:#28221f}
+.list tr.cur td{background:#3a322e;color:var(--ink)}
+.list tr.done td{color:var(--mute)}
+.list tr.todo td{color:#6b5d55}
+.chip{display:inline-block;width:18px;height:18px;border-radius:4px;color:#0b0b0b;font-weight:700;text-align:center;line-height:18px;font-size:12px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:14px}
+.legend span{display:inline-flex;gap:7px;align-items:center}
+code{font:500 14px ui-monospace,Consolas,monospace;color:var(--ink)}
+@media(max-width:1100px){.main,.top{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1>Least energy: <b id="h1"></b> &middot; unfolded: <b id="h2"></b></h1>
+  <p class="lede">Each amphipod either walks out of its room to a hallway space (never one right outside a door) or walks straight home, once its room holds nothing but its own kind. With A, B, C, D costing 1, 10, 100, 1000 energy a step,
+    <code>day23.py</code> treats every arrangement as a state and finds the cheapest sequence of moves with <b>Dijkstra's algorithm</b>. Play walks through that cheapest route.</p>
+  <div class="top">
+    <div class="seg" role="group" aria-label="Puzzle input">
+      <button type="button" id="dExample" aria-pressed="false">Example</button>
+      <button type="button" id="dInput" aria-pressed="true">Your input</button>
+    </div>
+    <div class="seg" role="group" aria-label="Which part">
+      <button type="button" id="p1" aria-pressed="true">Part 1: rooms of 2</button>
+      <button type="button" id="p2" aria-pressed="false">Part 2: of 4</button>
+    </div>
+    <button type="button" id="play">Play</button>
+    <input type="range" id="step" min="0" max="1" value="0" aria-label="Move">
+  </div>
+  <div class="main">
+    <div class="col">
+      <div class="fig" id="bFig"><canvas id="burrow" role="img" aria-label="The burrow, with the amphipods after the chosen move"></canvas></div>
+      <div class="legend" id="legend"></div>
+      <div class="card status" id="status" aria-live="polite"></div>
+      <div class="fig" id="eFig"><canvas id="energy" role="img" aria-label="Energy spent so far, by type"></canvas></div>
+    </div>
+    <div class="col">
+      <div class="card"><h2>The route</h2><div class="list" id="list"></div></div>
+      <div class="pair">
+        <div class="card"><p>Part 1</p><div class="big" id="a1"></div></div>
+        <div class="card"><p>Part 2</p><div class="big" id="a2"></div></div>
+      </div>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const ALL={"example":{"name":"example","parts":[{"depth":2,"start":[[".",".",".",".",".",".",".",".",".",".","."],[["B","A"],["C","D"],["B","C"],["D","A"]]],"moves":[{"kind":"D","from":[1,8],"to":[0,9],"walk":[[1,8],[0,8],[0,9]],"cost":2000},{"kind":"A","from":[2,8],"to":[0,1],"walk":[[2,8],[1,8],[0,8],[0,7],[0,6],[0,5],[0,4],[0,3],[0,2],[0,1]],"cost":9},{"kind":"B","from":[1,6],"to":[0,3],"walk":[[1,6],[0,6],[0,5],[0,4],[0,3]],"cost":40},{"kind":"C","from":[1,4],"to":[1,6],"walk":[[1,4],[0,4],[0,5],[0,6],[1,6]],"cost":400},{"kind":"D","from":[2,4],"to":[0,5],"walk":[[2,4],[1,4],[0,4],[0,5]],"cost":3000},{"kind":"B","from":[0,3],"to":[2,4],"walk":[[0,3],[0,4],[1,4],[2,4]],"cost":30},{"kind":"B","from":[1,2],"to":[0,3],"walk":[[1,2],[0,2],[0,3]],"cost":20},{"kind":"A","from":[0,1],"to":[1,2],"walk":[[0,1],[0,2],[1,2]],"cost":2},{"kind":"B","from":[0,3],"to":[1,4],"walk":[[0,3],[0,4],[1,4]],"cost":20},{"kind":"D","from":[0,9],"to":[2,8],"walk":[[0,9],[0,8],[1,8],[2,8]],"cost":3000},{"kind":"D","from":[0,5],"to":[1,8],"walk":[[0,5],[0,6],[0,7],[0,8],[1,8]],"cost":4000}],"total":12521,"states":20317},{"depth":4,"start":[[".",".",".",".",".",".",".",".",".",".","."],[["B","D","D","A"],["C","C","B","D"],["B","B","A","C"],["D","A","C","A"]]],"moves":[{"kind":"D","from":[1,8],"to":[0,10],"walk":[[1,8],[0,8],[0,9],[0,10]],"cost":3000},{"kind":"A","from":[2,8],"to":[0,0],"walk":[[2,8],[1,8],[0,8],[0,7],[0,6],[0,5],[0,4],[0,3],[0,2],[0,1],[0,0]],"cost":10},{"kind":"B","from":[1,6],"to":[0,9],"walk":[[1,6],[0,6],[0,7],[0,8],[0,9]],"cost":40},{"kind":"B","from":[2,6],"to":[0,7],"walk":[[2,6],[1,6],[0,6],[0,7]],"cost":30},{"kind":"A","from":[3,6],"to":[0,1],"walk":[[3,6],[2,6],[1,6],[0,6],[0,5],[0,4],[0,3],[0,2],[0,1]],"cost":8},{"kind":"C","from":[1,4],"to":[3,6],"walk":[[1,4],[0,4],[0,5],[0,6],[1,6],[2,6],[3,6]],"cost":600},{"kind":"C","from":[2,4],"to":[2,6],"walk":[[2,4],[1,4],[0,4],[0,5],[0,6],[1,6],[2,6]],"cost":600},{"kind":"B","from":[3,4],"to":[0,5],"walk":[[3,4],[2,4],[1,4],[0,4],[0,5]],"cost":40},{"kind":"D","from":[4,4],"to":[0,3],"walk":[[4,4],[3,4],[2,4],[1,4],[0,4],[0,3]],"cost":5000},{"kind":"B","from":[0,5],"to":[4,4],"walk":[[0,5],[0,4],[1,4],[2,4],[3,4],[4,4]],"cost":50},{"kind":"B","from":[0,7],"to":[3,4],"walk":[[0,7],[0,6],[0,5],[0,4],[1,4],[2,4],[3,4]],"cost":60},{"kind":"B","from":[0,9],"to":[2,4],"walk":[[0,9],[0,8],[0,7],[0,6],[0,5],[0,4],[1,4],[2,4]],"cost":70},{"kind":"C","from":[3,8],"to":[0,7],"walk":[[3,8],[2,8],[1,8],[0,8],[0,7]],"cost":400},{"kind":"A","from":[4,8],"to":[0,9],"walk":[[4,8],[3,8],[2,8],[1,8],[0,8],[0,9]],"cost":5},{"kind":"C","from":[0,7],"to":[1,6],"walk":[[0,7],[0,6],[1,6]],"cost":200},{"kind":"D","from":[0,3],"to":[4,8],"walk":[[0,3],[0,4],[0,5],[0,6],[0,7],[0,8],[1,8],[2,8],[3,8],[4,8]],"cost":9000},{"kind":"B","from":[1,2],"to":[1,4],"walk":[[1,2],[0,2],[0,3],[0,4],[1,4]],"cost":40},{"kind":"D","from":[2,2],"to":[0,5],"walk":[[2,2],[1,2],[0,2],[0,3],[0,4],[0,5]],"cost":5000},{"kind":"D","from":[3,2],"to":[0,3],"walk":[[3,2],[2,2],[1,2],[0,2],[0,3]],"cost":4000},{"kind":"A","from":[0,1],"to":[3,2],"walk":[[0,1],[0,2],[1,2],[2,2],[3,2]],"cost":4},{"kind":"A","from":[0,0],"to":[2,2],"walk":[[0,0],[0,1],[0,2],[1,2],[2,2]],"cost":4},{"kind":"D","from":[0,5],"to":[3,8],"walk":[[0,5],[0,6],[0,7],[0,8],[1,8],[2,8],[3,8]],"cost":6000},{"kind":"D","from":[0,3],"to":[2,8],"walk":[[0,3],[0,4],[0,5],[0,6],[0,7],[0,8],[1,8],[2,8]],"cost":7000},{"kind":"A","from":[0,9],"to":[1,2],"walk":[[0,9],[0,8],[0,7],[0,6],[0,5],[0,4],[0,3],[0,2],[1,2]],"cost":8},{"kind":"D","from":[0,10],"to":[1,8],"walk":[[0,10],[0,9],[0,8],[1,8]],"cost":3000}],"total":44169,"states":99032}],"answers":[12521,44169]},"input":{"name":"example","parts":[{"depth":2,"start":[[".",".",".",".",".",".",".",".",".",".","."],[["B","A"],["C","D"],["B","C"],["D","A"]]],"moves":[{"kind":"D","from":[1,8],"to":[0,9],"walk":[[1,8],[0,8],[0,9]],"cost":2000},{"kind":"A","from":[2,8],"to":[0,1],"walk":[[2,8],[1,8],[0,8],[0,7],[0,6],[0,5],[0,4],[0,3],[0,2],[0,1]],"cost":9},{"kind":"B","from":[1,6],"to":[0,3],"walk":[[1,6],[0,6],[0,5],[0,4],[0,3]],"cost":40},{"kind":"C","from":[1,4],"to":[1,6],"walk":[[1,4],[0,4],[0,5],[0,6],[1,6]],"cost":400},{"kind":"D","from":[2,4],"to":[0,5],"walk":[[2,4],[1,4],[0,4],[0,5]],"cost":3000},{"kind":"B","from":[0,3],"to":[2,4],"walk":[[0,3],[0,4],[1,4],[2,4]],"cost":30},{"kind":"B","from":[1,2],"to":[0,3],"walk":[[1,2],[0,2],[0,3]],"cost":20},{"kind":"A","from":[0,1],"to":[1,2],"walk":[[0,1],[0,2],[1,2]],"cost":2},{"kind":"B","from":[0,3],"to":[1,4],"walk":[[0,3],[0,4],[1,4]],"cost":20},{"kind":"D","from":[0,9],"to":[2,8],"walk":[[0,9],[0,8],[1,8],[2,8]],"cost":3000},{"kind":"D","from":[0,5],"to":[1,8],"walk":[[0,5],[0,6],[0,7],[0,8],[1,8]],"cost":4000}],"total":12521,"states":20317},{"depth":4,"start":[[".",".",".",".",".",".",".",".",".",".","."],[["B","D","D","A"],["C","C","B","D"],["B","B","A","C"],["D","A","C","A"]]],"moves":[{"kind":"D","from":[1,8],"to":[0,10],"walk":[[1,8],[0,8],[0,9],[0,10]],"cost":3000},{"kind":"A","from":[2,8],"to":[0,0],"walk":[[2,8],[1,8],[0,8],[0,7],[0,6],[0,5],[0,4],[0,3],[0,2],[0,1],[0,0]],"cost":10},{"kind":"B","from":[1,6],"to":[0,9],"walk":[[1,6],[0,6],[0,7],[0,8],[0,9]],"cost":40},{"kind":"B","from":[2,6],"to":[0,7],"walk":[[2,6],[1,6],[0,6],[0,7]],"cost":30},{"kind":"A","from":[3,6],"to":[0,1],"walk":[[3,6],[2,6],[1,6],[0,6],[0,5],[0,4],[0,3],[0,2],[0,1]],"cost":8},{"kind":"C","from":[1,4],"to":[3,6],"walk":[[1,4],[0,4],[0,5],[0,6],[1,6],[2,6],[3,6]],"cost":600},{"kind":"C","from":[2,4],"to":[2,6],"walk":[[2,4],[1,4],[0,4],[0,5],[0,6],[1,6],[2,6]],"cost":600},{"kind":"B","from":[3,4],"to":[0,5],"walk":[[3,4],[2,4],[1,4],[0,4],[0,5]],"cost":40},{"kind":"D","from":[4,4],"to":[0,3],"walk":[[4,4],[3,4],[2,4],[1,4],[0,4],[0,3]],"cost":5000},{"kind":"B","from":[0,5],"to":[4,4],"walk":[[0,5],[0,4],[1,4],[2,4],[3,4],[4,4]],"cost":50},{"kind":"B","from":[0,7],"to":[3,4],"walk":[[0,7],[0,6],[0,5],[0,4],[1,4],[2,4],[3,4]],"cost":60},{"kind":"B","from":[0,9],"to":[2,4],"walk":[[0,9],[0,8],[0,7],[0,6],[0,5],[0,4],[1,4],[2,4]],"cost":70},{"kind":"C","from":[3,8],"to":[0,7],"walk":[[3,8],[2,8],[1,8],[0,8],[0,7]],"cost":400},{"kind":"A","from":[4,8],"to":[0,9],"walk":[[4,8],[3,8],[2,8],[1,8],[0,8],[0,9]],"cost":5},{"kind":"C","from":[0,7],"to":[1,6],"walk":[[0,7],[0,6],[1,6]],"cost":200},{"kind":"D","from":[0,3],"to":[4,8],"walk":[[0,3],[0,4],[0,5],[0,6],[0,7],[0,8],[1,8],[2,8],[3,8],[4,8]],"cost":9000},{"kind":"B","from":[1,2],"to":[1,4],"walk":[[1,2],[0,2],[0,3],[0,4],[1,4]],"cost":40},{"kind":"D","from":[2,2],"to":[0,5],"walk":[[2,2],[1,2],[0,2],[0,3],[0,4],[0,5]],"cost":5000},{"kind":"D","from":[3,2],"to":[0,3],"walk":[[3,2],[2,2],[1,2],[0,2],[0,3]],"cost":4000},{"kind":"A","from":[0,1],"to":[3,2],"walk":[[0,1],[0,2],[1,2],[2,2],[3,2]],"cost":4},{"kind":"A","from":[0,0],"to":[2,2],"walk":[[0,0],[0,1],[0,2],[1,2],[2,2]],"cost":4},{"kind":"D","from":[0,5],"to":[3,8],"walk":[[0,5],[0,6],[0,7],[0,8],[1,8],[2,8],[3,8]],"cost":6000},{"kind":"D","from":[0,3],"to":[2,8],"walk":[[0,3],[0,4],[0,5],[0,6],[0,7],[0,8],[1,8],[2,8]],"cost":7000},{"kind":"A","from":[0,9],"to":[1,2],"walk":[[0,9],[0,8],[0,7],[0,6],[0,5],[0,4],[0,3],[0,2],[1,2]],"cost":8},{"kind":"D","from":[0,10],"to":[1,8],"walk":[[0,10],[0,9],[0,8],[1,8]],"cost":3000}],"total":44169,"states":99032}],"answers":[12521,44169]}};
+const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-GB');
+const COL={A:'#338ced',B:'#e76624',C:'#00a888',D:'#d28e05'},E={A:1,B:10,C:100,D:1000},DOORS=[2,4,6,8];
+const C={bg:'#181412',wall:'#2e2724',edge:'#3a322e',ink:'#f0ebe7',mute:'#a89d95',floor:'#100d0c'};
+let D,P,part=0,step=0,anim=null;
+$('legend').innerHTML='ABCD'.split('').map(k=>`<span><span class="chip" style="background:${COL[k]}">${k}</span>${fmt(E[k])} energy a step</span>`).join('')+'<span>the trail is the current move</span>';
+
+function pickData(key){D=ALL[key];$('dExample').setAttribute('aria-pressed',key==='example');$('dInput').setAttribute('aria-pressed',key==='input');
+  $('h1').textContent=fmt(D.answers[0]);$('h2').textContent=fmt(D.answers[1]);$('a1').textContent=fmt(D.answers[0]);$('a2').textContent=fmt(D.answers[1]);pickPart(part);}
+function pickPart(k){stop();part=k;P=D.parts[k];$('p1').setAttribute('aria-pressed',k===0);$('p2').setAttribute('aria-pressed',k===1);
+  $('step').max=P.moves.length;
+  $('list').innerHTML='<table>'+P.moves.map((m,i)=>`<tr data-i="${i+1}"><td>${i+1}</td><td><span class="chip" style="background:${COL[m.kind]}">${m.kind}</span></td><td>${where(m.from)} → ${where(m.to)}</td><td>${m.walk.length-1} steps</td><td>${fmt(m.cost)}</td></tr>`).join('')+'</table>';
+  $('list').querySelectorAll('tr').forEach(tr=>tr.onclick=()=>{stop();set(+tr.dataset.i);});
+  set(0);}
+const where=([r,c])=>r===0?`hallway ${c+1}`:`room ${'ABCD'[DOORS.indexOf(c)]} (${r===1?'top':r===P.depth?'bottom':'depth '+r})`;
+
+// positions after k moves: a map from "r,c" to kind
+function board(k){const m=new Map();P.start[0].forEach((c,x)=>{if(c!=='.')m.set('0,'+x,c);});
+  P.start[1].forEach((room,i)=>room.forEach((c,d)=>{if(c!=='.')m.set((d+1)+','+DOORS[i],c);}));
+  for(let i=0;i<k;i++){const mv=P.moves[i];m.delete(mv.from.join());m.set(mv.to.join(),mv.kind);}return m;}
+
+// ---- Drawing the burrow like the puzzle's diagram: 13 columns, hallway row, rooms below.
+const bc=$('burrow'),bx=bc.getContext('2d');let BW=0,BH=0,dpr=1;
+function drawBurrow(){
+  bx.setTransform(dpr,0,0,dpr,0,0);bx.fillStyle=C.bg;bx.fillRect(0,0,BW,BH);
+  const rows=P.depth+3,cell=Math.floor(Math.min((BW-24)/13,(BH-24)/rows)),ox=Math.floor((BW-13*cell)/2),oy=Math.floor((BH-rows*cell)/2);
+  const X=c=>ox+(c+1)*cell,Y=r=>oy+(r+1)*cell;
+  // walls everywhere in the outline, floor where amphipods can stand
+  for(let r=-1;r<=P.depth+1;r++)for(let c=-1;c<=11;c++){const open=(r===0&&c>=0&&c<=10)||(r>=1&&r<=P.depth&&DOORS.includes(c));
+    const wall=r===-1&&c>=-1||r===0||(r>=1&&r<=P.depth+1&&c>=(r===1?-1:1)&&c<=(r===1?11:9));
+    if(open){bx.fillStyle=C.floor;bx.fillRect(X(c),Y(r),cell,cell);}else if(wall){bx.fillStyle=C.wall;bx.fillRect(X(c)+1,Y(r)+1,cell-2,cell-2);}}
+  // door spaces: amphipods never stop here
+  bx.strokeStyle='#3a322e';bx.lineWidth=1;bx.setLineDash([3,3]);for(const c of DOORS)bx.strokeRect(X(c)+3,Y(0)+3,cell-6,cell-6);bx.setLineDash([]);
+  // room labels
+  bx.fillStyle=C.mute;bx.font=`600 ${Math.round(cell*.32)}px Barlow,sans-serif`;bx.textAlign='center';bx.textBaseline='middle';
+  DOORS.forEach((c,i)=>bx.fillText('ABCD'[i]+"'s room",X(c)+cell/2,Y(P.depth+1)+cell*.5));
+  // the trail of the move just made (or being made)
+  const mv=anim?P.moves[anim.i]:step>0?P.moves[step-1]:null;
+  if(mv){bx.strokeStyle=COL[mv.kind];bx.globalAlpha=.45;bx.lineWidth=Math.max(3,cell*.14);bx.lineCap='round';bx.lineJoin='round';bx.beginPath();
+    mv.walk.forEach(([r,c],j)=>{const x=X(c)+cell/2,y=Y(r)+cell/2;j?bx.lineTo(x,y):bx.moveTo(x,y);});bx.stroke();bx.globalAlpha=1;}
+  // amphipods
+  const b=board(anim?anim.i:step);
+  const piece=(x,y,k,hot)=>{const g=cell*.12;bx.fillStyle=COL[k];bx.beginPath();bx.roundRect(x+g,y+g,cell-2*g,cell-2*g,cell*.18);bx.fill();
+    if(hot){bx.strokeStyle=C.ink;bx.lineWidth=2.5;bx.stroke();}
+    bx.fillStyle='#0b0b0b';bx.font=`700 ${Math.round(cell*.5)}px "Barlow Condensed",sans-serif`;bx.fillText(k,x+cell/2,y+cell/2+1);};
+  for(const [key,k] of b){const [r,c]=key.split(',').map(Number);if(anim&&key===P.moves[anim.i].from.join())continue;piece(X(c),Y(r),k,!anim&&mv&&key===mv.to.join());}
+  if(anim){const w=P.moves[anim.i].walk,t=Math.min(anim.t,w.length-1),j=Math.floor(t),f=t-j,a=w[j],z=w[Math.min(j+1,w.length-1)];
+    piece(X(a[1]+(z[1]-a[1])*f),Y(a[0]+(z[0]-a[0])*f),P.moves[anim.i].kind,true);}
+}
+
+// ---- Energy so far, by type: one stacked bar on a fixed scale of the route's total.
+const ec=$('energy'),ex=ec.getContext('2d');let EW=0,EH=0;
+function drawEnergy(){
+  ex.setTransform(dpr,0,0,dpr,0,0);ex.fillStyle=C.bg;ex.fillRect(0,0,EW,EH);
+  const L=16,R=16,by=48,bh=34,W=EW-L-R,tot=P.total,by_={A:0,B:0,C:0,D:0},fin={A:0,B:0,C:0,D:0};
+  P.moves.forEach((m,i)=>{fin[m.kind]+=m.cost;if(i<step)by_[m.kind]+=m.cost;});
+  ex.fillStyle='#241e1b';ex.fillRect(L,by,W,bh);
+  let x=L;for(const k of 'ABCD'){const w=W*by_[k]/tot;ex.fillStyle=COL[k];ex.fillRect(x,by,w,bh);if(w>2){ex.fillStyle=C.bg;ex.fillRect(x+w-1,by,1,bh);}x+=w;}
+  const spent=Object.values(by_).reduce((a,b)=>a+b,0);
+  ex.fillStyle=C.ink;ex.font='600 14px Barlow,sans-serif';ex.textAlign='left';ex.textBaseline='alphabetic';ex.fillText(`energy spent: ${fmt(spent)} of ${fmt(tot)}`,L,30);
+  ex.font='13px Barlow,sans-serif';ex.fillStyle=C.mute;let tx=L;
+  for(const k of 'ABCD'){const s=`${k}: ${fmt(by_[k])} (of ${fmt(fin[k])})`;ex.fillStyle=COL[k];ex.fillRect(tx,by+bh+16,10,10);ex.fillStyle=C.mute;ex.fillText(s,tx+15,by+bh+25);tx+=ex.measureText(s).width+34;}
+}
+function describe(){
+  const el=$('status');
+  if(step===0){el.innerHTML=`<h2>Start</h2><p>${P.moves.length} moves on the cheapest route, ${fmt(P.total)} energy. The search reached <b>${fmt(P.states)}</b> different arrangements on the way.</p>`;return;}
+  const m=P.moves[step-1],home=m.to[0]>0;
+  el.innerHTML=`<h2>Move ${step} of ${P.moves.length}: ${m.kind}</h2><p>From ${where(m.from)} to ${where(m.to)}: <b>${m.walk.length-1}</b> steps &times; ${fmt(E[m.kind])} = <b>${fmt(m.cost)}</b> energy.</p>
+    <p>${home?(m.from[0]===0?'Home from the hallway: its room now holds only its own kind.':'Straight from one room into its own, without stopping in the hallway.'):'Out of the way: it waits in the hallway until its room is ready.'}${step===P.moves.length?` All sorted, for <b>${fmt(P.total)}</b> energy: part ${part+1}.`:''}</p>`;
+}
+function syncList(){$('list').querySelectorAll('tr').forEach(tr=>{const i=+tr.dataset.i;tr.className=i===step?'cur':i<step?'done':'todo';});
+  const cur=$('list').querySelector('tr.cur');if(cur&&playing)cur.scrollIntoView({block:'nearest'});}
+function draw(){drawBurrow();drawEnergy();describe();syncList();}
+function set(s){anim=null;step=Math.max(0,Math.min(P.moves.length,s));$('step').value=step;draw();}
+
+// ---- Play: each move walks along its path, then the next.
+let playing=false,timer=0;
+function tick(){
+  if(!playing)return;
+  if(!anim){if(step>=P.moves.length){stop();return;}anim={i:step,t:0};}
+  anim.t+=.4;const n=P.moves[anim.i].walk.length-1;
+  if(anim.t>=n){const i=anim.i;anim=null;step=i+1;$('step').value=step;draw();timer=setTimeout(tick,step>=P.moves.length?0:350);return;}
+  drawBurrow();timer=setTimeout(tick,30);
+}
+function start(){if(step>=P.moves.length)set(0);playing=true;$('play').textContent='Pause';timer=setTimeout(tick,300);}
+function stop(){playing=false;clearTimeout(timer);if(anim){anim=null;draw();}$('play').textContent='Play';}
+$('play').onclick=()=>playing?stop():start();
+$('step').oninput=e=>{stop();set(+e.target.value);};
+$('dExample').onclick=()=>pickData('example');$('dInput').onclick=()=>pickData('input');
+$('p1').onclick=()=>pickPart(0);$('p2').onclick=()=>pickPart(1);
+
+let seen='';
+function size(){const key=[$('bFig').clientWidth,$('bFig').clientHeight,$('eFig').clientWidth,devicePixelRatio].join();if(key===seen)return false;seen=key;dpr=devicePixelRatio||1;
+  BW=$('bFig').clientWidth;BH=$('bFig').clientHeight;EW=$('eFig').clientWidth;EH=$('eFig').clientHeight;
+  bc.width=Math.round(BW*dpr);bc.height=Math.round(BH*dpr);ec.width=Math.round(EW*dpr);ec.height=Math.round(EH*dpr);return true;}
+new ResizeObserver(()=>requestAnimationFrame(()=>{if(size()&&P)draw();})).observe(document.body);
+size();part=location.hash.includes('2')?1:0;pickData(location.hash.includes('example')?'example':'input');
+}
+</script>
+<script>window.addEventListener('load',()=>{for(const b of document.querySelectorAll('button')){
+if(/^\s*Your input/.test(b.textContent)){const pressed=b.getAttribute('aria-pressed')==='true';b.style.display='none';
+if(pressed){const o=[...b.parentElement.querySelectorAll('button')].find(x=>x!==b);if(o)o.click();}}}
+for(const o of document.querySelectorAll('option'))if(/^\s*Your input/.test(o.textContent))o.remove();});</script>
+</body>
+</html>

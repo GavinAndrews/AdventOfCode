@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2020 Day 7: Handy Haversacks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2020</a> / Day 7</p>
+<h1><span class="mute">2020 Day 7:</span> Handy Haversacks</h1>
+<p><a href="https://adventofcode.com/2020/day/7">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">208</div></div><div class="card"><p>Part 2</p><div class="big">1664</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>day07.py <span>Python, 56 lines</span></summary><pre><code class="language-python">import fileinput
+from itertools import chain
+
+import networkx as nx
+
+fname = &quot;input.txt&quot;
+#fname = &quot;test.txt&quot;
+#fname = &quot;test2.txt&quot;
+
+lines = list(map(lambda s: s.strip(), fileinput.input(files=fname)))
+
+graph = nx.DiGraph()
+
+for l in lines:
+    print(l)
+    parts = l.split(&quot; contain &quot;)
+    from_bags = &quot;-&quot;.join(parts[0].split(&quot; &quot;)[:-1])
+    parts2 = parts[1].split(&quot;, &quot;)
+    bags = []
+    for p in parts2:
+        if p == &quot;no other bags.&quot;:
+            continue
+        p = p.replace(&quot;.&quot;, &quot;&quot;)
+        p2 = p.split(&quot; &quot;)
+        p3 = int(p2[0])
+        p4 = &quot;-&quot;.join(p2[1:-1])
+        p5 = (p3, p4)
+        bags.append(p5)
+    print(f&quot;from {from_bags} to {bags}&quot;)
+
+    graph.add_node(from_bags)
+    for e in bags:
+        graph.add_edge(from_bags, e[1], count=e[0])
+
+print(list(graph.predecessors(&#x27;shiny-gold&#x27;)))
+
+part1 = False
+
+if part1:
+    *n, _ = zip(*(nx.edge_dfs(graph, &#x27;shiny-gold&#x27;, orientation=&#x27;reverse&#x27;)))
+    all_predecessors_and_self = set(chain.from_iterable(n))
+    print(all_predecessors_and_self)
+    print(len(all_predecessors_and_self) - 1)
+
+
+def cost(node):
+    total = 1
+    edges_from_here = graph.out_edges(node)
+    for e in edges_from_here:
+        print(graph.edges[e][&quot;count&quot;])
+        total = total + graph.edges[e][&quot;count&quot;] * cost(e[1])
+    return total
+
+
+print(cost(&quot;shiny-gold&quot;)-1)
+</code></pre></details></section>
+<nav class="pager"><a href="../day06/index.html">&larr; Day 6</a><a href="../day08/index.html">Day 8 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

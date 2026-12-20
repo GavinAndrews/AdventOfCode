@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2016 Day 2: Bathroom Security</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2016</a> / Day 2</p>
+<h1><span class="mute">2016 Day 2:</span> Bathroom Security</h1>
+<p><a href="https://adventofcode.com/2016/day/2">The puzzle on adventofcode.com</a> &middot; Kotlin</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">18843</div></div><div class="card"><p>Part 2</p><div class="big">67BB9</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>Day2.kt <span>Kotlin, 100 lines</span></summary><pre><code class="language-kotlin">package aoc2016.day02
+
+import java.io.File
+
+data class KeyPadPosition(val label:String) {
+    var up : KeyPadPosition? = null
+    var down : KeyPadPosition? = null
+    var left : KeyPadPosition? = null
+    var right : KeyPadPosition? = null
+
+    fun setNeighbours(up:KeyPadPosition?, right:KeyPadPosition?, down:KeyPadPosition?, left:KeyPadPosition?) {
+        this.up = up
+        this.down = down
+        this.left = left
+        this.right = right
+    }
+}
+
+fun scenario1(fname:String) : String {
+
+    val key1 = KeyPadPosition(&quot;1&quot;)
+    val key2 = KeyPadPosition(&quot;2&quot;)
+    val key3 = KeyPadPosition(&quot;3&quot;)
+    val key4 = KeyPadPosition(&quot;4&quot;)
+    val key5 = KeyPadPosition(&quot;5&quot;)
+    val key6 = KeyPadPosition(&quot;6&quot;)
+    val key7 = KeyPadPosition(&quot;7&quot;)
+    val key8 = KeyPadPosition(&quot;8&quot;)
+    val key9 = KeyPadPosition(&quot;9&quot;)
+
+    key1.setNeighbours(null, key2, key4, null)
+    key2.setNeighbours(null, key3, key5, key1)
+    key3.setNeighbours(null, null, key6, key5)
+    key4.setNeighbours(key1, key5, key7, null)
+    key5.setNeighbours(key2, key6, key8, key4)
+    key6.setNeighbours(key3, null, key9, key5)
+    key7.setNeighbours(key4, key8, null, null)
+    key8.setNeighbours(key5, key9, null, key7)
+    key9.setNeighbours(key6, null, null, key8)
+
+    return traverse(fname, key5)
+}
+
+private fun traverse(fname: String, initialPosition: KeyPadPosition): String {
+
+    var result = &quot;&quot;
+    val text = File(fname).readLines()
+
+    var current = initialPosition
+
+    for (line in text) {
+
+        for (c in line) {
+            when (c) {
+                &#x27;L&#x27; -&gt; current = current.left ?: current
+                &#x27;R&#x27; -&gt; current = current.right ?: current
+                &#x27;U&#x27; -&gt; current = current.up ?: current
+                &#x27;D&#x27; -&gt; current = current.down ?: current
+            }
+        }
+        result += current.label
+    }
+
+    return result
+}
+
+fun scenario2(fname:String) :String {
+
+    val key2 = KeyPadPosition(&quot;2&quot;)
+    val key3 = KeyPadPosition(&quot;3&quot;)
+    val key4 = KeyPadPosition(&quot;4&quot;)
+    val key6 = KeyPadPosition(&quot;6&quot;)
+    val key7 = KeyPadPosition(&quot;7&quot;)
+    val key8 = KeyPadPosition(&quot;8&quot;)
+    val keyA = KeyPadPosition(&quot;A&quot;)
+    val keyB = KeyPadPosition(&quot;B&quot;)
+    val keyC = KeyPadPosition(&quot;C&quot;)
+
+    val key1 = KeyPadPosition(&quot;1&quot;)
+    val key5 = KeyPadPosition(&quot;5&quot;)
+    val key9 = KeyPadPosition(&quot;9&quot;)
+    val keyD = KeyPadPosition(&quot;D&quot;)
+
+    key2.setNeighbours(null, key3, key6, null)
+    key3.setNeighbours(key1, key4, key7, key2)
+    key4.setNeighbours(null, null, key8, key7)
+    key6.setNeighbours(key2, key7, keyA, key5)
+    key7.setNeighbours(key3, key8, keyB, key6)
+    key8.setNeighbours(key4, key9, keyC, key7)
+    keyA.setNeighbours(key6, keyB, null, null)
+    keyB.setNeighbours(key7, keyC, keyD, keyA)
+    keyC.setNeighbours(key8, null, null, keyB)
+
+    key1.setNeighbours(null, null, key3, null)
+    key5.setNeighbours(null, key6, null, null)
+    key9.setNeighbours(null, null, null, key8)
+    keyD.setNeighbours(keyB, null, null, null)
+
+    return traverse(fname, key5)
+}</code></pre></details><details class="code" open><summary>Day2Test.kt <span>Kotlin, 30 lines</span></summary><pre><code class="language-kotlin">package aoc2016.day02
+
+import org.junit.Assert
+import org.junit.Test
+import java.io.File
+
+class Day2Test {
+
+    @Test
+    fun testExamplePart1() {
+        val result = scenario1(&quot;main/aoc2016/day02/test.txt&quot;)
+        Assert.assertEquals(&quot;1985&quot;, result)
+    }
+    @Test
+    fun testExamplePart2() {
+        val result = scenario2(&quot;main/aoc2016/day02/test.txt&quot;)
+        Assert.assertEquals(&quot;5DB3&quot;, result)
+    }
+
+    @Test
+    fun testPart1() {
+        val result = scenario1(&quot;main/aoc2016/day02/input.txt&quot;)
+        Assert.assertEquals(&quot;18843&quot;, result)
+    }
+    @Test
+    fun testPart2() {
+        val result = scenario2(&quot;main/aoc2016/day02/input.txt&quot;)
+        Assert.assertEquals(&quot;67BB9&quot;, result)
+    }
+}</code></pre></details></section>
+<nav class="pager"><a href="../day01/index.html">&larr; Day 1</a><a href="../day03/index.html">Day 3 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

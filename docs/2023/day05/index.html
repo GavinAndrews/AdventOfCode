@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2023 Day 5: If You Give A Seed A Fertilizer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2023</a> / Day 5</p>
+<h1><span class="mute">2023 Day 5:</span> If You Give A Seed A Fertilizer</h1>
+<p><a href="https://adventofcode.com/2023/day/5">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#intervals">Interval arithmetic</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">662197086</div></div><div class="card"><p>Part 2</p><div class="big">52510809</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Each map moves the numbers in a source range by a fixed offset, and leaves the rest alone. Part 1 pushes each seed through the maps in order.</p>
+<p>Part 2's seeds are ranges of billions, so push whole ranges through instead. A map line cuts a range into the part it covers, which moves, and up to two leftover pieces, which go on to the map's other lines. The answer is the lowest start of the final ranges.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="almanac.html">Open it full size</a>.</p><iframe class="viz" src="almanac.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day05.py <span>Python, 50 lines</span></summary><pre><code class="language-python">import fileinput
+
+blocks = &quot;&quot;.join(fileinput.input(&quot;input.txt&quot;)).strip().split(&quot;\n\n&quot;)
+seeds = list(map(int, blocks[0].split(&quot;:&quot;)[1].split()))
+maps = [[tuple(map(int, line.split())) for line in block.splitlines()[1:]] for block in blocks[1:]]
+
+# Part 1: the lowest location number for any of the seeds.
+#
+# 1. Each map is a list of (destination start, source start, length) lines:
+#    a number in [source, source + length) moves to the same offset from
+#    destination; any other number stays as it is. The maps run in order
+#    seed -&gt; soil -&gt; ... -&gt; location.
+#
+# Part 2: the seed numbers are really pairs (start, length) of ranges:
+# billions of seeds.
+#
+# 2. Push whole ranges through instead of single numbers. A map line cuts a
+#    range into the part it covers (moved by destination - source) and up
+#    to two leftover pieces, which go on to the map&#x27;s other lines; whatever
+#    no line covers passes through unchanged.
+# 3. The answer is the smallest start among the final location ranges.
+
+
+def map_ranges(ranges, lines):  # step 2: ranges are (start, end) with end exclusive
+    out = []
+    for dest, src, length in lines:
+        left = []
+        for a, b in ranges:
+            lo, hi = max(a, src), min(b, src + length)
+            if lo &lt; hi:
+                out.append((lo - src + dest, hi - src + dest))
+                if a &lt; lo:
+                    left.append((a, lo))
+                if hi &lt; b:
+                    left.append((hi, b))
+            else:
+                left.append((a, b))
+        ranges = left
+    return out + ranges
+
+
+def lowest(ranges):
+    for lines in maps:
+        ranges = map_ranges(ranges, lines)
+    return min(a for a, _ in ranges)  # step 3
+
+
+print(&quot;Part 1:&quot;, lowest([(s, s + 1) for s in seeds]))  # a single seed is a range of length 1
+print(&quot;Part 2:&quot;, lowest([(s, s + n) for s, n in zip(seeds[::2], seeds[1::2])]))
+</code></pre></details></section>
+<nav class="pager"><a href="../day04/index.html">&larr; Day 4</a><a href="../day06/index.html">Day 6 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

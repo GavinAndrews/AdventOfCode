@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2017 Day 19: A Series of Tubes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2017</a> / Day 19</p>
+<h1><span class="mute">2017 Day 19:</span> A Series of Tubes</h1>
+<p><a href="https://adventofcode.com/2017/day/19">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">ITSZCJNMUO</div></div><div class="card"><p>Part 2</p><div class="big">17420</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>day19.py <span>Python, 31 lines</span></summary><pre><code class="language-python">import fileinput
+
+grid = [line.rstrip(&quot;\n&quot;) for line in fileinput.input(&quot;input.txt&quot;)]
+
+# Part 1: the letters seen, in order, following the path.
+#
+# 1. Start at the | in the top row, heading down. Keep going straight; at a
+#    + turn left or right, whichever way the path continues (the cell there
+#    isn&#x27;t a space). Letters sit on the path: collect them as we pass.
+# 2. The path ends when the cell ahead is a space or off the map.
+#
+# Part 2: how many steps the packet takes (counting the starting cell).
+
+
+def at(r, c):
+    return grid[r][c] if 0 &lt;= r &lt; len(grid) and 0 &lt;= c &lt; len(grid[r]) else &quot; &quot;
+
+
+r, c, dr, dc = 0, grid[0].index(&quot;|&quot;), 1, 0
+letters, steps = [], 0
+while at(r, c) != &quot; &quot;:
+    ch = at(r, c)
+    steps += 1
+    if ch.isalpha():
+        letters.append(ch)
+    elif ch == &quot;+&quot;:  # step 1: turn towards the path
+        dr, dc = next((tr, tc) for tr, tc in ((dc, dr), (-dc, -dr)) if at(r + tr, c + tc) != &quot; &quot;)
+    r, c = r + dr, c + dc
+print(&quot;Part 1:&quot;, &quot;&quot;.join(letters))
+print(&quot;Part 2:&quot;, steps)
+</code></pre></details></section>
+<nav class="pager"><a href="../day18/index.html">&larr; Day 18</a><a href="../day20/index.html">Day 20 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

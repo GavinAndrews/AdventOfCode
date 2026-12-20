@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2022 Day 17: Pyroclastic Flow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2022</a> / Day 17</p>
+<h1><span class="mute">2022 Day 17:</span> Pyroclastic Flow</h1>
+<p><a href="https://adventofcode.com/2022/day/17">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a><a class="chip" href="../../algorithms.html#cycle-detection">Cycle detection</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">3157</div></div><div class="card"><p>Part 2</p><div class="big">1581449275319</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Drop the rocks with the jets pushing them, in a set of occupied cells. Part 1 is 2022 rocks.</p>
+<p>Part 2 is a trillion rocks. Cache the rock count and height under the key (which rock, position in the jet pattern). When a key comes round again and the rocks still to drop are a whole number of those repeats, the height grows by the same amount each repeat. So multiply it out, with no remainder to simulate.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="tetris-tower.html">Open it full size</a>.</p><iframe class="viz" src="tetris-tower.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day17.py <span>Python, 62 lines</span></summary><pre><code class="language-python">rocks = [[(2 + 0j), (3 + 0j), (4 + 0j), (5 + 0j)],
+         [(3 + 0j), (2 + 1j), (3 + 1j), (4 + 1j), (3 + 2j)],
+         [(2 + 0j), (3 + 0j), (4 + 0j), (4 + 1j), (4 + 2j)],
+         [(2 + 0j), (2 + 1j), (2 + 2j), (2 + 3j)],
+         [(2 + 0j), (3 + 0j), (2 + 1j), (3 + 1j)]]
+
+
+def cavern_height(cavern):
+    return int(max(p.imag for p in cavern))
+
+
+def is_valid_move(cavern, rock, pos):
+    return all(0 &lt;= (c + pos).real &lt;= 6 for c in rock) and all(not c + pos in cavern for c in rock)
+
+
+def add_rock(cavern, rock, wind, wi):
+    pos = 1j * (cavern_height(cavern) + 4)
+    while True:
+        h_move, wi = 1 if wind[wi % len(wind)] == &#x27;&gt;&#x27; else -1, wi + 1
+        if is_valid_move(cavern, rock, pos + h_move):
+            pos += h_move
+        if is_valid_move(cavern, rock, pos - 1j):
+            pos -= 1j
+        else:
+            cavern.update({c + pos for c in rock})
+            return cavern, wi
+
+
+def part1(rocks, wind):
+    wi, cavern = 0, set({x for x in range(7)})
+    for i in range(2022):
+        cavern, wi = add_rock(cavern, rocks[i % 5], wind, wi)
+    print(cavern_height(cavern))
+
+
+cache = {}
+
+
+def check_cache(cavern, rocks, i, wind, wi):
+    height = cavern_height(cavern)
+    key = (i % len(rocks), wi % len(wind))
+    if key in cache:
+        old_i, old_height = cache[key]
+        if (int(1e12) - i) % (i - old_i) == 0:
+            return (height +
+                    int(1e12 - i) // (i - old_i) * (height - old_height))
+    else:
+        cache[key] = (i, height)
+
+
+def part2(rocks, wind):
+    i, wi, cavern = 0, 0, set({x for x in range(7)})
+    while not (answer := check_cache(cavern, rocks, i, wind, wi)):
+        cavern, wi = add_rock(cavern, rocks[i % 5], wind, wi)
+        i += 1
+    print(answer)
+
+
+wind = open(&quot;input.txt&quot;).read()
+part1(rocks, wind)
+part2(rocks, wind)
+</code></pre></details></section>
+<nav class="pager"><a href="../day16/index.html">&larr; Day 16</a><a href="../day18/index.html">Day 18 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

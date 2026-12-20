@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2021 Day 10: Syntax Scoring</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2021</a> / Day 10</p>
+<h1><span class="mute">2021 Day 10:</span> Syntax Scoring</h1>
+<p><a href="https://adventofcode.com/2021/day/10">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#stack">Stack</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">265527</div></div><div class="card"><p>Part 2</p><div class="big">3969823589</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Push each opening bracket and pop on a closing one.</p>
+<ul><li>A closing bracket that doesn't match the top of the stack makes the line corrupted, and part 1 scores that character.</li><li>In part 2, an incomplete line's leftover stack, reversed, is exactly the completion string, scored in base 5.</li></ul></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="syntax-scoring.html">Open it full size</a>.</p><iframe class="viz" src="syntax-scoring.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day10.py <span>Python, 57 lines</span></summary><pre><code class="language-python">import fileinput
+
+lines = [line.strip() for line in fileinput.input(&quot;input.txt&quot;) if line.strip()]
+
+# Part 1: the total syntax error score of the corrupted lines.
+#
+# 1. Read each line left to right with a stack of the chunks still open. An
+#    opening character pushes the closer it is waiting for; a closing
+#    character must equal the top of the stack, which it pops.
+# 2. A closer that doesn&#x27;t match is the line&#x27;s first illegal character: the
+#    line is corrupted, so stop there.
+# 3. If the line runs out without that happening, it is incomplete (or, in
+#    principle, complete), and what is left on the stack is still open.
+# 4. Add up the error scores of the first illegal characters.
+
+CLOSER = {&quot;(&quot;: &quot;)&quot;, &quot;[&quot;: &quot;]&quot;, &quot;{&quot;: &quot;}&quot;, &quot;&lt;&quot;: &quot;&gt;&quot;}
+ERROR_SCORE = {&quot;)&quot;: 3, &quot;]&quot;: 57, &quot;}&quot;: 1197, &quot;&gt;&quot;: 25137}
+
+
+def check(line):
+    &quot;&quot;&quot;Return (&quot;corrupted&quot;, first illegal character, its index) or (&quot;incomplete&quot;, closers needed, None).&quot;&quot;&quot;
+    stack = []  # step 1
+    for i, ch in enumerate(line):
+        if ch in CLOSER:
+            stack.append(CLOSER[ch])
+        elif stack and ch == stack[-1]:
+            stack.pop()
+        else:  # step 2
+            return &quot;corrupted&quot;, ch, i
+    return &quot;incomplete&quot;, &quot;&quot;.join(reversed(stack)), None  # step 3
+
+
+results = [check(line) for line in lines]
+print(&quot;Part 1:&quot;, sum(ERROR_SCORE[ch] for kind, ch, _ in results if kind == &quot;corrupted&quot;))  # step 4
+
+# Part 2: the middle autocomplete score of the incomplete lines.
+#
+# 5. The completion string is just the stack from step 3 read top first:
+#    the most recently opened chunk has to close first.
+# 6. Score it as a base-5 number with digits ) 1, ] 2, } 3, &gt; 4.
+# 7. Sort the scores and take the middle one (the puzzle promises an odd
+#    number of them).
+
+COMPLETE_SCORE = {&quot;)&quot;: 1, &quot;]&quot;: 2, &quot;}&quot;: 3, &quot;&gt;&quot;: 4}
+
+
+def autocomplete_score(completion):  # step 6
+    score = 0
+    for ch in completion:
+        score = score * 5 + COMPLETE_SCORE[ch]
+    return score
+
+
+scores = sorted(autocomplete_score(rest) for kind, rest, _ in results if kind == &quot;incomplete&quot;)
+assert len(scores) % 2 == 1 and all(rest for kind, rest, _ in results if kind == &quot;incomplete&quot;)
+print(&quot;Part 2:&quot;, scores[len(scores) // 2])  # step 7
+</code></pre></details></section>
+<nav class="pager"><a href="../day09/index.html">&larr; Day 9</a><a href="../day11/index.html">Day 11 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

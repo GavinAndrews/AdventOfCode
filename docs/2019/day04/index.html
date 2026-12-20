@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2019 Day 4: Secure Container</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2019</a> / Day 4</p>
+<h1><span class="mute">2019 Day 4:</span> Secure Container</h1>
+<p><a href="https://adventofcode.com/2019/day/4">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">889</div></div><div class="card"><p>Part 2</p><div class="big">589</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>day04.py <span>Python, 36 lines</span></summary><pre><code class="language-python">from itertools import groupby
+
+
+def check(n, part=1):
+    digits = [int(x) for x in str(n)]
+
+    if not all(digits[i] &lt;= digits[i + 1] for i in range(len(digits) - 1)):
+        raise ValueError
+
+    repeats = [(len(list(g))) for k, g in groupby(digits)]
+
+    if max(repeats) &lt; 2:
+        raise ValueError
+
+    if part == 2:
+        if 2 not in repeats:
+            raise ValueError
+
+    return n
+
+
+def part(part_number=1):
+    good = 0
+    for i in range(307237, 769058 + 1):
+        try:
+            rc = check(i, part_number)
+            good += 1
+        except ValueError:
+            pass
+    print(good)
+
+
+if __name__ == &#x27;__main__&#x27;:
+    part(1)
+    part(2)
+</code></pre></details><details class="code" open><summary>day04Test.py <span>Python, 31 lines</span></summary><pre><code class="language-python">import unittest
+import day04
+
+
+class MyTestCase(unittest.TestCase):
+
+    def test_example1(self):
+        self.assertEqual(day04.check(111111), 111111)
+
+    def test_example2(self):
+        with self.assertRaises(ValueError):
+            day04.check(223450)
+
+    def test_example3(self):
+        with self.assertRaises(ValueError):
+            day04.check(123789)
+
+    def test_example4(self):
+        self.assertEqual(day04.check(112233,2),112233)
+
+    def test_example5(self):
+        with self.assertRaises(ValueError):
+            day04.check(123444,2)
+
+    def test_example6(self):
+        self.assertEqual(day04.check(111122,2), 111122)
+
+
+if __name__ == &#x27;__main__&#x27;:
+    unittest.main()
+</code></pre></details></section>
+<nav class="pager"><a href="../day03/index.html">&larr; Day 3</a><a href="../day05/index.html">Day 5 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

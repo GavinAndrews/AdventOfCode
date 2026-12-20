@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2025 Day 6: Trash Compactor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2025</a> / Day 6</p>
+<h1><span class="mute">2025 Day 6:</span> Trash Compactor</h1>
+<p><a href="https://adventofcode.com/2025/day/6">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#parsing">Parsing</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">4405895212738</div></div><div class="card"><p>Part 2</p><div class="big">7450962489289</div></div></div>
+<section class="notes"><h2>Approach</h2><p>The worksheet is a grid of characters, padded to an equal width. A column that is blank in every row separates two problems.</p>
+<p>Part 1 reads each problem's rows as numbers. Part 2 reads its columns instead, right to left. Either way, the operator in the bottom row is applied with <code>sum</code> or <code>prod</code>.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="worksheet.html">Open it full size</a>.</p><iframe class="viz" src="worksheet.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day06.py <span>Python, 69 lines</span></summary><pre><code class="language-python">import fileinput
+from math import prod
+
+# Spaces matter in this puzzle, so only remove the line ending, and pad every
+# line to the same width so each column exists in every row.
+rows = [line.rstrip(&quot;\r\n&quot;) for line in fileinput.input(files=&quot;input.txt&quot;)]
+rows = [row for row in rows if row.strip()]
+width = max(len(row) for row in rows)
+rows = [row.ljust(width) for row in rows]
+*number_rows, op_row = rows
+
+OPS = {&quot;+&quot;: sum, &quot;*&quot;: prod}
+
+# Part 1: the worksheet is a row of problems side by side. Each problem is a
+# stack of numbers with + or * underneath; solve each and add the answers.
+#
+# 1. Problems are separated by a column that is blank in every row. So walk
+#    the columns, and cut wherever a column is all spaces; each run of
+#    non-blank columns between cuts is one problem.
+# 2. Within a problem&#x27;s columns, each number row holds one number. Its
+#    left/right alignment does not matter, so strip the spaces and read it.
+# 3. The operator sits somewhere in the bottom row of the problem&#x27;s columns.
+# 4. Apply it to all the numbers (sum or product) and add up the results.
+#    Python ints do not overflow, so large products are fine.
+
+
+def problems():
+    &quot;&quot;&quot;Yield (first column, end column) for each problem&#x27;s block of columns.&quot;&quot;&quot;
+    start = None
+    for c in range(width + 1):
+        blank = c == width or all(row[c] == &quot; &quot; for row in rows)  # step 1
+        if not blank and start is None:
+            start = c
+        elif blank and start is not None:
+            yield start, c
+            start = None
+
+
+total = 0
+for a, b in problems():
+    numbers = [int(row[a:b]) for row in number_rows]  # step 2 (int ignores spaces)
+    op = OPS[op_row[a:b].strip()]  # step 3
+    total += op(numbers)  # step 4
+
+print(&quot;Part 1:&quot;, total)
+
+# Part 2: cephalopod math is read in columns. Each column of a problem is one
+# number, most significant digit at the top; the problems are the same
+# blocks of columns with the same operators.
+#
+# 1. This is why part 1 cut the worksheet by blank columns instead of
+#    splitting on spaces: the column layout inside each block is now the
+#    data. &quot;123 / 45 / 6&quot; in columns 0..2 reads down as 1, 24, 356.
+# 2. For each column c of a block, join the characters of the number rows
+#    from top to bottom, ignoring spaces, and read that as the number.
+#    Short numbers are padded with spaces at the top or bottom depending on
+#    their alignment; skipping the spaces gives the digits in order.
+# 3. The puzzle reads right to left, but + and * do not care about order,
+#    so the columns can be taken left to right.
+# 4. The operator row is left out of step 2: the operator shares a column
+#    with digits above it, so it must not be read as part of a number.
+
+total = 0
+for a, b in problems():
+    numbers = [int(&quot;&quot;.join(row[c] for row in number_rows).replace(&quot; &quot;, &quot;&quot;)) for c in range(a, b)]  # steps 2, 4
+    total += OPS[op_row[a:b].strip()](numbers)  # step 3
+
+print(&quot;Part 2:&quot;, total)
+</code></pre></details></section>
+<nav class="pager"><a href="../day05/index.html">&larr; Day 5</a><a href="../day07/index.html">Day 7 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2024 Day 12: Garden Groups</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2024</a> / Day 12</p>
+<h1><span class="mute">2024 Day 12:</span> Garden Groups</h1>
+<p><a href="https://adventofcode.com/2024/day/12">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#networkx">networkx library</a><a class="chip" href="../../algorithms.html#connected-components">Connected components</a><a class="chip" href="../../algorithms.html#flood-fill">Flood fill</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">1483212</div></div><div class="card"><p>Part 2</p><div class="big">897062</div></div></div>
+<section class="notes"><h2>Approach</h2><p>A region is a connected component of same-letter plots. Its perimeter counts each plot side that faces another region or the edge of the map.</p>
+<p>For part 2, a region's number of sides equals its number of corners. Each plot checks its four diagonal corners for the convex and concave patterns.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="garden-fences.html">Open it full size</a>.</p><iframe class="viz" src="garden-fences.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day12.py <span>Python, 41 lines</span></summary><pre><code class="language-python">import fileinput
+
+import networkx as nx
+
+grid = {(r, c): ch for r, line in enumerate(fileinput.input(&quot;input.txt&quot;)) for c, ch in enumerate(line.strip())}
+
+# Part 1: the total fencing price: area x perimeter for every region.
+#
+# 1. A region is a connected group of same-letter plots (networkx connected
+#    components of the plot graph).
+# 2. The perimeter counts each plot side that faces a different region (or
+#    the edge of the map).
+#
+# Part 2: area x number of sides instead of perimeter.
+#
+# 3. A polygon has as many sides as corners. Count corners plot by plot:
+#    for each of the plot&#x27;s four corners, look at the two neighbours along
+#    it (say up and right) and the diagonal between them. It is an outside
+#    corner if neither neighbour is in the region, and an inside corner if
+#    both are but the diagonal isn&#x27;t.
+
+plots = nx.Graph()
+plots.add_nodes_from(grid)
+for (r, c), ch in grid.items():
+    for q in ((r + 1, c), (r, c + 1)):
+        if grid.get(q) == ch:
+            plots.add_edge((r, c), q)
+
+price = discount = 0
+for region in nx.connected_components(plots):  # step 1
+    perimeter = sum(4 - plots.degree(p) for p in region)  # step 2
+    corners = 0
+    for r, c in region:  # step 3
+        for dr, dc in ((-1, 1), (1, 1), (1, -1), (-1, -1)):
+            a, b, diag = (r + dr, c) in region, (r, c + dc) in region, (r + dr, c + dc) in region
+            corners += (not a and not b) or (a and b and not diag)
+    price += len(region) * perimeter
+    discount += len(region) * corners
+print(&quot;Part 1:&quot;, price)
+print(&quot;Part 2:&quot;, discount)
+</code></pre></details></section>
+<nav class="pager"><a href="../day11/index.html">&larr; Day 11</a><a href="../day13/index.html">Day 13 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

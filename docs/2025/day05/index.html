@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2025 Day 5: Cafeteria</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2025</a> / Day 5</p>
+<h1><span class="mute">2025 Day 5:</span> Cafeteria</h1>
+<p><a href="https://adventofcode.com/2025/day/5">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#intervals">Interval arithmetic</a><a class="chip" href="../../algorithms.html#binary-search">Binary search</a><a class="chip" href="../../algorithms.html#sorting">Custom sorting</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">638</div></div><div class="card"><p>Part 2</p><div class="big">352946349407338</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Sort the fresh ranges and merge the overlapping or touching ones in one sweep. Part 1 checks each ID with <code>bisect</code> against the merged starts. Part 2 is just the total length of the merged ranges.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="fresh-ranges.html">Open it full size</a>.</p><iframe class="viz" src="fresh-ranges.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day05.py <span>Python, 58 lines</span></summary><pre><code class="language-python">import fileinput
+from bisect import bisect_right
+
+lines = [line.strip() for line in fileinput.input(files=&quot;input.txt&quot;)]
+blank = lines.index(&quot;&quot;)
+ranges = [tuple(map(int, line.split(&quot;-&quot;))) for line in lines[:blank]]
+ids = [int(line) for line in lines[blank + 1:] if line]
+
+# Part 1: count the available IDs that fall inside at least one fresh range
+# (ranges are inclusive and may overlap).
+#
+# 1. Checking every ID against every range would do here (about 1000 IDs by
+#    190 ranges), but merging the ranges first makes the check cheap and
+#    gives a clean picture of what &quot;fresh&quot; covers.
+# 2. Merge: sort the ranges by start and sweep left to right. If a range
+#    starts at or before the end of the current merged range, it overlaps
+#    it, so extend the end (taking the max: a range can sit entirely inside
+#    another). Otherwise it starts a new merged range.
+# 3. Merged ranges are disjoint and sorted, so for an ID x only one range can
+#    hold it: the last one whose start is &lt;= x. bisect_right on the starts
+#    finds it in O(log n). x is fresh if it is also &lt;= that range&#x27;s end.
+# 4. Merging also joins ranges that only touch (3-5 and 6-8 become 3-8),
+#    which does not change which IDs are inside.
+
+
+def merge(ranges):
+    merged = []
+    for lo, hi in sorted(ranges):  # step 2
+        if merged and lo &lt;= merged[-1][1] + 1:  # overlaps or touches (step 4)
+            merged[-1][1] = max(merged[-1][1], hi)
+        else:
+            merged.append([lo, hi])
+    return merged
+
+
+merged = merge(ranges)
+starts = [lo for lo, _ in merged]
+
+
+def is_fresh(x):
+    i = bisect_right(starts, x) - 1  # step 3: last range starting at or before x
+    return i &gt;= 0 and x &lt;= merged[i][1]
+
+
+print(&quot;Part 1:&quot;, sum(is_fresh(x) for x in ids))
+
+# Part 2: how many distinct IDs do the fresh ranges cover altogether?
+#
+# 1. The ranges run up to about 5 * 10**14, so listing the IDs in a set is
+#    out of the question.
+# 2. Adding up the lengths of the raw ranges would count overlaps twice
+#    (12-18 and 16-20 share 16, 17, 18).
+# 3. The merged ranges from part 1 are disjoint, so every covered ID is in
+#    exactly one of them; their lengths can simply be added. Each range
+#    is inclusive, so lo..hi holds hi - lo + 1 IDs.
+
+print(&quot;Part 2:&quot;, sum(hi - lo + 1 for lo, hi in merged))  # step 3
+</code></pre></details></section>
+<nav class="pager"><a href="../day04/index.html">&larr; Day 4</a><a href="../day06/index.html">Day 6 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

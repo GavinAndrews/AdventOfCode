@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2015 Day 15: Science for Hungry People</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2015</a> / Day 15</p>
+<h1><span class="mute">2015 Day 15:</span> Science for Hungry People</h1>
+<p><a href="https://adventofcode.com/2015/day/15">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">18965440</div></div><div class="card"><p>Part 2</p><div class="big">15862900</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>day15.py <span>Python, 37 lines</span></summary><pre><code class="language-python">import fileinput
+import math
+import re
+
+ingredients = [list(map(int, re.findall(r&quot;-?\d+&quot;, line))) for line in fileinput.input(&quot;input.txt&quot;) if line.strip()]
+
+# Part 1: the best cookie score from 100 teaspoons of ingredients.
+#
+# 1. Each ingredient has capacity, durability, flavor, texture and
+#    calories. A recipe is how many teaspoons of each, adding up to 100.
+# 2. A recipe&#x27;s score multiplies together the four property totals (not
+#    calories), each counted as 0 if negative.
+# 3. With 4 ingredients there are only C(103, 3) = 176,851 recipes, so try
+#    them all.
+#
+# Part 2: the best score among recipes with exactly 500 calories.
+
+
+def recipes(n, total):  # step 3: every way to split total teaspoons among n ingredients
+    if n == 1:
+        yield (total,)
+        return
+    for first in range(total + 1):
+        for rest in recipes(n - 1, total - first):
+            yield (first, *rest)
+
+
+best = best_500 = 0
+for amounts in recipes(len(ingredients), 100):
+    totals = [sum(a * ing[k] for a, ing in zip(amounts, ingredients)) for k in range(5)]
+    score = math.prod(max(0, t) for t in totals[:4])  # step 2
+    best = max(best, score)
+    if totals[4] == 500:
+        best_500 = max(best_500, score)
+print(&quot;Part 1:&quot;, best)
+print(&quot;Part 2:&quot;, best_500)
+</code></pre></details></section>
+<nav class="pager"><a href="../day14/index.html">&larr; Day 14</a><a href="../day16/index.html">Day 16 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

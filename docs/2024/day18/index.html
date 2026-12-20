@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2024 Day 18: RAM Run</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2024</a> / Day 18</p>
+<h1><span class="mute">2024 Day 18:</span> RAM Run</h1>
+<p><a href="https://adventofcode.com/2024/day/18">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#bfs">Breadth-first search</a><a class="chip" href="../../algorithms.html#networkx">networkx library</a><a class="chip" href="../../algorithms.html#binary-search">Binary search</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">506</div></div><div class="card"><p>Part 2</p><div class="big">62,6</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Part 1: the memory is a grid graph with the corrupted cells removed, and the answer is its shortest path length.</p>
+<p>Part 2: more fallen bytes can only make things worse. Binary search on the number of fallen bytes finds the first count that leaves no path.</p></section>
+<section><h2>Visualisation</h2><p class="mute">This day&#x27;s visualisation runs on the real puzzle input, which is not published here.</p></section>
+<section><h2>Solution</h2><details class="code" open><summary>day18.py <span>Python, 38 lines</span></summary><pre><code class="language-python">import fileinput
+
+import networkx as nx
+
+falling = [tuple(map(int, line.split(&quot;,&quot;))) for line in fileinput.input(&quot;input.txt&quot;) if line.strip()]
+SIZE = 71  # coordinates 0..70
+
+# Part 1: after the first 1024 bytes fall, the fewest steps from (0, 0) to
+# (70, 70).
+#
+# 1. The memory space is a grid graph; corrupted cells are removed; the
+#    answer is a networkx shortest path length.
+#
+# Part 2: the first byte that cuts the exit off completely.
+#
+# 2. More bytes can only make things worse, so binary search on the number
+#    of fallen bytes for the first count with no path, and report that
+#    byte.
+
+
+def blocked_after(n):
+    g = nx.grid_2d_graph(SIZE, SIZE)
+    g.remove_nodes_from(falling[:n])
+    return g
+
+
+print(&quot;Part 1:&quot;, nx.shortest_path_length(blocked_after(1024), (0, 0), (SIZE - 1, SIZE - 1)))
+
+lo, hi = 1024, len(falling)  # a path exists after lo bytes, and (the puzzle says) not after all of them
+while hi - lo &gt; 1:  # step 2
+    mid = (lo + hi) // 2
+    g = blocked_after(mid)
+    if (0, 0) in g and (SIZE - 1, SIZE - 1) in g and nx.has_path(g, (0, 0), (SIZE - 1, SIZE - 1)):
+        lo = mid
+    else:
+        hi = mid
+print(&quot;Part 2:&quot;, &quot;,&quot;.join(map(str, falling[hi - 1])))
+</code></pre></details></section>
+<nav class="pager"><a href="../day17/index.html">&larr; Day 17</a><a href="../day19/index.html">Day 19 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

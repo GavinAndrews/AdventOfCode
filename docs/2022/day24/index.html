@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2022 Day 24: Blizzard Basin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2022</a> / Day 24</p>
+<h1><span class="mute">2022 Day 24:</span> Blizzard Basin</h1>
+<p><a href="https://adventofcode.com/2022/day/24">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#bfs">Breadth-first search</a><a class="chip" href="../../algorithms.html#networkx">networkx library</a><a class="chip" href="../../algorithms.html#modular-arithmetic">Modular arithmetic</a><a class="chip" href="../../algorithms.html#state-space-search">State-space search</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">279</div></div><div class="card"><p>Part 2</p><div class="big">762</div></div></div>
+<section class="notes"><h2>Approach</h2><p>A blizzard's position at minute <code>t</code> is its start plus <code>t</code> steps, mod the valley's width or height, so whether a square is clear at minute <code>t</code> is a lookup.</p>
+<p>The original builds a networkx graph over <code>(minute, square)</code> for 1000 minutes and takes shortest paths. The lighter way keeps the set of squares the expedition could be on after <code>t</code> minutes, and expands it minute by minute.</p>
+<p>Part 2 makes the trip there, back, and there again.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="blizzard-basin.html">Open it full size</a>.</p><iframe class="viz" src="blizzard-basin.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day24.py <span>Python, 96 lines</span></summary><pre><code class="language-python">from collections import defaultdict
+from math import lcm
+
+import networkx as nx
+
+with open(&quot;input.txt&quot;) as f:
+    ls = f.read().strip().split(&quot;\n&quot;)
+
+# Create a dictionary of blizzards by time
+rows = len(ls)
+cols = len(ls[0])
+inner = {(i, j): ls[i+1][j+1] for i in range(rows - 2) for j in range(cols - 2)}
+
+bbt = defaultdict(set)
+steps = lcm(rows - 2, cols - 2)
+blizzards = set()
+for i in range(rows - 2):
+    for j in range(cols - 2):
+        t = 0
+        if inner[i, j] == &#x27;&lt;&#x27;:
+            for _ in range(steps):
+                bbt[t].add((i, j))
+                j -= 1
+                j %= cols - 2
+                t += 1
+        if inner[i, j] == &#x27;&gt;&#x27;:
+            for _ in range(steps):
+                bbt[t].add((i, j))
+                j += 1
+                j %= cols - 2
+                t += 1
+        if inner[i, j] == &#x27;^&#x27;:
+            for _ in range(steps):
+                bbt[t].add((i, j))
+                i -= 1
+                i %= rows - 2
+                t += 1
+        if inner[i, j] == &#x27;v&#x27;:
+            for _ in range(steps):
+                bbt[t].add((i, j))
+                i += 1
+                i %= rows - 2
+                t += 1
+
+# Create a graph of all possible moves including time in
+# the state. Also include super sinks/sources for the
+# start/end
+times = 1000
+for i in range(times):
+    bbt[i] = bbt[i % steps]
+G = nx.DiGraph()
+for t1, t2 in zip(range(times), range(1, times)):
+    G.add_edge((t1, &#x27;start&#x27;), (t2, &#x27;start&#x27;))
+    G.add_edge((t1, &#x27;end&#x27;), (t2, &#x27;end&#x27;))
+    for i1 in range(rows - 2):
+        for j1 in range(cols - 2):
+            if (i1, j1) in bbt[t1]:
+                continue
+            if (i1, j1) not in bbt[t2]:
+                G.add_edge((t1, (i1, j1)), (t2, (i1, j1)))
+            if i1 &gt; 0 and (i1 - 1, j1) not in bbt[t2]:
+                G.add_edge((t1, (i1, j1)), (t2, (i1-1, j1)))
+            if i1 &lt; rows - 2 and (i1 + 1, j1) not in bbt[t2]:
+                G.add_edge((t1, (i1, j1)), (t2, (i1+1, j1)))
+            if j1 &gt; 0 and (i1, j1 - 1) not in bbt[t2]:
+                G.add_edge((t1, (i1, j1)), (t2, (i1, j1 -1)))
+            if j1 &lt; cols - 2 and (i1, j1 + 1) not in bbt[t2]:
+                G.add_edge((t1, (i1, j1)), (t2, (i1, j1 +1)))
+
+for i in range(times):
+    if (i+1, (0, 0)) in G.nodes:
+        G.add_edge((i, &#x27;start&#x27;), (i+1, (0, 0)))
+
+for i in range(times):  # For part 2
+    if (i, (0, 0)) in G.nodes:
+        G.add_edge((i, (0, 0)), (i+1, &#x27;mid&#x27;))
+    G.add_edge((i+1, &#x27;mid&#x27;), &#x27;mid&#x27;)
+
+for i in range(times):
+    if (i, (rows-3, cols-3)) in G.nodes:
+        G.add_edge((i, (rows-3, cols-3)), (i+1,&#x27;end&#x27;))
+        G.add_edge((i-1, &#x27;end&#x27;), (i, (rows-3, cols-3)))
+    G.add_edge((i, &#x27;end&#x27;), &#x27;end&#x27;)
+
+# Time to actually solve the problem
+
+# Part 1
+time1 = nx.shortest_path_length(G, (0, &#x27;start&#x27;), &#x27;end&#x27;) - 1
+
+print(time1)
+
+# Part 2
+time2 = nx.shortest_path_length(G, (time1, &#x27;end&#x27;), &#x27;mid&#x27;) - 1
+time3 = nx.shortest_path_length(G, (time1+time2, &#x27;start&#x27;), &#x27;end&#x27;) - 1
+print(time1+time2+time3)
+</code></pre></details></section>
+<nav class="pager"><a href="../day23/index.html">&larr; Day 23</a><a href="../day25/index.html">Day 25 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

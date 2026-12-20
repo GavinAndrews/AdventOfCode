@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2026 Day 5: Rhythmic Factory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2026</a> / Day 5</p>
+<h1><span class="mute">2026 Day 5:</span> Rhythmic Factory</h1>
+<p><a href="https://adventofcode.com/2026/day/5">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#bfs">Breadth-first search</a><a class="chip" href="../../algorithms.html#sets">Sets and set algebra</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">18827</div></div><div class="card"><p>Part 2</p><div class="big">40752998</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Each button is a small class with a <code>press(value)</code> method: append digits, multiply, divide, replace digits, convert to octal, backspace. The reachable displays are found by breadth-first search over values: press every button on every value from the last round, and keep only values not seen before.</p>
+<p>Part 1 caps the number of presses. Part 2 allows any number but caps the display at four digits, so the search ends once no new value appears. A self-test checks the worked example's table of numbers and button sequences.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="microwave.html">Open it full size</a>.</p><iframe class="viz" src="microwave.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day05.py <span>Python, 189 lines</span></summary><pre><code class="language-python">import fileinput
+import re
+from abc import ABC, abstractmethod
+
+lines = [line.strip() for line in fileinput.input(files=&quot;input.txt&quot;)]
+
+
+class FancyMicroWaveButton(ABC):
+    &quot;&quot;&quot;A microwave button. Subclasses define what pressing it does to the display.&quot;&quot;&quot;
+
+    @abstractmethod
+    def press(self, value):
+        &quot;&quot;&quot;Return the displayed value after pressing this button with value on the screen.&quot;&quot;&quot;
+
+    @abstractmethod
+    def label(self):
+        &quot;&quot;&quot;The text inside [...] on the button.&quot;&quot;&quot;
+
+    def __repr__(self):
+        return f&quot;[{self.label()}]&quot;
+
+
+class Append(FancyMicroWaveButton):
+    def __init__(self, digits):
+        self.digits = digits  # a string: its digits are added to the display
+
+    def press(self, value):
+        return int(self.digits) if value == 0 else int(str(value) + self.digits)
+
+    def label(self):
+        return self.digits
+
+
+class Multiply(FancyMicroWaveButton):
+    def __init__(self, factor):
+        self.factor = factor
+
+    def press(self, value):
+        return value * self.factor
+
+    def label(self):
+        return f&quot;*{self.factor}&quot;
+
+
+class Divide(FancyMicroWaveButton):
+    def __init__(self, divisor):
+        self.divisor = divisor
+
+    def press(self, value):
+        return value // self.divisor
+
+    def label(self):
+        return f&quot;/{self.divisor}&quot;
+
+
+class Replace(FancyMicroWaveButton):
+    def __init__(self, old, new):
+        self.old = old  # strings: they replace digits in the display
+        self.new = new
+
+    def press(self, value):
+        return int(str(value).replace(self.old, self.new))
+
+    def label(self):
+        return f&quot;{self.old}-&gt;{self.new}&quot;
+
+
+class Octal(FancyMicroWaveButton):
+    def press(self, value):
+        return int(oct(value)[2:])  # oct(123) is &#x27;0o173&#x27;
+
+    def label(self):
+        return &quot;oct&quot;
+
+
+class Backspace(FancyMicroWaveButton):
+    def press(self, value):
+        digits = str(value)[:-1]
+        return int(digits) if digits else 0
+
+    def label(self):
+        return &quot;bksp&quot;
+
+
+def parse_button(label):
+    &quot;&quot;&quot;Turn a button label (the text inside [...]) into a FancyMicroWaveButton.&quot;&quot;&quot;
+    if label == &quot;oct&quot;:
+        return Octal()
+    if label == &quot;bksp&quot;:
+        return Backspace()
+    if label.startswith(&quot;*&quot;):
+        return Multiply(int(label[1:]))
+    if label.startswith(&quot;/&quot;):
+        return Divide(int(label[1:]))
+    if &quot;-&gt;&quot; in label:
+        old, new = label.split(&quot;-&gt;&quot;)
+        return Replace(old, new)
+    return Append(label)
+
+
+def parse_buttons(text):
+    &quot;&quot;&quot;Every [...] in text is one button.&quot;&quot;&quot;
+    return [parse_button(label) for label in re.findall(r&quot;\[([^\]]+)\]&quot;, text)]
+
+
+def reachable(buttons, max_presses):
+    &quot;&quot;&quot;Every value that can be shown using at most max_presses presses, starting from 0.&quot;&quot;&quot;
+    values_seen = {0}
+    latest = {0}
+    for _ in range(max_presses):
+        latest = {button.press(value) for value in latest for button in buttons}
+        values_seen |= latest
+    return values_seen
+
+
+def reachable_any(buttons, max_value=9999):
+    &quot;&quot;&quot;Every value that can be shown using any number of presses, starting from 0.
+    A press that would go above max_value (more than four digits) does nothing.&quot;&quot;&quot;
+    values_seen = {0}
+    latest = {0}
+    while latest:
+        pressed = set()
+        for value in latest:
+            for button in buttons:
+                result = button.press(value)
+                pressed.add(result if result &lt;= max_value else value)
+        # Only numbers we haven&#x27;t seen before need pressing again
+        latest = pressed - values_seen
+        values_seen |= latest
+    return values_seen
+
+
+def self_test():
+    &quot;&quot;&quot;Check against the worked example in the puzzle text.&quot;&quot;&quot;
+    example_buttons = parse_buttons(&quot;[9] [*9] [/2] [1-&gt;9] [oct] [bksp]&quot;)
+    # Each reachable number with one way of reaching it, as listed in the puzzle
+    expected = {
+        0: &quot;&quot;,
+        1: &quot;[9][oct][bksp]&quot;,
+        2: &quot;[9][/2][/2]&quot;,
+        4: &quot;[9][/2]&quot;,
+        5: &quot;[9][oct][/2]&quot;,
+        8: &quot;[9][*9][bksp]&quot;,
+        9: &quot;[9]&quot;,
+        11: &quot;[9][oct]&quot;,
+        13: &quot;[9][oct][oct]&quot;,
+        36: &quot;[9][/2][*9]&quot;,
+        40: &quot;[9][*9][/2]&quot;,
+        49: &quot;[9][9][/2]&quot;,
+        81: &quot;[9][*9]&quot;,
+        89: &quot;[9][*9][1-&gt;9]&quot;,
+        99: &quot;[9][9]&quot;,
+        119: &quot;[9][oct][9]&quot;,
+        121: &quot;[9][*9][oct]&quot;,
+        143: &quot;[9][9][oct]&quot;,
+        729: &quot;[9][*9][*9]&quot;,
+        819: &quot;[9][*9][9]&quot;,
+        891: &quot;[9][9][*9]&quot;,
+        999: &quot;[9][9][9]&quot;,
+    }
+
+    # Every listed sequence lands on its number
+    for number, sequence in expected.items():
+        value = 0
+        for button in parse_buttons(sequence):
+            value = button.press(value)
+        assert value == number, f&quot;{sequence} gave {value}, expected {number}&quot;
+
+    # Exactly these numbers are reachable, and they sum to 4268
+    found = reachable(example_buttons, 3)
+    assert found == set(expected), f&quot;missing {set(expected) - found}, extra {found - set(expected)}&quot;
+    assert sum(found) == 4268, sum(found)
+
+    # Part 2 example: any number of presses, display limited to four digits
+    assert sum(reachable_any(example_buttons)) == 35332647, sum(reachable_any(example_buttons))
+    print(&quot;self-test passed&quot;)
+
+
+self_test()
+
+buttons = parse_buttons(&quot; &quot;.join(lines))
+print(buttons)
+
+# Part 1
+print(sum(reachable(buttons, 3)))
+
+# Part 2
+print(sum(reachable_any(buttons)))
+</code></pre></details></section>
+<nav class="pager"><a href="../day04/index.html">&larr; Day 4</a><a href="../day06/index.html">Day 6 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

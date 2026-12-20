@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2022 Day 7: No Space Left On Device</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2022</a> / Day 7</p>
+<h1><span class="mute">2022 Day 7:</span> No Space Left On Device</h1>
+<p><a href="https://adventofcode.com/2022/day/7">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#trees">Trees</a><a class="chip" href="../../algorithms.html#parsing">Parsing</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">1390824</div></div><div class="card"><p>Part 2</p><div class="big">7490863</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Replay the terminal session to build the directory tree: <code>cd</code> moves a current-path pointer, and <code>ls</code> output adds files and directories. The original uses treelib for the tree. A directory's size is its own files plus its subdirectories, worked out recursively.</p>
+<ul><li>Part 1 adds the sizes of every directory up to 100,000.</li><li>Part 2 deletes the smallest directory that frees enough space for the update.</li></ul></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="filesystem.html">Open it full size</a>.</p><iframe class="viz" src="filesystem.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day07.py <span>Python, 103 lines</span></summary><pre><code class="language-python">import fileinput
+import re
+from collections import deque
+
+lines = list(map(lambda s: s.strip(), fileinput.input(files=&quot;input.txt&quot;)))
+
+
+def path_as_string(cd, extra=None):
+    s = &quot;&quot;
+    for e in cd:
+        if len(s) &gt; 0 and s[-1] != &#x27;/&#x27;:
+            s = s + &quot;/&quot;
+        s = s + e
+    if extra is not None:
+        if s[-1] != &#x27;/&#x27;:
+            s = s + &quot;/&quot;
+        s = s + extra
+    return s
+
+
+from treelib import Tree
+
+current_directory = deque()
+current_directory.append(&quot;/&quot;)
+
+filesystem = Tree()
+current_node = filesystem.create_node(tag=&quot;/&quot;, identifier=&quot;root&quot;, parent=None, data=list())
+
+for l in lines:
+    if l.find(&quot;$ cd&quot;) == 0:
+        s = l[5:]
+        # print(s)
+        if s == &quot;/&quot;:
+            while len(current_directory) &gt; 1:
+                current_directory.pop()
+            current_node = filesystem.get_node(&quot;root&quot;)
+        elif s == &quot;..&quot;:
+            current_directory.pop()
+            current_node = filesystem.parent(current_node.identifier)
+        else:
+            current_directory.append(s)
+            node = filesystem.get_node(path_as_string(current_directory))
+            if node is None:
+                node = filesystem.create_node(tag=s, identifier=path_as_string(current_directory), parent=current_node,
+                                              data=list())
+            current_node = node
+        # print(path_as_string(current_directory))
+    elif l.find(&quot;dir &quot;) == 0:
+        name = l[4:]
+        # print(f&quot;directory {name}&quot;)
+        node = filesystem.get_node(path_as_string(current_directory, name))
+        if node is None:
+            filesystem.create_node(tag=name, identifier=path_as_string(current_directory, name), parent=current_node,
+                                   data=list())
+    elif l.find(&quot;$ ls&quot;) == 0:
+        continue
+    else:
+        z = re.match(&quot;(\d+) (.+)&quot;, l.strip())
+        a = int(z.group(1))
+        b = z.group(2)
+        current_node.data.append([a, b])
+
+        print(a, b)
+
+filesystem.show()
+
+
+def size_of_directory(start):
+    total = 0
+    for nid in filesystem.expand_tree(nid=start, mode=Tree.DEPTH):
+        node = filesystem.get_node(nid)
+        total = total + sum(map(lambda n: n[0], node.data))
+    return total
+
+
+eligible_sum = 0
+for nid in filesystem.expand_tree(nid=&quot;root&quot;, mode=Tree.DEPTH):
+    n = size_of_directory(nid)
+    if n &lt;= 100000:
+        eligible_sum = eligible_sum + n
+
+print(f&quot;Total of Candidate Directories = {eligible_sum}&quot;)  # 1390824
+
+total_space = size_of_directory(&quot;root&quot;)
+unused_space = 70000000 - total_space
+extra_required = 30000000 - unused_space
+
+best_candidate = None
+best_size = None
+
+for nid in filesystem.expand_tree(nid=&quot;root&quot;, mode=Tree.DEPTH):
+    n = size_of_directory(nid)
+    if n &gt;= extra_required:
+        # print(f&quot;Candidate {nid} {n}&quot;)
+        if best_candidate is None:
+            best_candidate = nid
+            best_size = n
+        if n &lt; best_size:
+            best_candidate = nid
+            best_size = n
+
+print(f&quot;Best {best_candidate} {best_size}&quot;)  # 7490863
+</code></pre></details></section>
+<nav class="pager"><a href="../day06/index.html">&larr; Day 6</a><a href="../day08/index.html">Day 8 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

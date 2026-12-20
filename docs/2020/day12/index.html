@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2020 Day 12: Rain Risk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2020</a> / Day 12</p>
+<h1><span class="mute">2020 Day 12:</span> Rain Risk</h1>
+<p><a href="https://adventofcode.com/2020/day/12">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">2057</div></div><div class="card"><p>Part 2</p><div class="big">71504</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>day12.py <span>Python, 130 lines</span></summary><pre><code class="language-python">elements = []
+
+def parse_file(fname):
+    global elements, width, height
+    elements = []
+    with open(fname) as fp:
+        for cnt, line in enumerate(fp):
+            line = line.strip()
+            elements.append((line[0], int(line[1:])))
+
+
+
+
+EAST = (1,0)
+WEST = (-1,0)
+NORTH = (0,-1)
+SOUTH = (0,1)
+
+def adjust_direction(current_direction, rotation_angle):
+    if current_direction == NORTH:
+        angle = 0
+    elif current_direction == EAST:
+        angle = 90
+    elif current_direction == SOUTH:
+        angle = 180
+    else: # WEST
+        angle = 270
+    angle += rotation_angle
+    if angle&lt;0:
+        angle += 360
+    angle = angle % 360
+    if angle == 0:
+        return NORTH
+    elif angle == 90:
+        return EAST
+    elif angle == 180:
+        return SOUTH
+    else:
+        return WEST
+
+
+
+
+def part1():
+    loc_x = 0
+    loc_y = 0
+    current_direction = EAST
+
+    #print(f&quot;DIR: {current_direction} X: {loc_x} Y: {loc_y}&quot;)
+
+    for e in elements:
+        if e[0] == &quot;L&quot;:
+            current_direction = adjust_direction(current_direction, -e[1])
+        elif e[0] == &quot;R&quot;:
+            current_direction = adjust_direction(current_direction, e[1])
+        elif e[0] == &quot;N&quot;:
+            loc_x = loc_x + NORTH[0]*e[1]
+            loc_y = loc_y + NORTH[1]*e[1]
+        elif e[0] == &quot;E&quot;:
+            loc_x = loc_x + EAST[0]*e[1]
+            loc_y = loc_y + EAST[1]*e[1]
+        elif e[0] == &quot;S&quot;:
+            loc_x = loc_x + SOUTH[0]*e[1]
+            loc_y = loc_y + SOUTH[1]*e[1]
+        elif e[0] == &quot;W&quot;:
+            loc_x = loc_x + WEST[0]*e[1]
+            loc_y = loc_y + WEST[1]*e[1]
+        elif e[0] == &quot;F&quot;:
+            loc_x = loc_x + current_direction[0]*e[1]
+            loc_y = loc_y + current_direction[1]*e[1]
+
+        #print(f&quot;DIR: {current_direction} X: {loc_x} Y: {loc_y}&quot;)
+
+    print(f&quot;d: {abs(loc_x)+abs(loc_y)}&quot;)
+
+
+def adjust_wpt(wpt_x, wpt_y, rotation):
+    if rotation&lt;0:
+        rotation += 360
+    rotation %= 360
+    if rotation == 0:
+        return wpt_x, wpt_y
+    elif rotation == 90:
+        return -wpt_y, wpt_x
+    elif rotation == 180:
+        return -wpt_x, -wpt_y
+    else: # rotation == 270:
+        return wpt_y, -wpt_x
+
+
+def part2():
+    loc_x = 0
+    loc_y = 0
+    wpt_x = 10
+    wpt_y = -1
+
+    #print(f&quot;Initial X: {loc_x} Y: {loc_y} WX: {wpt_x} WY: {wpt_y}&quot;)
+
+    for e in elements:
+        if e[0] == &quot;L&quot;:
+            wpt_x, wpt_y = adjust_wpt(wpt_x, wpt_y, -e[1])
+        elif e[0] == &quot;R&quot;:
+            wpt_x, wpt_y = adjust_wpt(wpt_x, wpt_y, e[1])
+        elif e[0] == &quot;N&quot;:
+            wpt_x = wpt_x + NORTH[0]*e[1]
+            wpt_y = wpt_y + NORTH[1]*e[1]
+        elif e[0] == &quot;E&quot;:
+            wpt_x = wpt_x + EAST[0]*e[1]
+            wpt_y = wpt_y + EAST[1]*e[1]
+        elif e[0] == &quot;S&quot;:
+            wpt_x = wpt_x + SOUTH[0]*e[1]
+            wpt_y = wpt_y + SOUTH[1]*e[1]
+        elif e[0] == &quot;W&quot;:
+            wpt_x = wpt_x + WEST[0]*e[1]
+            wpt_y = wpt_y + WEST[1]*e[1]
+        elif e[0] == &quot;F&quot;:
+            loc_x = loc_x + wpt_x*e[1]
+            loc_y = loc_y + wpt_y*e[1]
+
+        #print(f&quot;{e[0]}{e[1]} -&gt;  X: {loc_x} Y: {loc_y} WX: {wpt_x} WY: {wpt_y}&quot;)
+
+    print(f&quot;d: {abs(loc_x)+abs(loc_y)}&quot;)
+
+#INPUT_FILE = &#x27;test.txt&#x27;
+INPUT_FILE = &#x27;input.txt&#x27;
+
+parse_file(INPUT_FILE)
+part1()
+part2()
+</code></pre></details></section>
+<nav class="pager"><a href="../day11/index.html">&larr; Day 11</a><a href="../day13/index.html">Day 13 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2019 Day 14: Space Stoichiometry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2019</a> / Day 14</p>
+<h1><span class="mute">2019 Day 14:</span> Space Stoichiometry</h1>
+<p><a href="https://adventofcode.com/2019/day/14">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">504284</div></div><div class="card"><p>Part 2</p><div class="big">2690795</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>__init__.py <span>Python, 1 lines</span></summary><pre><code class="language-python"></code></pre></details><details class="code" open><summary>day14.py <span>Python, 141 lines</span></summary><pre><code class="language-python">trillion = 1000000000000
+
+
+class Recipe:
+    def __init__(self, outputs, inputs):
+        self.inputs = inputs
+        self.outputs = outputs
+
+    def ore_cost(self):
+        sum = 0
+        for ingredient in self.inputs:
+            if ingredient[1] == &#x27;ORE&#x27;:
+                sum = sum + ingredient[0]
+            else:
+                sum = sum + recipe_map[ingredient[1]].ore_cost()
+        return sum
+
+
+recipes = []
+recipe_map = {}
+
+
+def read_file(filename):
+    lines = []
+
+    with open(filename) as fp:
+        for cnt, line in enumerate(fp):
+            line = line.strip()
+            lines.append(line)
+
+    # Parse lines
+    for l in lines:
+        parts = l.split(&quot; =&gt; &quot;)
+        product_parts = parts[1].split(&quot; &quot;)
+        product_parts = (int(product_parts[0]), product_parts[1])
+        ingredient_parts = list(map(lambda p: (int(p[0]), p[1]),
+                                    map(lambda p: (p.split(&quot; &quot;)), parts[0].split(&quot;, &quot;))))
+
+        recipe = Recipe(outputs=product_parts, inputs=ingredient_parts)
+        recipes.append(recipe)
+        if product_parts[1] in recipe_map:
+            print(&quot;DUP&quot;)
+        recipe_map[product_parts[1]] = recipe
+
+
+def calculate_ore_requirement(number_of_fuels):
+    inventory = dict()
+    required = dict()
+    required[&quot;FUEL&quot;] = number_of_fuels
+    ore_required = 0
+    while len(required) &gt; 0:
+
+        chemical_required = next(iter(required))
+        units_required = required[chemical_required]
+        del required[chemical_required]
+
+        #print(f&#x27;Required {units_required} {chemical_required}&#x27;)
+
+        if chemical_required in inventory:
+            delta = min(units_required, inventory[chemical_required])
+            inventory[chemical_required] -= delta
+            if inventory[chemical_required] == 0:
+                del inventory[chemical_required]
+            units_required -= delta
+            #print(f&#x27;Delta {delta}, now required {units_required}&#x27;)
+
+        if units_required == 0:
+            continue
+
+        r = recipe_map[chemical_required]
+
+        units_made_by_recipe = r.outputs[0]
+
+        #print(f&#x27;Required {units_required}, recipe makes {units_made_by_recipe} {r.outputs[1]}&#x27;)
+
+        import math
+
+        multiples_required = math.ceil(units_required / units_made_by_recipe)
+
+        #print(f&#x27;Using {multiples_required} multiples&#x27;)
+
+        building_units = multiples_required * units_made_by_recipe
+
+        excess = building_units - units_required
+        if excess &gt; 0:
+            if chemical_required not in inventory:
+                inventory[chemical_required] = 0
+            inventory[chemical_required] += excess
+
+        for c_input in r.inputs:
+            cn = c_input[0]
+            csym = c_input[1]
+            rn = cn * multiples_required
+            if &quot;ORE&quot; == csym:
+                #print(f&#x27;************************Consuming {rn} ORE&#x27;)
+                ore_required += rn
+            else:
+                if csym in required:
+                    rn += required[csym]
+                current = 0
+                if csym in inventory:
+                    current = inventory[csym]
+                #print(f&#x27;Requires {rn} {csym}, we have {current}&#x27;)
+                if current &gt;= rn:
+                    inventory[csym] -= rn
+                    if inventory[csym] == 0:
+                        del inventory[csym]
+                    if csym in required:
+                        del required
+                else:
+                    if current &gt; 0:
+                        rn -= current
+                        del inventory[csym]
+
+                    required[csym] = rn
+
+        #print(f&#x27;Inventory: {inventory}&#x27;)
+        #print(f&#x27;Required {required}&#x27;)
+
+    return ore_required
+
+
+if __name__ == &#x27;__main__&#x27;:
+    read_file(&quot;input.txt&quot;)
+
+    print (calculate_ore_requirement(1))
+
+    # r = recipe_map[&quot;FUEL&quot;]
+    # print(r.ore_cost())
+
+    n = 2690795 # input.txt
+    #n = 82892753 # test3.txt.txt
+   # n = 5586022   # test4.txt
+#    n = 460664  # test5.txt
+
+    while True:
+        required = calculate_ore_requirement(n)
+        print(f&#x27;-------------- {n} --------------- {required}&#x27;)
+        if required&gt;=trillion:
+            break
+        n += 1</code></pre></details></section>
+<nav class="pager"><a href="../day13/index.html">&larr; Day 13</a><a href="../day15/index.html">Day 15 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

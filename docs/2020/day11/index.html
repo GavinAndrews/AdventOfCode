@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2020 Day 11: Seating System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2020</a> / Day 11</p>
+<h1><span class="mute">2020 Day 11:</span> Seating System</h1>
+<p><a href="https://adventofcode.com/2020/day/11">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">2254</div></div><div class="card"><p>Part 2</p><div class="big">2004</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>day11.py <span>Python, 169 lines</span></summary><pre><code class="language-python">def part1():
+    pass
+
+
+def part2():
+    pass
+
+
+numbers = list()
+
+width = 0
+height = 0
+elements = []
+
+AVAILABLE, OCCUPIED, FLOOR = 1, 2, 3
+
+
+def parse_file(fname):
+    global elements, width, height
+    elements = []
+    with open(fname) as fp:
+        for cnt, line in enumerate(fp):
+            line = line.strip()
+            if len(line) &gt; width:
+                width = len(line)
+            height = height + 1
+            for c in line:
+                # print (ord(c))
+                if c == &quot;L&quot;:
+                    v = AVAILABLE
+                elif c == &quot;.&quot;:
+                    v = FLOOR
+                else:
+                    v = OCCUPIED
+                elements.append(v)
+
+
+# print(f&quot;{width} {height}&quot;)
+# print(f&quot;{elements}&quot;)
+
+
+def get_x_y(elements, x1, y1):
+    return elements[y1 * width + x1]
+
+
+def as_char(i):
+    if i == FLOOR:
+        return &quot;.&quot;
+    elif i == AVAILABLE:
+        return &quot;L&quot;
+    else:
+        return &quot;#&quot;
+
+
+DIRECTIONS = [(-1, -1), (0, -1), (1, -1), (-1, 0), (1, 0), (-1, 1), (0, 1), (1, 1)]
+
+part_map = {}
+
+
+def get_neighbours(elements, x1, y1, part):
+    if part == 1:
+        return DIRECTIONS
+    else:
+        if (x1, y1) in part_map:
+            return part_map[(x1, y1)]
+        else:
+            neighbours = []
+            # Build map for this location
+            for dx, dy in DIRECTIONS:
+                loc_x = x1
+                loc_y = y1
+                while True:
+                    loc_x = loc_x + dx
+                    loc_y = loc_y + dy
+                    if loc_x &lt; 0 or loc_x &gt;= width:
+                        break
+                    if loc_y &lt; 0 or loc_y &gt;= height:
+                        break
+                    if get_x_y(elements, loc_x, loc_y) != FLOOR:
+                        neighbours.append((loc_x - x1, loc_y - y1))
+                        break
+            part_map[(x1, y1)] = neighbours
+            return neighbours
+
+
+def neigbour_count(elements, x1, y1, part):
+    n_full = 0
+    n_available = 0
+    for dx, dy in get_neighbours(elements, x1, y1, part):
+        if dx == 0 and dy == 0:
+            continue
+        if x1 + dx &lt; 0 or x1 + dx &gt;= width:
+            continue
+        if y1 + dy &lt; 0 or y1 + dy &gt;= height:
+            continue
+        c = get_x_y(elements, x1 + dx, y1 + dy)
+        if c == OCCUPIED:
+            n_full = n_full + 1
+        elif c == AVAILABLE:
+            n_available = n_available + 1
+    return n_full, n_available
+
+
+def occupied_count(elements):
+    n = 0
+    for y in range(0, height):
+        for x in range(0, width):
+            if get_x_y(elements, x, y) == OCCUPIED:
+                n = n + 1
+    return n
+
+
+def dump(elements, part):
+    for y in range(0, height):
+        for x in range(0, width):
+            print(as_char(get_x_y(elements, x, y)), end=&quot;&quot;)
+        print()
+    print(&quot;-----------------&quot;)
+    for y in range(0, height):
+        for x in range(0, width):
+            print(neigbour_count(elements, x, y, part)[0], end=&quot;&quot;)
+        print()
+    print(&quot;-----------------&quot;)
+    for y in range(0, height):
+        for x in range(0, width):
+            print(neigbour_count(elements, x, y, part)[1], end=&quot;&quot;)
+        print()
+
+
+def apply_generation_rules(elements, next_generation, part):
+    limit = 4 if part == 1 else 5
+    modified = False
+    for y in range(0, height):
+        for x in range(0, width):
+            index = y * width + x
+            c = get_x_y(elements, x, y)
+            if c == FLOOR:
+                continue
+            full, available = neigbour_count(elements, x, y, part)
+            if c == AVAILABLE and full == 0:
+                next_generation[index] = OCCUPIED
+                modified = True
+            elif c == OCCUPIED and full &gt;= limit:
+                next_generation[index] = AVAILABLE
+                modified = True
+    return modified
+
+
+def solve(part, grid_elements):
+    while True:
+        # Calculate Next Generation
+        #dump(grid_elements, part)
+        next_generation = grid_elements.copy()
+        modified = apply_generation_rules(grid_elements, next_generation, part)
+        grid_elements = next_generation
+        if not modified:
+            break
+    return grid_elements
+
+
+
+#INPUT_FILE = &#x27;test.txt&#x27;
+INPUT_FILE = &#x27;input.txt&#x27;
+
+parse_file(INPUT_FILE)
+final_grid = solve(2, elements.copy())
+print(f&quot;{occupied_count(final_grid)}&quot;)
+
+</code></pre></details></section>
+<nav class="pager"><a href="../day10/index.html">&larr; Day 10</a><a href="../day12/index.html">Day 12 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

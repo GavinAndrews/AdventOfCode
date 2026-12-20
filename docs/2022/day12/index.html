@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2022 Day 12: Hill Climbing Algorithm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2022</a> / Day 12</p>
+<h1><span class="mute">2022 Day 12:</span> Hill Climbing Algorithm</h1>
+<p><a href="https://adventofcode.com/2022/day/12">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#bfs">Breadth-first search</a><a class="chip" href="../../algorithms.html#networkx">networkx library</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">420</div></div><div class="card"><p>Part 2</p><div class="big">414</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Heights run from a to z, and a step may climb at most one. A networkx directed graph has an edge wherever a step is allowed, and the shortest path from S to E is part 1. Part 2 takes the shortest from any <code>a</code>.</p>
+<p>Searching backwards from E gives every square's distance in one BFS.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="hill-climbing.html">Open it full size</a>.</p><iframe class="viz" src="hill-climbing.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day12.py <span>Python, 107 lines</span></summary><pre><code class="language-python">import fileinput
+
+import networkx as nx
+from networkx import NetworkXNoPath
+
+
+class Position:
+    def __init__(self, x, y, c=None):
+        self.x = x
+        self.y = y
+        self.c = c
+
+    def __str__(self) -&gt; str:
+        return f&quot;({self.x} {self.y} {self.c})&quot;
+
+    def __eq__(self, o: object) -&gt; bool:
+        return self.x == o.x and self.y == o.y
+
+    def __ne__(self, o: object) -&gt; bool:
+        return not __eq__(self, o)
+
+    def __hash__(self) -&gt; int:
+        return self.x * 1001 + self.y
+
+
+lines = list(map(lambda s: s.strip(), fileinput.input(files=&quot;input.txt&quot;)))
+
+width = len(lines[0])
+height = len(lines)
+
+print(f&quot;W={width} H={height}&quot;)
+
+start = None
+end = None
+
+points = {}
+
+graph = nx.DiGraph()
+
+for y in range(0, height):
+    for x in range(0, width):
+        c = lines[y][x]
+        p = Position(x, y, c)
+        points[p] = p
+        graph.add_node(p)
+        # print(f&quot;{p}&quot;)
+        if c == &quot;S&quot;:
+            start = p
+        elif c == &quot;E&quot;:
+            end = p
+
+print(f&quot;Start {start}&quot;)
+print(f&quot;End {end}&quot;)
+
+
+def elevation(c):
+    if c == &quot;S&quot;:
+        return 1
+    elif c == &quot;E&quot;:
+        return 26
+    else:
+        return ord(c) - ord(&#x27;a&#x27;) + 1
+
+
+for y in range(0, height):
+    for x in range(0, width):
+        p = points[Position(x, y)]
+        c = p.c
+        if c != &quot;E&quot;:
+            e = elevation(c)
+            for dx, dy in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+                dp = Position(x + dx, y + dy)
+                if dp in points:
+                    dp = points[dp]
+                    dc = dp.c
+                    if dc != &quot;S&quot;:
+                        de = elevation(dc)
+                        diff = de - e
+                        if diff &lt;= 1:
+                            graph.add_edge(p, dp)
+                            # print(f&quot;{p} {e} -&gt; {dp} {de} {diff}&quot;)
+
+
+def part_1():
+    dijlen = nx.shortest_path_length(graph, source=start, target=end)
+    print(dijlen)
+    return dijlen                                                                                                                                                                
+
+
+def part_2():
+    min_path = None
+    for p in points:
+        if p.c == &quot;S&quot; or p.c == &#x27;a&#x27;:
+            try:
+                dijlen = nx.shortest_path_length(graph, source=p, target=end)
+                # print(f&quot;{p} {dijlen}&quot;)
+                if min_path is None or dijlen &lt; min_path:
+                    min_path = dijlen
+            except NetworkXNoPath:
+                pass
+    print(min_path)
+    return min_path
+
+
+assert part_1() == 420
+assert part_2() == 414
+</code></pre></details></section>
+<nav class="pager"><a href="../day11/index.html">&larr; Day 11</a><a href="../day13/index.html">Day 13 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2024 Day 22: Monkey Market</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2024</a> / Day 22</p>
+<h1><span class="mute">2024 Day 22:</span> Monkey Market</h1>
+<p><a href="https://adventofcode.com/2024/day/22">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#bit-manipulation">Bit manipulation</a><a class="chip" href="../../algorithms.html#hash-map">Hash maps and counters</a><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">16999668565</div></div><div class="card"><p>Part 2</p><div class="big">1898</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Each step mixes (XOR) and prunes (mod 2^24) three shifted copies of the secret. numpy runs every buyer at once.</p>
+<p>For part 2:</p>
+<ol><li>Code each run of four price changes as one number below 19^4.</li><li>For each buyer, keep only the first time each code appears.</li><li>Add those prices into a total per code, and take the largest total.</li></ol></section>
+<section><h2>Visualisation</h2><p class="mute">This day&#x27;s visualisation runs on the real puzzle input, which is not published here.</p></section>
+<section><h2>Solution</h2><details class="code" open><summary>day22.py <span>Python, 41 lines</span></summary><pre><code class="language-python">import fileinput
+
+import numpy as np
+
+buyers = np.array([int(line) for line in fileinput.input(&quot;input.txt&quot;) if line.strip()], dtype=np.int64)
+
+# Part 1: the sum of every buyer&#x27;s 2000th secret number.
+#
+# 1. Each step: mix in secret * 64, then secret // 32, then secret * 2048,
+#    pruning to 24 bits each time (mix = XOR, prune = mod 2^24). numpy
+#    does all buyers at once, a step at a time.
+#
+# Part 2: the most bananas from one sequence of four price changes: each
+# buyer sells at the first time those four changes happen in a row.
+#
+# 2. A price is a secret&#x27;s last digit. Code each run of four changes
+#    (each -9..9) as one number in 0..19^4 - 1.
+# 3. For every buyer, keep only the first time each code appears
+#    (np.unique gives the first index), add that price into a total per
+#    code, and take the largest total.
+
+MASK = (1 &lt;&lt; 24) - 1
+secrets = [buyers]
+s = buyers
+for _ in range(2000):  # step 1
+    s = (s ^ (s &lt;&lt; 6)) &amp; MASK
+    s = (s ^ (s &gt;&gt; 5)) &amp; MASK
+    s = (s ^ (s &lt;&lt; 11)) &amp; MASK
+    secrets.append(s)
+secrets = np.stack(secrets, axis=1)  # buyer x 2001
+print(&quot;Part 1:&quot;, int(secrets[:, -1].sum()))
+
+prices = secrets % 10
+diff = np.diff(prices, axis=1) + 9  # step 2: 0..18
+codes = ((diff[:, :-3] * 19 + diff[:, 1:-2]) * 19 + diff[:, 2:-1]) * 19 + diff[:, 3:]
+totals = np.zeros(19 ** 4, dtype=np.int64)
+for b in range(len(buyers)):  # step 3
+    seen, first = np.unique(codes[b], return_index=True)
+    totals[seen] += prices[b, first + 4]
+print(&quot;Part 2:&quot;, int(totals.max()))
+</code></pre></details></section>
+<nav class="pager"><a href="../day21/index.html">&larr; Day 21</a><a href="../day23/index.html">Day 23 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

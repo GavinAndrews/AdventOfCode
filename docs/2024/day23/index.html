@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2024 Day 23: LAN Party</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2024</a> / Day 23</p>
+<h1><span class="mute">2024 Day 23:</span> LAN Party</h1>
+<p><a href="https://adventofcode.com/2024/day/23">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#networkx">networkx library</a><a class="chip" href="../../algorithms.html#max-clique">Maximum clique</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">1437</div></div><div class="card"><p>Part 2</p><div class="big">da,do,gx,ly,mb,ns,nt,pz,sc,si,tp,ul,vl</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Three computers all connected to each other form a clique of size 3, and networkx's <code>enumerate_all_cliques</code> lists them. Part 1 counts those with a <code>t...</code> member. The LAN party in part 2 is the maximum clique, from <code>find_cliques</code>.</p></section>
+<section><h2>Visualisation</h2><p class="mute">This day&#x27;s visualisation runs on the real puzzle input, which is not published here.</p></section>
+<section><h2>Solution</h2><details class="code" open><summary>day23.py <span>Python, 25 lines</span></summary><pre><code class="language-python">import fileinput
+
+import networkx as nx
+
+lan = nx.Graph(line.strip().split(&quot;-&quot;) for line in fileinput.input(&quot;input.txt&quot;) if line.strip())
+
+# Part 1: how many sets of three inter-connected computers include one whose
+# name starts with t?
+#
+# 1. Three computers all connected to each other are a triangle: a clique of
+#    size 3. networkx&#x27;s enumerate_all_cliques lists cliques by size, so take
+#    the size-3 ones.
+#
+# Part 2: the LAN party: the largest set of computers all connected to each
+# other (the maximum clique), its names sorted and comma-joined.
+
+triangles = 0
+for clique in nx.enumerate_all_cliques(lan):
+    if len(clique) &gt; 3:
+        break
+    if len(clique) == 3 and any(name.startswith(&quot;t&quot;) for name in clique):
+        triangles += 1
+print(&quot;Part 1:&quot;, triangles)
+print(&quot;Part 2:&quot;, &quot;,&quot;.join(sorted(max(nx.find_cliques(lan), key=len))))
+</code></pre></details></section>
+<nav class="pager"><a href="../day22/index.html">&larr; Day 22</a><a href="../day24/index.html">Day 24 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

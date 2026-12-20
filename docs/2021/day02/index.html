@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2021 Day 2: Dive!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2021</a> / Day 2</p>
+<h1><span class="mute">2021 Day 2:</span> Dive!</h1>
+<p><a href="https://adventofcode.com/2021/day/2">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">1484118</div></div><div class="card"><p>Part 2</p><div class="big">1463827010</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Steer the submarine with <code>forward</code>, <code>up</code> and <code>down</code>. In part 2, <code>up</code> and <code>down</code> change the aim, and <code>forward</code> moves you by the aim times the distance.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="dive.html">Open it full size</a>.</p><iframe class="viz" src="dive.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day02.py <span>Python, 38 lines</span></summary><pre><code class="language-python">import fileinput
+
+lines = list(fileinput.input(files=&quot;input.txt&quot;))
+
+lines = list(map(lambda l: l.strip().split(&quot; &quot;), lines))
+
+
+def part1():
+    x = 0
+    d = 0
+    for a, b in lines:
+        if &quot;forward&quot; == a:
+            x += int(b)
+        if &quot;up&quot; == a:
+            d -= int(b)
+        if &quot;down&quot; == a:
+            d += int(b)
+    print(f&quot;Part1: Horizontal {x} Depth {d} Answer {x * d}&quot;)
+
+
+def part2():
+    aim = 0
+    x = 0
+    d = 0
+    for a, b in lines:
+        if &quot;forward&quot; == a:
+            x += int(b)
+            d += aim * int(b)
+        if &quot;up&quot; == a:
+            aim -= int(b)
+        if &quot;down&quot; == a:
+            aim += int(b)
+    print(f&quot;Part2: Horizontal {x} Depth {d} Answer {x * d}&quot;)
+
+
+part1()
+part2()
+</code></pre></details></section>
+<nav class="pager"><a href="../day01/index.html">&larr; Day 1</a><a href="../day03/index.html">Day 3 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

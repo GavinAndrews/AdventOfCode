@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2015 Day 13: Knights of the Dinner Table</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2015</a> / Day 13</p>
+<h1><span class="mute">2015 Day 13:</span> Knights of the Dinner Table</h1>
+<p><a href="https://adventofcode.com/2015/day/13">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">618</div></div><div class="card"><p>Part 2</p><div class="big">601</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>day13.py <span>Python, 38 lines</span></summary><pre><code class="language-python">import fileinput
+import itertools
+import re
+from collections import defaultdict
+
+happiness = defaultdict(int)
+for line in fileinput.input(&quot;input.txt&quot;):
+    m = re.match(r&quot;(\w+) would (gain|lose) (\d+) happiness units by sitting next to (\w+)\.&quot;, line)
+    if m:
+        happiness[m[1], m[4]] = int(m[3]) * (1 if m[2] == &quot;gain&quot; else -1)
+
+# Part 1: the best total change in happiness for seating everyone at one
+# round table.
+#
+# 1. A seat pair a-b is worth happiness[a, b] + happiness[b, a].
+# 2. Rotating a round table changes nothing, so fix the first person and try
+#    every order of the rest (7! = 5,040 for 8 people), wrapping round from
+#    the last seat to the first.
+#
+# Part 2: add yourself, worth 0 to and from everyone.
+#
+# 3. The defaultdict gives 0 for any pair involving &quot;me&quot;, so just add the
+#    name to the list.
+
+
+def best(people):
+    first, *rest = people
+    scores = []
+    for order in itertools.permutations(rest):  # step 2
+        table = (first, *order)
+        scores.append(sum(happiness[a, b] + happiness[b, a] for a, b in zip(table, table[1:] + table[:1])))
+    return max(scores)
+
+
+people = sorted({a for a, _ in happiness})
+print(&quot;Part 1:&quot;, best(people))
+print(&quot;Part 2:&quot;, best(people + [&quot;me&quot;]))  # step 3
+</code></pre></details></section>
+<nav class="pager"><a href="../day12/index.html">&larr; Day 12</a><a href="../day14/index.html">Day 14 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

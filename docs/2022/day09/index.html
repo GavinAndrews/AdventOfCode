@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2022 Day 9: Rope Bridge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2022</a> / Day 9</p>
+<h1><span class="mute">2022 Day 9:</span> Rope Bridge</h1>
+<p><a href="https://adventofcode.com/2022/day/9">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a><a class="chip" href="../../algorithms.html#grid">Grid walking</a><a class="chip" href="../../algorithms.html#sets">Sets and set algebra</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">6026</div></div><div class="card"><p>Part 2</p><div class="big">2273</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Move the head step by step. Whenever a knot is more than one square from the knot ahead, it moves one step toward it in each axis, using the sign of each difference.</p>
+<p>Part 1 has a rope of 2 knots and part 2 a rope of 10. A set records the squares the tail visits.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="rope-bridge.html">Open it full size</a>.</p><iframe class="viz" src="rope-bridge.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day09.py <span>Python, 118 lines</span></summary><pre><code class="language-python">import fileinput
+
+lines = list(map(lambda s: s.strip(), fileinput.input(files=&quot;input.txt&quot;)))
+
+
+# lines = list(map(lambda s: s.strip(), fileinput.input(files=&quot;test.txt&quot;)))
+
+
+class Position:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+
+    def __str__(self) -&gt; str:
+        return f&quot;({self.x},{self.y})&quot;
+
+    def __eq__(self, o: object) -&gt; bool:
+        return self.x == o.x and self.y == o.y
+
+    def __ne__(self, o: object) -&gt; bool:
+        return self.x != o.x or self.y != o.y
+
+    def __hash__(self) -&gt; int:
+        return 1001 * self.x + self.y
+
+
+def adjust_tail(knot1, knot2):
+    # On same horizontal
+    if knot1.y == knot2.y:
+        if knot1.x &lt; knot2.x and (knot2.x - knot1.x) &gt; 1:
+            knot2.x = knot2.x - 1
+        elif knot1.x &gt; knot2.x and (knot1.x - knot2.x) &gt; 1:
+            knot2.x = knot2.x + 1
+    # On same vertical
+    elif knot1.x == knot2.x:
+        if knot1.y &lt; knot2.y and (knot2.y - knot1.y) &gt; 1:
+            knot2.y = knot2.y - 1
+        elif knot1.y &gt; knot2.y and (knot1.y - knot2.y) &gt; 1:
+            knot2.y = knot2.y + 1
+    else:
+        dx = knot1.x - knot2.x
+        dy = knot1.y - knot2.y
+        if abs(dx) &gt; 1 or abs(dy) &gt; 1:
+            # Time to move
+            if dx &gt; 1:
+                dx = 1
+                dy = 1 if knot1.y &gt; knot2.y else -1
+            elif dx &lt; -1:
+                dx = -1
+                dy = 1 if knot1.y &gt; knot2.y else -1
+            elif dy &gt; 1:
+                dx = 1 if knot1.x &gt; knot2.x else -1
+                dy = 1
+            elif dy &lt; -1:
+                dx = 1 if knot1.x &gt; knot2.x else -1
+                dy = -1
+            knot2.x = knot2.x + dx
+            knot2.y = knot2.y + dy
+
+
+def move(rope, dx, dy):
+    knot = rope[0]
+    knot.x = knot.x + dx
+    knot.y = knot.y + dy
+    for i in range(0, len(rope) - 1):
+        adjust_tail(rope[i], rope[i + 1])
+
+
+def move_right(rope):
+    move(rope, 1, 0)
+
+
+def move_left(rope):
+    move(rope, -1, 0)
+
+
+def move_up(rope):
+    move(rope, 0, 1)
+
+
+def move_down(rope):
+    move(rope, 0, -1)
+
+
+def solve(rope):
+    visted = set()
+    visted.add(Position(rope[-1].x, rope[-1].y))
+    for l in lines:
+        n = int(l[2:])
+        for i in range(0, n):
+            if l[0] == &quot;L&quot;:
+                move_left(rope)
+            elif l[0] == &quot;R&quot;:
+                move_right(rope)
+            elif l[0] == &quot;U&quot;:
+                move_up(rope)
+            elif l[0] == &quot;D&quot;:
+                move_down(rope)
+            visted.add(Position(rope[-1].x, rope[-1].y))
+    return len(visted)
+
+
+rope2 = [Position(0, 0), Position(0, 0)]
+print(solve(rope2))
+
+rope10 = [Position(0, 0), Position(0, 0), Position(0, 0), Position(0, 0), Position(0, 0), Position(0, 0),
+          Position(0, 0), Position(0, 0), Position(0, 0), Position(0, 0)]
+print(solve(rope10))
+
+# for p in visted:
+#     print(p)
+#
+# for y in range(5, -1, -1):
+#     for x in range(0, 5+1):
+#         p = Position(x,y)
+#         print(&quot;#&quot; if p in visted else &quot;.&quot;, end=&quot;&quot;)
+#     print()
+</code></pre></details></section>
+<nav class="pager"><a href="../day08/index.html">&larr; Day 8</a><a href="../day10/index.html">Day 10 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

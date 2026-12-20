@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2021 Day 8: Seven Segment Search</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2021</a> / Day 8</p>
+<h1><span class="mute">2021 Day 8:</span> Seven Segment Search</h1>
+<p><a href="https://adventofcode.com/2021/day/8">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#permutations">Permutations and combinations</a><a class="chip" href="../../algorithms.html#brute-force">Brute force</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">381</div></div><div class="card"><p>Part 2</p><div class="big">1023686</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Part 1 only counts the digits with unique segment counts: 1, 4, 7 and 8.</p>
+<p>Part 2 tries all 5,040 wirings of the seven segments. Each wiring is keyed by the ten patterns it would produce, so every display's patterns look up their wiring directly, and decoding the output is then a table lookup.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="seven-segment.html">Open it full size</a>.</p><iframe class="viz" src="seven-segment.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day08.py <span>Python, 68 lines</span></summary><pre><code class="language-python">import fileinput
+import itertools
+
+lit_segments = [&quot;abcefg&quot;, &quot;cf&quot;, &quot;acdeg&quot;, &quot;acdfg&quot;, &quot;bcdf&quot;, &quot;abdfg&quot;, &quot;abdefg&quot;, &quot;acf&quot;, &quot;abcdefg&quot;, &quot;abcdfg&quot;]
+
+reverse_segments = {}
+for i, s in enumerate(lit_segments):
+    reverse_segments[s] = i
+
+
+parts = list()
+#lines = list(fileinput.input(files=&quot;test2.txt&quot;))
+lines = list(fileinput.input(files=&quot;input.txt&quot;))
+for l in lines:
+    bits = list(map(lambda c: c.strip().split(&quot; &quot;), l.strip().split(&quot;|&quot;)))
+    bits[0] = list(map(lambda b : &quot;&quot;.join(sorted(b)), bits[0]))
+    bits[0] = sorted(bits[0])
+    bits[1] = list(map(lambda b : &quot;&quot;.join(sorted(b)), bits[1]))
+    parts.append(bits)
+
+
+def is_simple(s):
+    return (len(s) == len(lit_segments[1])) or (len(s) == len(lit_segments[4])) or (len(s) == len(lit_segments[7])) or (
+                len(s) == len(lit_segments[8]))
+
+
+count = 0
+for p in parts:
+    p1 = p[1]
+    for q in p1:
+        if is_simple(q):
+            count += 1
+
+print(f&quot;Part1: Count: {count}&quot;)
+
+all_perms = {}
+for p in itertools.permutations(&quot;abcdefg&quot;, 7):
+    reverse_map = {}
+    map = {}
+    for i, letter in enumerate(p):
+        map[&quot;abcdefg&quot;[i]] = letter
+        reverse_map[letter] = &quot;abcdefg&quot;[i]
+    translated_segments = list()
+    for s in lit_segments:
+        t = &quot;&quot;
+        for c in s:
+            t += map[c]
+        translated_segments.append(&quot;&quot;.join(sorted(t)))
+    signature = &quot;|&quot;.join(sorted(translated_segments))
+    all_perms[signature] = reverse_map
+
+total = 0
+for p in parts:
+    p0 = &quot;|&quot;.join(p[0])
+    applicable_map = all_perms[p0]
+    v = 0
+    for d in p[1]:
+        td = &quot;&quot;
+        for c in d:
+            td += applicable_map[c]
+        seg = &quot;&quot;.join(sorted(td))
+        v *= 10
+        v += int(reverse_segments[seg])
+    #print(v)
+    total += v
+
+print(f&quot;Part2: Total: {total}&quot;)
+</code></pre></details></section>
+<nav class="pager"><a href="../day07/index.html">&larr; Day 7</a><a href="../day09/index.html">Day 9 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

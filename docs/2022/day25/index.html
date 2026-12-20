@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2022 Day 25: Full of Hot Air</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2022</a> / Day 25</p>
+<h1><span class="mute">2022 Day 25:</span> Full of Hot Air</h1>
+<p><a href="https://adventofcode.com/2022/day/25">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#number-theory">Number theory</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">2=000=22-0-102=-1001</div></div></div>
+<section class="notes"><h2>Approach</h2><p>SNAFU is base 5 with the digits -2 to 2. Converting to decimal is a positional sum. Converting back takes <code>n % 5</code>: a remainder of 3 or 4 becomes <code>=</code> or <code>-</code> and carries one into the next digit.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="snafu.html">Open it full size</a>.</p><iframe class="viz" src="snafu.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day25.py <span>Python, 58 lines</span></summary><pre><code class="language-python">def read_input(path: str = &#x27;input.txt&#x27;):
+    inputs = []
+    with open(path) as filet:
+        for line in filet.readlines():
+            line = line.rstrip()
+            inputs.append(line)
+    return inputs
+
+
+def snafu2digit(snafu_digit: str):
+    if snafu_digit.isdigit():
+        return int(snafu_digit)
+    elif snafu_digit == &#x27;-&#x27;:
+        return -1
+    elif snafu_digit == &#x27;=&#x27;:
+        return -2
+    else:
+        # Sanity checking
+        raise NotImplementedError
+
+
+def snafu2number(snafu_number: str):
+    current = 0
+    for ch in snafu_number:
+        current *= 5
+        current += snafu2digit(ch)
+    return current
+
+
+def number2snafu(number: int):
+    snafu = []
+    translation = {-2: &#x27;=&#x27;, -1: &#x27;-&#x27;}
+    while number:
+        number, res = divmod(number, 5)
+        if res == 3:
+            number += 1
+            res = -2
+        elif res == 4:
+            number += 1
+            res = -1
+        snafu.append(res)
+    return &quot;&quot;.join([str(digit) if digit &gt;= 0 else translation[digit] for digit in reversed(snafu)])
+
+
+def part_1():
+    # get the inputs
+    inputs = read_input()
+
+    # go through each of the snafu numbers and add up
+    result = sum(snafu2number(snafu_number) for snafu_number in inputs)
+    answer = number2snafu(result)
+
+    print(f&#x27;The result for solution 1 is: {result} decimal, in snafu {answer}&#x27;)
+
+
+if __name__ == &#x27;__main__&#x27;:
+    part_1()
+</code></pre></details></section>
+<nav class="pager"><a href="../day24/index.html">&larr; Day 24</a><span></span></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

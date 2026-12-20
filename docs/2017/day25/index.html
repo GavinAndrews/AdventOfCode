@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2017 Day 25: The Halting Problem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2017</a> / Day 25</p>
+<h1><span class="mute">2017 Day 25:</span> The Halting Problem</h1>
+<p><a href="https://adventofcode.com/2017/day/25">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">3362</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>day25.py <span>Python, 31 lines</span></summary><pre><code class="language-python">import fileinput
+import re
+
+text = &quot;&quot;.join(fileinput.input(&quot;input.txt&quot;))
+
+# Part 1 (the only part): the diagnostic checksum: the number of 1s on the
+# tape after the given number of steps of the Turing machine.
+#
+# 1. Read the blueprint: the start state, the step count, and for every
+#    state and current value, what to write, which way to move and which
+#    state comes next.
+# 2. Run it with the tape as a set of the positions holding 1 (it starts all
+#    0 and is unbounded both ways).
+
+start = re.search(r&quot;Begin in state (\w)&quot;, text)[1]
+steps = int(re.search(r&quot;after (\d+) steps&quot;, text)[1])
+rules = {}
+for state, body in re.findall(r&quot;In state (\w):(.*?)(?=In state|\Z)&quot;, text, re.S):  # step 1
+    for value, write, move, nxt in re.findall(r&quot;value is (\d):\s*- Write the value (\d)\.\s*- Move one slot to the (left|right)\.\s*- Continue with state (\w)&quot;, body):
+        rules[state, int(value)] = (int(write), 1 if move == &quot;right&quot; else -1, nxt)
+
+ones, pos, state = set(), 0, start
+for _ in range(steps):  # step 2
+    write, move, state = rules[state, pos in ones]
+    if write:
+        ones.add(pos)
+    else:
+        ones.discard(pos)
+    pos += move
+print(&quot;Part 1:&quot;, len(ones))
+</code></pre></details></section>
+<nav class="pager"><a href="../day24/index.html">&larr; Day 24</a><span></span></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

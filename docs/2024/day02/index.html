@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2024 Day 2: Red-Nosed Reports</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2024</a> / Day 2</p>
+<h1><span class="mute">2024 Day 2:</span> Red-Nosed Reports</h1>
+<p><a href="https://adventofcode.com/2024/day/2">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#brute-force">Brute force</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">332</div></div><div class="card"><p>Part 2</p><div class="big">398</div></div></div>
+<section class="notes"><h2>Approach</h2><p>A report is safe when every step goes the same way by 1 to 3. For the Problem Dampener, try removing each level in turn: the reports are short, so that is cheap.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="reports.html">Open it full size</a>.</p><iframe class="viz" src="reports.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day02.py <span>Python, 20 lines</span></summary><pre><code class="language-python">import fileinput
+
+reports = [list(map(int, line.split())) for line in fileinput.input(&quot;input.txt&quot;) if line.strip()]
+
+# Part 1: how many reports are safe?
+#
+# 1. Safe means the levels all go up or all go down, each step by 1 to 3.
+#
+# Part 2: a report also counts as safe if removing any one level makes it
+# safe (the Problem Dampener). Try each removal: reports are short.
+
+
+def safe(levels):  # step 1
+    steps = [b - a for a, b in zip(levels, levels[1:])]
+    return all(1 &lt;= s &lt;= 3 for s in steps) or all(-3 &lt;= s &lt;= -1 for s in steps)
+
+
+print(&quot;Part 1:&quot;, sum(map(safe, reports)))
+print(&quot;Part 2:&quot;, sum(any(safe(r[:i] + r[i + 1:]) for i in range(len(r))) for r in reports))
+</code></pre></details></section>
+<nav class="pager"><a href="../day01/index.html">&larr; Day 1</a><a href="../day03/index.html">Day 3 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

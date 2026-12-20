@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2017 Day 12: Digital Plumber</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2017</a> / Day 12</p>
+<h1><span class="mute">2017 Day 12:</span> Digital Plumber</h1>
+<p><a href="https://adventofcode.com/2017/day/12">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">283</div></div><div class="card"><p>Part 2</p><div class="big">195</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>day12.py <span>Python, 21 lines</span></summary><pre><code class="language-python">import fileinput
+import re
+
+import networkx as nx
+
+pipes = nx.Graph()
+for line in fileinput.input(&quot;input.txt&quot;):
+    if line.strip():
+        first, *others = map(int, re.findall(r&quot;\d+&quot;, line))
+        pipes.add_node(first)
+        pipes.add_edges_from((first, o) for o in others)
+
+# Part 1: how many programs are in the group that contains program 0?
+#
+# 1. The pipes make an undirected graph; a group is a connected component.
+#
+# Part 2: how many groups are there? The number of connected components.
+
+print(&quot;Part 1:&quot;, len(nx.node_connected_component(pipes, 0)))
+print(&quot;Part 2:&quot;, nx.number_connected_components(pipes))
+</code></pre></details></section>
+<nav class="pager"><a href="../day11/index.html">&larr; Day 11</a><a href="../day13/index.html">Day 13 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

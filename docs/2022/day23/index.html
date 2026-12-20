@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2022 Day 23: Unstable Diffusion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2022</a> / Day 23</p>
+<h1><span class="mute">2022 Day 23:</span> Unstable Diffusion</h1>
+<p><a href="https://adventofcode.com/2022/day/23">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#cellular-automaton">Cellular automaton</a><a class="chip" href="../../algorithms.html#hash-map">Hash maps and counters</a><a class="chip" href="../../algorithms.html#sets">Sets and set algebra</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">3757</div></div><div class="card"><p>Part 2</p><div class="big">918</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Each round:</p>
+<ol><li>An elf with no neighbours stays put.</li><li>The others propose a step in the first of N, S, W and E (rotating each round) whose three squares ahead are empty.</li><li>Elves move only where no other elf proposed the same square, which a <code>Counter</code> of the proposals shows.</li></ol>
+<p>Part 1 measures the empty ground after 10 rounds. Part 2 runs until no elf moves.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="unstable-diffusion.html">Open it full size</a>.</p><iframe class="viz" src="unstable-diffusion.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day23.py <span>Python, 64 lines</span></summary><pre><code class="language-python">with open(&#x27;input.txt&#x27;) as f:
+    elves = set()
+    for i, line in enumerate(f.readlines()):
+        line = line.strip()
+        for j, c in enumerate(line):
+            if c == &#x27;#&#x27;:
+                elves.add((j, i))
+
+directions = [(0, -1), (0, +1), (-1, 0), (+1, 0)]
+
+round = 0
+while True:
+    round += 1
+    proposals = {}
+    for x, y in elves:
+        tiles_around = [
+            (x - 1, y - 1),
+            (x, y - 1),
+            (x + 1, y - 1),
+            (x + 1, y),
+            (x + 1, y + 1),
+            (x, y + 1),
+            (x - 1, y + 1),
+            (x - 1, y)
+        ]
+
+        elf_can_move = False
+        for px, py in tiles_around:
+            if (px, py) in elves:
+                for dx, dy in directions:
+                    pos_to_check = []
+                    propose_move = True
+                    for px, py in tiles_around:
+                        if (dx == 0 and py - y == dy) or (dy == 0 and px - x == dx):
+                            if (px, py) in elves:
+                                propose_move = False
+                                break
+                    if propose_move:
+                        if (x + dx, y + dy) in proposals:
+                            proposals[(x + dx, y + dy)] = None
+                        else:
+                            proposals[(x + dx, y + dy)] = (x, y)
+                        break
+                # an elf can move only in one direction!
+                break
+
+    if not proposals:
+        break
+    for (px, py), elf in proposals.items():
+        if elf:
+            elves.remove(elf)
+            elves.add((px, py))
+
+    min_x = min([x for x, y in elves])
+    max_x = max([x for x, y in elves])
+    min_y = min([y for x, y in elves])
+    max_y = max([y for x, y in elves])
+
+    directions = directions[1:] + directions[:1]
+
+    if round == 10:
+        print(&#x27;part 1:&#x27;, (max_x - min_x + 1) * (max_y - min_y + 1) - len(elves))
+
+print(&#x27;part 2:&#x27;, round)</code></pre></details><details class="code" open><summary>day23b.py <span>Python, 67 lines</span></summary><pre><code class="language-python">from collections import Counter
+
+grid = set()
+
+directions = [(((-1, 0), (-1, 1), (-1, -1)), (-1, 0)),
+              (((1, 0), (1, 1), (1, -1)), (1, 0)),
+              (((0,-1), (-1, -1), (1, -1)), (0, -1)),
+              (((0, 1), (-1, 1), (1, 1)), (0, 1))]
+compass = ((-1, 0), (-1, 1), (0, 1), (1, 1), (1, 0), (1, -1), (0, -1), (-1, -1))
+
+with open(&#x27;input&#x27;, &#x27;r&#x27;) as f:
+    for i, line in enumerate(f.readlines()):
+        for j, char in enumerate(line.strip()):
+            if char == &#x27;#&#x27;:
+                grid.add((i, j))
+
+num_moved = 1
+r = 0
+while num_moved:
+    # first half
+    proposed_destinations = {}
+    for elf_position in grid:
+        if not any((elf_position[0] + c[0], elf_position[1] + c[1]) in grid for c in compass):
+            continue
+        for it in range(4):
+            check_directions, proposed_direction = directions[(r + it)%4]
+            if not any((d[0] + elf_position[0], d[1] + elf_position[1]) in grid for d in check_directions):
+                proposed_destinations[elf_position] = (elf_position[0] + proposed_direction[0], elf_position[1] + proposed_direction[1])
+                break
+    num_moved = 0
+    # second half
+    proposed_destinations_counter = Counter(proposed_destinations.values())
+    for elf_position, proposed_destination in proposed_destinations.items():
+        if proposed_destinations_counter[proposed_destination] == 1:
+            grid.remove(elf_position)
+            grid.add(proposed_destination)
+            num_moved += 1
+    print(r, num_moved)
+    r += 1
+    # # uncomment for part 1
+    # if r == 10:
+    #     break
+
+
+# def get_grid(g):
+#     for elf in g:
+#         min_i, max_i = elf[0], elf[0]
+#         min_j, max_j = elf[1], elf[1]
+#         break
+#     for elf in g:
+#         min_i, max_i = min(min_i, elf[0]), max(max_i, elf[0])
+#         min_j, max_j = min(min_j, elf[1]), max(max_j, elf[1])
+
+
+for elf in grid:
+    min_i, max_i = elf[0], elf[0]
+    min_j, max_j = elf[1], elf[1]
+    break
+for elf in grid:
+    min_i, max_i = min(min_i, elf[0]), max(max_i, elf[0])
+    min_j, max_j = min(min_j, elf[1]), max(max_j, elf[1])
+
+height = max_i - min_i + 1
+width = max_j - min_j + 1
+empty_spaces = width * height - len(grid)
+print(&quot;empty spaces:&quot;, empty_spaces)
+print(&quot;round number:&quot;, r)</code></pre></details></section>
+<nav class="pager"><a href="../day22/index.html">&larr; Day 22</a><a href="../day24/index.html">Day 24 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

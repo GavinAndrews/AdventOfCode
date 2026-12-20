@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2023 Day 13: Point of Incidence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2023</a> / Day 13</p>
+<h1><span class="mute">2023 Day 13:</span> Point of Incidence</h1>
+<p><a href="https://adventofcode.com/2023/day/13">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#brute-force">Brute force</a><a class="chip" href="../../algorithms.html#grid">Grid walking</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">36015</div></div><div class="card"><p>Part 2</p><div class="big">35335</div></div></div>
+<section class="notes"><h2>Approach</h2><p>For each possible mirror line, count the cells that differ between each row and its reflection, as far as both sides go. Part 1 wants the line with no differences, and part 2 (the smudge) the line with exactly one. Columns are handled as rows of the transposed pattern.</p>
+<p>The <code>day13.py</code> here prints a total that matches neither recorded answer. The visualisation's build re-solves the day.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="mirrors.html">Open it full size</a>.</p><iframe class="viz" src="mirrors.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day12b.py <span>Python, 114 lines</span></summary><pre><code class="language-python">class D:
+    NORTH = 0
+    EAST = 1
+    SOUTH = 2
+    WEST = 3
+
+
+def to_string(pattern):
+    return &quot;\n&quot;.join(&quot;&quot;.join(l) for l in pattern)
+
+
+def transpose(pattern):
+    transposed = [list() for _ in range(len(pattern[0]))]
+    for l in pattern:
+        for i, c in enumerate(l):
+            transposed[i].append(c)
+    return transposed
+
+
+def slide(pattern, reverse=False):
+    if reverse:
+        pattern = [l[::-1] for l in pattern]
+
+    slid_pattern = []
+    for l in pattern:
+        slid = []
+        # if ., continue
+        # if #, mark position
+        # if O, move forward to last_cube
+        last_cube = -1
+        for i, c in enumerate(l):
+            if c == &quot;.&quot;:
+                slid.append(c)
+            elif c == &quot;#&quot;:
+                slid.append(c)
+                last_cube = i
+            elif c == &quot;O&quot;:
+                slid.insert(last_cube + 1, c)
+                last_cube += 1
+        slid_pattern.append(slid)
+
+    if reverse:
+        slid_pattern = [l[::-1] for l in slid_pattern]
+    return slid_pattern
+
+
+def tilt(pattern, direction):
+    if direction in (D.NORTH, D.SOUTH):
+        pattern = transpose(pattern)
+
+    reverse = direction in (D.SOUTH, D.EAST)
+    tilted = slide(pattern, reverse)
+
+    if direction in (D.NORTH, D.SOUTH):
+        return transpose(tilted)
+    else:
+        return tilted
+
+
+def spin_cycle(pattern):
+    for dirn in (D.NORTH, D.WEST, D.SOUTH, D.EAST):
+        pattern = tilt(pattern, dirn)
+    return pattern
+
+
+def load(pattern):
+    load = 0
+    for i, l in enumerate(pattern):
+        load_factor = len(pattern) - i
+        load += load_factor * sum(c == &quot;O&quot; for c in l)
+    return load
+
+
+def day14_part1(filename):
+    with open(filename) as f:
+        pattern = [l.rstrip(&quot;\n&quot;) for l in f.readlines()]  # remove newlines
+
+    tilted = tilt(pattern, D.NORTH)
+    return load(tilted)
+
+
+def day14_part2(filename):
+    with open(filename) as f:
+        pattern = [l.rstrip(&quot;\n&quot;) for l in f.readlines()]  # remove newlines
+
+    it = 0
+    cache = {}
+    cycle_length = None
+    while True:
+        pattern = spin_cycle(pattern)
+        if not cycle_length:
+            pstr = to_string(pattern)
+            if pstr in cache:
+                cycle_start = it
+                cycle_length = it - cache[pstr]
+                break
+            else:
+                cache[pstr] = it
+        it += 1
+
+    N = 1000000000
+    offset = cycle_start - cycle_length
+    index = (N - 1 - offset) % cycle_length + offset
+    for pstr, it in cache.items():
+        if it == index:
+            return load(pstr.split(&quot;\n&quot;))
+
+
+if __name__ == &quot;__main__&quot;:
+    print(&quot;Part 1 example&quot;, day14_part1(&quot;test.txt&quot;))
+    print(&quot;Part 1&quot;, day14_part1(&quot;input.txt&quot;))
+    print(&quot;Part 2 example&quot;, day14_part2(&quot;test.txt&quot;))
+    print(&quot;Part 2&quot;, day14_part2(&quot;input.txt&quot;))
+</code></pre></details><details class="code" open><summary>day13.py <span>Python, 102 lines</span></summary><pre><code class="language-python">import fileinput
+from itertools import combinations
+
+lines = list(fileinput.input(files=&quot;input.txt&quot;))
+
+
+
+def process2(zlines):
+    print(f&quot;Process: {zlines}&quot;)
+
+    h = len(zlines)
+    w = max([len(l) for l in zlines])
+
+    rows = zlines
+    cols = list()
+    for i in range(w):
+        col = &quot;&quot;
+        for j in range(h):
+            col = col + zlines[j][i]
+        cols.append(col)
+
+    score = None
+
+    for i, j in combinations(range(w), 2):
+        if cols[i] == cols[j] and abs(i-j) == 1:
+            good = True
+            for d in range(0, -(i+1), -1):
+                #print(f&quot;i{i} j{j} d{d} {i-d} {i+d+1}&quot;)
+                if (i+d)&gt;=0 and (i+1-d)&lt;w and cols[i+d] != cols[i+1-d]:
+                    good = False
+                    break
+            if good:
+                print(f&quot;Col {i} {j}&quot;)
+                score = i+1
+
+    for i, j in combinations(range(h), 2):
+        if rows[i] == rows[j] and abs(i-j) == 1:
+            good = True
+            for d in range(0, -(i+1), -1):
+                #print(f&quot;i{i} j{j} d{d} {i-d} {i+d+1}&quot;)
+                if (i+d)&gt;=0 and (i+1-d)&lt;h and rows[i+d] != rows[i+1-d]:
+                    good = False
+                    break
+            if good:
+                print(f&quot;Row {i} {j}&quot;)
+                score = (i+1)*100
+    return score
+
+
+def process(lines):
+    print(f&quot;Process: {lines}&quot;)
+
+    h = len(lines)
+    w = max([len(l) for l in lines])
+
+    no_smudge_score = process2(lines)
+
+    score = None
+    for si in range(h):
+        for sj in range(w):
+
+            new_lines = list()
+            for i in range(h):
+                if i != si:
+                    new_lines.append(lines[i])
+                else:
+                    l = &quot;&quot;
+                    for index, c in enumerate(lines[i]):
+                        if index == sj:
+                            l = l + (&#x27;#&#x27; if c == &quot;.&quot; else &quot;.&quot;)
+                        else:
+                            l = l + c
+                    new_lines.append(l)
+
+            smudge_score = process2(new_lines)
+            if smudge_score is not None and smudge_score != no_smudge_score:
+                score = smudge_score
+
+    return score
+
+
+
+puzzle_lines = list()
+
+total_score = 0
+
+for l in lines:
+    if l == &quot;\n&quot;:
+        score = process(puzzle_lines)
+        if score is not None:
+            total_score += score
+        puzzle_lines = list()
+    else:
+        puzzle_lines.append(l.strip())
+
+score = process(puzzle_lines)
+if score is not None:
+    total_score += score
+
+print(total_score)
+
+</code></pre></details></section>
+<nav class="pager"><a href="../day12/index.html">&larr; Day 12</a><a href="../day14/index.html">Day 14 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

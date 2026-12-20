@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2015 Day 16: Aunt Sue</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2015</a> / Day 16</p>
+<h1><span class="mute">2015 Day 16:</span> Aunt Sue</h1>
+<p><a href="https://adventofcode.com/2015/day/16">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">213</div></div><div class="card"><p>Part 2</p><div class="big">323</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>day16.py <span>Python, 36 lines</span></summary><pre><code class="language-python">import fileinput
+import re
+
+sues = {}
+for line in fileinput.input(&quot;input.txt&quot;):
+    m = re.match(r&quot;Sue (\d+): (.*)&quot;, line.strip())
+    if m:
+        sues[int(m[1])] = {k: int(v) for k, v in re.findall(r&quot;(\w+): (\d+)&quot;, m[2])}
+
+# What the MFCSAM read off the gift wrapping.
+TICKER = {&quot;children&quot;: 3, &quot;cats&quot;: 7, &quot;samoyeds&quot;: 2, &quot;pomeranians&quot;: 3, &quot;akitas&quot;: 0,
+          &quot;vizslas&quot;: 0, &quot;goldfish&quot;: 5, &quot;trees&quot;: 3, &quot;cars&quot;: 2, &quot;perfumes&quot;: 1}
+
+# Part 1: which Aunt Sue sent the gift?
+#
+# 1. Each Sue lists only 3 of the 10 things; the rest are unknown, so a Sue
+#    matches if every thing she does list equals the ticker&#x27;s reading.
+#
+# Part 2: the ticker&#x27;s cats and trees readings are really &quot;more than&quot;, and
+# pomeranians and goldfish &quot;fewer than&quot;.
+#
+# 2. Same match, with those four compared by &gt; or &lt; instead of ==.
+# 3. Both parts should leave exactly one Sue; the asserts check that.
+
+COMPARE = {&quot;cats&quot;: int.__gt__, &quot;trees&quot;: int.__gt__, &quot;pomeranians&quot;: int.__lt__, &quot;goldfish&quot;: int.__lt__}
+
+
+def matches(things, ranges=False):
+    return all((COMPARE.get(k, int.__eq__) if ranges else int.__eq__)(v, TICKER[k]) for k, v in things.items())
+
+
+for ranges in (False, True):
+    found = [n for n, things in sues.items() if matches(things, ranges)]
+    assert len(found) == 1, found  # step 3
+    print(f&quot;Part {1 + ranges}:&quot;, found[0])
+</code></pre></details></section>
+<nav class="pager"><a href="../day15/index.html">&larr; Day 15</a><a href="../day17/index.html">Day 17 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

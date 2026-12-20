@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2024 Day 5: Print Queue</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2024</a> / Day 5</p>
+<h1><span class="mute">2024 Day 5:</span> Print Queue</h1>
+<p><a href="https://adventofcode.com/2024/day/5">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#sorting">Custom sorting</a><a class="chip" href="../../algorithms.html#topological-sort">Topological sort</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">4774</div></div><div class="card"><p>Part 2</p><div class="big">6004</div></div></div>
+<section class="notes"><h2>Approach</h2><p>The rules give an order for every pair of pages that share an update, so they work as a comparison function. Sort each update with <code>functools.cmp_to_key</code>.</p>
+<p>An update is already in order if sorting leaves it unchanged. Part 1 adds the middle pages of those, and part 2 the middle pages of the others once sorted.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="print-queue.html">Open it full size</a>.</p><iframe class="viz" src="print-queue.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day05.py <span>Python, 34 lines</span></summary><pre><code class="language-python">import fileinput
+from functools import cmp_to_key
+
+rule_block, update_block = &quot;&quot;.join(fileinput.input(&quot;input.txt&quot;)).strip().split(&quot;\n\n&quot;)
+before = {tuple(map(int, line.split(&quot;|&quot;))) for line in rule_block.splitlines()}
+updates = [list(map(int, line.split(&quot;,&quot;))) for line in update_block.splitlines()]
+
+# Part 1: the sum of the middle page numbers of the updates already in the
+# right order.
+#
+# 1. Each rule X|Y says X must come before Y when both are in an update.
+#    The input has a rule for every pair of pages that share an update, so
+#    the rules work as a comparison: sort each update with it.
+# 2. An update is in order if sorting leaves it unchanged.
+#
+# Part 2: the sum of the middle pages of the others, once sorted.
+
+
+def order(a, b):  # step 1
+    return -1 if (a, b) in before else 1 if (b, a) in before else 0
+
+
+right = wrong = 0
+for pages in updates:
+    fixed = sorted(pages, key=cmp_to_key(order))
+    middle = fixed[len(fixed) // 2]
+    if fixed == pages:  # step 2
+        right += middle
+    else:
+        wrong += middle
+assert all((a, b) in before or (b, a) in before for p in updates for i, a in enumerate(p) for b in p[i + 1:])
+print(&quot;Part 1:&quot;, right)
+print(&quot;Part 2:&quot;, wrong)
+</code></pre></details></section>
+<nav class="pager"><a href="../day04/index.html">&larr; Day 4</a><a href="../day06/index.html">Day 6 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

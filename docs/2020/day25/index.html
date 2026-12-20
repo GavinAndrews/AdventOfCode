@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2020 Day 25: Combo Breaker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2020</a> / Day 25</p>
+<h1><span class="mute">2020 Day 25:</span> Combo Breaker</h1>
+<p><a href="https://adventofcode.com/2020/day/25">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"></div>
+<div class="answers"></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>day25.py <span>Python, 54 lines</span></summary><pre><code class="language-python">#card_pk = 5764801
+#door_pk = 17807724
+
+card_pk = 14205034
+door_pk = 18047856
+
+def iteration(n2, sn):
+    #Set the value to itself multiplied by the subject number.
+    n2 = n2 * sn
+    n2 = n2 % 20201227
+    return n2
+
+
+found_subject_number = -1
+
+for subject_number in range(7,8):
+
+    found_card = False
+    found_door = False
+
+    n = 1
+    for loop_size in range(1,100000000):
+        n = iteration(n, subject_number)
+        if n == card_pk:
+            card_loop = loop_size
+            found_card = True
+        if n == door_pk:
+            door_loop = loop_size
+            found_door = True
+
+        if found_door and found_card:
+            found_subject_number = subject_number
+            break
+
+    if found_door and found_card:
+        break
+
+print(f&quot;Done {subject_number} {card_loop} {door_loop}&quot;)
+
+n = 1
+for loop_size in range(1,card_loop+1):
+    n = iteration(n, door_pk)
+
+print(n)
+
+n = 1
+for loop_size in range(1,door_loop+1):
+    n = iteration(n, card_pk)
+
+print(n)
+
+
+
+</code></pre></details><details class="code" open><summary>day25b.py <span>Python, 68 lines</span></summary><pre><code class="language-python">card_loop_size = 48945
+door_loop_size = 59445
+
+# subject_number = 7
+# card_loop_size = 8
+# door_loop_size = 11
+
+n = 1
+
+def iteration(n2, sn):
+    #Set the value to itself multiplied by the subject number.
+    n2 = n2 * sn
+    n2 = n2 % 20201227
+    return n2
+
+
+
+#Set the value to the remainder after dividing the value by 20201227.
+#The card always uses a specific, secret loop size when it transforms a subject number. The door always uses a different, secret loop size.
+
+
+#5764801
+
+n = 1
+for i in range(0, card_loop_size):
+    n = iteration(n, subject_number)
+
+card_public_key = n
+print(f&quot;Card Public Key: {card_public_key}&quot;)
+
+
+n = 1
+for i in range(0, door_loop_size):
+    n = iteration(n, subject_number)
+
+door_public_key = n
+print(f&quot;Door Public Key: {door_public_key}&quot;)
+
+n = 1
+for i in range(0, card_loop_size):
+    n = iteration(n, door_public_key)
+
+print(n)
+
+n = 1
+for i in range(0, door_loop_size):
+    n = iteration(n, card_public_key)
+
+print(n)
+
+# done = False
+# for subject_number in range(420, 421):
+#     if done:
+#         break
+#     n = subject_number
+#     for loop_size in range(0,10000000):
+#         n = iteration(n)
+#         if n == 14205034:
+#             print(f&quot;Solution: {n} {subject_number} {loop_size}&quot;)
+#             done = True
+#             break
+# print(&quot;Done&quot;)
+
+# Solution: 14205034 420 48945
+# Solution: 18047856 420 59445
+
+
+</code></pre></details></section>
+<nav class="pager"><a href="../day24/index.html">&larr; Day 24</a><span></span></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

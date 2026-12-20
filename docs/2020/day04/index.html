@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2020 Day 4: Passport Processing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2020</a> / Day 4</p>
+<h1><span class="mute">2020 Day 4:</span> Passport Processing</h1>
+<p><a href="https://adventofcode.com/2020/day/4">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">226</div></div><div class="card"><p>Part 2</p><div class="big">160</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>day04.py <span>Python, 129 lines</span></summary><pre><code class="language-python">import fileinput
+import re
+
+lines = list(fileinput.input(files=&quot;input.txt&quot;))
+
+
+# lines = list(fileinput.input(files=&quot;test2.txt&quot;))
+# lines = list(fileinput.input(files=&quot;test.txt&quot;))
+
+
+def get_chunk():
+    stuff = &quot;&quot;
+    for line in lines:
+        stuff = stuff + &quot; &quot; + line.strip()
+        if line == &quot;\n&quot;:
+            yield (stuff.strip())
+            stuff = &quot;&quot;
+    if len(stuff) &gt; 0:
+        yield (stuff.strip())
+
+
+def parts(chunk):
+    bits = chunk.split(&#x27; &#x27;)
+    for bit in bits:
+        sub_bits = bit.split(&#x27;:&#x27;)
+        yield sub_bits[0], sub_bits[1]
+
+
+required = [(&quot;byr&quot;, &quot;Birth Year&quot;),
+            (&quot;iyr&quot;, &quot;Issue Year&quot;),
+            (&quot;eyr&quot;, &quot;Expiration Year&quot;),
+            (&quot;hgt&quot;, &quot;Height&quot;),
+            (&quot;hcl&quot;, &quot;Hair Color&quot;),
+            (&quot;ecl&quot;, &quot;Eye Color&quot;),
+            (&quot;pid&quot;, &quot;Passport ID&quot;),
+            #            (&quot;cid&quot;, &quot;Country ID&quot;)
+            ]
+
+required_fields = list(map(lambda x: x[0], required))
+
+
+def solve(part):
+    good_count = 0
+
+    for passport in get_chunk():
+        # print(f&quot;Passport {passport}&quot;)
+
+        passport_parts = {}
+        for p in parts(passport):
+            passport_parts[p[0]] = p[1]
+
+        fields_present = list(map(lambda x: x[0], parts(passport)))
+
+        missing_fields = []
+        bad_fields = []
+
+        for req in required_fields:
+            is_bad = False
+            if req not in passport_parts.keys():
+                missing_fields.append(req)
+                break
+
+            if req == &#x27;byr&#x27;:
+                s = passport_parts[req]
+                if not re.match(r&quot;^[0-9]{4}$&quot;, s):
+                    is_bad = True
+                else:
+                    n = int(s)
+                    if (n &lt; 1920) or (n &gt; 2002):
+                        is_bad = True
+
+            if req == &#x27;iyr&#x27;:
+                s = passport_parts[req]
+                if not re.match(r&quot;^[0-9]{4}$&quot;, s):
+                    is_bad = True
+                else:
+                    n = int(s)
+                    if (n &lt; 2010) or (n &gt; 2020):
+                        is_bad = True
+
+            if req == &#x27;eyr&#x27;:
+                s = passport_parts[req]
+                if not re.match(r&quot;^[0-9]{4}$&quot;, s):
+                    is_bad = True
+                else:
+                    n = int(s)
+                    if (n &lt; 2020) or (n &gt; 2030):
+                        is_bad = True
+
+            if req == &#x27;hgt&#x27;:
+                s = passport_parts[req]
+                if s[-2:] == &quot;cm&quot;:
+                    n = int(s[:-2])
+                    if n &lt; 150 or n &gt; 193:
+                        is_bad = True
+                elif s[-2:] == &quot;in&quot;:
+                    n = int(s[:-2])
+                    if n &lt; 59 or n &gt; 76:
+                        is_bad = True
+                else:
+                    is_bad = True
+
+            if req == &#x27;hcl&#x27;:
+                s = passport_parts[req]
+                if not re.match(r&quot;^#[0-9a-f]{6}$&quot;, s):
+                    is_bad = True
+
+            if req == &#x27;ecl&#x27;:
+                s = passport_parts[req]
+                if s not in [&quot;amb&quot;, &quot;blu&quot;, &quot;brn&quot;, &quot;gry&quot;, &quot;grn&quot;, &quot;hzl&quot;, &quot;oth&quot;]:
+                    is_bad = True
+
+            if req == &#x27;pid&#x27;:
+                s = passport_parts[req]
+                if not re.match(r&quot;^[0-9]{9}$&quot;, s):
+                    is_bad = True
+
+            if is_bad:
+                bad_fields.append(req)
+                # print(f&quot;Bad Field: {req} {passport_parts[req]}&quot;)
+
+        if len(missing_fields) == 0 and (len(bad_fields) == 0 or part == 1):
+            good_count = good_count + 1
+    return good_count
+
+
+print(solve(1))
+print(solve(2))
+</code></pre></details></section>
+<nav class="pager"><a href="../day03/index.html">&larr; Day 3</a><a href="../day05/index.html">Day 5 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

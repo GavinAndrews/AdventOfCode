@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2022 Day 18: Boiling Boulders</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2022</a> / Day 18</p>
+<h1><span class="mute">2022 Day 18:</span> Boiling Boulders</h1>
+<p><a href="https://adventofcode.com/2022/day/18">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#networkx">networkx library</a><a class="chip" href="../../algorithms.html#flood-fill">Flood fill</a><a class="chip" href="../../algorithms.html#3d">3D geometry</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">3542</div></div><div class="card"><p>Part 2</p><div class="big">2080</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Make a networkx 3D grid graph one cube larger than the droplet on each side.</p>
+<ul><li>Part 1, the surface area, is the number of edges between lava and everything else (<code>edge_boundary</code>).</li><li>Part 2 removes the lava, takes the connected component of a corner (the steam that can reach the outside), and counts the edges between lava and steam.</li></ul></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="lava-droplet.html">Open it full size</a>.</p><iframe class="viz" src="lava-droplet.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day18.py <span>Python, 15 lines</span></summary><pre><code class="language-python">import networkx as nx
+
+with open(&quot;input.txt&quot;, &quot;r&quot;) as f:
+    lava = [tuple(int(n) for n in line.strip().split(&quot;,&quot;)) for line in f.readlines()]
+
+world = nx.grid_graph(dim=[range(-1, 22)] * 3)
+part1 = sum(1 for __ in nx.edge_boundary(world, lava))
+print(part1)
+
+voids = world.copy()
+voids.remove_nodes_from(lava)
+steam = nx.node_connected_component(voids, (-1, -1, -1))
+part2 = sum(1 for __ in nx.edge_boundary(world, steam))
+print(part2)
+</code></pre></details></section>
+<nav class="pager"><a href="../day17/index.html">&larr; Day 17</a><a href="../day19/index.html">Day 19 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

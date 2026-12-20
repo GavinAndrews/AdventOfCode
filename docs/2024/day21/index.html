@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2024 Day 21: Keypad Conundrum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2024</a> / Day 21</p>
+<h1><span class="mute">2024 Day 21:</span> Keypad Conundrum</h1>
+<p><a href="https://adventofcode.com/2024/day/21">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#memoisation">Memoisation</a><a class="chip" href="../../algorithms.html#dynamic-programming">Dynamic programming</a><a class="chip" href="../../algorithms.html#bfs">Breadth-first search</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">138764</div></div><div class="card"><p>Part 2</p><div class="big">169137886514152</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Each robot's presses are typed by the robot one level up. To press key <code>b</code> after key <code>a</code>, that robot taps out the moves from <code>a</code> to <code>b</code> and then <code>A</code>. Going straight is never worse than zig-zagging, so only two orders matter: verticals first or horizontals first, skipping any order that crosses the gap.</p>
+<p><code>cost(a, b, level)</code> is memoised: the cheaper of the two orders, each costed at the level below. Part 2's 25 robots are as quick as part 1's 2.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="keypads.html">Open it full size</a>.</p><iframe class="viz" src="keypads.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day21.py <span>Python, 64 lines</span></summary><pre><code class="language-python">import fileinput
+from functools import cache
+
+codes = [line.strip() for line in fileinput.input(&quot;input.txt&quot;) if line.strip()]
+
+NUMERIC = {ch: (r, c) for r, row in enumerate([&quot;789&quot;, &quot;456&quot;, &quot;123&quot;, &quot; 0A&quot;]) for c, ch in enumerate(row)}
+ARROWS = {ch: (r, c) for r, row in enumerate([&quot; ^A&quot;, &quot;&lt;v&gt;&quot;]) for c, ch in enumerate(row)}
+
+# Part 1: a chain of keypads. You type on an arrow keypad that steers a robot
+# at an arrow keypad, that steers a robot at another arrow keypad, that
+# steers the robot at the door&#x27;s numeric keypad. Each robot arm starts on A.
+# Find the fewest presses for each code; add up presses x the code&#x27;s number.
+#
+# 1. To press key b after key a on some keypad, the robot one level up has
+#    to tap out the moves from a to b and then A. Going straight, the moves
+#    are some ups/downs and some lefts/rights; mixing them up only adds
+#    presses above (switching direction costs a trip on the keypad above),
+#    so only two orders are worth trying: all horizontal moves first, or all
+#    vertical first.
+# 2. Neither order may pass over the keypad&#x27;s gap; if one does, only the
+#    other is allowed.
+# 3. cost(a, b, depth) = the fewest presses of YOUR keypad that make the
+#    robot `depth` levels down press b, starting with its arm on a. At
+#    depth 0 that is you pressing b directly: 1. Otherwise it is the cheaper
+#    order from step 1, where each move sequence (ending in A) is typed one
+#    level up, starting from A: the sum of cost(x, y, depth - 1) over its
+#    consecutive keys.
+# 4. Every level&#x27;s arm is back on A after each press it makes, which is why
+#    the levels can be costed independently and the costs cached.
+#
+# Part 2: 25 robots with arrow keypads instead of 2. The cache makes this
+# the same amount of work per level.
+
+
+def orders(pad, a, b):
+    &quot;&quot;&quot;The move strings (each ending in A) worth trying to go from a to b on pad.&quot;&quot;&quot;
+    (r1, c1), (r2, c2) = pad[a], pad[b]
+    vert = (&quot;v&quot; if r2 &gt; r1 else &quot;^&quot;) * abs(r2 - r1)
+    horiz = (&quot;&gt;&quot; if c2 &gt; c1 else &quot;&lt;&quot;) * abs(c2 - c1)
+    gap = pad[&quot; &quot;]
+    out = []
+    if (r1, c2) != gap:  # horizontal first passes through the corner (r1, c2)
+        out.append(horiz + vert + &quot;A&quot;)
+    if (r2, c1) != gap:  # vertical first passes through (r2, c1)
+        out.append(vert + horiz + &quot;A&quot;)
+    return out
+
+
+@cache
+def cost(a, b, depth, numeric=False):
+    if depth == 0:
+        return 1
+    pad = NUMERIC if numeric else ARROWS
+    return min(sum(cost(x, y, depth - 1) for x, y in zip(&quot;A&quot; + moves, moves)) for moves in orders(pad, a, b))
+
+
+def presses(code, robots):
+    # the numeric keypad is driven through `robots` arrow keypads, plus yours
+    return sum(cost(a, b, robots + 1, numeric=True) for a, b in zip(&quot;A&quot; + code, code))
+
+
+print(&quot;Part 1:&quot;, sum(presses(code, 2) * int(code[:-1]) for code in codes))
+print(&quot;Part 2:&quot;, sum(presses(code, 25) * int(code[:-1]) for code in codes))
+</code></pre></details></section>
+<nav class="pager"><a href="../day20/index.html">&larr; Day 20</a><a href="../day22/index.html">Day 22 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

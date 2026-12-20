@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2020 Day 16: Ticket Translation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2020</a> / Day 16</p>
+<h1><span class="mute">2020 Day 16:</span> Ticket Translation</h1>
+<p><a href="https://adventofcode.com/2020/day/16">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">23122</div></div><div class="card"><p>Part 2</p><div class="big">362974212989</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>day16.py <span>Python, 101 lines</span></summary><pre><code class="language-python">import re
+from enum import Enum
+
+from z3 import *
+
+conditions = {}
+your_ticket = None
+nearby_tickets = list()
+
+
+def parse_file(fname):
+    global your_ticket, conditions, nearby_tickets
+
+    class States(Enum):
+        CONDITIONS = 1
+        YOUR_TICKET = 2
+        OTHER_TICKETS = 3
+
+    state = States.CONDITIONS
+
+    with open(fname) as fp:
+        for cnt, line in enumerate(fp):
+            line = line.strip()
+            if len(line) == 0:
+                continue
+            if line == &quot;your ticket:&quot;:
+                state = States.YOUR_TICKET
+                continue
+            elif line == &quot;nearby tickets:&quot;:
+                state = States.OTHER_TICKETS
+                continue
+            if state == States.CONDITIONS:
+                z = re.match(&quot;(.*): (\d+)\-(\d+) or (\d+)\-(\d+)&quot;, line)
+                p = list(map(int, z.groups()[1:]))
+                conditions[z.groups()[0]] = [(p[0], p[1]), (p[2], p[3])]
+            elif state == States.YOUR_TICKET:
+                your_ticket = list(map(int, line.split(&quot;,&quot;)))
+            elif state == States.OTHER_TICKETS:
+                nearby_tickets.append(list(map(int, line.split(&quot;,&quot;))))
+
+
+# INPUT_FILE = &#x27;test2.txt&#x27;
+INPUT_FILE = &#x27;input.txt&#x27;
+
+parse_file(INPUT_FILE)
+
+print(conditions)
+print(your_ticket)
+print(nearby_tickets)
+
+bad = []
+valid_tickets = []
+
+for ticket in nearby_tickets:
+    valid = True
+    for v in ticket:
+        v = int(v)
+        ok = False
+        for condition in conditions.values():
+            for l, h in condition:
+                if l &lt;= v &lt;= h:
+                    ok = True
+        if not ok:
+            bad.append(v)
+            valid = False
+    if valid:
+        valid_tickets.append(ticket)
+print(f&quot;Bad Score: {sum(bad)}&quot;)
+
+# Part 2
+
+solver = Solver()
+ps = [Int(f&quot;p{i}&quot;) for i in range(len(conditions))]
+solver.add(Distinct(*ps))
+for p in ps:
+    solver.add(p &gt;= 0)
+    solver.add(p &lt; len(conditions))
+
+for ticket in valid_tickets:
+    for i, v in enumerate(ticket):
+        v = int(v)
+        for ri, rule in enumerate(conditions.values()):
+            r1, r2 = rule
+            r1l, r1h = r1
+            r2l, r2h = r2
+            solver.add(Implies(ps[ri] == i, Or(
+                And(v &gt;= r1l, v &lt;= r1h),
+                And(v &gt;= r2l, v &lt;= r2h)
+            )))
+
+assert solver.check() == sat
+m = solver.model()
+
+acc = 1
+for i, n in enumerate(conditions.keys()):
+    if not n.startswith(&quot;departure&quot;):
+        continue
+    ti = m.eval(ps[i]).as_long()
+    acc *= your_ticket[ti]
+print(f&quot;Acc {acc}&quot;)
+</code></pre></details></section>
+<nav class="pager"><a href="../day15/index.html">&larr; Day 15</a><a href="../day17/index.html">Day 17 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2023 Day 4: Scratchcards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2023</a> / Day 4</p>
+<h1><span class="mute">2023 Day 4:</span> Scratchcards</h1>
+<p><a href="https://adventofcode.com/2023/day/4">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#sets">Sets and set algebra</a><a class="chip" href="../../algorithms.html#dynamic-programming">Dynamic programming</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">25174</div></div><div class="card"><p>Part 2</p><div class="big">6420979</div></div></div>
+<section class="notes"><h2>Approach</h2><p>A card's matches are the size of the intersection of its two sets of numbers. Part 1 scores <code>2^(matches-1)</code>.</p>
+<p>In part 2, winning cards win copies of the cards after them. Go through the cards in order, adding each card's copy count to the next <code>matches</code> cards. A single pass does it.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="scratchcards.html">Open it full size</a>.</p><iframe class="viz" src="scratchcards.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day04.py <span>Python, 62 lines</span></summary><pre><code class="language-python">import fileinput
+
+
+class Card:
+    def __init__(self, text) -&gt; None:
+        parts1 = text.split(&quot;:&quot;)
+        self.n = int(parts1[0][4:])
+        parts2 = parts1[1].split(&quot;|&quot;)
+        card_numbers = set()
+        for card_number in parts2[0].strip().split(&quot; &quot;):
+            if len(card_number) == 0:
+                continue
+            card_numbers.add(int(card_number))
+        called_numbers = set()
+        for called_number in parts2[1].strip().split(&quot; &quot;):
+            if len(called_number) == 0:
+                continue
+            called_numbers.add(int(called_number))
+        self.card_numbers = card_numbers
+        self.called_numbers = called_numbers
+        matching = 0
+        for n in self.card_numbers:
+            if n in self.called_numbers:
+                matching += 1
+        if matching &lt;= 1:
+            score = matching
+        else:
+            score = 2 ** (matching - 1)
+        self.score = score
+        self.match_count = matching
+
+    def __str__(self) -&gt; str:
+        return f&quot;Card {self.n} CardNumbers={self.card_numbers},Called={self.called_numbers},Score={self.score},&quot; \
+               f&quot;Matches={self.match_count} &quot;
+
+
+lines = list(fileinput.input(files=&quot;input.txt&quot;))
+
+cards = list()
+for line in lines:
+    cards.append(Card(line.strip()))
+
+total = 0
+for c in cards:
+    total += c.score
+
+print(f&quot;Sum {total}&quot;)
+
+counts = []
+for i in range(0, len(cards)):
+    counts.append(1)
+
+total = 0
+for i in range(0, len(cards)):
+    total += counts[i]
+    if cards[i].match_count &gt; 0:
+        for j in range(0, cards[i].match_count):
+            if (i + j + 1) &lt; len(cards):
+                counts[i + j + 1] += counts[i]
+
+print(f&quot;CardCount {total}&quot;)
+</code></pre></details></section>
+<nav class="pager"><a href="../day03/index.html">&larr; Day 3</a><a href="../day05/index.html">Day 5 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

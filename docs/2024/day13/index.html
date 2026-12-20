@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2024 Day 13: Claw Contraption</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2024</a> / Day 13</p>
+<h1><span class="mute">2024 Day 13:</span> Claw Contraption</h1>
+<p><a href="https://adventofcode.com/2024/day/13">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#linear-algebra">Linear equations</a><a class="chip" href="../../algorithms.html#closed-form">Closed-form formula</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">31589</div></div><div class="card"><p>Part 2</p><div class="big">98080815200063</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Pressing A <code>a</code> times and B <code>b</code> times must land exactly on the prize: two linear equations in <code>a</code> and <code>b</code>. The determinant is never 0 in the input (an assert checks this), so there is exactly one solution, by Cramer's rule. The prize is winnable when that solution is whole and not negative.</p>
+<p>Part 2 adds 10^13 to the prize. The formula doesn't care how big the numbers are.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="claw-machines.html">Open it full size</a>.</p><iframe class="viz" src="claw-machines.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day13.py <span>Python, 31 lines</span></summary><pre><code class="language-python">import fileinput
+import re
+
+machines = [tuple(map(int, re.findall(r&quot;\d+&quot;, block))) for block in &quot;&quot;.join(fileinput.input(&quot;input.txt&quot;)).split(&quot;\n\n&quot;) if block.strip()]
+
+# Part 1: the fewest tokens to win every prize that can be won (A costs 3,
+# B costs 1).
+#
+# 1. Pressing A a times and B b times reaches (a*ax + b*bx, a*ay + b*by).
+#    Matching the prize is two linear equations in a and b. Unless the two
+#    buttons point the same way (determinant 0, which never happens in the
+#    input: the assert checks), there is exactly one solution, by Cramer&#x27;s
+#    rule. The prize is winnable when that solution is whole and not
+#    negative, and then the cost is simply 3a + b.
+#
+# Part 2: the same with 10,000,000,000,000 added to every prize position.
+# The same formula; Python&#x27;s integers don&#x27;t mind the size.
+
+
+def tokens(ax, ay, bx, by, px, py):
+    det = ax * by - ay * bx
+    assert det != 0
+    a, ra = divmod(px * by - py * bx, det)  # step 1
+    b, rb = divmod(ax * py - ay * px, det)
+    return 3 * a + b if ra == rb == 0 and a &gt;= 0 and b &gt;= 0 else 0
+
+
+SHIFT = 10_000_000_000_000
+print(&quot;Part 1:&quot;, sum(tokens(*m) for m in machines))
+print(&quot;Part 2:&quot;, sum(tokens(*m[:4], m[4] + SHIFT, m[5] + SHIFT) for m in machines))
+</code></pre></details></section>
+<nav class="pager"><a href="../day12/index.html">&larr; Day 12</a><a href="../day14/index.html">Day 14 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

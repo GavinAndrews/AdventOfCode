@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2023 Day 15: Lens Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2023</a> / Day 15</p>
+<h1><span class="mute">2023 Day 15:</span> Lens Library</h1>
+<p><a href="https://adventofcode.com/2023/day/15">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#hashing">Hashing (MD5, knot hash)</a><a class="chip" href="../../algorithms.html#hash-map">Hash maps and counters</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">512950</div></div><div class="card"><p>Part 2</p><div class="big">247153</div></div></div>
+<section class="notes"><h2>Approach</h2><p>The HASH is a running <code>(h + ord(c)) * 17 % 256</code>. Part 2 uses it to choose one of 256 boxes, each an ordered list of labelled lenses. Python dicts keep insertion order, which is exactly the replace-in-place, append-if-new behaviour the puzzle describes.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="lens-boxes.html">Open it full size</a>.</p><iframe class="viz" src="lens-boxes.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day15.py <span>Python, 40 lines</span></summary><pre><code class="language-python">import fileinput
+import re
+
+lines = list(fileinput.input(files=&quot;input.txt&quot;))
+
+parts = lines[0].split(&quot;,&quot;)
+
+print(parts)
+
+
+def special_hash(p):
+    value = 0
+    for c in p:
+        value += ord(c)
+        value *= 17
+        value %= 256
+    return value
+
+
+def part1():
+    print(f&quot;Part 1: {sum(special_hash(x) for x in parts)}&quot;)
+
+
+def part2():
+    boxes = [{} for _ in range(256)]
+    for x in lines[0].split(&#x27;,&#x27;):
+        label = re.match(r&#x27;^[a-z]+&#x27;, x).group(0)
+        box = boxes[special_hash(label)]
+        if &#x27;=&#x27; in x:
+            box[label] = int(x.split(&#x27;=&#x27;)[1])
+        else:
+            box.pop(label, None)
+    print(&quot;Part 2:&quot;, sum((k + 1) * (i + 1) * v
+                         for k, v in enumerate(boxes)
+                         for i, v in enumerate(v.values())))
+
+
+part1()
+part2()
+</code></pre></details><details class="code" open><summary>day15b.py <span>Python, 1 lines</span></summary><pre><code class="language-python"></code></pre></details></section>
+<nav class="pager"><a href="../day14/index.html">&larr; Day 14</a><a href="../day16/index.html">Day 16 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

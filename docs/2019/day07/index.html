@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2019 Day 7: Amplification Circuit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2019</a> / Day 7</p>
+<h1><span class="mute">2019 Day 7:</span> Amplification Circuit</h1>
+<p><a href="https://adventofcode.com/2019/day/7">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">338603</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>day07.py <span>Python, 265 lines</span></summary><pre><code class="language-python">INPUT_FILE = &#x27;input.txt&#x27;
+
+
+class Machine:
+    def __init__(self, memory, offset=0, return_memory=True, name=&quot;M&quot;):
+        self.last_output = -1
+        self.ip = 0
+        self.memory = memory
+        self.offset = offset
+        self.return_memory = return_memory
+        self.name = name
+        instructions = [Add(), Multiply(), Halt(), StoreInput(), Output(), Equals(), LessThan(), JumpIfTrue(),
+                        JumpIfFalse()]
+        self.opCodes = {}
+        for i in instructions:
+            self.opCodes[i.opCode()] = i
+        self.last_output = None
+        self.suspended = False
+
+    def is_halted(self):
+        return self.suspended
+
+    def get_last_output(self):
+        return self.last_output
+
+    def set_last_output(self, value):
+        self.last_output = value
+
+    def get_ip(self):
+        return self.ip
+
+    def set_ip(self, new_value):
+        self.ip = new_value
+
+    def advance_ip(self, increment):
+        self.ip += increment
+
+    @staticmethod
+    def get_modes(value):
+        x = (&quot;0000&quot;+str(value))[::-1]
+        x = &quot;0&quot;+x[2:]
+        return list(map(lambda x: int(x), x))
+
+    def read(self, offset, mode):
+        if mode == 1:
+            return self.memory[offset]
+        else:
+            location = self.memory[offset]
+            return self.memory[location]
+
+    def write(self, offset, mode, value):
+        if mode == 1:
+            raise ValueError
+        else:
+            self.memory[offset] = value
+            return value
+
+    def run_to_halt(self, input_values):
+        while (True):
+            nextOpCode = self.memory[self.get_ip()] % 100
+            modes = self.get_modes(self.memory[self.get_ip()])
+            instruction = self.opCodes[nextOpCode]
+            if instruction.isHalt():
+                break
+            instruction.execute(self, modes, input_values)
+
+        return self.memory[self.offset] if self.return_memory else self.get_last_output()
+
+    def run_to_halt_or_io(self, input_values):
+        while not self.suspended:
+            ip=self.get_ip()
+            next_op_code = self.memory[ip] % 100
+            modes = self.get_modes(self.memory[ip])
+            instruction = self.opCodes[next_op_code]
+            # print(&quot;{0} : {1} : {2}   R26={3}, R27={4}, R28={5}&quot;.format(self.name, ip, instruction, self.memory[26], self.memory[27], self.memory[28]))
+            if instruction.opCode == StoreInput.opCode and len(input_values) == 0:
+                #print(&quot;Wait Input&quot;)
+                break
+            instruction.execute(self, modes, input_values)
+            if instruction.isHalt():
+                #print(&quot;Halt&quot;)
+                break
+            # if instruction.opCode == Output.opCode:
+            #     print(&quot;Suspend Output&quot;)
+            #     break
+
+        return self.memory[self.offset] if self.return_memory else self.get_last_output()
+
+
+class Instruction:
+    def isHalt(self):
+        return False
+
+
+class Add(Instruction):
+    @staticmethod
+    def opCode():
+        return 1
+
+    def execute(self, machine, modes, input_values):
+        arg1 = machine.read(machine.get_ip() + 1, modes[1])
+        arg2 = machine.read(machine.get_ip() + 2, modes[2])
+        arg3 = machine.read(machine.get_ip() + 3, 1)
+        machine.write(arg3, modes[3], arg1+arg2)
+        machine.advance_ip(4)
+
+
+class Multiply(Instruction):
+    @staticmethod
+    def opCode():
+        return 2
+
+    def execute(self, machine, modes, input_values):
+        arg1 = machine.read(machine.get_ip() + 1, modes[1])
+        arg2 = machine.read(machine.get_ip() + 2, modes[2])
+        arg3 = machine.read(machine.get_ip() + 3, 1)
+        machine.write(arg3, modes[3], arg1 * arg2)
+        machine.advance_ip(4)
+
+
+class LessThan(Instruction):
+    @staticmethod
+    def opCode():
+        return 7
+
+    def execute(self, machine, modes, input_values):
+        arg1 = machine.read(machine.get_ip() + 1, modes[1])
+        arg2 = machine.read(machine.get_ip() + 2, modes[2])
+        arg3 = machine.read(machine.get_ip() + 3, 1)
+        machine.write(arg3, modes[3], 1 if arg1&lt;arg2 else 0)
+        machine.advance_ip(4)
+
+
+class Equals(Instruction):
+    @staticmethod
+    def opCode():
+        return 8
+
+    def execute(self, machine, modes, input_values):
+        arg1 = machine.read(machine.get_ip() + 1, modes[1])
+        arg2 = machine.read(machine.get_ip() + 2, modes[2])
+        arg3 = machine.read(machine.get_ip() + 3, 1)
+        machine.write(arg3, modes[3], 1 if arg1 == arg2 else 0)
+        machine.advance_ip(4)
+
+
+class Halt(Instruction):
+    def isHalt(self):
+        return True
+
+    @staticmethod
+    def opCode():
+        return 99
+
+    def execute(self, machine, modes, input_values):
+        machine.suspended = True
+
+
+class StoreInput(Instruction):
+    @staticmethod
+    def opCode():
+        return 3
+
+    def execute(self, machine, modes, input_values):
+        arg1 = machine.read(machine.get_ip() + 1, 1)
+        input_value = input_values.pop(0)
+        #print(&quot;Input: R{0} &lt;- {1}&quot;.format(arg1, input_value))
+        machine.write(arg1, 0, input_value)
+        machine.advance_ip(2)
+
+
+class Output(Instruction):
+    @staticmethod
+    def opCode():
+        return 4
+
+    def execute(self, machine, modes, input_values):
+        arg1 = machine.read(machine.get_ip() + 1, modes[1])
+        #print(&quot;Output: {}&quot;.format(arg1))
+        machine.append_to_outputs(arg1)
+        machine.advance_ip(2)
+
+
+class JumpIfTrue(Instruction):
+    @staticmethod
+    def opCode():
+        return 5
+
+    def execute(self, machine, modes, input_values):
+        arg1 = machine.read(machine.get_ip() + 1, modes[1])
+        arg2 = machine.read(machine.get_ip() + 2, modes[2])
+        if arg1 != 0:
+            machine.set_ip(arg2)
+        else:
+            machine.advance_ip(3)
+
+
+class JumpIfFalse(Instruction):
+    @staticmethod
+    def opCode():
+        return 6
+
+    def execute(self, machine, modes, input_values):
+        arg1 = machine.read(machine.get_ip() + 1, modes[1])
+        arg2 = machine.read(machine.get_ip() + 2, modes[2])
+        if arg1 == 0:
+            machine.set_ip(arg2)
+        else:
+            machine.advance_ip(3)
+
+
+def run_program(memory, offset=0, input_values=[], return_memory=True):
+    machine = Machine(memory=memory, offset=offset, return_memory=return_memory)
+    return machine.run_to_halt(input_values)
+
+
+def run_program_with_noun_verb(input, noun, verb, offset=0):
+    memory = list(input)
+    memory[1] = noun
+    memory[2] = verb
+    return run_program(memory, offset)
+
+
+def part(filename, input_value):
+    lines = []
+
+    with open(filename) as fp:
+        for cnt, line in enumerate(fp):
+            line = line.strip()
+            lines.append(line)
+
+    original_memory = list(map(lambda x: int(x), lines[0].split(&quot;,&quot;)))
+    memory = list(original_memory)
+    return run_program(memory, input_values=[input_value])
+
+
+def solve(memory, target):
+    for noun in range(0, 99):
+        for verb in range(0, 99):
+            rc = run_program_with_noun_verb(memory, noun, verb)
+            # print(&quot;Noun: {0}, Verb: {1}, RC: {2}&quot;.format(noun, verb, rc))
+            if rc == target:
+                return noun * 100 + verb
+    return -1
+
+
+def part2(filename):
+    lines = []
+
+    with open(filename) as fp:
+        for cnt, line in enumerate(fp):
+            line = line.strip()
+            lines.append(line)
+
+    original_memory = list(map(lambda x: int(x), lines[0].split(&quot;,&quot;)))
+    memory = list(original_memory)
+
+    return solve(memory, 19690720)
+
+
+if __name__ == &#x27;__main__&#x27;:
+#    print(part1(INPUT_FILE))
+    print(part(INPUT_FILE, 1))
+    print(part(INPUT_FILE, 5))
+</code></pre></details><details class="code"><summary>day07Test.py <span>Python</span></summary><p class="mute" style="padding:0 16px 12px">Not shown: this file has the puzzle input written into it.</p></details></section>
+<nav class="pager"><a href="../day06/index.html">&larr; Day 6</a><a href="../day08/index.html">Day 8 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2026 Day 3: Foggy Forest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2026</a> / Day 3</p>
+<h1><span class="mute">2026 Day 3:</span> Foggy Forest</h1>
+<p><a href="https://adventofcode.com/2026/day/3">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#sets">Sets and set algebra</a><a class="chip" href="../../algorithms.html#brute-force">Brute force</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">294</div></div><div class="card"><p>Part 2</p><div class="big">1317</div></div></div>
+<section class="notes"><h2>Approach</h2><p>The trees go into a set of <code>(x, y)</code>. Any pair of trees could be one edge of a square: turn the edge vector 90 degrees each way and look up the two other corners. A square is found once from each of its four edges, so the sorted tuple of corners goes into a set to remove repeats.</p>
+<p>Part 1 allows only upright squares, so a sloping edge is skipped. Part 2 counts squares at any angle with the same loop.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="foggy-forest.html">Open it full size</a>.</p><iframe class="viz" src="foggy-forest.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day03.py <span>Python, 39 lines</span></summary><pre><code class="language-python">import fileinput
+from collections import Counter
+from itertools import combinations
+from math import prod
+
+lines = [line.rstrip(&quot;\n&quot;) for line in fileinput.input(files=&quot;input.txt&quot;)]
+
+height = len(lines)
+width = len(lines[0])
+
+# Set of (x, y) for every &#x27;#&#x27;; (0, 0) is top left, x goes right, y goes down
+trees = {(x, y) for y, line in enumerate(lines) for x, ch in enumerate(line) if ch == &quot;#&quot;}
+
+
+def is_tree(x, y):
+    return (x, y) in trees
+
+
+def count_squares(upright_only=False):
+    &quot;&quot;&quot;Count squares with a tree in each corner: upright and tilted at any angle,
+    or only upright ones if upright_only is True.&quot;&quot;&quot;
+    squares = set()
+    # Every pair of trees is a possible edge
+    for (x1, y1), (x2, y2) in combinations(trees, 2):
+        dx, dy = x2 - x1, y2 - y1
+        if upright_only and dx != 0 and dy != 0:
+            continue  # sloping edge, so this can&#x27;t be an upright square
+        # Turn the edge 90 degrees each way to get the other two corners
+        for px, py in ((-dy, dx), (dy, -dx)):
+            if is_tree(x1 + px, y1 + py) and is_tree(x2 + px, y2 + py):
+                corners = ((x1, y1), (x2, y2), (x1 + px, y1 + py), (x2 + px, y2 + py))
+                # Each square is found once per edge (4 times), so the set de-duplicates
+                squares.add(tuple(sorted(corners)))
+    return len(squares)
+
+
+print(count_squares(upright_only=True))
+print(count_squares())
+</code></pre></details></section>
+<nav class="pager"><a href="../day02/index.html">&larr; Day 2</a><a href="../day04/index.html">Day 4 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

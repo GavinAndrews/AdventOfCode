@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2025 Day 3: Lobby</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2025</a> / Day 3</p>
+<h1><span class="mute">2025 Day 3:</span> Lobby</h1>
+<p><a href="https://adventofcode.com/2025/day/3">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#greedy">Greedy choice</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">17383</div></div><div class="card"><p>Part 2</p><div class="big">172601598658203</div></div></div>
+<section class="notes"><h2>Approach</h2><p>To get the largest number from batteries kept in order, a bigger leading digit always wins. So pick the largest digit, leftmost copy, that still leaves enough batteries after it, then repeat on what is left.</p>
+<p>Part 1 picks 2 digits and part 2 picks 12. It is the same sliding-window greedy pick, and it is one pass.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="joltage.html">Open it full size</a>.</p><iframe class="viz" src="joltage.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day03.py <span>Python, 53 lines</span></summary><pre><code class="language-python">import fileinput
+
+banks = [line.strip() for line in fileinput.input(files=&quot;input.txt&quot;) if line.strip()]
+
+# Part 1: in each bank, turn on two batteries (keeping their order) so the
+# two digits make the largest number; add up those numbers.
+#
+# 1. A bigger first digit always wins: any 9x beats any 8y. So choose the
+#    first digit to be as large as possible, then the second as large as
+#    possible given the first.
+# 2. The first digit cannot be the last battery, because a second one must
+#    follow it. So take the largest digit in bank[:-1].
+# 3. If that digit appears more than once, take its leftmost copy. That
+#    leaves the most batteries to its right to choose the second digit from
+#    (in 9891 the first 9 gives 99, the second 9 only 91).
+# 4. The second digit is then the largest digit to the right of the first.
+# 5. Brute force over all pairs would also do (100 digits, about 5000 pairs
+#    a bank), but the greedy pick is one pass and extends to choosing more
+#    than two batteries.
+
+
+def max_joltage(bank, count):
+    &quot;&quot;&quot;Largest number from `count` digits of `bank`, kept in order.&quot;&quot;&quot;
+    digits = &quot;&quot;
+    start = 0
+    for left in range(count - 1, -1, -1):  # batteries still needed after this one
+        window = bank[start:len(bank) - left]  # step 2: leave room for the rest
+        best = max(window)  # step 1
+        start += window.index(best) + 1  # step 3: leftmost copy; step 4: search after it
+        digits += best
+    return int(digits)
+
+
+print(&quot;Part 1:&quot;, sum(max_joltage(bank, 2) for bank in banks))
+
+# Part 2: the same, but turn on twelve batteries in each bank.
+#
+# 1. Brute force is now out: choosing 12 of 100 batteries is about 10**15
+#    ways per bank.
+# 2. The greedy argument from part 1 still holds digit by digit: every
+#    answer has exactly 12 digits, so a larger first digit wins regardless
+#    of the rest, then a larger second digit, and so on.
+# 3. When picking a digit with `left` more still to come, it must leave at
+#    least `left` batteries after it, so it is chosen from
+#    bank[start : len(bank) - left]. Without that limit the greedy pick could
+#    take a late 9 and run out of batteries before reaching twelve digits.
+# 4. Take the leftmost copy of the largest digit in that window (part 1
+#    step 3), and start the next window just after it. Taking an earlier
+#    copy never shrinks what is left, so it is never worse.
+# 5. Twelve windows of at most 100 digits: trivial work per bank.
+
+print(&quot;Part 2:&quot;, sum(max_joltage(bank, 12) for bank in banks))
+</code></pre></details></section>
+<nav class="pager"><a href="../day02/index.html">&larr; Day 2</a><a href="../day04/index.html">Day 4 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

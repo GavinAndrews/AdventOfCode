@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2021 Day 21: Dirac Dice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2021</a> / Day 21</p>
+<h1><span class="mute">2021 Day 21:</span> Dirac Dice</h1>
+<p><a href="https://adventofcode.com/2021/day/21">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#memoisation">Memoisation</a><a class="chip" href="../../algorithms.html#dynamic-programming">Dynamic programming</a><a class="chip" href="../../algorithms.html#counting-not-listing">Count, don&#x27;t list</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">512442</div></div><div class="card"><p>Part 2</p><div class="big">346642902541848</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Part 1 plays the practice game with the deterministic die.</p>
+<p>In part 2, each turn splits the universe 27 ways, but there are only 7 distinct totals of three rolls, each with a count. <code>wins(mover, other)</code>, memoised on the two players' positions and scores, returns how many universes each player wins. It covers all 44,100 states once.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="dirac-dice.html">Open it full size</a>.</p><iframe class="viz" src="dirac-dice.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day21.py <span>Python, 74 lines</span></summary><pre><code class="language-python">import fileinput
+from collections import Counter
+from functools import lru_cache
+from itertools import product
+
+starts = [int(line.split(&quot;: &quot;)[1]) for line in fileinput.input(&quot;input.txt&quot;) if line.strip()]
+
+# Part 1: play with the deterministic die (1, 2, ..., 100, 1, 2, ...) until a
+# score reaches 1000; multiply the loser&#x27;s score by the number of rolls.
+#
+# 1. Positions 1..10 wrap around. Working with 0..9 makes the wrap a plain
+#    &quot;% 10&quot;: position p moving m spaces lands on (p - 1 + m) % 10 + 1.
+# 2. The die: the n-th roll (counting from 0) shows n % 100 + 1. A turn takes
+#    three rolls, so a turn starting at roll n moves the sum of those three.
+# 3. Simulate turn by turn, alternating players, stopping the moment the
+#    mover&#x27;s score reaches 1000. The game is short (under 1,000 rolls), so
+#    there is nothing to be clever about.
+
+
+def practice_game(starts):
+    positions, scores = list(starts), [0, 0]
+    rolls, player = 0, 0
+    while True:
+        move = sum(n % 100 + 1 for n in range(rolls, rolls + 3))  # step 2
+        rolls += 3
+        positions[player] = (positions[player] - 1 + move) % 10 + 1  # step 1
+        scores[player] += positions[player]
+        if scores[player] &gt;= 1000:
+            return scores[1 - player] * rolls
+        player = 1 - player
+
+
+print(&quot;Part 1:&quot;, practice_game(starts))
+
+# Part 2: with a three-sided die that splits the universe on every roll, and
+# a target of 21, count the universes each player wins in.
+#
+# 4. Far too many universes to visit one by one (the answer is in the
+#    hundreds of trillions), but very few distinct situations. Everything
+#    that matters about a game in progress is: the player to move&#x27;s position
+#    and score, and the other player&#x27;s position and score. Positions are
+#    1..10 and scores below 21, so there are at most 10 * 21 * 10 * 21 =
+#    44,100 situations.
+# 5. A turn is three rolls, 27 universes, but only 7 different totals: 3 in
+#    1 way, 4 in 3 ways, 5 in 6, 6 in 7, 7 in 6, 8 in 3, 9 in 1. So a turn
+#    branches 7 ways, each weighted by how many universes share that total.
+# 6. wins(mover, other) gives (universes the mover wins, universes the other
+#    wins) from a situation. For each total: move and score; if that reaches
+#    21 the mover wins in all those universes; otherwise it&#x27;s the other
+#    player&#x27;s turn, so call wins with the two players swapped, and swap the
+#    answer back. Memoising wins (lru_cache) means each of the 44,100
+#    situations is worked out once.
+
+TOTALS = Counter(sum(r) for r in product((1, 2, 3), repeat=3))  # step 5
+assert sorted(TOTALS.items()) == [(3, 1), (4, 3), (5, 6), (6, 7), (7, 6), (8, 3), (9, 1)]
+
+
+@lru_cache(maxsize=None)
+def wins(mover, other):  # step 6; each player is (position, score)
+    won, lost = 0, 0
+    for total, ways in TOTALS.items():
+        position = (mover[0] - 1 + total) % 10 + 1
+        score = mover[1] + position
+        if score &gt;= 21:
+            won += ways
+        else:
+            other_won, mover_won = wins(other, (position, score))
+            won += ways * mover_won
+            lost += ways * other_won
+    return won, lost
+
+
+print(&quot;Part 2:&quot;, max(wins((starts[0], 0), (starts[1], 0))))
+</code></pre></details></section>
+<nav class="pager"><a href="../day20/index.html">&larr; Day 20</a><a href="../day22/index.html">Day 22 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

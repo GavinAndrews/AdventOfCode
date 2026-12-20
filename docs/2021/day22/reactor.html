@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reactor Reboot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--surf:#181412;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--teal:#38b39b;--orange:#f0602f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1440px;margin:0 auto;display:grid;gap:14px}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+h1 b{color:var(--teal);white-space:nowrap}
+.lede{color:var(--mute);margin:0;max-width:100ch}
+.lede b{color:var(--ink);font-weight:600}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:grid;grid-template-columns:minmax(0,260px) minmax(0,300px) auto minmax(0,1fr);gap:14px;align-items:center}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+#play{min-height:44px;min-width:84px;padding:0 16px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+#play:hover{background:#28221f}
+input[type=range]{width:100%;min-height:44px;margin:0;accent-color:var(--teal)}
+.slice{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;color:var(--mute)}
+.slice b{color:var(--ink);font-variant-numeric:tabular-nums;min-width:8ch;display:inline-block}
+.main{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start}
+.col{display:grid;gap:12px}
+.fig{position:relative;border:1px solid var(--edge);border-radius:6px;background:var(--surf);overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+#sFig{height:clamp(400px,calc(100vh - 450px),700px)}
+#c1{height:170px}
+#c2{height:150px}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:6px}
+.card p b{color:var(--ink);font-weight:600}
+.status{min-height:180px;font-variant-numeric:tabular-nums}
+.big{font:700 26px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:14px}
+.legend span{display:inline-flex;gap:7px;align-items:center}
+code{font:500 14px ui-monospace,Consolas,monospace;color:var(--ink)}
+@media(max-width:1100px){.main,.top{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1>Cubes on in &minus;50..50: <b id="h1"></b> &middot; everywhere: <b id="h2"></b></h1>
+  <p class="lede">Each step switches a whole cuboid on or off, and the reactor spans hundreds of thousands of units, so <code>day22.py</code> never looks at single cubes. It keeps a tally of <b>signed cuboids</b>: each new step adds, for every cuboid already counted, their overlap with the opposite sign (cancelling what was counted there), then the step itself if it is <b>on</b>. Cubes on = the sum of sign &times; volume.
+    The picture is a slice through the reactor at one height <b>z</b>: each step's rectangle painted in order, which is exactly what is on there.</p>
+  <div class="top">
+    <div class="seg" role="group" aria-label="Puzzle input">
+      <button type="button" id="dExample" aria-pressed="false">Example</button>
+      <button type="button" id="dInput" aria-pressed="true">Your input</button>
+    </div>
+    <div class="seg" role="group" aria-label="View">
+      <button type="button" id="vFull" aria-pressed="true">Whole reactor</button>
+      <button type="button" id="vRegion" aria-pressed="false">&minus;50..50</button>
+    </div>
+    <button type="button" id="play">Play</button>
+    <input type="range" id="step" min="0" max="1" value="0" aria-label="Reboot step">
+  </div>
+  <div class="main">
+    <div class="col">
+      <div class="fig" id="sFig"><canvas id="slice" role="img" aria-label="A slice through the reactor at the chosen height, showing which cubes are on"></canvas></div>
+      <div class="slice"><span>Slice at z = <b id="zv"></b></span><input type="range" id="z" min="0" max="1" value="0" aria-label="Height of the slice"></div>
+      <div class="legend">
+        <span><svg width="14" height="14"><rect width="14" height="14" fill="#38b39b"/></svg>on</span>
+        <span><svg width="14" height="14"><rect width="14" height="14" fill="#181412" stroke="#3a322e"/></svg>off</span>
+        <span><svg width="22" height="14"><rect x="1" y="1" width="20" height="12" fill="none" stroke="#f0602f" stroke-width="2"/></svg>this step's cuboid (dashed: off)</span>
+        <span><svg width="22" height="14"><rect x="1" y="1" width="20" height="12" fill="none" stroke="#f0ebe7" stroke-dasharray="3 2"/></svg>the &minus;50..50 region</span>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card status" id="status" aria-live="polite"></div>
+      <div class="fig" id="c1"><canvas id="ch1" role="img" aria-label="Cubes on after each step"></canvas></div>
+      <div class="fig" id="c2"><canvas id="ch2" role="img" aria-label="Cuboids in the tally after each step"></canvas></div>
+      <div class="pair">
+        <div class="card"><p>Part 1: &minus;50..50</p><div class="big" id="a1"></div></div>
+        <div class="card"><p>Part 2: everywhere</p><div class="big" id="a2"></div></div>
+      </div>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const ALL={"example":{"name":"example","steps":[[1,-5,47,-31,22,-19,33],[1,-44,5,-27,21,-14,35],[1,-49,-1,-11,42,-10,38],[1,-20,34,-40,6,-44,1],[0,26,39,40,50,-2,11],[1,-41,5,-41,6,-36,8],[0,-43,-33,-45,-28,7,25],[1,-33,15,-32,19,-34,11],[0,35,47,-46,-34,-11,5],[1,-14,36,-6,44,-16,29],[1,-57795,-6158,29564,72030,20435,90618],[1,36731,105352,-21140,28532,16094,90401],[1,30999,107136,-53464,15513,8553,71215],[1,13528,83982,-99403,-27377,-24141,23996],[1,-72682,-12347,18159,111354,7391,80950],[1,-1060,80757,-65301,-20884,-103788,-16709],[1,-83015,-9461,-72160,-8347,-81239,-26856],[1,-52752,22273,-49450,9096,54442,119054],[1,-29982,40483,-108474,-28371,-24328,38471],[1,-4958,62750,40422,118853,-7672,65583],[1,55694,108686,-43367,46958,-26781,48729],[1,-98497,-18186,-63569,3412,1232,88485],[1,-726,56291,-62629,13224,18033,85226],[1,-110886,-34664,-81338,-8658,8914,63723],[1,-55829,24974,-16897,54165,-121762,-28058],[1,-65152,-11147,22489,91432,-58782,1780],[1,-120100,-32970,-46592,27473,-11695,61039],[1,-18631,37533,-124565,-50804,-35667,28308],[1,-57817,18248,49321,117703,5745,55881],[1,14781,98692,-1341,70827,15753,70151],[1,-34419,55919,-19626,40991,39015,114138],[1,-60785,11593,-56135,2999,-95368,-26915],[1,-32178,58085,17647,101866,-91405,-8878],[1,-53655,12091,50097,105568,-75335,-4862],[1,-111166,-40997,-71714,2688,5609,50954],[1,-16602,70118,-98693,-44401,5197,76897],[1,16383,101554,4615,83635,-44907,18747],[0,-95822,-15171,-19987,48940,10804,104439],[1,-89813,-14614,16069,88491,-3297,45228],[1,41075,99376,-20427,49978,-52012,13762],[1,-21330,50085,-17944,62733,-112280,-30197],[1,-16478,35915,36008,118594,-7885,47086],[0,-98156,-27851,-49952,43171,-99005,-8456],[0,2032,69770,-71013,4824,7471,94418],[1,43670,120875,-42068,12382,-24787,38892],[0,37514,111226,-45862,25743,-16714,54663],[0,25699,97951,-30668,59918,-15349,69697],[0,-44271,17935,-9516,60759,49131,112598],[1,-61695,-5813,40978,94975,8655,80240],[0,-101086,-9439,-7088,67543,33935,83858],[0,18020,114017,-48931,32606,21474,89843],[0,-77139,10506,-89994,-18797,-80,59318],[0,8476,79288,-75520,11602,-96624,-24783],[1,-47488,-1262,24338,100707,16292,72967],[0,-84341,13987,2429,92914,-90671,-1318],[0,-37810,49457,-71013,-7894,-105357,-13188],[0,-27365,46395,31009,98017,15428,76570],[0,-70369,-16548,22648,78696,-1892,86821],[1,-53470,21291,-120233,-33476,-44150,38147],[0,-93533,-4276,-16170,68771,-104985,-24507]],"trace":[{"corrections":1,"plus":1,"minus":0,"on":151686,"region":151686},{"corrections":2,"plus":2,"minus":1,"on":248314,"region":248314},{"corrections":4,"plus":4,"minus":3,"on":310956,"region":310956},{"corrections":4,"plus":6,"minus":5,"on":389786,"region":389786},{"corrections":0,"plus":6,"minus":5,"on":389786,"region":389786},{"corrections":8,"plus":8,"minus":7,"on":421952,"region":421952},{"corrections":1,"plus":8,"minus":8,"on":421700,"region":421700},{"corrections":13,"plus":12,"minus":11,"on":433638,"region":433638},{"corrections":0,"plus":12,"minus":11,"on":433638,"region":433638},{"corrections":16,"plus":20,"minus":19,"on":474140,"region":474140},{"corrections":1,"plus":21,"minus":19,"on":153907262308204,"region":474140},{"corrections":1,"plus":22,"minus":19,"on":407198014618852,"region":474140},{"corrections":2,"plus":23,"minus":20,"on":597647744547848,"region":474140},{"corrections":2,"plus":24,"minus":21,"on":820584421256330,"region":474140},{"corrections":2,"plus":25,"minus":22,"on":1117416850459262,"region":474140},{"corrections":2,"plus":26,"minus":23,"on":1414930379825432,"region":474140},{"corrections":1,"plus":27,"minus":23,"on":1670200107493112,"region":474140},{"corrections":1,"plus":28,"minus":23,"on":1954015761148198,"region":474140},{"corrections":6,"plus":31,"minus":26,"on":2208587467205432,"region":474140},{"corrections":1,"plus":32,"minus":26,"on":2597617285615160,"region":474140},{"corrections":9,"plus":36,"minus":31,"on":2796176352477231,"region":474140},{"corrections":3,"plus":37,"minus":33,"on":3187882856990923,"region":474140},{"corrections":11,"plus":42,"minus":39,"on":3312960850843769,"region":474140},{"corrections":2,"plus":43,"minus":40,"on":3424483374730319,"region":474140},{"corrections":2,"plus":44,"minus":41,"on":3941467117348921,"region":474140},{"corrections":2,"plus":45,"minus":42,"on":4123477881881278,"region":474140},{"corrections":8,"plus":48,"minus":47,"on":4349646545823287,"region":474140},{"corrections":5,"plus":50,"minus":50,"on":4436122442348880,"region":474140},{"corrections":5,"plus":52,"minus":53,"on":4475587454781665,"region":474140},{"corrections":12,"plus":58,"minus":59,"on":4589551679775065,"region":474140},{"corrections":32,"plus":74,"minus":75,"on":4759573874668344,"region":474140},{"corrections":8,"plus":77,"minus":78,"on":4819179361434914,"region":474140},{"corrections":5,"plus":79,"minus":81,"on":5261192812168862,"region":474140},{"corrections":9,"plus":83,"minus":86,"on":5310441234514445,"region":474140},{"corrections":8,"plus":87,"minus":90,"on":5313336724384220,"region":474140},{"corrections":18,"plus":96,"minus":99,"on":5465720731552919,"region":474140},{"corrections":24,"plus":107,"minus":110,"on":5645501319456664,"region":474140},{"corrections":23,"plus":111,"minus":115,"on":5266495714692186,"region":474140},{"corrections":15,"plus":119,"minus":122,"on":5410389360307055,"region":474140},{"corrections":10,"plus":124,"minus":127,"on":5475045616979371,"region":474140},{"corrections":14,"plus":131,"minus":134,"on":5571972171236238,"region":474140},{"corrections":32,"plus":147,"minus":148,"on":5587309563501520,"region":474140},{"corrections":14,"plus":153,"minus":156,"on":5298474985967906,"region":474140},{"corrections":65,"plus":170,"minus":174,"on":4900702757863926,"region":474140},{"corrections":43,"plus":186,"minus":189,"on":4983491036409372,"region":474140},{"corrections":113,"plus":198,"minus":202,"on":4656401103275421,"region":474140},{"corrections":108,"plus":240,"minus":244,"on":4390389911517931,"region":474140},{"corrections":28,"plus":255,"minus":257,"on":4255679564542916,"region":474140},{"corrections":30,"plus":265,"minus":267,"on":4288843168895929,"region":474140},{"corrections":57,"plus":276,"minus":279,"on":4177131902639196,"region":474140},{"corrections":118,"plus":315,"minus":318,"on":4074912516728465,"region":474140},{"corrections":38,"plus":334,"minus":335,"on":3789381374428773,"region":474140},{"corrections":28,"plus":348,"minus":349,"on":3448446480133229,"region":474140},{"corrections":74,"plus":373,"minus":374,"on":3522454826265741,"region":474140},{"corrections":45,"plus":381,"minus":381,"on":3058399550568218,"region":474140},{"corrections":63,"plus":404,"minus":401,"on":2836043623781678,"region":474140},{"corrections":146,"plus":446,"minus":443,"on":2610151161567179,"region":474140},{"corrections":57,"plus":475,"minus":471,"on":2451133789619031,"region":474140},{"corrections":27,"plus":488,"minus":481,"on":2811093946384051,"region":474140},{"corrections":42,"plus":504,"minus":497,"on":2758514936282235,"region":474140}],"answers":[474140,2758514936282235]},"input":{"name":"example","steps":[[1,-5,47,-31,22,-19,33],[1,-44,5,-27,21,-14,35],[1,-49,-1,-11,42,-10,38],[1,-20,34,-40,6,-44,1],[0,26,39,40,50,-2,11],[1,-41,5,-41,6,-36,8],[0,-43,-33,-45,-28,7,25],[1,-33,15,-32,19,-34,11],[0,35,47,-46,-34,-11,5],[1,-14,36,-6,44,-16,29],[1,-57795,-6158,29564,72030,20435,90618],[1,36731,105352,-21140,28532,16094,90401],[1,30999,107136,-53464,15513,8553,71215],[1,13528,83982,-99403,-27377,-24141,23996],[1,-72682,-12347,18159,111354,7391,80950],[1,-1060,80757,-65301,-20884,-103788,-16709],[1,-83015,-9461,-72160,-8347,-81239,-26856],[1,-52752,22273,-49450,9096,54442,119054],[1,-29982,40483,-108474,-28371,-24328,38471],[1,-4958,62750,40422,118853,-7672,65583],[1,55694,108686,-43367,46958,-26781,48729],[1,-98497,-18186,-63569,3412,1232,88485],[1,-726,56291,-62629,13224,18033,85226],[1,-110886,-34664,-81338,-8658,8914,63723],[1,-55829,24974,-16897,54165,-121762,-28058],[1,-65152,-11147,22489,91432,-58782,1780],[1,-120100,-32970,-46592,27473,-11695,61039],[1,-18631,37533,-124565,-50804,-35667,28308],[1,-57817,18248,49321,117703,5745,55881],[1,14781,98692,-1341,70827,15753,70151],[1,-34419,55919,-19626,40991,39015,114138],[1,-60785,11593,-56135,2999,-95368,-26915],[1,-32178,58085,17647,101866,-91405,-8878],[1,-53655,12091,50097,105568,-75335,-4862],[1,-111166,-40997,-71714,2688,5609,50954],[1,-16602,70118,-98693,-44401,5197,76897],[1,16383,101554,4615,83635,-44907,18747],[0,-95822,-15171,-19987,48940,10804,104439],[1,-89813,-14614,16069,88491,-3297,45228],[1,41075,99376,-20427,49978,-52012,13762],[1,-21330,50085,-17944,62733,-112280,-30197],[1,-16478,35915,36008,118594,-7885,47086],[0,-98156,-27851,-49952,43171,-99005,-8456],[0,2032,69770,-71013,4824,7471,94418],[1,43670,120875,-42068,12382,-24787,38892],[0,37514,111226,-45862,25743,-16714,54663],[0,25699,97951,-30668,59918,-15349,69697],[0,-44271,17935,-9516,60759,49131,112598],[1,-61695,-5813,40978,94975,8655,80240],[0,-101086,-9439,-7088,67543,33935,83858],[0,18020,114017,-48931,32606,21474,89843],[0,-77139,10506,-89994,-18797,-80,59318],[0,8476,79288,-75520,11602,-96624,-24783],[1,-47488,-1262,24338,100707,16292,72967],[0,-84341,13987,2429,92914,-90671,-1318],[0,-37810,49457,-71013,-7894,-105357,-13188],[0,-27365,46395,31009,98017,15428,76570],[0,-70369,-16548,22648,78696,-1892,86821],[1,-53470,21291,-120233,-33476,-44150,38147],[0,-93533,-4276,-16170,68771,-104985,-24507]],"trace":[{"corrections":1,"plus":1,"minus":0,"on":151686,"region":151686},{"corrections":2,"plus":2,"minus":1,"on":248314,"region":248314},{"corrections":4,"plus":4,"minus":3,"on":310956,"region":310956},{"corrections":4,"plus":6,"minus":5,"on":389786,"region":389786},{"corrections":0,"plus":6,"minus":5,"on":389786,"region":389786},{"corrections":8,"plus":8,"minus":7,"on":421952,"region":421952},{"corrections":1,"plus":8,"minus":8,"on":421700,"region":421700},{"corrections":13,"plus":12,"minus":11,"on":433638,"region":433638},{"corrections":0,"plus":12,"minus":11,"on":433638,"region":433638},{"corrections":16,"plus":20,"minus":19,"on":474140,"region":474140},{"corrections":1,"plus":21,"minus":19,"on":153907262308204,"region":474140},{"corrections":1,"plus":22,"minus":19,"on":407198014618852,"region":474140},{"corrections":2,"plus":23,"minus":20,"on":597647744547848,"region":474140},{"corrections":2,"plus":24,"minus":21,"on":820584421256330,"region":474140},{"corrections":2,"plus":25,"minus":22,"on":1117416850459262,"region":474140},{"corrections":2,"plus":26,"minus":23,"on":1414930379825432,"region":474140},{"corrections":1,"plus":27,"minus":23,"on":1670200107493112,"region":474140},{"corrections":1,"plus":28,"minus":23,"on":1954015761148198,"region":474140},{"corrections":6,"plus":31,"minus":26,"on":2208587467205432,"region":474140},{"corrections":1,"plus":32,"minus":26,"on":2597617285615160,"region":474140},{"corrections":9,"plus":36,"minus":31,"on":2796176352477231,"region":474140},{"corrections":3,"plus":37,"minus":33,"on":3187882856990923,"region":474140},{"corrections":11,"plus":42,"minus":39,"on":3312960850843769,"region":474140},{"corrections":2,"plus":43,"minus":40,"on":3424483374730319,"region":474140},{"corrections":2,"plus":44,"minus":41,"on":3941467117348921,"region":474140},{"corrections":2,"plus":45,"minus":42,"on":4123477881881278,"region":474140},{"corrections":8,"plus":48,"minus":47,"on":4349646545823287,"region":474140},{"corrections":5,"plus":50,"minus":50,"on":4436122442348880,"region":474140},{"corrections":5,"plus":52,"minus":53,"on":4475587454781665,"region":474140},{"corrections":12,"plus":58,"minus":59,"on":4589551679775065,"region":474140},{"corrections":32,"plus":74,"minus":75,"on":4759573874668344,"region":474140},{"corrections":8,"plus":77,"minus":78,"on":4819179361434914,"region":474140},{"corrections":5,"plus":79,"minus":81,"on":5261192812168862,"region":474140},{"corrections":9,"plus":83,"minus":86,"on":5310441234514445,"region":474140},{"corrections":8,"plus":87,"minus":90,"on":5313336724384220,"region":474140},{"corrections":18,"plus":96,"minus":99,"on":5465720731552919,"region":474140},{"corrections":24,"plus":107,"minus":110,"on":5645501319456664,"region":474140},{"corrections":23,"plus":111,"minus":115,"on":5266495714692186,"region":474140},{"corrections":15,"plus":119,"minus":122,"on":5410389360307055,"region":474140},{"corrections":10,"plus":124,"minus":127,"on":5475045616979371,"region":474140},{"corrections":14,"plus":131,"minus":134,"on":5571972171236238,"region":474140},{"corrections":32,"plus":147,"minus":148,"on":5587309563501520,"region":474140},{"corrections":14,"plus":153,"minus":156,"on":5298474985967906,"region":474140},{"corrections":65,"plus":170,"minus":174,"on":4900702757863926,"region":474140},{"corrections":43,"plus":186,"minus":189,"on":4983491036409372,"region":474140},{"corrections":113,"plus":198,"minus":202,"on":4656401103275421,"region":474140},{"corrections":108,"plus":240,"minus":244,"on":4390389911517931,"region":474140},{"corrections":28,"plus":255,"minus":257,"on":4255679564542916,"region":474140},{"corrections":30,"plus":265,"minus":267,"on":4288843168895929,"region":474140},{"corrections":57,"plus":276,"minus":279,"on":4177131902639196,"region":474140},{"corrections":118,"plus":315,"minus":318,"on":4074912516728465,"region":474140},{"corrections":38,"plus":334,"minus":335,"on":3789381374428773,"region":474140},{"corrections":28,"plus":348,"minus":349,"on":3448446480133229,"region":474140},{"corrections":74,"plus":373,"minus":374,"on":3522454826265741,"region":474140},{"corrections":45,"plus":381,"minus":381,"on":3058399550568218,"region":474140},{"corrections":63,"plus":404,"minus":401,"on":2836043623781678,"region":474140},{"corrections":146,"plus":446,"minus":443,"on":2610151161567179,"region":474140},{"corrections":57,"plus":475,"minus":471,"on":2451133789619031,"region":474140},{"corrections":27,"plus":488,"minus":481,"on":2811093946384051,"region":474140},{"corrections":42,"plus":504,"minus":497,"on":2758514936282235,"region":474140}],"answers":[474140,2758514936282235]}};
+const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-GB');
+const C={bg:'#181412',edge:'#3a322e',ink:'#f0ebe7',mute:'#a89d95',teal:'#38b39b',orange:'#f0602f',grid:'#2b2420',minus:'#e24d8b'};
+let D,step=0,view='full',z=0,zs=[];
+const short=n=>n>=1e15?(n/1e15).toFixed(2)+' quadrillion':n>=1e12?(n/1e12).toFixed(2)+' trillion':n>=1e9?(n/1e9).toFixed(2)+' billion':fmt(n);
+
+function pick(key){
+  stop();D=ALL[key];$('dExample').setAttribute('aria-pressed',key==='example');$('dInput').setAttribute('aria-pressed',key==='input');
+  $('step').max=D.steps.length;
+  // slice heights: every step's z edges (the picture can only change there), plus 0
+  zs=[...new Set(D.steps.flatMap(s=>[s[5],s[6]]).concat([0]))].sort((a,b)=>a-b);
+  $('z').max=zs.length-1;z=0;$('z').value=zs.indexOf(0);
+  $('h1').textContent=fmt(D.answers[0]);$('h2').textContent=fmt(D.answers[1]);$('a1').textContent=fmt(D.answers[0]);$('a2').textContent=fmt(D.answers[1]);
+  set(D.steps.length);
+}
+
+// ---- The slice: paint each step's x-y rectangle (if it crosses this z) in order.
+const sc=$('slice'),sx=sc.getContext('2d');let SW=0,SH=0,dpr=1;
+function frame(){
+  if(view==='region')return [-55,56,-55,56];
+  const lo=Math.min(...D.steps.flatMap(s=>[s[1],s[3]])),hi=Math.max(...D.steps.flatMap(s=>[s[2],s[4]]))+1,pad=(hi-lo)*.03;return [lo-pad,hi+pad,lo-pad,hi+pad];
+}
+function drawSlice(){
+  sx.setTransform(dpr,0,0,dpr,0,0);sx.fillStyle='#141110';sx.fillRect(0,0,SW,SH);
+  const [x0,x1,y0,y1]=frame(),L=70,B=40,T=14,R=14,s=Math.min((SW-L-R)/(x1-x0),(SH-T-B)/(y1-y0)),ox=L+((SW-L-R)-(x1-x0)*s)/2,oy=T;
+  const X=x=>ox+(x-x0)*s,Y=y=>oy+(y1-y)*s;
+  sx.fillStyle=C.bg;sx.fillRect(X(x0),Y(y1),(x1-x0)*s,(y1-y0)*s);
+  sx.save();sx.beginPath();sx.rect(X(x0),Y(y1),(x1-x0)*s,(y1-y0)*s);sx.clip();
+  for(let i=0;i<step;i++){const [on,a1,a2,b1,b2,c1,c2]=D.steps[i];if(z<c1||z>c2)continue;
+    sx.fillStyle=on?C.teal:C.bg;sx.fillRect(X(a1),Y(b2+1),(a2+1-a1)*s,(b2+1-b1)*s);}
+  if(view==='region'&&s>=6){sx.strokeStyle='rgba(24,20,18,.5)';sx.lineWidth=1;sx.beginPath();for(let v=-50;v<=51;v++){sx.moveTo(X(v),Y(-50));sx.lineTo(X(v),Y(51));sx.moveTo(X(-50),Y(v));sx.lineTo(X(51),Y(v));}sx.stroke();}
+  sx.setLineDash([4,3]);sx.strokeStyle=C.ink;sx.lineWidth=1;sx.strokeRect(X(-50),Y(51),Math.max(2,101*s),Math.max(2,101*s));sx.setLineDash([]);
+  if(step>0){const [on,a1,a2,b1,b2,c1,c2]=D.steps[step-1];sx.strokeStyle=C.orange;sx.lineWidth=2.5;sx.setLineDash(on?[]:[7,4]);sx.globalAlpha=z<c1||z>c2?.35:1;
+    sx.strokeRect(X(a1),Y(b2+1),Math.max(3,(a2+1-a1)*s),Math.max(3,(b2+1-b1)*s));sx.setLineDash([]);sx.globalAlpha=1;}
+  sx.restore();
+  // axes
+  sx.fillStyle=C.mute;sx.font='12px Barlow,sans-serif';sx.textAlign='center';sx.textBaseline='top';
+  const raw=(x1-x0)/6,mag=10**Math.floor(Math.log10(raw)),stp=[1,2,5,10].map(m=>m*mag).find(v=>v>=raw);
+  for(let v=Math.ceil(x0/stp)*stp+0;v<=x1;v+=stp){sx.fillText(fmt(v),X(v),Y(y0)+6);}
+  sx.textAlign='right';sx.textBaseline='middle';for(let v=Math.ceil(y0/stp)*stp+0;v<=y1;v+=stp)sx.fillText(fmt(v),X(x0)-6,Y(v));
+  sx.textAlign='center';sx.textBaseline='alphabetic';sx.fillText('x',X((x0+x1)/2),SH-6);sx.save();sx.translate(14,Y((y0+y1)/2));sx.rotate(-Math.PI/2);sx.fillText('y',0,0);sx.restore();
+}
+
+// ---- Charts: cubes on, and the tally's size.
+const c1=$('ch1'),x1c=c1.getContext('2d'),c2=$('ch2'),x2c=c2.getContext('2d');let W1=0,H1=0,W2=0,H2=0;
+function axes(ctx,W,H,max,label,fmtv){
+  const L=78,R=12,T=24,B=24,n=D.steps.length,X=k=>L+(W-L-R)*k/n,Y=v=>H-B-(H-T-B)*v/max;
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=C.bg;ctx.fillRect(0,0,W,H);
+  ctx.font='12px Barlow,sans-serif';ctx.fillStyle=C.mute;ctx.textAlign='right';ctx.textBaseline='middle';
+  for(const f of [0,.5,1]){ctx.strokeStyle=C.grid;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(L,Y(max*f));ctx.lineTo(W-R,Y(max*f));ctx.stroke();ctx.fillText(fmtv(max*f),L-6,Y(max*f));}
+  ctx.textAlign='center';const every=n>100?100:5;for(let k=0;k<=n;k+=every)ctx.fillText(k,X(k),H-B+12);
+  ctx.textAlign='left';ctx.fillStyle=C.ink;ctx.font='600 13px Barlow,sans-serif';ctx.fillText(label,L,T-12);
+  return {X,Y,L,T,B,R};
+}
+function drawCharts(){
+  const t=D.trace,n=t.length,max1=Math.max(...t.map(f=>f.on));
+  let a=axes(x1c,W1,H1,max1,'cubes on after each step (tn = trillion, qd = quadrillion)',v=>v?short(v).replace(' quadrillion',' qd').replace(' trillion',' tn').replace(' billion',' bn'):'0');
+  x1c.strokeStyle=C.teal;x1c.lineWidth=2;x1c.beginPath();x1c.moveTo(a.X(0),a.Y(0));t.forEach((f,k)=>x1c.lineTo(a.X(k+1),a.Y(f.on)));x1c.stroke();
+  const cur=step?t[step-1].on:0;x1c.fillStyle=C.orange;x1c.beginPath();x1c.arc(a.X(step),a.Y(cur),4.5,0,7);x1c.fill();
+  const max2=Math.max(...t.map(f=>f.plus+f.minus));
+  a=axes(x2c,W2,H2,max2,'cuboids in the tally: added (teal) and subtracted (pink)',v=>fmt(Math.round(v)));
+  const bw=(W2-a.L-a.R)/n;
+  t.forEach((f,k)=>{const x=a.X(k),h1=a.Y(0)-a.Y(f.plus),h2=a.Y(0)-a.Y(f.minus);
+    x2c.fillStyle=C.teal;x2c.fillRect(x,a.Y(f.plus),Math.max(1,bw-(bw>3?1:0)),h1);x2c.fillStyle=C.minus;x2c.fillRect(x,a.Y(f.plus)-h2,Math.max(1,bw-(bw>3?1:0)),h2);});
+  if(step){x2c.strokeStyle=C.orange;x2c.lineWidth=1.5;x2c.beginPath();x2c.moveTo(a.X(step-.5),a.T);x2c.lineTo(a.X(step-.5),H2-a.B);x2c.stroke();}
+}
+function describe(){
+  const el=$('status');
+  if(step===0){el.innerHTML=`<h2>All off</h2><p>${D.steps.length} reboot steps to follow. The tally starts empty.</p>`;return;}
+  const [on,a1,a2,b1,b2,c1,c2]=D.steps[step-1],t=D.trace[step-1],vol=(a2-a1+1)*(b2-b1+1)*(c2-c1+1),prev=step>1?D.trace[step-2]:{on:0,region:0};
+  const d=t.on-prev.on,inRegion=[a1,a2,b1,b2,c1,c2].every(v=>v>=-50&&v<=50);
+  el.innerHTML=`<h2>Step ${step}: ${on?'on':'off'}</h2>
+    <p><code>x=${a1}..${a2}, y=${b1}..${b2}, z=${c1}..${c2}</code>: ${short(vol)} cubes${inRegion?', inside &minus;50..50':''}.${z<c1||z>c2?` (It doesn't cross the slice at z = ${fmt(z)}.)`:''}</p>
+    <p>It overlaps cuboids already in the tally, so it adds <b>${fmt(t.corrections)}</b> signed cuboid${t.corrections===1?'':'s'}${on?' (its overlaps with opposite signs, and itself)':' (only overlaps, with opposite signs)'}; the tally now holds <b>${fmt(t.plus)}</b> added and <b>${fmt(t.minus)}</b> subtracted.</p>
+    <p>Cubes on: <b>${fmt(t.on)}</b> (${d>=0?'+':'&minus;'}${fmt(Math.abs(d))}); in &minus;50..50: <b>${fmt(t.region)}</b>.${step===D.steps.length?' These are the two answers.':''}</p>`;
+}
+function draw(){drawSlice();drawCharts();describe();$('zv').textContent=fmt(z);}
+function set(s){step=Math.max(0,Math.min(D.steps.length,s));$('step').value=step;draw();}
+
+let playing=false,timer=0;
+function tick(){if(step>=D.steps.length){stop();return;}set(step+1);timer=setTimeout(tick,D.steps.length>100?(step<24?500:60):500);}
+function start(){if(step>=D.steps.length)set(0);playing=true;$('play').textContent='Pause';timer=setTimeout(tick,300);}
+function stop(){playing=false;clearTimeout(timer);$('play').textContent='Play';}
+$('play').onclick=()=>playing?stop():start();
+$('step').oninput=e=>{stop();set(+e.target.value);};
+$('z').oninput=e=>{z=zs[+e.target.value];draw();};
+$('dExample').onclick=()=>pick('example');$('dInput').onclick=()=>pick('input');
+$('vFull').onclick=()=>{view='full';$('vFull').setAttribute('aria-pressed',true);$('vRegion').setAttribute('aria-pressed',false);draw();};
+$('vRegion').onclick=()=>{view='region';$('vRegion').setAttribute('aria-pressed',true);$('vFull').setAttribute('aria-pressed',false);draw();};
+
+let seen='';
+function size(){const key=[$('sFig').clientWidth,$('sFig').clientHeight,$('c1').clientWidth,devicePixelRatio].join();if(key===seen)return false;seen=key;dpr=devicePixelRatio||1;
+  SW=$('sFig').clientWidth;SH=$('sFig').clientHeight;W1=$('c1').clientWidth;H1=$('c1').clientHeight;W2=$('c2').clientWidth;H2=$('c2').clientHeight;
+  for(const [c,w,h] of [[sc,SW,SH],[c1,W1,H1],[c2,W2,H2]]){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);}return true;}
+new ResizeObserver(()=>requestAnimationFrame(()=>{if(size()&&D)draw();})).observe(document.body);
+size();
+if(location.hash.includes('region')){view='region';$('vRegion').setAttribute('aria-pressed',true);$('vFull').setAttribute('aria-pressed',false);}
+pick(location.hash.includes('example')?'example':'input');
+}
+</script>
+<script>window.addEventListener('load',()=>{for(const b of document.querySelectorAll('button')){
+if(/^\s*Your input/.test(b.textContent)){const pressed=b.getAttribute('aria-pressed')==='true';b.style.display='none';
+if(pressed){const o=[...b.parentElement.querySelectorAll('button')].find(x=>x!==b);if(o)o.click();}}}
+for(const o of document.querySelectorAll('option'))if(/^\s*Your input/.test(o.textContent))o.remove();});</script>
+</body>
+</html>

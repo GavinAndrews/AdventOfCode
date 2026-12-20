@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Transparent Origami</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--surf:#181412;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--teal:#38b39b;--orange:#f0602f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1360px;margin:0 auto;display:grid;gap:14px}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+h1 b{color:var(--teal)}
+.lede{color:var(--mute);margin:0;max-width:90ch}
+.lede b{color:var(--ink);font-weight:600}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:clamp(16px,2.2vw,28px);align-items:start}
+.col{display:grid;gap:12px}
+.fig{position:relative;aspect-ratio:1.45;width:min(100%,calc((100vh - 60px)*1.45));border:1px solid var(--edge);border-radius:6px;background:var(--surf);overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+.ctl{display:grid;grid-template-columns:92px 44px 44px;gap:10px}
+.ctl button{min-height:44px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+.ctl button:hover{background:#28221f}
+input[type=range]{width:100%;min-height:44px;margin:0;accent-color:var(--teal)}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:4px}
+.card p b{color:var(--ink);font-weight:600}
+.status{min-height:170px;font-variant-numeric:tabular-nums}
+.big{font:700 30px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.legend{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.legend li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:center;color:var(--mute)}
+.legend svg{display:block}
+.steps{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.steps button{font:500 13px ui-monospace,Consolas,monospace;min-height:30px;padding:0 8px;border:1px solid var(--edge);border-radius:4px;background:none;color:var(--mute)}
+.steps button[aria-current=true]{background:var(--ink);color:#17110e;border-color:var(--ink)}
+@media(max-width:1000px){.main{grid-template-columns:minmax(0,1fr)}.fig{width:100%}}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1>Folding page 1 of the manual: <b id="hT"></b></h1>
+  <p class="lede">The sheet is transparent, so a fold just lays the far half over the near one.
+    A dot that is <b>d</b> past the fold line lands <b>d</b> before it, so its coordinate <b>c</b> becomes <b>2k&nbsp;&minus;&nbsp;c</b>, and dots that land on each other merge.
+    Each fold halves the sheet; after the last one the dots that are left spell the code.</p>
+  <div class="main">
+    <div class="col">
+      <div class="fig" id="fig"><canvas id="cv" role="img" aria-label="The transparent sheet and its dots, folding"></canvas></div>
+      <input type="range" id="step" min="0" max="1000" value="0" step="1" aria-label="How far through the folds">
+    </div>
+    <div class="col">
+      <div class="seg" role="group" aria-label="Puzzle input">
+        <button type="button" id="dExample" aria-pressed="false">Example</button>
+        <button type="button" id="dInput" aria-pressed="true">Your input</button>
+      </div>
+      <div class="ctl">
+        <button type="button" id="play">Play</button>
+        <button type="button" id="prev" aria-label="Previous fold">&larr;</button>
+        <button type="button" id="next" aria-label="Next fold">&rarr;</button>
+      </div>
+      <div class="card">
+        <p>Folds</p>
+        <div class="steps" id="steps"></div>
+      </div>
+      <div class="card status" id="status" aria-live="polite"></div>
+      <div class="pair">
+        <div class="card"><p>Part 1: visible after fold 1</p><div class="big" id="p1"></div></div>
+        <div class="card"><p>Sheet now</p><div class="big" id="sheet"></div></div>
+      </div>
+      <div class="card">
+        <ul class="legend">
+          <li><svg width="28" height="16"><circle cx="14" cy="8" r="4.5" fill="#38b39b"/></svg>Dot staying where it is</li>
+          <li><svg width="28" height="16"><circle cx="14" cy="8" r="4.5" fill="#f0602f"/></svg>Dot on the half being folded over</li>
+          <li><svg width="28" height="16"><circle cx="14" cy="8" r="6" fill="none" stroke="#f0ebe7" stroke-width="2"/></svg>Two or more dots merged into one</li>
+          <li><svg width="28" height="16"><line x1="2" y1="8" x2="26" y2="8" stroke="#f0ebe7" stroke-width="1.5" stroke-dasharray="4 3"/></svg>Fold line</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const ALL={"example":{"name":"example","dots":[[6,10],[0,14],[9,10],[0,3],[10,4],[4,11],[6,0],[6,12],[4,1],[0,13],[10,12],[3,4],[3,0],[8,4],[1,10],[2,14],[8,10],[9,0]],"folds":[["y",7],["x",5]],"sizes":[[11,15],[11,7],[5,7]],"visible":[18,17,16],"picture":["#####","#   #","#   #","#   #","#####"]},"input":{"name":"example","dots":[[6,10],[0,14],[9,10],[0,3],[10,4],[4,11],[6,0],[6,12],[4,1],[0,13],[10,12],[3,4],[3,0],[8,4],[1,10],[2,14],[8,10],[9,0]],"folds":[["y",7],["x",5]],"sizes":[[11,15],[11,7],[5,7]],"visible":[18,17,16],"picture":["#####","#   #","#   #","#   #","#####"]}};
+const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-GB');
+const C={bg:'#181412',paper:'#2a2420',flap:'#3b302a',teal:'#38b39b',orange:'#f0602f',ink:'#f0ebe7',mute:'#a89d95'};
+const HOLD=.3; // share of each fold's time spent showing the result before the next fold
+let ds,F,stages,v=0,playing=false,raf=0;
+
+function pick(key){
+  stop();ds=ALL[key];F=ds.folds.length;
+  $('dExample').setAttribute('aria-pressed',key==='example');$('dInput').setAttribute('aria-pressed',key==='input');
+  // Every dot's position after each fold, tracked one by one (merged dots keep their own entry).
+  stages=[ds.dots.map(d=>d.slice())];
+  for(const [a,k] of ds.folds){const i=a==='x'?0:1;stages.push(stages.at(-1).map(d=>{const e=d.slice();if(e[i]>k)e[i]=2*k-e[i];return e;}));}
+  for(let s=0;s<=F;s++)console.assert(new Set(stages[s].map(String)).size===ds.visible[s],'visible count at stage '+s);
+  $('step').max=F*1000;$('p1').textContent=fmt(ds.visible[1]);
+  $('steps').innerHTML=ds.folds.map(([a,k],s)=>`<button type="button" data-s="${s}">${a}=${k}</button>`).join('')+`<button type="button" data-s="${F}">done</button>`;
+  $('steps').querySelectorAll('button').forEach(b=>b.onclick=()=>{stop();set(+b.dataset.s===F?F:+b.dataset.s+1-HOLD);});
+  $('hT').textContent=`${F} fold${F===1?'':'s'}`;
+  set(0);
+}
+
+const ease=t=>t<.5?2*t*t:1-2*(1-t)**2;
+function phase(){ // fold index s, and how far through its swing (0..1)
+  if(v>=F)return [F,1];
+  const s=Math.floor(v),u=v-s;return [s,ease(Math.min(1,u/(1-HOLD)))];
+}
+
+const cv=$('cv'),ctx=cv.getContext('2d');let W=0,H=0,dpr=1;
+function draw(){
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=C.bg;ctx.fillRect(0,0,W,H);
+  const [s,t]=phase(),done=s>=F;
+  const before=ds.sizes[Math.min(s,F)],after=ds.sizes[Math.min(s+1,F)];
+  // Fit the sheet: its size eases from before the fold to after it.
+  const pw=done?before[0]:before[0]+(after[0]-before[0])*t,ph=done?before[1]:before[1]+(after[1]-before[1])*t;
+  const pad=24,sc=Math.min((W-2*pad)/pw,(H-2*pad)/ph),ox=(W-pw*sc)/2,oy=(H-ph*sc)/2;
+  const X=x=>ox+x*sc,Y=y=>oy+y*sc;
+  const [axis,k]=done?['x',Infinity]:ds.folds[s],i=axis==='x'?0:1,c=Math.cos(Math.PI*t);
+  // The sheet: the part that stays, then the flap swinging over the line. Past halfway it shows its back.
+  ctx.fillStyle=C.paper;
+  if(done)ctx.fillRect(X(0),Y(0),before[0]*sc,before[1]*sc);
+  else if(i===0){ctx.fillRect(X(0),Y(0),k*sc,before[1]*sc);ctx.fillStyle=c>=0?C.paper:C.flap;ctx.globalAlpha=c>=0?1:.85;
+    const e=k+(before[0]-k)*c;ctx.fillRect(Math.min(X(k),X(e)),Y(0),Math.abs(X(e)-X(k)),before[1]*sc);}
+  else{ctx.fillRect(X(0),Y(0),before[0]*sc,k*sc);ctx.fillStyle=c>=0?C.paper:C.flap;ctx.globalAlpha=c>=0?1:.85;
+    const e=k+(before[1]-k)*c;ctx.fillRect(X(0),Math.min(Y(k),Y(e)),before[0]*sc,Math.abs(Y(e)-Y(k)));}
+  ctx.globalAlpha=1;
+  // Dots. While folding, those beyond the line move: c -> k + (c - k) cos(pi t), which is 2k - c at the end.
+  const cur=stages[Math.min(s,F)],r=Math.max(1.2,Math.min(sc*.42,14)),square=sc>=8;
+  const at=new Map();
+  cur.forEach(d=>{
+    let x=d[0],y=d[1],moving=!done&&d[i]>k;
+    if(moving){if(i===0)x=k+(x-k)*c;else y=k+(y-k)*c;}
+    const key=Math.round(x*2)+','+Math.round(y*2);at.set(key,(at.get(key)||0)+1);
+    ctx.fillStyle=moving&&t<1?C.orange:C.teal;
+    if(square)ctx.fillRect(X(x)+sc*.08,Y(y)+sc*.08,sc*.84,sc*.84);
+    else{ctx.beginPath();ctx.arc(X(x+.5),Y(y+.5),r,0,7);ctx.fill();}
+  });
+  // Merges, once the flap has landed.
+  if(!done&&t>=1||done){
+    ctx.strokeStyle=C.ink;ctx.lineWidth=square?2:1.4;
+    const shown=done?stages[F]:stages[s+1];const n=new Map();
+    shown.forEach(d=>{const key=d+'';n.set(key,(n.get(key)||0)+1);});
+    if(!done)for(const [key,m] of n)if(m>1){const [x,y]=key.split(',').map(Number);
+      ctx.beginPath();ctx.arc(X(x+.5),Y(y+.5),Math.max(r+2.5,3.5),0,7);ctx.stroke();}
+  }
+  if(!done){ // fold line
+    ctx.strokeStyle=C.ink;ctx.lineWidth=1.5;ctx.setLineDash([6,4]);ctx.beginPath();
+    if(i===0){ctx.moveTo(X(k+.5),Y(0)-8);ctx.lineTo(X(k+.5),Y(before[1])+8);}else{ctx.moveTo(X(0)-8,Y(k+.5));ctx.lineTo(X(before[0])+8,Y(k+.5));}
+    ctx.stroke();ctx.setLineDash([]);
+  }
+  status(s,t,done);
+}
+
+function status(s,t,done){
+  const el=$('status');
+  $('steps').querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',+b.dataset.s===(done?F:s)));
+  const sz=ds.sizes[done?F:t>=1?s+1:s];$('sheet').textContent=`${sz[0]} × ${sz[1]}`;
+  if(done){
+    el.innerHTML=`<h2>All ${F} folds done</h2><p><b>${fmt(ds.visible[F])}</b> dots are left on a <b>${sz[0]}&times;${sz[1]}</b> sheet. Read the code off the picture: each letter is 4 dots wide with a gap after it, 6 high.</p>`;return;
+  }
+  const [a,k]=ds.folds[s],dir=a==='x'?'the right half left':'the bottom half up',before=ds.visible[s],after=ds.visible[s+1];
+  el.innerHTML=`<h2>Fold ${s+1} of ${F}: along ${a}=${k}</h2><p>Fold ${dir}. A dot at ${a}&nbsp;=&nbsp;${k}&nbsp;+&nbsp;d lands at ${a}&nbsp;=&nbsp;${k}&nbsp;&minus;&nbsp;d.</p>`+
+    (t>=1?`<p><b>${fmt(before)}</b> dots &rarr; <b>${fmt(after)}</b> visible: <b>${fmt(before-after)}</b> landed on another dot and merged (ringed).</p>`:`<p><b>${fmt(before)}</b> dots before this fold.</p>`)+
+    (s===0?`<p>Part 1 is the count after this first fold: <b>${fmt(ds.visible[1])}</b>.</p>`:'');
+}
+
+function set(nv){v=Math.max(0,Math.min(F,nv));$('step').value=Math.round(v*1000);draw();}
+// Play: each fold takes about 1.6 s, the example's a little longer.
+let lastT=0;
+function tick(t){
+  if(!playing)return;const dt=lastT?Math.min(t-lastT,100):16;lastT=t;
+  set(v+dt/(F<4?2400:1600));
+  if(v>=F){stop();return;}
+  raf=requestAnimationFrame(tick);
+}
+function start(){if(v>=F)set(0);playing=true;lastT=0;$('play').textContent='Pause';raf=requestAnimationFrame(tick);}
+function stop(){playing=false;cancelAnimationFrame(raf);$('play').textContent='Play';}
+$('play').onclick=()=>playing?stop():start();
+$('step').oninput=e=>{stop();set(+e.target.value/1000);};
+// Arrows jump between landmarks: the start, each fold just landed, and the finished picture.
+const marks=()=>[0,...ds.folds.map((_,s)=>s+1-HOLD),F];
+$('prev').onclick=()=>{stop();set(Math.max(0,...marks().filter(m=>m<v-1e-6)));};
+$('next').onclick=()=>{stop();set(Math.min(F,...marks().filter(m=>m>v+1e-6)));};
+$('dExample').onclick=()=>pick('example');$('dInput').onclick=()=>pick('input');
+
+new ResizeObserver(()=>{
+  const f=$('fig'),w=f.clientWidth,h=f.clientHeight,p=window.devicePixelRatio||1;
+  if(w===W&&h===H&&p===dpr)return;W=w;H=h;dpr=p;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);if(ds)draw();
+}).observe($('fig'));
+W=$('fig').clientWidth;H=$('fig').clientHeight;dpr=window.devicePixelRatio||1;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+pick(location.hash==='#example'?'example':'input');
+}
+</script>
+<script>window.addEventListener('load',()=>{for(const b of document.querySelectorAll('button')){
+if(/^\s*Your input/.test(b.textContent)){const pressed=b.getAttribute('aria-pressed')==='true';b.style.display='none';
+if(pressed){const o=[...b.parentElement.querySelectorAll('button')].find(x=>x!==b);if(o)o.click();}}}
+for(const o of document.querySelectorAll('option'))if(/^\s*Your input/.test(o.textContent))o.remove();});</script>
+</body>
+</html>

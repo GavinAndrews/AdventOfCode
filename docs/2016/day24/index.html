@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2016 Day 24: Air Duct Spelunking</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2016</a> / Day 24</p>
+<h1><span class="mute">2016 Day 24:</span> Air Duct Spelunking</h1>
+<p><a href="https://adventofcode.com/2016/day/24">The puzzle on adventofcode.com</a> &middot; Kotlin</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">462</div></div><div class="card"><p>Part 2</p><div class="big">676</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>Day24.kt <span>Kotlin, 228 lines</span></summary><pre><code class="language-kotlin">package aoc2016.day24
+
+import aoc2016.math.Permutations
+import java.io.File
+import kotlin.coroutines.experimental.buildSequence
+
+
+class Map(private val nRows: Int, private val nCols: Int, private val lines: List&lt;String&gt;) {
+
+    lateinit var mapPoints: Array&lt;Array&lt;MapSpot&gt;&gt;
+
+    fun generate() {
+
+        fun buildMapSpot(row: Int, col: Int, code: String): MapSpot {
+            return MapSpot(row, col, code)
+        }
+
+        mapPoints = Array(nRows, { row -&gt;
+            Array(nCols, { col -&gt;
+                buildMapSpot(row, col, getMapCode(row, col))
+            })
+        })
+    }
+
+    private fun getMapCode(row: Int, col: Int): String {
+        return lines[row].substring(col, col + 1)
+    }
+
+    fun dump2() {
+        for (i in 0 until nRows) {
+            for (j in 0 until nCols) {
+
+                val distanceToOrigin = mapPoints[i][j].distanceToOrigin
+                print(if ((distanceToOrigin &gt;= 0) &amp;&amp; (distanceToOrigin &lt; 36)) &quot;0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ&quot;.substring(distanceToOrigin, distanceToOrigin + 1) else &quot;~&quot;)
+            }
+            println()
+        }
+    }
+
+    val getCheckPoints = buildSequence {
+        for (i in 0 until nRows) {
+            for (j in 0 until nCols) {
+                val mp = mapPoints[i][j]
+                if (mp.isCheckpoint) yield(mp)
+            }
+        }
+    }
+
+    fun reset() {
+        for (i in 0 until nRows) {
+            for (j in 0 until nCols) {
+                val mp = mapPoints[i][j]
+                mp.reset()
+            }
+        }
+    }
+
+    fun traverse(cp: MapSpot) {
+
+        val queue: MutableList&lt;Pair&lt;MapSpot, Int&gt;&gt; = mutableListOf()
+
+        queue.add(Pair(cp, 0))
+
+        while (!queue.isEmpty()) {
+
+            val p = queue.removeAt(0)
+            val mp = p.first
+            val d = p.second
+
+            val row = mp.row
+            val col = mp.col
+
+            //println(&quot;Traverse $row, $col&quot;)
+
+            mp.distanceToOrigin = d
+
+            var otherMapSpot: MapSpot
+
+            otherMapSpot = mapPoints[row - 1][col]
+            if (otherMapSpot.isNavigable &amp;&amp; otherMapSpot.distanceToOrigin == -1) {
+                otherMapSpot.distanceToOrigin = 0
+                queue.add(Pair(otherMapSpot, d + 1))
+            }
+
+            otherMapSpot = mapPoints[row + 1][col]
+            if (otherMapSpot.isNavigable &amp;&amp; otherMapSpot.distanceToOrigin == -1) {
+                otherMapSpot.distanceToOrigin = 0
+                queue.add(Pair(otherMapSpot, d + 1))
+            }
+
+            otherMapSpot = mapPoints[row][col - 1]
+            if (otherMapSpot.isNavigable &amp;&amp; otherMapSpot.distanceToOrigin == -1) {
+                otherMapSpot.distanceToOrigin = 0
+                queue.add(Pair(otherMapSpot, d + 1))
+            }
+
+            otherMapSpot = mapPoints[row][col + 1]
+            if (otherMapSpot.isNavigable &amp;&amp; otherMapSpot.distanceToOrigin == -1) {
+                otherMapSpot.distanceToOrigin = 0
+                queue.add(Pair(otherMapSpot, d + 1))
+            }
+        }
+    }
+
+}
+
+
+class MapSpot(val row: Int, val col: Int, private val code: String) {
+    var isNavigable: Boolean
+    var isCheckpoint: Boolean
+    var checkPointNumber = 0
+    var distanceToOrigin = -1
+
+    init {
+        when (code) {
+            &quot;#&quot; -&gt; {
+                isNavigable = false
+                isCheckpoint = false
+            }
+            &quot;.&quot; -&gt; {
+                isNavigable = true
+                isCheckpoint = false
+            }
+            else -&gt; {
+                isNavigable = true
+                isCheckpoint = true
+                checkPointNumber = code.toInt()
+            }
+        }
+    }
+
+    override fun toString(): String {
+        return &quot;MapSpot(row=$row, col=$col, code=&#x27;$code&#x27;, isNavigable=$isNavigable, isCheckpoint=$isCheckpoint, checkPointNumber=$checkPointNumber, distanceToOrigin=$distanceToOrigin)&quot;
+    }
+
+    fun reset() {
+        distanceToOrigin = -1
+    }
+}
+
+fun loadMap(returnToStart:Boolean) : Int {
+
+    val lines = File(&quot;main/aoc2016/day24/input.txt&quot;).readLines()
+
+    var nCols = 0
+
+    for (line in lines) {
+        println(line)
+        if (line.length &gt; nCols) nCols = line.length
+    }
+
+    val nRows = lines.size
+    println(&quot;Map: Rows: $nRows, Cols: $nCols&quot;)
+    val map = Map(nRows, nCols, lines)
+
+    map.generate()
+
+    // Extra all checkpoints....
+    val checkpoints = map.getCheckPoints.sortedBy { mapSpot -&gt; mapSpot.checkPointNumber }
+    for (cp in checkpoints) {
+        println(cp)
+    }
+
+    val routings: MutableMap&lt;Pair&lt;Int, Int&gt;, Int&gt; = mutableMapOf()
+
+    for (cp in checkpoints) {
+        map.reset()
+        map.traverse(cp)
+        map.dump2()
+
+        // Determine Distances to other checkpoints
+        for (cp2 in checkpoints) {
+            val distanceToOrigin = map.mapPoints[cp2.row][cp2.col].distanceToOrigin
+            routings.put(Pair(cp.checkPointNumber, cp2.checkPointNumber), distanceToOrigin)
+        }
+    }
+
+    for (routing in routings) {
+        print(routing.key)
+        print(routing.value)
+        print(&quot;,&quot;)
+    }
+
+    var bestDistance: Int? = null
+    var bestConfiguration: List&lt;Int&gt;? = null
+
+    for (configuration in Permutations(checkpoints.count() - 1)) {
+
+        var current = 0
+        var distance = 0
+
+        print(&quot;0&quot;)
+
+        val adjConfiguration = configuration.map { i -&gt; i + 1 }
+
+        for (cpNumber in adjConfiguration) {
+            print(&quot;,&quot;)
+            print(cpNumber)
+
+            val currentRoute = Pair(current, cpNumber)
+            distance += routings[currentRoute]!!
+            current = cpNumber
+        }
+
+        // OPTIONAL.. Navigate back to 0
+        if (returnToStart) {
+            distance += routings[Pair(current, 0)]!!
+            print(&quot;0&quot;)
+        }
+
+        print(&quot;, d=&quot;)
+        println(distance)
+
+        if (bestDistance == null || distance &lt; bestDistance) {
+            bestDistance = distance
+            bestConfiguration = adjConfiguration
+        }
+    }
+
+    print(&quot;Best Distance: &quot;)
+    print(bestDistance)
+    print(&quot;, Best Configuration: 0-&gt;&quot;)
+    print(bestConfiguration)
+    if (returnToStart) print(&quot;-&gt;0&quot;)
+    println()
+
+    return bestDistance!!
+}</code></pre></details><details class="code" open><summary>Day24Test.kt <span>Kotlin, 19 lines</span></summary><pre><code class="language-kotlin">package aoc2016.day24
+
+import org.junit.Assert
+import org.junit.Test
+
+class Day24Test {
+
+    @Test
+    fun solveDay24ExamplePart1() {
+        val result = loadMap(false)
+        Assert.assertEquals(462, result)
+    }
+
+    @Test
+    fun solveDay24ExamplePart2() {
+        val result = loadMap(true)
+        Assert.assertEquals(676, result)
+    }
+}</code></pre></details></section>
+<nav class="pager"><a href="../day23/index.html">&larr; Day 23</a><a href="../day25/index.html">Day 25 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

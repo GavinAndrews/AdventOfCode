@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2026 Day 10: Icy Expanse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2026</a> / Day 10</p>
+<h1><span class="mute">2026 Day 10:</span> Icy Expanse</h1>
+<p><a href="https://adventofcode.com/2026/day/10">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#bfs">Breadth-first search</a><a class="chip" href="../../algorithms.html#a-star">A* search</a><a class="chip" href="../../algorithms.html#state-space-search">State-space search</a><a class="chip" href="../../algorithms.html#input-structure">Exploiting the input&#x27;s structure</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">63951003648</div></div><div class="card"><p>Part 2</p><div class="big">1214024760</div></div></div>
+<section class="notes"><h2>Approach</h2><p>The input's walls split every region into sealed, tree-shaped pockets, each holding one robot and one shelter.</p>
+<p>Part 1: the robots are independent, so the answer is the sum of each robot's BFS distance to its shelter.</p>
+<p>Part 2: every instruction moves all the robots at once, so the search is over joint states, the tuple of every robot's tile. Plain BFS is too slow. A* with the heuristic "the furthest robot's distance" is admissible, because one instruction moves each robot at most one step closer, and it finishes quickly.</p></section>
+<section><h2>Visualisation</h2><p class="mute">This day&#x27;s visualisation runs on the real puzzle input, which is not published here.</p></section>
+<section><h2>Solution</h2><details class="code" open><summary>day10.py <span>Python, 129 lines</span></summary><pre><code class="language-python">import fileinput
+import heapq
+from collections import deque
+
+# Regions are separated by blank lines.
+regions, current = [], []
+for line in fileinput.input(&quot;input.txt&quot;):
+    line = line.rstrip(&quot;\n&quot;)
+    if line.strip():
+        current.append(line)
+    elif current:
+        regions.append(current)
+        current = []
+if current:
+    regions.append(current)
+
+MOVES = ((-1, 0), (1, 0), (0, -1), (0, 1))  # U D L R
+
+
+# Preprocessing shared by both parts.
+#
+# 1. Number the open tiles (., @, S) of a region and build a move table:
+#    nxt[i][d] is where a robot on tile i ends up after instruction d. A robot
+#    facing a crystal stays where it is, so a blocked move maps i -&gt; i.
+# 2. Run one BFS outward from every shelter at once. That gives dist[i], the
+#    number of moves from tile i to the shelter it can reach.
+#
+# Structure of the input (checked by flood fill on the example and the real
+# input). The crystals split every region into sealed pockets, one per robot,
+# and each pocket holds exactly one robot and one shelter. Each pocket is also
+# a tree: it has exactly one fewer connection than tiles, so there are no loops.
+# Consequences:
+#   - a robot can only ever reach its own shelter, so there is no assignment
+#     problem (which robot takes which shelter);
+#   - two robots can never meet, so the &quot;no two robots on one tile&quot; rule never
+#     applies;
+#   - the multi-source BFS distance is the distance to that robot&#x27;s own shelter.
+def prepare(grid):
+    height, width = len(grid), len(grid[0])
+    cells = [(r, c) for r in range(height) for c in range(width) if grid[r][c] != &quot;#&quot;]
+    index = {cell: i for i, cell in enumerate(cells)}
+    nxt = [[index.get((r + dr, c + dc), i) for dr, dc in MOVES] for i, (r, c) in enumerate(cells)]
+
+    dist = [None] * len(cells)
+    queue = deque()
+    for i, (r, c) in enumerate(cells):
+        if grid[r][c] == &quot;S&quot;:
+            dist[i] = 0
+            queue.append(i)
+    while queue:
+        i = queue.popleft()
+        for j in nxt[i]:
+            if dist[j] is None:
+                dist[j] = dist[i] + 1
+                queue.append(j)
+
+    robots = tuple(i for i, (r, c) in enumerate(cells) if grid[r][c] == &quot;@&quot;)
+    return nxt, dist, robots
+
+
+# Part 1: robots are instructed one at a time.
+#
+# 1. Robots are independent (preprocessing above): none can block another and
+#    each has only one shelter it can reach.
+# 2. So moving the robots one after another, each along its shortest route, is
+#    optimal, and the region&#x27;s minimum is the sum of the robots&#x27; distances.
+# 3. The answer is the product of those sums over all regions.
+#    Example: 28 * 36 * 48 = 48384.
+def part1(grid):
+    _, dist, robots = prepare(grid)
+    return sum(dist[r] for r in robots)
+
+
+# Part 2: broadcast mode. Every instruction goes to all robots in the region,
+# and a robot facing a crystal ignores it.
+#
+# 1. The robots now move in lockstep, so they are no longer independent. A
+#    move one robot needs pushes the others too, which may undo their progress.
+#    Walls are what make it possible at all: a robot facing a wall ignores the
+#    instruction, so robots can be shifted relative to each other.
+# 2. Why the solo paths can&#x27;t simply be merged: in example region 1 they are
+#    8, 8 and 12 moves, but the minimum is 21. Merging and patching conflicts
+#    doesn&#x27;t tell you the cheapest fix, because that depends on exactly where
+#    the walls are.
+# 3. So search the joint state: the tuple of every robot&#x27;s tile. Each
+#    instruction (U/D/L/R) maps a state to the next state via nxt. The goal is
+#    any state where every robot is on a shelter at the same moment (a robot
+#    in a shelter still obeys moves, so it may leave and have to come back).
+# 4. A plain BFS over joint states is exact but too slow. Region 0 of the real
+#    input alone reaches 588k states, and the 12-robot region didn&#x27;t finish.
+# 5. A* with h(state) = max over robots of dist[robot]. Each instruction moves
+#    a robot at most one step, so it gets at most one step closer to its
+#    shelter. The furthest robot therefore needs at least h more instructions:
+#    h never overestimates, so A* still returns the true minimum. h is 0 exactly
+#    when every robot is in a shelter, so the first goal popped is optimal.
+#    This is the &quot;use the known paths&quot; idea, used as a guide for the search
+#    rather than as the answer.
+# 6. It explores roughly 11k-150k states per region (about 3 s for the whole
+#    input). Example: 21 * 16 * 34 = 11424.
+def part2(grid):
+    nxt, dist, start = prepare(grid)
+
+    def h(state):
+        return max(dist[x] for x in state)
+
+    best = {start: 0}
+    heap = [(h(start), 0, start)]
+    while heap:
+        f, g, state = heapq.heappop(heap)
+        if g &gt; best[state]:
+            continue  # stale heap entry
+        if f == g:  # h == 0: every robot is in a shelter (step 5)
+            return g
+        for d in range(4):
+            new = tuple(nxt[x][d] for x in state)
+            if g + 1 &lt; best.get(new, float(&quot;inf&quot;)):
+                best[new] = g + 1
+                heapq.heappush(heap, (g + 1 + h(new), g + 1, new))
+    raise ValueError(&quot;no solution&quot;)
+
+
+answer1 = answer2 = 1
+for grid in regions:
+    answer1 *= part1(grid)
+    answer2 *= part2(grid)
+
+print(&quot;Part 1:&quot;, answer1)
+print(&quot;Part 2:&quot;, answer2)
+</code></pre></details></section>
+<nav class="pager"><a href="../day09/index.html">&larr; Day 9</a><a href="../day11/index.html">Day 11 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

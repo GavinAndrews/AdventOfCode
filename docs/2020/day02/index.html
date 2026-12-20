@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2020 Day 2: Password Philosophy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2020</a> / Day 2</p>
+<h1><span class="mute">2020 Day 2:</span> Password Philosophy</h1>
+<p><a href="https://adventofcode.com/2020/day/2">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">469</div></div><div class="card"><p>Part 2</p><div class="big">267</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>day02.py <span>Python, 135 lines</span></summary><pre><code class="language-python">import fileinput
+
+import ply.lex as lex
+from ply import yacc
+
+tokens = (&quot;NUMBER&quot;, &quot;RANGE_SEP&quot;, &quot;CANDIDATE&quot;, &quot;COLON&quot;, &quot;TEXT&quot;)
+
+states = (
+    (&#x27;rhs&#x27;, &#x27;exclusive&#x27;),
+)
+
+
+def t_NUMBER(t):
+    r&#x27;\d+&#x27;
+    try:
+        t.value = int(t.value)
+    except ValueError:
+        print(&quot;Integer value too large %d&quot;, t.value)
+        t.value = 0
+    return t
+
+
+t_RANGE_SEP = r&#x27;\-&#x27;
+t_CANDIDATE = r&#x27;\w&#x27;
+
+
+def t_COLON(t):
+    r&#x27;\:&#x27;
+    t.lexer.begin(&#x27;rhs&#x27;)
+    return t
+
+
+def t_rhs_TEXT(t):
+    r&#x27;\w+&#x27;
+    t.lexer.begin(&#x27;INITIAL&#x27;)
+    return t
+
+
+t_ignore = &#x27;[ \t\r\n]&#x27;
+t_rhs_ignore = &#x27;[ \t\r\n]&#x27;
+
+
+def t_error(t):
+    print(&quot;Illegal character &#x27;%s&#x27;&quot; % t.value[0])
+    t.lexer.skip(1)
+
+
+def t_rhs_error(t):
+    print(&quot;Illegal character &#x27;%s&#x27;&quot; % t.value[0])
+    t.lexer.skip(1)
+
+# # Give the lexer some input
+# for i in range(0, 2):
+#     lexer.input(TEST)
+#
+#     # Tokenize
+#     while True:
+#         tok = lexer.token()
+#         if not tok:
+#             break  # No more input
+#         print(tok)
+
+
+def p_condition(p):
+    &quot;&quot;&quot;condition : crange COLON password&quot;&quot;&quot;
+    #print(&quot;condition&quot;)
+    p[0] = (p[1], p[3])
+
+
+def p_crange(p):
+    &quot;&quot;&quot;crange : range CANDIDATE&quot;&quot;&quot;
+    #print(&quot;crange&quot;)
+    p[0] = (p[1], p[2])
+
+
+def p_range(p):
+    &quot;&quot;&quot;range : NUMBER RANGE_SEP NUMBER&quot;&quot;&quot;
+    start = p[1]
+    stop = p[3]
+    #print(f&quot;Range: {start}-{stop}&quot;)
+    p[0] = (start, stop)
+
+
+def p_password(p):
+    &quot;&quot;&quot;password : TEXT&quot;&quot;&quot;
+    #print(f&quot;Password {p[1]}&quot;)
+    p[0] = p[1]
+
+
+def p_error(p):
+    print(f&quot;Syntax error in input! {p}&quot;)
+
+
+
+lexer = lex.lex(errorlog=lex.NullLogger())
+parser = yacc.yacc(debug=False, write_tables=False, errorlog=yacc.NullLogger())
+
+num_valid = 0
+
+lines = list(fileinput.input(files=&quot;input.txt&quot;))
+#lines = list(fileinput.input(files=&quot;test.txt&quot;))
+for line in lines:
+    crange, password = parser.parse(line.strip())
+    start, stop = crange[0]
+    candidate=crange[1]
+    print(f&quot;{start} {stop} {candidate} {password} &quot;, end=&quot;&quot;)
+
+    just_candidates = &#x27;&#x27;.join(filter(lambda c: c in [candidate], password))
+    print(f&quot;{len(just_candidates)} &quot;, end=&quot;&quot;)
+    if (len(just_candidates) &gt;= start) and (len(just_candidates) &lt;= stop):
+        print (&quot;OK&quot;)
+        num_valid = num_valid + 1
+    else:
+        print(&quot;BAD&quot;)
+
+print(num_valid)
+
+num_valid_2 = 0
+
+for line in lines:
+    crange, password = parser.parse(line)
+    start, stop = crange[0]
+    candidate=crange[1]
+    print(f&quot;{start} {stop} {candidate} {password} &quot;, end=&quot;&quot;)
+
+    at_first = (password[start - 1] == candidate)
+    at_second = (password[stop - 1] == candidate)
+    if at_first ^ at_second:
+        print (&quot;OK&quot;)
+        num_valid_2 = num_valid_2 + 1
+    else:
+        print(&quot;BAD&quot;)
+
+print(num_valid_2)
+</code></pre></details><details class="code" open><summary>example.py <span>Python, 128 lines</span></summary><pre><code class="language-python"># -----------------------------------------------------------------------------
+# calc.py
+#
+# A simple calculator with variables -- all in one file.
+# -----------------------------------------------------------------------------
+
+tokens = (
+    &#x27;NAME&#x27;, &#x27;NUMBER&#x27;,
+    &#x27;PLUS&#x27;, &#x27;MINUS&#x27;, &#x27;TIMES&#x27;, &#x27;DIVIDE&#x27;, &#x27;EQUALS&#x27;,
+    &#x27;LPAREN&#x27;, &#x27;RPAREN&#x27;,
+)
+
+# Tokens
+
+t_PLUS = r&#x27;\+&#x27;
+t_MINUS = r&#x27;-&#x27;
+t_TIMES = r&#x27;\*&#x27;
+t_DIVIDE = r&#x27;/&#x27;
+t_EQUALS = r&#x27;=&#x27;
+t_LPAREN = r&#x27;\(&#x27;
+t_RPAREN = r&#x27;\)&#x27;
+t_NAME = r&#x27;[a-zA-Z_][a-zA-Z0-9_]*&#x27;
+
+
+def t_NUMBER(t):
+    r&#x27;\d+&#x27;
+    try:
+        t.value = int(t.value)
+    except ValueError:
+        print(&quot;Integer value too large %d&quot;, t.value)
+        t.value = 0
+    return t
+
+
+# Ignored characters
+t_ignore = &quot; \t&quot;
+
+
+def t_newline(t):
+    r&#x27;\n+&#x27;
+    t.lexer.lineno += t.value.count(&quot;\n&quot;)
+
+
+def t_error(t):
+    print(&quot;Illegal character &#x27;%s&#x27;&quot; % t.value[0])
+    t.lexer.skip(1)
+
+
+# Build the lexer
+import ply.lex as lex
+
+lexer = lex.lex()
+
+# Parsing rules
+
+precedence = (
+    (&#x27;left&#x27;, &#x27;PLUS&#x27;, &#x27;MINUS&#x27;),
+    (&#x27;left&#x27;, &#x27;TIMES&#x27;, &#x27;DIVIDE&#x27;),
+    (&#x27;right&#x27;, &#x27;UMINUS&#x27;),
+)
+
+# dictionary of names
+names = {}
+
+
+def p_statement_assign(t):
+    &#x27;statement : NAME EQUALS expression&#x27;
+    names[t[1]] = t[3]
+
+
+def p_statement_expr(t):
+    &#x27;statement : expression&#x27;
+    print(t[1])
+
+
+def p_expression_binop(t):
+    &#x27;&#x27;&#x27;expression : expression PLUS expression
+                  | expression MINUS expression
+                  | expression TIMES expression
+                  | expression DIVIDE expression&#x27;&#x27;&#x27;
+    if t[2] == &#x27;+&#x27;:
+        t[0] = t[1] + t[3]
+    elif t[2] == &#x27;-&#x27;:
+        t[0] = t[1] - t[3]
+    elif t[2] == &#x27;*&#x27;:
+        t[0] = t[1] * t[3]
+    elif t[2] == &#x27;/&#x27;:
+        t[0] = t[1] / t[3]
+
+
+def p_expression_uminus(t):
+    &#x27;expression : MINUS expression %prec UMINUS&#x27;
+    t[0] = -t[2]
+
+
+def p_expression_group(t):
+    &#x27;expression : LPAREN expression RPAREN&#x27;
+    t[0] = t[2]
+
+
+def p_expression_number(t):
+    &#x27;expression : NUMBER&#x27;
+    t[0] = t[1]
+
+
+def p_expression_name(t):
+    &#x27;expression : NAME&#x27;
+    try:
+        t[0] = names[t[1]]
+    except LookupError:
+        print(&quot;Undefined name &#x27;%s&#x27;&quot; % t[1])
+        t[0] = 0
+
+
+def p_error(t):
+    print(&quot;Syntax error at &#x27;%s&#x27;&quot; % t.value)
+
+
+import ply.yacc as yacc
+
+parser = yacc.yacc()
+
+while True:
+    try:
+        s = input(&#x27;calc &gt; &#x27;)  # Use raw_input on Python 2
+    except EOFError:
+        break
+    parser.parse(s)</code></pre></details></section>
+<nav class="pager"><a href="../day01/index.html">&larr; Day 1</a><a href="../day03/index.html">Day 3 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

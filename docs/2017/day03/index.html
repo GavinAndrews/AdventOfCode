@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2017 Day 3: Spiral Memory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2017</a> / Day 3</p>
+<h1><span class="mute">2017 Day 3:</span> Spiral Memory</h1>
+<p><a href="https://adventofcode.com/2017/day/3">The puzzle on adventofcode.com</a> &middot; Kotlin</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">430</div></div><div class="card"><p>Part 2</p><div class="big">312453</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>Day3.kt <span>Kotlin, 87 lines</span></summary><pre><code class="language-kotlin">package aoc2017.day03
+
+data class Position(val x:Int, val y:Int) {
+    fun next(d:Direction) : Position {
+        when (d) {
+            Direction.UP -&gt; return Position(x,y+1)
+            Direction.DOWN -&gt; return Position(x,y-1)
+            Direction.LEFT -&gt; return Position(x-1,y)
+            else -&gt; return Position(x+1,y)
+        }
+    }
+
+    fun distance() : Int {
+        return Math.abs(x)+Math.abs(y)
+    }
+}
+
+enum class Direction { RIGHT, UP, LEFT, DOWN }
+
+fun nextDirection(d:Direction):Direction {
+    when (d) {
+        Direction.UP -&gt; return Direction.LEFT
+        Direction.LEFT -&gt; return Direction.DOWN
+        Direction.DOWN -&gt; return Direction.RIGHT
+        else -&gt; return Direction.UP
+    }
+}
+
+
+
+fun solve(upperLimit: Int) : Pair&lt;Position?, Int?&gt; {
+
+    val memory : MutableMap&lt;Position, Int&gt; = mutableMapOf()
+    val accumulators : MutableMap&lt;Position, Int&gt; = mutableMapOf()
+    val inverse: MutableMap&lt;Int, Position&gt; = mutableMapOf()
+
+    var current = Position(0,0)
+    var value = 1
+    var firstBigAccumulator:Int? = null
+
+    memory[current] = value
+    accumulators[current] = value
+    inverse[value] = current
+
+    var direction = Direction.DOWN
+
+    for (i in 1..upperLimit) {
+        // Turn Left if empty
+        val left = nextDirection(direction)
+        val next = current.next(left)
+
+        if (!memory.containsKey(next)) {
+            direction = left
+        }
+
+        current = current.next(direction)
+        value++
+        memory[current] = value
+
+        val calculateSum = calculateSum(accumulators, current)
+        if ((calculateSum&gt; upperLimit)&amp;&amp;(firstBigAccumulator==null)) {
+            firstBigAccumulator = calculateSum
+        }
+        accumulators[current] = calculateSum
+        inverse[value] = current
+    }
+
+    println(firstBigAccumulator)
+    println(&quot;Done&quot;)
+
+    return Pair(inverse[upperLimit],firstBigAccumulator)
+}
+
+fun calculateSum(accumulators : MutableMap&lt;Position, Int&gt;, current: Position): Int {
+
+    var total = 0
+
+    for (dx in -1..1) {
+        for (dy in -1..1) {
+            val other = accumulators[Position(current.x+dx, current.y+dy)]
+            if (other != null) total += other
+        }
+    }
+
+    return total
+}
+</code></pre></details><details class="code" open><summary>Day3Test.kt <span>Kotlin, 29 lines</span></summary><pre><code class="language-kotlin">package aoc2017.day03
+
+import org.junit.Assert
+import org.junit.Test
+
+class Day3Test {
+
+    @Test
+    fun testPart1Example() {
+
+        Assert.assertEquals(solve(1).first!!.distance(), 0)
+        Assert.assertEquals(solve(12).first!!.distance(), 3)
+        Assert.assertEquals(solve(23).first!!.distance(), 2)
+        Assert.assertEquals(solve(1024).first!!.distance(), 31)
+    }
+
+    @Test
+    fun testPart1() {
+        Assert.assertEquals(solve(312051).first!!.distance(), 430)
+    }
+
+    @Test
+    fun testPart2() {
+        Assert.assertEquals(solve(312051).second, 312453)
+    }
+
+
+
+}</code></pre></details></section>
+<nav class="pager"><a href="../day02/index.html">&larr; Day 2</a><a href="../day04/index.html">Day 4 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

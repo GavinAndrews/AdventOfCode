@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2022 Day 21: Monkey Math</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2022</a> / Day 21</p>
+<h1><span class="mute">2022 Day 21:</span> Monkey Math</h1>
+<p><a href="https://adventofcode.com/2022/day/21">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#expression-evaluation">Expression evaluation</a><a class="chip" href="../../algorithms.html#trees">Trees</a><a class="chip" href="../../algorithms.html#recursive-descent">Recursive descent</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">75147370123646</div></div><div class="card"><p>Part 2</p><div class="big">3423279932937</div></div></div>
+<section class="notes"><h2>Approach</h2><p>The monkeys form an expression tree. Part 1 evaluates it from <code>root</code>. The original solutions hand the whole system to z3 as integer constraints, for both parts.</p>
+<p>Without a solver, part 2 works like this: <code>humn</code> is a leaf on exactly one path down from <code>root</code>, and every other branch is a fixed number. Start at <code>root</code> with "both sides must be equal" and walk down that path, undoing each operation in turn.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="monkey-math.html">Open it full size</a>.</p><iframe class="viz" src="monkey-math.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day21.py <span>Python, 71 lines</span></summary><pre><code class="language-python">from z3 import Int, z3
+
+
+
+
+def part_1(lines):
+    s = z3.Optimize()
+    vars = {}
+    for l in lines:
+        [v, _] = l.split(&quot;: &quot;)
+        vars[v] = Int(v)
+    for l in lines:
+        [v, e] = l.split(&quot;: &quot;)
+        [x, v1, op, v2, *_] = [None] * 10
+        try:
+            x = int(e)
+            s.add(vars[v] == x)
+        except:
+            v1, op, v2 = e.split(&quot; &quot;)
+            if op == &quot;+&quot;:
+                s.add(vars[v] == vars[v1] + vars[v2])
+            elif op == &quot;-&quot;:
+                s.add(vars[v] == vars[v1] - vars[v2])
+            elif op == &quot;*&quot;:
+                s.add(vars[v] == vars[v1] * vars[v2])
+            elif op == &quot;/&quot;:
+                s.add(vars[v] == vars[v1] / vars[v2])
+    s.check()
+    m = s.model()
+    return m.eval(vars[&quot;root&quot;])
+
+
+def part_2(lines):
+    s = z3.Optimize()
+    z3_vars = {}
+    for l in lines:
+        [v, _] = l.split(&quot;: &quot;)
+        z3_vars[v] = Int(v)
+    for l in lines:
+        [v, e] = l.split(&quot;: &quot;)
+        if v == &quot;root&quot;:
+            v1, op, v2 = e.split(&quot; &quot;)
+            s.add(z3_vars[v1] == z3_vars[v2])
+            continue
+        elif v == &quot;humn&quot;:
+            continue
+        [x, v1, op, v2, *_] = [None] * 10
+        try:
+            x = int(e)
+            s.add(z3_vars[v] == x)
+        except:
+            v1, op, v2 = e.split(&quot; &quot;)
+            if op == &quot;+&quot;:
+                s.add(z3_vars[v] == z3_vars[v1] + z3_vars[v2])
+            elif op == &quot;-&quot;:
+                s.add(z3_vars[v] == z3_vars[v1] - z3_vars[v2])
+            elif op == &quot;*&quot;:
+                s.add(z3_vars[v] == z3_vars[v1] * z3_vars[v2])
+            elif op == &quot;/&quot;:
+                s.add(z3_vars[v] == z3_vars[v1] / z3_vars[v2])
+                s.add(z3_vars[v2] != 0)
+    s.check()
+    m = s.model()
+    return m.eval(z3_vars[&quot;humn&quot;])
+
+with open(&quot;input.txt&quot;) as f:
+    lines = [l.strip() for l in f]
+
+print(part_1(lines))
+print(part_2(lines))
+</code></pre></details><details class="code" open><summary>day21b.py <span>Python, 105 lines</span></summary><pre><code class="language-python">import z3
+
+
+def parse(fname: str):
+    &quot;&quot;&quot;Read from data file. Returns problem specific formatted data.&quot;&quot;&quot;
+    with open(fname) as f:
+        lines = [line.strip() for line in f.read().splitlines() if line.strip()]
+
+    return lines
+
+
+def part1(data) -&gt; int:
+    monkeys = {}
+
+    # recursive on monkeys
+    def get_monkey(name) -&gt; int:
+        return monkeys[name]()
+
+    def l_flat(o: int):
+        return lambda: o
+
+    def l_mult(m1, op, m2):
+        match op:
+            case &quot;+&quot;:
+                return lambda: get_monkey(m1) + get_monkey(m2)
+            case &quot;-&quot;:
+                return lambda: get_monkey(m1) - get_monkey(m2)
+            case &quot;*&quot;:
+                return lambda: get_monkey(m1) * get_monkey(m2)
+            case &quot;/&quot;:
+                return lambda: get_monkey(m1) // get_monkey(m2)
+
+    for monkey in data:
+        name, op = monkey.split(&quot;: &quot;)
+
+        try:
+            op = int(op)
+            monkeys[name] = l_flat(op)
+        except ValueError:
+            monkeys[name] = l_mult(*op.split(&quot; &quot;))
+
+    return get_monkey(&quot;root&quot;)
+
+
+def part2(data) -&gt; int:
+    # lets do this with z3 cause i&#x27;m trying to learn to use it
+
+    # NOTE! you want Optimize() here, NOT Solver()
+    # does Solver() just return the first difference it finds, not best?
+    # i don&#x27;t actually know difference, but was getting wrong answer w/ Solver
+    solver = z3.Optimize()
+
+    monkeys = {}
+
+    for monkey in data:
+        name, op = monkey.split(&quot;: &quot;)
+
+        if name == &quot;humn&quot;:
+            continue
+        elif name == &quot;root&quot;:
+            m1, _, m2 = op.split(&quot; &quot;)
+            m1 = monkeys.setdefault(m1, z3.Int(m1))
+            m2 = monkeys.setdefault(m2, z3.Int(m2))
+            solver.add(m1 == m2)
+            continue
+
+        match (op.split(&quot; &quot;)):
+            case [n]:
+                m = monkeys.setdefault(name, z3.Int(name))
+                solver.add(m == n)
+            case [m1, &quot;+&quot;, m2]:
+                m = monkeys.setdefault(name, z3.Int(name))
+                m1 = monkeys.setdefault(m1, z3.Int(m1))
+                m2 = monkeys.setdefault(m2, z3.Int(m2))
+                solver.add(m == (m1 + m2))
+            case [m1, &quot;-&quot;, m2]:
+                m = monkeys.setdefault(name, z3.Int(name))
+                m1 = monkeys.setdefault(m1, z3.Int(m1))
+                m2 = monkeys.setdefault(m2, z3.Int(m2))
+                solver.add(m == (m1 - m2))
+            case [m1, &quot;*&quot;, m2]:
+                m = monkeys.setdefault(name, z3.Int(name))
+                m1 = monkeys.setdefault(m1, z3.Int(m1))
+                m2 = monkeys.setdefault(m2, z3.Int(m2))
+                solver.add(m == (m1 * m2))
+            case [m1, &quot;/&quot;, m2]:
+                m = monkeys.setdefault(name, z3.Int(name))
+                m1 = monkeys.setdefault(m1, z3.Int(m1))
+                m2 = monkeys.setdefault(m2, z3.Int(m2))
+                solver.add(m2 != 0)
+                solver.add(m == (m1 / m2))
+
+    if solver.check() != z3.sat:
+        raise Exception
+
+    humn = monkeys[&quot;humn&quot;]
+    model = solver.model()
+    return model[humn].as_long()
+
+
+if __name__ == &quot;__main__&quot;:
+    data = parse(&quot;input.txt&quot;)
+
+    # print(part1(data))
+    print(part2(data))</code></pre></details><details class="code" open><summary>day21c.py <span>Python, 46 lines</span></summary><pre><code class="language-python">import sys
+
+from z3 import Solver, Int, z3
+
+with open(&quot;input.txt&quot;) as f:
+    lines = [l.strip() for l in f]
+
+print(lines, repr(lines[0]))
+
+
+vars = {}
+for l in lines:
+    [v, _] = l.split(&quot;: &quot;)
+    vars[v] = Int(v)
+
+s = z3.Optimize()
+
+for l in lines:
+    [v, e] = l.split(&quot;: &quot;)
+    if v == &quot;root&quot;:
+        v1, op, v2 = e.split(&quot; &quot;)
+        s.add(vars[v1] == vars[v2])
+        continue
+    elif v == &quot;humn&quot;:
+        continue
+    [x, v1, op, v2, *_] = [None] * 10
+    try:
+        x = int(e)
+        s.add(vars[v] == x)
+    except:
+        v1, op, v2 = e.split(&quot; &quot;)
+        if op == &quot;+&quot;:
+            s.add(vars[v] == vars[v1] + vars[v2])
+        elif op == &quot;-&quot;:
+            s.add(vars[v] == vars[v1] - vars[v2])
+        elif op == &quot;*&quot;:
+            s.add(vars[v] == vars[v1] * vars[v2])
+        elif op == &quot;/&quot;:
+            s.add(vars[v] == vars[v1] / vars[v2])
+            s.add(vars[v2] != 0)
+
+s.check()
+m = s.model()
+
+print(m.eval(vars[&quot;humn&quot;]))
+</code></pre></details></section>
+<nav class="pager"><a href="../day20/index.html">&larr; Day 20</a><a href="../day22/index.html">Day 22 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

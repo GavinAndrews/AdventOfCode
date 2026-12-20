@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2016 Day 6: Signals and Noise</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2016</a> / Day 6</p>
+<h1><span class="mute">2016 Day 6:</span> Signals and Noise</h1>
+<p><a href="https://adventofcode.com/2016/day/6">The puzzle on adventofcode.com</a> &middot; Kotlin</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">tzstqsua</div></div><div class="card"><p>Part 2</p><div class="big">myregdnr</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>Day6.kt <span>Kotlin, 43 lines</span></summary><pre><code class="language-kotlin">package aoc2016.day06
+
+import java.io.File
+
+fun solveDay6(fname:String, mostCommon:Boolean) : String {
+
+    val lines = File(fname).readLines()
+
+    val columnSets : MutableList&lt;MutableMap&lt;Char, Int&gt;&gt; = mutableListOf()
+
+    for (l in lines) {
+
+        for (i in 0 until l.length) {
+            if (columnSets.size&lt;(i+1)) {
+                columnSets.add(mutableMapOf&lt;Char,Int&gt;())
+            }
+            val columnSet = columnSets[i]
+            val c = l[i]
+            if (!columnSet.contains(c)) {
+                columnSet.put(c, 0)
+            }
+            var count = columnSet.get(c) ?: 0
+            count++
+            columnSet.put(c, count)
+        }
+    }
+
+    var result = &quot;&quot;
+
+    for (cs in columnSets) {
+        val sorted : List&lt;Pair&lt;Char, Int&gt;&gt;
+        if (mostCommon) {
+            sorted = cs.toList().sortedByDescending { it.second }
+        } else
+        {
+            sorted = cs.toList().sortedBy { it.second }
+        }
+
+        result += sorted.first().first
+    }
+
+    return result
+}</code></pre></details><details class="code" open><summary>Day6Test.kt <span>Kotlin, 17 lines</span></summary><pre><code class="language-kotlin">package aoc2016.day06
+
+import org.junit.Assert
+import org.junit.Test
+
+class Day6Test {
+    @Test
+    fun solveDay6Part1() {
+        val result = solveDay6(&quot;main/aoc2016/day06/input.txt&quot;,true)
+        Assert.assertEquals(&quot;tzstqsua&quot;, result)
+    }
+    @Test
+    fun solveDay6Part2() {
+        val result = solveDay6(&quot;main/aoc2016/day06/input.txt&quot;,false)
+        Assert.assertEquals(&quot;myregdnr&quot;, result)
+    }
+}</code></pre></details></section>
+<nav class="pager"><a href="../day05/index.html">&larr; Day 5</a><a href="../day07/index.html">Day 7 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

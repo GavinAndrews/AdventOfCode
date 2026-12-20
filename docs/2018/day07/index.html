@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2018 Day 7: The Sum of Its Parts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2018</a> / Day 7</p>
+<h1><span class="mute">2018 Day 7:</span> The Sum of Its Parts</h1>
+<p><a href="https://adventofcode.com/2018/day/7">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">DFOQPTELAYRVUMXHKWSGZBCJIN</div></div><div class="card"><p>Part 2</p><div class="big">1036</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>day07.py <span>Python, 41 lines</span></summary><pre><code class="language-python">import fileinput
+import heapq
+import re
+
+import networkx as nx
+
+steps = nx.DiGraph()
+for line in fileinput.input(&quot;input.txt&quot;):
+    if m := re.match(r&quot;Step (\w) must be finished before step (\w) can begin\.&quot;, line):
+        steps.add_edge(m[1], m[2])
+
+# Part 1: the order the steps are done in, picking the alphabetically first
+# ready step each time.
+#
+# 1. networkx&#x27;s lexicographical_topological_sort does exactly that.
+#
+# Part 2: with 5 workers and step X taking 60 + (X&#x27;s place in the
+# alphabet) seconds, how long does it take?
+#
+# 2. Simulate: whenever a worker is free, give it the alphabetically first
+#    ready step; jump the clock to the next finish; a step is ready when
+#    everything before it is finished.
+
+print(&quot;Part 1:&quot;, &quot;&quot;.join(nx.lexicographical_topological_sort(steps)))
+
+WORKERS, BASE = 5, 60
+waiting = {n: steps.in_degree(n) for n in steps}
+ready = sorted(n for n, d in waiting.items() if d == 0)
+busy, clock = [], 0  # heap of (finish time, step)
+while ready or busy:
+    while ready and len(busy) &lt; WORKERS:  # step 2
+        s = ready.pop(0)
+        heapq.heappush(busy, (clock + BASE + ord(s) - 64, s))
+    clock, done = heapq.heappop(busy)
+    for nxt in steps.successors(done):
+        waiting[nxt] -= 1
+        if waiting[nxt] == 0:
+            ready.append(nxt)
+    ready.sort()
+print(&quot;Part 2:&quot;, clock)
+</code></pre></details></section>
+<nav class="pager"><a href="../day06/index.html">&larr; Day 6</a><a href="../day08/index.html">Day 8 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

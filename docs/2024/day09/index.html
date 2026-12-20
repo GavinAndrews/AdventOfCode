@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2024 Day 9: Disk Fragmenter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2024</a> / Day 9</p>
+<h1><span class="mute">2024 Day 9:</span> Disk Fragmenter</h1>
+<p><a href="https://adventofcode.com/2024/day/9">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a><a class="chip" href="../../algorithms.html#intervals">Interval arithmetic</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">6258319840548</div></div><div class="card"><p>Part 2</p><div class="big">6286182965311</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Part 1 expands the disk into blocks and compacts it with two pointers: the first gap from the left and the last file block from the right.</p>
+<p>Part 2 moves whole files, highest ID first, into the leftmost gap that fits. Files and gaps are kept as <code>(start, length)</code> spans. The space a file leaves behind can be ignored, because every file still to move starts to its left.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="disk-compactor.html">Open it full size</a>.</p><iframe class="viz" src="disk-compactor.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day09.py <span>Python, 55 lines</span></summary><pre><code class="language-python">import fileinput
+
+disk_map = &quot;&quot;.join(fileinput.input(&quot;input.txt&quot;)).strip()
+
+# Part 1: compact the disk one block at a time (moving the last block into
+# the first gap, repeatedly) and give the checksum: sum of position x file
+# ID over all blocks.
+#
+# 1. Expand the map into a list of blocks (file ID, or None for free), then
+#    move blocks with two pointers: the first gap from the left and the last
+#    file block from the right, until they meet.
+#
+# Part 2: move whole files instead, each once, in decreasing file ID order,
+# into the leftmost gap that fits it (and only leftwards).
+#
+# 2. Keep files and gaps as (start, length) spans. For each file from the
+#    highest ID down, find the first gap to its left that is long enough;
+#    move the file there and shrink the gap. The space it leaves behind can
+#    be ignored: every file still to move has a lower ID, so it starts to
+#    the left of that space and may only move further left.
+
+blocks, files, gaps, pos = [], [], [], 0
+for i, ch in enumerate(map(int, disk_map)):
+    if i % 2 == 0:
+        files.append([pos, ch])
+        blocks += [i // 2] * ch
+    else:
+        gaps.append([pos, ch])
+        blocks += [None] * ch
+    pos += ch
+
+b = blocks[:]  # step 1
+left, right = 0, len(b) - 1
+while True:
+    while left &lt; len(b) and b[left] is not None:
+        left += 1
+    while right &gt;= 0 and b[right] is None:
+        right -= 1
+    if left &gt;= right:
+        break
+    b[left], b[right] = b[right], None
+print(&quot;Part 1:&quot;, sum(i * f for i, f in enumerate(b) if f is not None))
+
+for fid in range(len(files) - 1, -1, -1):  # step 2
+    start, length = files[fid]
+    for gap in gaps:
+        if gap[0] &gt;= start:
+            break
+        if gap[1] &gt;= length:
+            files[fid][0] = gap[0]
+            gap[0] += length
+            gap[1] -= length
+            break
+print(&quot;Part 2:&quot;, sum(fid * (start + k) for fid, (start, length) in enumerate(files) for k in range(length)))
+</code></pre></details></section>
+<nav class="pager"><a href="../day08/index.html">&larr; Day 8</a><a href="../day10/index.html">Day 10 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

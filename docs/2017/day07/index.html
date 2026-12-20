@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2017 Day 7: Recursive Circus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2017</a> / Day 7</p>
+<h1><span class="mute">2017 Day 7:</span> Recursive Circus</h1>
+<p><a href="https://adventofcode.com/2017/day/7">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">cyrupz</div></div><div class="card"><p>Part 2</p><div class="big">193</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>day07.py <span>Python, 46 lines</span></summary><pre><code class="language-python">import fileinput
+import re
+from collections import Counter
+
+import networkx as nx
+
+tower = nx.DiGraph()
+weight = {}
+for line in fileinput.input(&quot;input.txt&quot;):
+    if line.strip():
+        name, w, *above = re.findall(r&quot;\w+&quot;, line)
+        weight[name] = int(w)
+        tower.add_node(name)
+        tower.add_edges_from((name, child) for child in above)
+
+# Part 1: the name of the program at the bottom of the tower.
+#
+# 1. Each line names a program and the programs standing on it: edges from
+#    holder to held. The bottom one is the only program nobody holds: the
+#    one node with no incoming edge (networkx: the root of the tree).
+#
+# Part 2: exactly one program has the wrong weight. What should it weigh?
+#
+# 2. A program&#x27;s total is its own weight plus everything it holds. Every
+#    program&#x27;s children must have equal totals.
+# 3. Go from the bottom up: the deepest program whose children disagree is
+#    where the fault is. Among its children the odd one out (the total that
+#    appears once) is the wrong program, and it is off by the difference
+#    from the others&#x27; total. (Deepest first, because an error makes every
+#    program below it unbalanced too.)
+
+bottom = next(n for n, d in tower.in_degree() if d == 0)
+print(&quot;Part 1:&quot;, bottom)
+
+total = {}
+for n in reversed(list(nx.topological_sort(tower))):  # step 2: children before parents
+    total[n] = weight[n] + sum(total[c] for c in tower.successors(n))
+
+for n in reversed(list(nx.topological_sort(tower))):  # step 3: deepest first
+    counts = Counter(total[c] for c in tower.successors(n))
+    if len(counts) &gt; 1:
+        (good, _), (bad, _) = counts.most_common()
+        odd = next(c for c in tower.successors(n) if total[c] == bad)
+        print(&quot;Part 2:&quot;, weight[odd] + good - bad)
+        break
+</code></pre></details></section>
+<nav class="pager"><a href="../day06/index.html">&larr; Day 6</a><a href="../day08/index.html">Day 8 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2024 Day 4: Ceres Search</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2024</a> / Day 4</p>
+<h1><span class="mute">2024 Day 4:</span> Ceres Search</h1>
+<p><a href="https://adventofcode.com/2024/day/4">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#grid">Grid walking</a><a class="chip" href="../../algorithms.html#brute-force">Brute force</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">2370</div></div><div class="card"><p>Part 2</p><div class="big">1908</div></div></div>
+<section class="notes"><h2>Approach</h2><p>From every <code>X</code>, read four letters in each of the eight directions and count the <code>XMAS</code>es. For part 2, from every <code>A</code>, check that both diagonals read <code>MAS</code> one way or the other.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="word-search.html">Open it full size</a>.</p><iframe class="viz" src="word-search.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day04.py <span>Python, 27 lines</span></summary><pre><code class="language-python">import fileinput
+
+grid = [line.strip() for line in fileinput.input(&quot;input.txt&quot;) if line.strip()]
+H, W = len(grid), len(grid[0])
+
+# Part 1: how many times does XMAS appear: in any of 8 directions, and
+# overlapping allowed?
+#
+# 1. From every X, try each of the 8 directions and read 4 letters.
+#
+# Part 2: how many X-MASes: an A with MAS (either way round) on both
+# diagonals through it?
+#
+# 2. For every A not on the edge, each diagonal&#x27;s two ends must be one M and
+#    one S.
+
+
+def at(r, c):
+    return grid[r][c] if 0 &lt;= r &lt; H and 0 &lt;= c &lt; W else &quot;&quot;
+
+
+DIRS = [(dr, dc) for dr in (-1, 0, 1) for dc in (-1, 0, 1) if dr or dc]
+print(&quot;Part 1:&quot;, sum(&quot;&quot;.join(at(r + k * dr, c + k * dc) for k in range(4)) == &quot;XMAS&quot;
+                     for r in range(H) for c in range(W) if grid[r][c] == &quot;X&quot; for dr, dc in DIRS))
+print(&quot;Part 2:&quot;, sum({at(r - 1, c - 1), at(r + 1, c + 1)} == {&quot;M&quot;, &quot;S&quot;} == {at(r - 1, c + 1), at(r + 1, c - 1)}
+                     for r in range(H) for c in range(W) if grid[r][c] == &quot;A&quot;))  # step 2
+</code></pre></details></section>
+<nav class="pager"><a href="../day03/index.html">&larr; Day 3</a><a href="../day05/index.html">Day 5 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2019 Day 8: Space Image Format</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2019</a> / Day 8</p>
+<h1><span class="mute">2019 Day 8:</span> Space Image Format</h1>
+<p><a href="https://adventofcode.com/2019/day/8">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">2806</div></div><div class="card"><p>Part 2</p><div class="big">ZBJAB</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>day08.py <span>Python, 36 lines</span></summary><pre><code class="language-python">import fileinput
+
+digits = &quot;&quot;.join(fileinput.input(&quot;input.txt&quot;)).strip()
+WIDTH, HEIGHT = 25, 6
+
+# Part 1: on the layer with the fewest 0 digits, the number of 1s times the
+# number of 2s.
+#
+# 1. The image data is a run of 25 x 6 layers, one after another.
+#
+# Part 2: the message the decoded image shows.
+#
+# 2. Each pixel is the first layer&#x27;s digit that isn&#x27;t 2 (transparent):
+#    0 is black, 1 white.
+# 3. Print the picture, and read it with a table of the letter shapes
+#    (4 wide, 6 tall, 5 columns apart). The table only holds the letters
+#    this input uses; any other shape reads as &quot;?&quot;.
+
+FONT = {
+    &quot;A&quot;: &quot;.##./#..#/#..#/####/#..#/#..#&quot;,
+    &quot;B&quot;: &quot;###./#..#/###./#..#/#..#/###.&quot;,
+    &quot;J&quot;: &quot;..##/...#/...#/...#/#..#/.##.&quot;,
+    &quot;Z&quot;: &quot;####/...#/..#./.#../#.../####&quot;,
+}
+SHAPES = {v: k for k, v in FONT.items()}
+
+size = WIDTH * HEIGHT
+layers = [digits[i:i + size] for i in range(0, len(digits), size)]  # step 1
+fewest_zeros = min(layers, key=lambda layer: layer.count(&quot;0&quot;))
+print(&quot;Part 1:&quot;, fewest_zeros.count(&quot;1&quot;) * fewest_zeros.count(&quot;2&quot;))
+
+image = [next(layer[i] for layer in layers if layer[i] != &quot;2&quot;) for i in range(size)]  # step 2
+rows = [&quot;&quot;.join(&quot;#&quot; if image[r * WIDTH + c] == &quot;1&quot; else &quot;.&quot; for c in range(WIDTH)) for r in range(HEIGHT)]
+print(&quot;\n&quot;.join(r.replace(&quot;.&quot;, &quot; &quot;) for r in rows))
+print(&quot;Part 2:&quot;, &quot;&quot;.join(SHAPES.get(&quot;/&quot;.join(r[i:i + 4] for r in rows), &quot;?&quot;) for i in range(0, WIDTH, 5)))  # step 3
+</code></pre></details><details class="code" open><summary>day08Test.py <span>Python, 82 lines</span></summary><pre><code class="language-python">import unittest
+import itertools
+
+import day08
+
+INPUT_FILE = &#x27;input.txt&#x27;
+
+
+class MyTestCase(unittest.TestCase):
+
+    def test_something1(self):
+
+        filename = INPUT_FILE
+
+        lines = []
+
+        with open(filename) as fp:
+            for cnt, line in enumerate(fp):
+                line = line.strip()
+                lines.append(line)
+
+        print(len(lines), len(lines[0]))
+
+        w = 25
+        h = 6
+
+        all_pixels = list(map(lambda p: int(p), (lines[0])))
+        print(all_pixels)
+        print(len(all_pixels), all_pixels[0], all_pixels[1])
+
+        def chunks(lst, n):
+            &quot;&quot;&quot;Yield successive n-sized chunks from lst.&quot;&quot;&quot;
+            for i in range(0, len(lst), n):
+                yield lst[i:i + n]
+
+        chunked = list(chunks(all_pixels, w * h))
+
+        zero_counts = list(map(lambda layer: len(list(filter(lambda p: p == 0, layer))), chunked))
+
+        min_zeros = min(zero_counts)
+
+        min_zero_index = zero_counts.index(min_zeros)
+
+        layer_min_zeros = chunked[min_zero_index]
+
+        one_count_on_layer = len(list(filter(lambda p: p == 1, layer_min_zeros)))
+        two_count_on_layer = len(list(filter(lambda p: p == 2, layer_min_zeros)))
+
+        checksum = one_count_on_layer*two_count_on_layer
+
+        self.assertEqual(2806, checksum)
+
+        pixels = []
+        for p in range(0, w*h):
+            pixel = 2
+            for layer in chunked:
+                layer_pixel = layer[p]
+                if layer_pixel != 2:
+                    pixel = layer_pixel
+                    break
+            pixels.append(pixel)
+
+        print(pixels)
+
+        output = &quot;&quot;
+        for p in range(0, w*h):
+                if p % w == 0:
+                    output += &quot;\n&quot;
+                pixel = pixels[p]
+                if pixel == 0:
+                    output = output + &quot; &quot;
+                if pixel == 1:
+                    output = output + &quot;#&quot;
+                if pixel == 2:
+                    output = output + &quot;.&quot;
+
+        print(output)
+
+
+if __name__ == &#x27;__main__&#x27;:
+    unittest.main()
+</code></pre></details></section>
+<nav class="pager"><a href="../day07/index.html">&larr; Day 7</a><a href="../day09/index.html">Day 9 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

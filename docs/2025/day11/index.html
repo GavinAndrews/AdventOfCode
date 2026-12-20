@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2025 Day 11: Reactor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2025</a> / Day 11</p>
+<h1><span class="mute">2025 Day 11:</span> Reactor</h1>
+<p><a href="https://adventofcode.com/2025/day/11">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#networkx">networkx library</a><a class="chip" href="../../algorithms.html#dynamic-programming">Dynamic programming</a><a class="chip" href="../../algorithms.html#topological-sort">Topological sort</a><a class="chip" href="../../algorithms.html#memoisation">Memoisation</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">574</div></div><div class="card"><p>Part 2</p><div class="big">306594217920240</div></div></div>
+<section class="notes"><h2>Approach</h2><p>The devices form a directed acyclic graph. There are far too many paths to list, so count them: <code>paths(node)</code> is the sum of <code>paths(output)</code>, filled in reverse topological order (or memoised).</p>
+<p>Part 2 counts the paths from <code>svr</code> that pass through both <code>fft</code> and <code>dac</code>. In a DAG only one order of the two is possible, so the answer is a product of three path counts: <code>svr</code> to the first, the first to the second, and the second to <code>out</code>.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="reactor.html">Open it full size</a>.</p><iframe class="viz" src="reactor.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day11.py <span>Python, 67 lines</span></summary><pre><code class="language-python">import fileinput
+
+import networkx as nx
+
+# Each line &quot;bbb: ddd eee&quot; is a device and the devices its outputs feed.
+G = nx.DiGraph()
+for line in fileinput.input(&quot;input.txt&quot;):
+    if line.strip():
+        device, outputs = line.split(&quot;:&quot;)
+        G.add_edges_from((device, o) for o in outputs.split())
+
+# Part 1: count the different paths from &quot;you&quot; to &quot;out&quot;.
+#
+# 1. Devices are nodes and outputs are edges: a directed graph. Listing
+#    every path (nx.all_simple_paths) would work on the example, but the
+#    number of paths can grow exponentially with the graph&#x27;s size, so count
+#    them without listing them.
+# 2. Data can&#x27;t go backwards and the path count is finite, so the graph
+#    must have no cycles (a cycle would give endlessly many paths). Check it:
+#    it&#x27;s a DAG.
+# 3. In a DAG, the paths from a node to &quot;out&quot; are its paths through each
+#    output, so
+#        paths(node) = sum of paths(o) over its outputs o,  paths(out) = 1.
+#    A node that can&#x27;t reach &quot;out&quot; gets 0.
+# 4. Work through the nodes in reverse topological order (every node after
+#    all the nodes its outputs lead to), so each paths(o) is ready when it&#x27;s
+#    needed. Each edge is used once: linear time, however many paths there
+#    are.
+
+assert nx.is_directed_acyclic_graph(G)  # step 2
+
+
+def count_paths(source, target):
+    paths = {target: 1}
+    for node in reversed(list(nx.topological_sort(G))):  # step 4
+        if node != target:
+            paths[node] = sum(paths[o] for o in G.successors(node))  # step 3
+    return paths.get(source, 0)
+
+
+print(&quot;Part 1:&quot;, count_paths(&quot;you&quot;, &quot;out&quot;))
+
+# Part 2: count the paths from &quot;svr&quot; to &quot;out&quot; that visit both &quot;dac&quot; and
+# &quot;fft&quot;, in either order.
+#
+# 1. Split each such path at the two special devices. A path visiting dac
+#    then fft is a path svr -&gt; dac, then dac -&gt; fft, then fft -&gt; out, and any
+#    choice of the three pieces joins up into one such path. So there are
+#        paths(svr, dac) * paths(dac, fft) * paths(fft, out)
+#    of them, and the same with dac and fft swapped for the other order.
+# 2. The pieces can&#x27;t share a device and loop back, because the graph has
+#    no cycles (part 1, step 2), so every joined path is a genuine path.
+# 3. For the same reason, at most one order is possible: if dac can reach
+#    fft, fft can&#x27;t reach dac. The other product is simply 0, so adding both
+#    is safe and doesn&#x27;t need to know which order the input uses.
+#    (In the real input the order is fft first, then dac.)
+# 5. The part 2 example is in test2.txt; part 1 prints 0 on it, as it has no
+#    &quot;you&quot;.
+# 4. Each count_paths call is linear, so this is six quick passes.
+
+
+def paths_via(source, a, b, target):
+    return count_paths(source, a) * count_paths(a, b) * count_paths(b, target)  # step 1
+
+
+print(&quot;Part 2:&quot;, paths_via(&quot;svr&quot;, &quot;dac&quot;, &quot;fft&quot;, &quot;out&quot;) + paths_via(&quot;svr&quot;, &quot;fft&quot;, &quot;dac&quot;, &quot;out&quot;))  # step 3
+</code></pre></details></section>
+<nav class="pager"><a href="../day10/index.html">&larr; Day 10</a><a href="../day12/index.html">Day 12 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

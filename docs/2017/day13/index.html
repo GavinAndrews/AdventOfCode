@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2017 Day 13: Packet Scanners</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2017</a> / Day 13</p>
+<h1><span class="mute">2017 Day 13:</span> Packet Scanners</h1>
+<p><a href="https://adventofcode.com/2017/day/13">The puzzle on adventofcode.com</a> &middot; Kotlin</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">1904</div></div><div class="card"><p>Part 2</p><div class="big">3833504</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>Day13.kt <span>Kotlin, 142 lines</span></summary><pre><code class="language-kotlin">package aoc2017.day13
+
+import java.io.File
+
+
+class FireWall {
+    constructor(layers: List&lt;Layer&gt;) {
+        this.layers = layers
+    }
+
+    val layers: List&lt;Layer&gt;
+
+    var packetLayer: Int? = null
+
+    fun advance(): Boolean {
+        packetLayer = packetLayer?.plus(1)
+        return (packetLayer!! &lt; layers.size)
+    }
+
+    fun tick() {
+
+
+        layers.forEach { l -&gt; l.tick() }
+
+        // Move Packet
+
+    }
+
+    fun collision(): Boolean {
+        if ((packetLayer == null)||(packetLayer==-1)) return false
+        return layers[packetLayer!!].current == 0
+    }
+
+    fun collisionCost(): Int {
+        return layers[packetLayer!!].depth * layers[packetLayer!!].range
+    }
+}
+
+class Layer {
+
+    constructor(depth: Int, range: Int?) {
+        this.depth = depth
+        this.range = if (range != null) range else 0
+    }
+
+    val depth: Int
+    val range: Int
+
+    var current: Int = 0
+    var moveDown: Boolean = true
+
+    fun tick() {
+        if (range != 0) {
+            if (moveDown) {
+                current++
+                if (current == (range - 1)) moveDown = false
+            } else {
+                // Move Up
+                current--
+                if (current == 0) moveDown = true
+            }
+
+        }
+    }
+}
+
+fun solve(layers: List&lt;Layer&gt;, initialDelay: Int): Pair&lt;Int,Int&gt; {
+
+    var delay = initialDelay
+
+    val fw = FireWall(layers)
+
+    fw.packetLayer = -1
+
+    var severity = 0
+    var collisions = 0
+
+    while (true) {
+
+        if (delay == 0) {
+            val inPlay = fw.advance()
+            if (!inPlay) break
+        } else {
+            delay--
+        }
+
+        if (fw.collision()) {
+            println(&quot;Collision in layer ${fw.packetLayer}&quot;)
+            collisions++
+            severity += fw.collisionCost()
+        }
+
+        fw.tick()
+    }
+
+    println(collisions)
+    println(severity)
+    return Pair(severity,collisions)
+}
+
+enum class Part {
+    ONE, TWO
+}
+
+fun solveFile(fname: String, part: Part = Part.ONE): Int {
+    val lines = File(fname).readLines()
+
+    val layerMap: MutableMap&lt;Int, Int&gt; = mutableMapOf()
+
+    for (line in lines) {
+        val parts = line.split(&quot;: &quot;).map { s -&gt; s.toInt() }
+        val layerNum = parts[0]
+        val layerRange = parts[1]
+        layerMap[layerNum] = layerRange
+    }
+
+    val layerMax = layerMap.keys.max() as Int
+
+    val layers: MutableList&lt;Layer&gt; = mutableListOf()
+
+    for (layer in 0..layerMax) {
+        layers += Layer(layer, layerMap[layer])
+    }
+
+    var delay = 0
+
+    println(&quot;DELAY 0-----------------------------&quot;)
+    while (solve(layers, delay).second &gt; 0) {
+        delay++
+        println(&quot;DELAY $delay-----------------------------&quot;)
+    }
+
+    print(delay)
+
+    return 0
+
+}
+
+fun main(args: Array&lt;String&gt;) {
+//    solveFile(&quot;main/aoc2017/day13/input.txt&quot;, Part.ONE)
+    solveFile(&quot;main/aoc2017/day13/test.txt&quot;, Part.ONE)
+}</code></pre></details></section>
+<nav class="pager"><a href="../day12/index.html">&larr; Day 12</a><a href="../day14/index.html">Day 14 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

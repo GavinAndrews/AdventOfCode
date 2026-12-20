@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2018 Day 10: The Stars Align</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2018</a> / Day 10</p>
+<h1><span class="mute">2018 Day 10:</span> The Stars Align</h1>
+<p><a href="https://adventofcode.com/2018/day/10">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">AJZNXHKE</div></div><div class="card"><p>Part 2</p><div class="big">10905</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>day10.py <span>Python, 53 lines</span></summary><pre><code class="language-python">import fileinput
+import re
+
+points = [tuple(map(int, re.findall(r&quot;-?\d+&quot;, line))) for line in fileinput.input(&quot;input.txt&quot;) if line.strip()]
+
+# Part 1: the message the points spell out.
+#
+# 1. Each point moves in a straight line, so at time t it is at
+#    position + t * velocity. The message appears when the points are
+#    closest together: find the t where their height (max y - min y) is
+#    smallest. The height shrinks until then and grows after, so walk t
+#    forward until it starts growing again.
+# 2. Print the picture, and read it with a table of the letter shapes
+#    (6 wide, 10 tall, 2 columns apart). The table only holds the letters
+#    this input uses; any other shape reads as &quot;?&quot;.
+#
+# Part 2: how many seconds that took: the t from step 1.
+
+FONT = {
+    &quot;A&quot;: &quot;..##../.#..#./#....#/#....#/#....#/######/#....#/#....#/#....#/#....#&quot;,
+    &quot;E&quot;: &quot;######/#...../#...../#...../#####./#...../#...../#...../#...../######&quot;,
+    &quot;H&quot;: &quot;#....#/#....#/#....#/#....#/######/#....#/#....#/#....#/#....#/#....#&quot;,
+    &quot;J&quot;: &quot;...###/....#./....#./....#./....#./....#./....#./#...#./#...#./.###..&quot;,
+    &quot;K&quot;: &quot;#....#/#...#./#..#../#.#.../##..../##..../#.#.../#..#../#...#./#....#&quot;,
+    &quot;N&quot;: &quot;#....#/##...#/##...#/#.#..#/#.#..#/#..#.#/#..#.#/#...##/#...##/#....#&quot;,
+    &quot;X&quot;: &quot;#....#/#....#/.#..#./.#..#./..##../..##../.#..#./.#..#./#....#/#....#&quot;,
+    &quot;Z&quot;: &quot;######/.....#/.....#/....#./...#../..#.../.#..../#...../#...../######&quot;,
+}
+SHAPES = {v: k for k, v in FONT.items()}
+
+
+def at(t):
+    return {(x + t * vx, y + t * vy) for x, y, vx, vy in points}
+
+
+def height(t):
+    ys = [y + t * vy for _, y, _, vy in points]
+    return max(ys) - min(ys)
+
+
+t = 0
+while height(t + 1) &lt; height(t):  # step 1
+    t += 1
+
+sky = at(t)
+x0, y0 = min(x for x, _ in sky), min(y for _, y in sky)
+width = max(x for x, _ in sky) - x0 + 1
+rows = [&quot;&quot;.join(&quot;#&quot; if (x0 + c, y0 + r) in sky else &quot;.&quot; for c in range(width)) for r in range(10)]
+print(&quot;\n&quot;.join(r.replace(&quot;.&quot;, &quot; &quot;) for r in rows))
+letters = &quot;&quot;.join(SHAPES.get(&quot;/&quot;.join(r[i:i + 6] for r in rows), &quot;?&quot;) for i in range(0, width, 8))  # step 2
+print(&quot;Part 1:&quot;, letters)
+print(&quot;Part 2:&quot;, t)
+</code></pre></details></section>
+<nav class="pager"><a href="../day09/index.html">&larr; Day 9</a><a href="../day11/index.html">Day 11 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

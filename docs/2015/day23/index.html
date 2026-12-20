@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2015 Day 23: Opening the Turing Lock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2015</a> / Day 23</p>
+<h1><span class="mute">2015 Day 23:</span> Opening the Turing Lock</h1>
+<p><a href="https://adventofcode.com/2015/day/23">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">170</div></div><div class="card"><p>Part 2</p><div class="big">247</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>day23.py <span>Python, 34 lines</span></summary><pre><code class="language-python">import fileinput
+
+program = [line.replace(&quot;,&quot;, &quot;&quot;).split() for line in fileinput.input(&quot;input.txt&quot;) if line.strip()]
+
+# Part 1: the value in register b when the program finishes.
+#
+# 1. A tiny machine with registers a and b and six instructions: hlf, tpl,
+#    inc change a register; jmp, jie (jump if even), jio (jump if ONE, not
+#    odd) move the program counter by an offset. The program ends when the
+#    counter leaves the program.
+#
+# Part 2: the same with a starting at 1.
+
+
+def run(a):
+    reg, pc = {&quot;a&quot;: a, &quot;b&quot;: 0}, 0
+    while 0 &lt;= pc &lt; len(program):
+        op, *args = program[pc]
+        if op == &quot;hlf&quot;:
+            reg[args[0]] //= 2
+        elif op == &quot;tpl&quot;:
+            reg[args[0]] *= 3
+        elif op == &quot;inc&quot;:
+            reg[args[0]] += 1
+        elif op == &quot;jmp&quot; or (op == &quot;jie&quot; and reg[args[0]] % 2 == 0) or (op == &quot;jio&quot; and reg[args[0]] == 1):
+            pc += int(args[-1])
+            continue
+        pc += 1
+    return reg[&quot;b&quot;]
+
+
+print(&quot;Part 1:&quot;, run(0))
+print(&quot;Part 2:&quot;, run(1))
+</code></pre></details></section>
+<nav class="pager"><a href="../day22/index.html">&larr; Day 22</a><a href="../day24/index.html">Day 24 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

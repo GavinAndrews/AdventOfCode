@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2024 Day 1: Historian Hysteria</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2024</a> / Day 1</p>
+<h1><span class="mute">2024 Day 1:</span> Historian Hysteria</h1>
+<p><a href="https://adventofcode.com/2024/day/1">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#sorting">Custom sorting</a><a class="chip" href="../../algorithms.html#hash-map">Hash maps and counters</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">3569916</div></div><div class="card"><p>Part 2</p><div class="big">26407426</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Sort both lists and pair them in order. Part 1 adds the differences. Part 2 multiplies each left number by how often it appears on the right, using a <code>Counter</code>.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="two-lists.html">Open it full size</a>.</p><iframe class="viz" src="two-lists.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day01.py <span>Python, 48 lines</span></summary><pre><code class="language-python">import fileinput
+
+lines = list(fileinput.input(files=&quot;input.txt&quot;))
+
+a = []
+b = []
+
+for l in lines:
+    p = l.strip().split()
+    a.append(int(p[0]))
+    b.append(int(p[1]))
+
+a.sort()
+b.sort()
+
+sum = 0
+for i in range(len(a)):
+    lhs = a[i]
+    rhs = b[i]
+    diff = abs(lhs-rhs)
+    #print(f&quot;{lhs} {rhs} {diff}&quot;)
+    sum += diff
+
+print(f&quot;Part1: {sum}&quot;)
+
+occurrences = {}
+
+for i in range(len(b)):
+    key = b[i]
+    if key in occurrences:
+        occurrences[key] += 1
+    else:
+        occurrences[key] = 1
+
+
+sim = 0
+for i in range(len(a)):
+    lhs = a[i]
+    if lhs in occurrences:
+        sim += lhs*occurrences[lhs]
+
+print(f&quot;Part2: {sim}&quot;)
+
+
+
+
+
+</code></pre></details></section>
+<nav class="pager"><span></span><a href="../day02/index.html">Day 2 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

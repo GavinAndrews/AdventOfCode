@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2015 Day 6: Probably a Fire Hazard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2015</a> / Day 6</p>
+<h1><span class="mute">2015 Day 6:</span> Probably a Fire Hazard</h1>
+<p><a href="https://adventofcode.com/2015/day/6">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">377891</div></div><div class="card"><p>Part 2</p><div class="big">14110788</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>day06.py <span>Python, 46 lines</span></summary><pre><code class="language-python">import fileinput
+import re
+
+steps = []
+for line in fileinput.input(&quot;input.txt&quot;):
+    m = re.match(r&quot;(turn on|turn off|toggle) (\d+),(\d+) through (\d+),(\d+)&quot;, line)
+    if m:
+        steps.append((m[1], *map(int, m.groups()[1:])))
+
+# Part 1: how many of the 1000 x 1000 lights are lit after the instructions.
+#
+# 1. Hold each row of lights as one Python int used as a bit set (bit x is
+#    light x). A rectangle&#x27;s columns x1..x2 are then a single mask, and
+#    &quot;turn on&quot;, &quot;turn off&quot; and &quot;toggle&quot; are |=, &amp;= ~ and ^= on each of its
+#    rows: no loop over individual lights.
+# 2. Count the lit lights by counting the set bits of every row.
+
+rows = [0] * 1000
+for action, x1, y1, x2, y2 in steps:
+    mask = ((1 &lt;&lt; (x2 - x1 + 1)) - 1) &lt;&lt; x1  # step 1
+    for y in range(y1, y2 + 1):
+        if action == &quot;turn on&quot;:
+            rows[y] |= mask
+        elif action == &quot;turn off&quot;:
+            rows[y] &amp;= ~mask
+        else:
+            rows[y] ^= mask
+print(&quot;Part 1:&quot;, sum(row.bit_count() for row in rows))  # step 2
+
+# Part 2: the lights have brightness instead: on adds 1, off takes 1 away
+# (never below 0), toggle adds 2. What is the total brightness?
+#
+# 3. Bits can&#x27;t hold a brightness, so keep a list of numbers per row and
+#    rewrite the rectangle&#x27;s slice of each row with a list comprehension.
+#    (numpy would do each rectangle in one step, but plain lists are quick
+#    enough here: a few seconds.)
+
+CHANGE = {&quot;turn on&quot;: 1, &quot;turn off&quot;: -1, &quot;toggle&quot;: 2}
+grid = [[0] * 1000 for _ in range(1000)]
+for action, x1, y1, x2, y2 in steps:
+    change = CHANGE[action]
+    for y in range(y1, y2 + 1):
+        row = grid[y]
+        row[x1:x2 + 1] = [max(0, v + change) for v in row[x1:x2 + 1]]  # step 3
+print(&quot;Part 2:&quot;, sum(map(sum, grid)))
+</code></pre></details></section>
+<nav class="pager"><a href="../day05/index.html">&larr; Day 5</a><a href="../day07/index.html">Day 7 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

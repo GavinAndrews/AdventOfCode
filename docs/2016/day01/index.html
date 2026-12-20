@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2016 Day 1: No Time for a Taxicab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2016</a> / Day 1</p>
+<h1><span class="mute">2016 Day 1:</span> No Time for a Taxicab</h1>
+<p><a href="https://adventofcode.com/2016/day/1">The puzzle on adventofcode.com</a> &middot; Kotlin</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">161</div></div><div class="card"><p>Part 2</p><div class="big">110</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>Day1.kt <span>Kotlin, 99 lines</span></summary><pre><code class="language-kotlin">package aoc2016.day01
+
+class Position(var x: Int, var y: Int, val direction: Int = 0) {
+// 0 = North, 1=East, 2=South, 3=West
+
+    fun apply(i: Instruction, withTrails: Boolean = false): List&lt;Position&gt; {
+
+        var newDirection = direction
+
+        // First change direction
+        when (i.direction) {
+            &quot;L&quot; -&gt; newDirection--
+            else -&gt; newDirection++
+        }
+
+        // Normalise
+        newDirection = if (newDirection &lt; 0) newDirection + 4 else newDirection
+        newDirection = if (newDirection &gt; 3) newDirection - 4 else newDirection
+
+        var newX = x
+        var newY = y
+
+        val stepValue = if (withTrails) 1 else i.distance
+
+        val positions: MutableList&lt;Position&gt; = mutableListOf()
+
+        for (d in i.distance downTo 1 step stepValue) {
+            when (newDirection) {
+                0 -&gt; newY += stepValue
+                2 -&gt; newY -= stepValue
+                1 -&gt; newX += stepValue
+                3 -&gt; newX -= stepValue
+            }
+            positions.add(Position(newX, newY, newDirection))
+        }
+        return positions
+    }
+
+    fun distanceToHome() = Math.abs(x) + Math.abs(y)
+
+    override fun toString(): String {
+        return &quot;Position(x=$x, y=$y, direction=$direction)&quot;
+    }
+
+    override fun equals(other: Any?): Boolean {
+        if (other !is Position) return false
+        val otherPosition: Position = other
+        return x == otherPosition.x &amp;&amp; y == otherPosition.y
+    }
+
+    override fun hashCode(): Int {
+        return x + y * 1001
+    }
+}
+
+class Instruction(s: String) {
+
+    val direction: String = s.substring(0, 1)
+    val distance: Int = s.substring(1).toInt()
+
+    override fun toString(): String {
+        return &quot;Direction: &quot; + this.direction + &quot;, Distance: &quot; + distance
+    }
+}
+
+fun processInstructionSequence(instructions: String, quitOnMatch: Boolean = false): Int {
+
+    val positionsVisited = mutableSetOf&lt;Position&gt;()
+
+    println(instructions)
+    var currentPosition = Position(0, 0)
+    println(currentPosition)
+
+    positionsVisited.add(currentPosition)
+
+    val parts = instructions.replace(&quot; &quot;, &quot;&quot;).split(&quot;,&quot;)
+    for (part in parts) {
+        val instr = Instruction(part)
+        println(instr)
+
+        for (newPosition in currentPosition.apply(instr, true)) {
+
+            currentPosition = newPosition
+
+            println(currentPosition)
+            if (quitOnMatch &amp;&amp; positionsVisited.contains(currentPosition)) {
+                println(&quot;Match&quot; + currentPosition.toString())
+                return currentPosition.distanceToHome()
+            } else {
+                positionsVisited.add(currentPosition)
+            }
+        }
+    }
+
+    val distanceToHome = currentPosition.distanceToHome()
+    println(distanceToHome)
+
+    return distanceToHome
+}</code></pre></details><details class="code" open><summary>Day1Test.kt <span>Kotlin, 33 lines</span></summary><pre><code class="language-kotlin">package aoc2016.day01
+
+import org.junit.Assert
+import org.junit.Test
+import java.io.File
+
+class Day1Test {
+
+    @Test
+    fun testExample() {
+
+        val lines = File(&quot;main/aoc2016/day01/test.txt&quot;).readLines()
+        val d = processInstructionSequence(lines[0],false)
+        Assert.assertEquals(12, d)
+    }
+
+    @Test
+    fun testPart1() {
+
+        val lines = File(&quot;main/aoc2016/day01/input.txt&quot;).readLines()
+        val d = processInstructionSequence(lines[0],false)
+        Assert.assertEquals(161, d)
+    }
+
+    @Test
+    fun testPart2() {
+
+        val lines = File(&quot;main/aoc2016/day01/input.txt&quot;).readLines()
+        val d = processInstructionSequence(lines[0],true)
+        Assert.assertEquals(110, d)
+    }
+
+}</code></pre></details></section>
+<nav class="pager"><span></span><a href="../day02/index.html">Day 2 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

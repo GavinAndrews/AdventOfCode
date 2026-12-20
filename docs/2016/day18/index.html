@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2016 Day 18: Like a Rogue</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2016</a> / Day 18</p>
+<h1><span class="mute">2016 Day 18:</span> Like a Rogue</h1>
+<p><a href="https://adventofcode.com/2016/day/18">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">1951</div></div><div class="card"><p>Part 2</p><div class="big">20002936</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>day18.py <span>Python, 31 lines</span></summary><pre><code class="language-python">import fileinput
+
+first = next(line.strip() for line in fileinput.input(&quot;input.txt&quot;) if line.strip())
+
+# Part 1: the number of safe tiles in 40 rows, starting with the given row.
+#
+# 1. The puzzle&#x27;s four trap rules all come down to: a tile is a trap when
+#    exactly one of the tiles above-left and above-right is a trap (the
+#    tile directly above doesn&#x27;t matter). Off the edge counts as safe.
+# 2. Hold a row as an int with bit i set for a trap at i. Then the next row
+#    is (row &lt;&lt; 1) ^ (row &gt;&gt; 1), trimmed to the row&#x27;s width: one operation
+#    per row however wide it is.
+#
+# Part 2: the same for 400,000 rows (a couple of seconds this way).
+
+WIDTH = len(first)
+MASK = (1 &lt;&lt; WIDTH) - 1
+
+
+def safe_tiles(rows):
+    row = sum(1 &lt;&lt; i for i, ch in enumerate(first) if ch == &quot;^&quot;)
+    safe = 0
+    for _ in range(rows):
+        safe += WIDTH - row.bit_count()
+        row = ((row &lt;&lt; 1) ^ (row &gt;&gt; 1)) &amp; MASK  # step 2
+    return safe
+
+
+print(&quot;Part 1:&quot;, safe_tiles(40))
+print(&quot;Part 2:&quot;, safe_tiles(400_000))
+</code></pre></details></section>
+<nav class="pager"><a href="../day17/index.html">&larr; Day 17</a><a href="../day19/index.html">Day 19 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

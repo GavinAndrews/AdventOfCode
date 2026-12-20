@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2016 Day 16: Dragon Checksum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2016</a> / Day 16</p>
+<h1><span class="mute">2016 Day 16:</span> Dragon Checksum</h1>
+<p><a href="https://adventofcode.com/2016/day/16">The puzzle on adventofcode.com</a> &middot; Kotlin</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">10010110010011110</div></div><div class="card"><p>Part 2</p><div class="big">01101011101100011</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>Day16.kt <span>Kotlin, 66 lines</span></summary><pre><code class="language-kotlin">package aoc2016.day16
+
+import java.util.*
+
+fun growSet(bits: BitSet, hwm: Int): Int {
+    bits.clear(hwm)
+    val newHwm = hwm * 2 + 1
+    for (i in 0 until hwm) {
+        val b = bits.get(i)
+        if (b) {
+            bits.clear((newHwm - 1) - i)
+        } else {
+            bits.set((newHwm - 1) - i)
+        }
+    }
+    return newHwm
+}
+
+fun fromString(bitset: BitSet, s: String): Int {
+    s.forEachIndexed { index, c -&gt;
+        run {
+            if (c == &#x27;1&#x27;) bitset.set(index) else bitset.clear(index)
+        }
+    }
+    return s.length
+}
+
+fun solve(initial:String, target:Int) : String {
+
+    val bits = BitSet()
+    var hwm = fromString(bits, initial)
+
+    while (hwm &lt; target) {
+        hwm = growSet(bits, hwm)
+    }
+
+    // Truncate to target
+    hwm = target
+
+    do {
+        hwm = squeeze(bits, hwm)
+    } while (hwm % 2 == 0)
+
+    return dumpSet(bits, hwm)
+}
+
+fun squeeze(bits: BitSet, hwm: Int): Int {
+    // Odd indicates cannot be squeezed
+    if (hwm % 2 != 0) return hwm
+    (0..hwm - 2 step 2).forEach { i -&gt;
+        if (bits.get(i) == bits.get(i + 1)) {
+            bits.set(i / 2)
+        } else {
+            bits.clear(i / 2)
+        }
+    }
+    return hwm / 2
+}
+
+fun dumpSet(bits: BitSet, hwm: Int) : String {
+    var s = &quot;&quot;
+    for (i in 0 until hwm) {
+        s += if (bits.get(i)) &quot;1&quot; else &quot;0&quot;
+    }
+    return s
+}</code></pre></details><details class="code" open><summary>Day16Test.kt <span>Kotlin, 19 lines</span></summary><pre><code class="language-kotlin">package aoc2016.day16
+
+import org.junit.Assert
+import org.junit.Test
+
+class Day16Test {
+
+    @Test
+    fun solveDay16Part1() {
+        val solution = solve(&quot;10010000000110000&quot;,272)
+        Assert.assertEquals(&quot;10010110010011110&quot;, solution)
+    }
+
+    @Test
+    fun solveDay16Part2() {
+        val solution = solve(&quot;10010000000110000&quot;,35651584)
+        Assert.assertEquals(&quot;01101011101100011&quot;, solution)
+    }
+}</code></pre></details></section>
+<nav class="pager"><a href="../day15/index.html">&larr; Day 15</a><a href="../day17/index.html">Day 17 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

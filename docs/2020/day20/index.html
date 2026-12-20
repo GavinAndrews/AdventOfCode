@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2020 Day 20: Jurassic Jigsaw</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2020</a> / Day 20</p>
+<h1><span class="mute">2020 Day 20:</span> Jurassic Jigsaw</h1>
+<p><a href="https://adventofcode.com/2020/day/20">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">140656720229539</div></div><div class="card"><p>Part 2</p><div class="big">1885</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>day20.py <span>Python, 265 lines</span></summary><pre><code class="language-python">import collections
+import itertools
+import math
+import os
+import pathlib
+import re
+
+from dataclasses import dataclass
+
+import click
+import networkx as nx
+import numpy as np
+
+from boltons import iterutils
+
+EDGE_TO_VECTOR = {
+    0: (0, -1),  # left
+    1: (-1, 0),  # top
+    2: (0, 1),  # right
+    3: (1, 0),  # bottom
+}
+
+SEA_MONSTER_REGEXES = [
+    r&#x27;..................#.&#x27;,
+    r&#x27;#....##....##....###&#x27;,
+    r&#x27;.#..#..#..#..#..#...&#x27;,
+]
+SEA_MONSTER_SIZE = sum(regex.count(&#x27;#&#x27;) for regex in SEA_MONSTER_REGEXES)
+
+
+@dataclass
+class Tile:
+    id: int
+    points: np.ndarray
+
+    def edges(self):
+        edges = [
+            self.points[:, 0][::-1],  # left
+            self.points[0],  # top
+            self.points[:, -1],  # right
+            self.points[-1][::-1],  # bottom
+        ]
+        return [&#x27;&#x27;.join(edge) for edge in edges]
+
+    @staticmethod
+    def parse(header, points):
+        tile_id = int(header.split(&#x27; &#x27;)[-1].rstrip(&#x27;:&#x27;))
+        return Tile(tile_id, points)
+
+    def __str__(self):
+        return &#x27;\n&#x27;.join(&#x27;&#x27;.join(row) for row in self.points)
+
+    def rotate(self, k=1):
+        self.points = rotate(self.points, k=k)
+
+    def flip(self):
+        self.points = flip(self.points)
+
+    def clone(self):
+        return Tile(self.id, self.points[:])
+
+
+def rotate(points, k=1):
+    # Rotate clockwise
+    return np.rot90(points, k=k, axes=(1, 0))
+
+
+def flip(points):
+    return np.fliplr(points)
+
+
+def get_tiles():
+    return [
+        Tile.parse(
+            tile[0],
+            np.array([list(row) for row in tile[1:]]),
+        )
+        for tile in get_input(
+            __file__,
+            cast=str,
+            delimiter=&#x27;\n&#x27;,
+            line_delimiter=&#x27;\n\n&#x27;,
+        )
+    ]
+
+
+def get_tile_graph(tiles):
+    graph = nx.Graph()
+    edges = collections.defaultdict(list)
+
+    for tile in tiles:
+        graph.add_node(tile.id, tile=tile)
+
+        for edge in tile.edges():
+            edges[edge].append(tile.id)
+            edges[edge[::-1]].append(tile.id)
+
+    for edge, tile_ids in edges.items():
+        for tile_1, tile_2 in itertools.combinations(tile_ids, 2):
+            graph.add_edge(tile_1, tile_2, edge=[edge, edge[::-1]])
+
+    return graph
+
+
+def set_top_left_corner(graph):
+    # Start with an arbitrary corner, make this the top-left corner
+    corner = iterutils.first(node for node in graph.nodes if graph.degree(node) == 2)
+    corner_tile = graph.nodes[corner][&#x27;tile&#x27;]
+
+    interior_edges = set(
+        itertools.chain.from_iterable(
+            graph.edges[edge][&#x27;edge&#x27;]
+            for edge in graph.edges(corner)
+        )
+    )
+
+    corner_edges = corner_tile.edges()
+    interior_indices = sorted([i for i, edge in enumerate(corner_edges) if edge in interior_edges])
+
+    # Rotate corner until it&#x27;s in place (i.e. the interior borders face to the right and below)
+    while interior_indices != [2, 3]:
+        corner_tile.rotate()
+        corner_edges = corner_tile.edges()
+        interior_indices = sorted([i for i, edge in enumerate(corner_edges) if edge in interior_edges])
+
+    return corner
+
+
+def orient_tile_to_edge(tile_1, edge_1, tile_2):
+    # Rotate and/or flip tile_2 until it matches edge_1 on tile_1
+    for rotations, should_flip in itertools.product(range(4), [True, False]):
+        temp_tile = tile_2.clone()
+        temp_tile.rotate(k=rotations)
+        if should_flip:
+            temp_tile.flip()
+
+        # edge_2 must be equal to edge_1 + 2 mod 4, and the edge_2 must be the reverse of edge_1
+        if temp_tile.edges()[(edge_1 + 2) % 4][::-1] == tile_1.edges()[edge_1]:
+            tile_2.points = temp_tile.points
+            break
+
+
+def assemble_tiles(graph):
+    corner = set_top_left_corner(graph)
+    positions = {corner: (0, 0)}
+
+    for edge in nx.bfs_edges(graph, corner):
+        # pylint: disable=cell-var-from-loop
+        edges = graph.edges[edge][&#x27;edge&#x27;]
+        tile_id_1, tile_id_2 = edge
+        tile_1, tile_2 = graph.nodes[tile_id_1][&#x27;tile&#x27;], graph.nodes[tile_id_2][&#x27;tile&#x27;]
+
+        assert tile_id_1 in positions
+
+        tile_1_edges = tile_1.edges()
+        edge_1 = iterutils.first(range(4), key=lambda i: tile_1_edges[i] in edges)
+        positions[tile_id_2] = add_vector(positions[tile_id_1], EDGE_TO_VECTOR[edge_1])
+        orient_tile_to_edge(tile_1, edge_1, tile_2)
+
+    # Now that positions have been determined, form grid of sub-images
+    dims = add_vector(max(positions.values()), (1, 1))
+    grid = [
+        [None for _ in range(dims[1])]
+        for _ in range(dims[0])
+    ]
+
+    for tile_id, (i, j) in positions.items():
+        tile = graph.nodes[tile_id][&#x27;tile&#x27;]
+        grid[i][j] = tile
+        # Truncate tile borders
+        tile.points = tile.points[1:-1, 1:-1]
+
+    # Merge truncated tiles into final image
+    return np.vstack([
+        np.hstack([tile.points for tile in row])
+        for row in grid
+    ])
+
+
+def get_sea_monsters(image):
+    sea_monsters = 0
+
+    for i, j in itertools.product(range(image.shape[0] - 2), range(image.shape[1] - 19)):
+        lines = [&#x27;&#x27;.join(line) for line in image[i:i + 3, j:j + 20]]
+        if all(re.fullmatch(regex, line) for line, regex in zip(lines, SEA_MONSTER_REGEXES)):
+            sea_monsters += 1
+
+    return sea_monsters
+
+
+@click.group()
+def cli():
+    pass
+
+
+@cli.command()
+def part_1():
+    graph = get_tile_graph(get_tiles())
+    corners = [node for node in graph.nodes if graph.degree(node) == 2]
+    print(math.prod(corners))
+
+
+@cli.command()
+def part_2():
+    graph = get_tile_graph(get_tiles())
+    image = assemble_tiles(graph)
+
+    for rotations, should_flip in itertools.product(range(4), [True, False]):
+        new_image = rotate(image, rotations)
+        if should_flip:
+            new_image = flip(new_image)
+
+        sea_monsters = get_sea_monsters(new_image)
+        if sea_monsters:
+            print((new_image == &#x27;#&#x27;).sum() - SEA_MONSTER_SIZE * sea_monsters)
+            break
+
+
+def to_vector(tup):
+    return np.reshape(np.array(tup), (-1, 1))
+
+
+def add_vector(position, vector):
+    return tuple(x + y for x, y in zip(position, vector))
+
+
+def _split_line(line, delimiter, cast):
+    if delimiter == &#x27;&#x27;:
+        return list(cast(ch) for ch in line)
+    if delimiter is None:
+        return cast(line)
+
+    if isinstance(delimiter, list):
+        items = re.split(&#x27;|&#x27;.join(delimiter), line)
+    else:
+        assert isinstance(delimiter, str)
+        items = line.split(delimiter)
+
+    return [cast(item) for item in items]
+
+
+# pylint: disable=too-many-arguments
+def get_input(problem_file, test=False, delimiter=&#x27;,&#x27;, cast=int, line_delimiter=&#x27;\n&#x27;, rstrip=None):
+    problem_path = pathlib.Path(problem_file).resolve()
+    problem_number = problem_path.stem
+    test_prefix = &#x27;_test&#x27; if test else &#x27;&#x27;
+    input_file_name = f&#x27;input.txt&#x27;
+
+    with open(os.path.join(problem_path.parent, input_file_name), &#x27;r&#x27;) as f:
+        lines = f.read().rstrip().split(line_delimiter)
+
+    if rstrip:
+        lines = [line.rstrip(rstrip) for line in lines]
+
+    return [
+        _split_line(line, delimiter, cast)
+        for line in lines
+    ]
+
+
+if __name__ == &#x27;__main__&#x27;:
+    #part_1()
+    part_2()
+    # cli()
+</code></pre></details></section>
+<nav class="pager"><a href="../day19/index.html">&larr; Day 19</a><a href="../day21/index.html">Day 21 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

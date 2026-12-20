@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2024 Day 17: Chronospatial Computer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2024</a> / Day 17</p>
+<h1><span class="mute">2024 Day 17:</span> Chronospatial Computer</h1>
+<p><a href="https://adventofcode.com/2024/day/17">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#virtual-machine">Virtual machine</a><a class="chip" href="../../algorithms.html#reverse-engineering">Reverse engineering</a><a class="chip" href="../../algorithms.html#bit-manipulation">Bit manipulation</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">2,1,0,1,7,2,5,0,3</div></div><div class="card"><p>Part 2</p><div class="big">267265166222235</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Part 1 is a small 3-bit computer: 8 opcodes, with combo operands that may name registers.</p>
+<p>Part 2 needs the starting <code>A</code> that makes the program print itself. The program is one loop: it prints a digit worked out from the low bits of <code>A</code>, shifts <code>A</code> right by 3, and repeats. So the last digit printed depends only on <code>A</code>'s top 3 bits, the one before on the top 6, and so on.</p>
+<p>Build <code>A</code> three bits at a time from the top. Keep every candidate that prints the last <code>k</code> digits, extend each by 0 to 7, and keep those that print <code>k + 1</code>. The smallest survivor is the answer.</p></section>
+<section><h2>Visualisation</h2><p class="mute">This day&#x27;s visualisation runs on the real puzzle input, which is not published here.</p></section>
+<section><h2>Solution</h2><details class="code" open><summary>day17.py <span>Python, 58 lines</span></summary><pre><code class="language-python">import fileinput
+import re
+
+numbers = list(map(int, re.findall(r&quot;\d+&quot;, &quot;&quot;.join(fileinput.input(&quot;input.txt&quot;)))))
+a_start, b_start, c_start, program = numbers[0], numbers[1], numbers[2], numbers[3:]
+
+# Part 1: the program&#x27;s output, comma-separated.
+#
+# 1. A 3-bit computer: 8 opcodes, each followed by an operand. &quot;Combo&quot;
+#    operands 0-3 are themselves, 4-6 are registers A, B, C.
+#
+# Part 2: the lowest starting A that makes the program print itself.
+#
+# 2. The program is one loop: it prints one digit worked out from the low
+#    bits of A, does A = A &gt;&gt; 3, and jumps back while A isn&#x27;t 0 (the asserts
+#    check those instructions are there). So the last digit printed depends
+#    only on A&#x27;s top 3 bits, the one before on the top 6, and so on.
+# 3. Build A three bits at a time from the top: keep every candidate that
+#    makes the program print the last k digits of itself, extend each by
+#    0..7, and keep those that print the last k + 1. The smallest survivor
+#    at the end is the answer.
+
+
+def run(a, b=b_start, c=c_start):
+    out, ip = [], 0
+    while ip &lt; len(program):
+        op, x = program[ip], program[ip + 1]
+        combo = [0, 1, 2, 3, a, b, c][x] if x &lt; 7 else None
+        if op == 0:
+            a &gt;&gt;= combo
+        elif op == 1:
+            b ^= x
+        elif op == 2:
+            b = combo % 8
+        elif op == 3 and a:
+            ip = x
+            continue
+        elif op == 4:
+            b ^= c
+        elif op == 5:
+            out.append(combo % 8)
+        elif op == 6:
+            b = a &gt;&gt; combo
+        elif op == 7:
+            c = a &gt;&gt; combo
+        ip += 2
+    return out
+
+
+print(&quot;Part 1:&quot;, &quot;,&quot;.join(map(str, run(a_start))))
+
+pairs = list(zip(program[::2], program[1::2]))
+assert pairs[-1] == (3, 0) and pairs.count((0, 3)) == 1 and sum(op == 3 for op, _ in pairs) == 1  # step 2
+candidates = [0]
+for k in range(1, len(program) + 1):  # step 3
+    candidates = [a * 8 + bits for a in candidates for bits in range(8) if run(a * 8 + bits) == program[-k:]]
+print(&quot;Part 2:&quot;, min(candidates))
+</code></pre></details></section>
+<nav class="pager"><a href="../day16/index.html">&larr; Day 16</a><a href="../day18/index.html">Day 18 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

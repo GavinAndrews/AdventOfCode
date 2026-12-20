@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2020 Day 8: Handheld Halting</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2020</a> / Day 8</p>
+<h1><span class="mute">2020 Day 8:</span> Handheld Halting</h1>
+<p><a href="https://adventofcode.com/2020/day/8">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">1087</div></div><div class="card"><p>Part 2</p><div class="big">780</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>day08.py <span>Python, 171 lines</span></summary><pre><code class="language-python">import copy
+
+
+class Machine:
+    def __init__(self, memory, offset=0, return_memory=True, name=&quot;M&quot;):
+        self.acc = 0
+        self.ip = 0
+        self.memory = memory
+        instructions = [Nop(), Acc(), Jmp()]
+        self.opCodes = {}
+        for i in instructions:
+            self.opCodes[i.opCode()] = i
+        self.halted = False
+        self.suspended = False
+        self.execute_set = set()
+        self.loop_detected = False
+        self.overrun_detected = False
+        self.program_limit = len(self.memory)
+
+    def safe_read(self, location, arg_number):
+        return self.memory[location][arg_number]
+
+    def get_ip(self):
+        return self.ip
+
+    def set_ip(self, new_value):
+        self.ip = new_value
+
+    def advance_ip(self, increment=1):
+        self.ip += increment
+
+    def read(self, current_ip, arg_number, mode=None):
+        location_value = self.safe_read(current_ip, arg_number)
+        return location_value
+
+    def run_to_halt_or_io(self, input_values, suspend_on_io=True, debug=False):
+        self.wait_for_input = False
+        while not self.suspended:
+            ip = self.get_ip()
+            if ip == self.program_limit:
+                print(f&quot;Overrun Detected&quot;)
+                self.overrun_detected = True
+                self.halted = True
+                break
+            next_op_code = self.safe_read(ip, 0)
+            instruction = self.opCodes[next_op_code]
+            if ip in self.execute_set:
+                print(f&quot;Inifinite Loop Detected&quot;)
+                self.loop_detected = True
+                self.halted = True
+                break
+            else:
+                self.execute_set.add(ip)
+            if debug:
+                print(&quot;{0} : {1}&quot;.format(ip, self.memory[ip]))
+            instruction.execute(self, None, input_values)
+            if instruction.isHalt():
+                if debug:
+                    print(&quot;Halt&quot;)
+                self.halted = True
+                break
+
+        return self.acc
+
+
+class Instruction:
+    def isHalt(self):
+        return False
+
+
+class Nop(Instruction):
+    @staticmethod
+    def opCode():
+        return &quot;nop&quot;
+
+    def execute(self, machine, modes, input_values):
+        machine.advance_ip()
+
+
+class Acc(Instruction):
+    @staticmethod
+    def opCode():
+        return &quot;acc&quot;
+
+    def execute(self, machine, modes, input_values):
+        arg1 = machine.read(machine.get_ip(), 1)
+        machine.acc = machine.acc + int(arg1)
+        machine.advance_ip()
+
+
+class Jmp(Instruction):
+    @staticmethod
+    def opCode():
+        return &quot;jmp&quot;
+
+    def execute(self, machine, modes, input_values):
+        arg1 = machine.read(machine.get_ip(), 1)
+        machine.advance_ip(int(arg1))
+
+
+
+def build_machine(memory, offset=0, return_memory=True):
+    machine = Machine(memory=memory, offset=offset, return_memory=return_memory)
+    return machine
+
+
+def run_program(machine, input_values=[], suspend_on_io=False, debug=True):
+    return machine.run_to_halt_or_io(input_values, suspend_on_io=suspend_on_io, debug=debug)
+
+
+def part1(memory_from_file):
+    machine = build_machine(memory_from_file)
+
+    input_values = []
+
+    while True:
+        result = machine.run_to_halt_or_io(input_values=input_values, suspend_on_io=False, debug=True)
+        print(result)
+        if machine.halted:
+            break
+
+
+def part2(memory_from_file):
+
+    for i in range(0, len(memory_from_file)):
+
+        # print(f&quot;Adjusting {i}&quot;)
+        if memory_from_file[i][0] == &quot;acc&quot;:
+            continue
+
+        adj_memory = copy.deepcopy(memory_from_file)
+
+        if memory_from_file[i][0] == &quot;nop&quot;:
+            adj_memory[i][0] = &quot;jmp&quot;
+        elif memory_from_file[i][0] == &quot;jmp&quot;:
+            adj_memory[i][0] = &quot;nop&quot;
+
+        # print(adj_memory)
+
+        machine = build_machine(adj_memory)
+
+        input_values = []
+
+        while True:
+            result = machine.run_to_halt_or_io(input_values=input_values, suspend_on_io=False, debug=False)
+            print(result)
+            if machine.halted:
+                if machine.overrun_detected:
+                    return machine.acc
+                break
+
+    return None
+
+
+
+def build_memory(filename):
+    program = []
+    with open(filename) as fp:
+        for cnt, line in enumerate(fp):
+            line = line.strip()
+            program.append(line.split(&quot; &quot;))
+    return program
+
+
+if __name__ == &#x27;__main__&#x27;:
+    INPUT_FILE = &#x27;input.txt&#x27;
+
+    memory = build_memory(INPUT_FILE)
+
+    print(part2(memory))
+</code></pre></details></section>
+<nav class="pager"><a href="../day07/index.html">&larr; Day 7</a><a href="../day09/index.html">Day 9 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

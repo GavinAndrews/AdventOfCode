@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Factory Joltage Presses</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--surf:#181412;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--teal:#38b39b;--orange:#f0602f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1360px;margin:0 auto;display:grid;gap:16px}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+h1 b{color:var(--teal);white-space:nowrap}
+.lede{color:var(--mute);margin:0;max-width:90ch}
+.lede b{color:var(--ink);font-weight:600}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px;align-items:center}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+.ctl{display:grid;grid-template-columns:92px 44px 44px minmax(0,1fr);gap:10px;align-items:center}
+.ctl button{min-height:44px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+.ctl button:hover{background:#28221f}
+input[type=range]{width:100%;min-height:44px;margin:0;accent-color:var(--teal)}
+.strip{position:relative;height:110px;border:1px solid var(--edge);border-radius:6px;background:var(--surf);overflow:hidden}
+.strip canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.stripnote{margin:-8px 0 0;color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums;min-height:1.5em}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:4px}
+.card p b{color:var(--ink);font-weight:600}
+.mono{font:500 15px/1.6 ui-monospace,Consolas,monospace;color:var(--ink);overflow-wrap:anywhere}
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 24px;align-items:end}
+.stats{display:flex;gap:24px}
+.stat p{font-size:14px}
+.total{font:700 30px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.scroll{overflow-x:auto;margin-top:10px}
+table{border-collapse:separate;border-spacing:3px;font-variant-numeric:tabular-nums}
+th{font:600 13px Barlow,sans-serif;color:var(--mute);text-align:center;padding:2px 4px;white-space:nowrap}
+th.row{text-align:right;padding-right:8px}
+td{text-align:center;min-width:38px;height:32px;padding:0 6px;border-radius:4px;background:#26201d;font:500 15px ui-monospace,Consolas,monospace;white-space:nowrap}
+td.odd{background:var(--orange);color:#17110e;font-weight:700}
+td.zero{color:#6b5d55}
+td.on{background:var(--teal);color:#0f1a17;font-weight:700}
+td.off{background:#221c19;color:#4a403b}
+td.free{background:#3b2a22;color:var(--ink)}
+td.rhs{background:#2f2824}
+td.sum{background:none;color:var(--ink);font-weight:700}
+td.blank{background:none}
+td.chips{background:none;text-align:left;padding-left:10px;font:500 14px ui-monospace,Consolas,monospace;color:var(--mute)}
+.chip{display:inline-block;margin:2px 4px 2px 0;padding:1px 7px;border-radius:999px;background:var(--teal);color:#0f1a17;font-weight:700}
+tr.hidden{opacity:.12}
+tr.arrow td{height:14px;background:none;color:var(--mute);font:13px Barlow,sans-serif;text-align:left;padding-left:0}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;color:var(--mute);font-size:14px}
+.key span{display:inline-flex;gap:8px;align-items:center}
+.key i{display:inline-block;width:16px;height:16px;border-radius:3px}
+@media(max-width:1000px){.cols{grid-template-columns:minmax(0,1fr)}.top{grid-template-columns:minmax(0,1fr)}.head{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1>Fewest presses to reach every joltage: <b id="hT"></b></h1>
+  <p class="lede">Each button adds 1 to some counters, and every counter has to hit its joltage exactly.
+    <b>Halving</b> (the answer in <code>day10.py</code>): the counters that are odd say which buttons must be pressed an odd number of times, which is part&nbsp;1 again with the odd counters as the lit lights.
+    Press those once, halve what is left, and repeat; the levels are each button&rsquo;s press count in binary.
+    <b>Gaussian elimination</b> (the check): row-reduce the equations, then try every value of the few buttons left free.</p>
+  <div class="top">
+    <div class="seg" role="group" aria-label="Puzzle input">
+      <button type="button" id="dExample" aria-pressed="false">Example</button>
+      <button type="button" id="dInput" aria-pressed="true">Your input</button>
+    </div>
+    <div class="ctl">
+      <button type="button" id="play">Play</button>
+      <button type="button" id="prev" aria-label="Previous machine">&larr;</button>
+      <button type="button" id="next" aria-label="Next machine">&rarr;</button>
+      <input type="range" id="pick" min="0" max="1" value="0" aria-label="Machine">
+    </div>
+  </div>
+  <div class="strip" id="strip"><canvas id="sc" role="img" aria-label="Fewest presses for each machine; click a bar to pick that machine"></canvas></div>
+  <p class="stripnote" id="stripnote"></p>
+  <div class="card head">
+    <div>
+      <h2 id="mTitle"></h2>
+      <div class="mono" id="mLine"></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><p>Presses</p><div class="total" id="mTotal"></div></div>
+      <div class="stat"><p>Part 1 (lights)</p><div class="total" id="mP1"></div></div>
+      <div class="stat"><p>Free buttons</p><div class="total" id="mFree"></div></div>
+    </div>
+  </div>
+  <div class="cols">
+    <div class="card">
+      <h2>Halving</h2>
+      <p id="hNote"></p>
+      <div class="scroll"><table id="levels"></table></div>
+      <div class="key"><span><i style="background:var(--orange)"></i>odd: a part 1 light that must be on</span><span><i style="background:var(--teal)"></i>pressed once at this level</span></div>
+      <h2 style="margin-top:18px">Press counts in binary</h2>
+      <p>Level <b>k</b> counts 2<sup>k</sup> times, so a button&rsquo;s press count is the levels it was pressed at, read as a binary number.</p>
+      <div class="scroll"><table id="binary"></table></div>
+    </div>
+    <div class="card">
+      <h2>Gaussian elimination</h2>
+      <p id="eNote"></p>
+      <div class="scroll"><table id="rref"></table></div>
+      <div class="key"><span><i style="background:#3b2a22;border:1px solid var(--edge)"></i>free button: any value works for the equations</span></div>
+      <p style="margin-top:12px" id="eSearch"></p>
+      <div class="scroll"><table id="eFound"></table></div>
+      <p style="margin-top:8px" id="eAgree"></p>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const ALL={"example":{"name":"example","machines":[{"lights":".##.","buttons":[[3],[1,3],[2],[2,3],[0,2],[0,1]],"joltage":[3,5,4,7],"presses":[1,2,0,4,0,3],"levels":[{"target":[3,5,4,7],"pressed":[0,5]},{"target":[1,2,2,3],"pressed":[1,5]},{"target":[0,0,1,1],"pressed":[3]}],"rref":[["1","0","0","1","0","-1","2"],["0","1","0","0","0","1","5"],["0","0","1","1","0","-1","1"],["0","0","0","0","1","1","3"]],"pivots":[0,1,2,4],"free":[3,5],"bounds":[4,3],"tried":20,"elim":[1,5,0,1,3,0],"part1":2},{"lights":"...#.","buttons":[[0,2,3,4],[2,3],[0,4],[0,1,2],[1,2,3,4]],"joltage":[7,5,12,7,2],"presses":[2,5,0,5,0],"levels":[{"target":[7,5,12,7,2],"pressed":[1,3]},{"target":[3,2,5,3,1],"pressed":[0]},{"target":[1,1,2,1,0],"pressed":[1,3]}],"rref":[["1","0","1","0","0","2"],["0","1","-1","0","0","5"],["0","0","0","1","0","5"],["0","0","0","0","1","0"]],"pivots":[0,1,3,4],"free":[2],"bounds":[2],"tried":3,"elim":[2,5,0,5,0],"part1":3},{"lights":".###.#","buttons":[[0,1,2,3,4],[0,3,4],[0,1,2,4,5],[1,2]],"joltage":[10,11,11,5,10,5],"presses":[5,0,5,1],"levels":[{"target":[10,11,11,5,10,5],"pressed":[0,2,3]},{"target":[4,4,4,2,4,2],"pressed":[]},{"target":[2,2,2,1,2,1],"pressed":[0,2]}],"rref":[["1","0","0","1","6"],["0","1","0","-1","-1"],["0","0","1","0","5"]],"pivots":[0,1,2],"free":[3],"bounds":[11],"tried":12,"elim":[5,0,5,1],"part1":2}],"answers":[7,33]},"input":{"name":"example","machines":[{"lights":".##.","buttons":[[3],[1,3],[2],[2,3],[0,2],[0,1]],"joltage":[3,5,4,7],"presses":[1,2,0,4,0,3],"levels":[{"target":[3,5,4,7],"pressed":[0,5]},{"target":[1,2,2,3],"pressed":[1,5]},{"target":[0,0,1,1],"pressed":[3]}],"rref":[["1","0","0","1","0","-1","2"],["0","1","0","0","0","1","5"],["0","0","1","1","0","-1","1"],["0","0","0","0","1","1","3"]],"pivots":[0,1,2,4],"free":[3,5],"bounds":[4,3],"tried":20,"elim":[1,5,0,1,3,0],"part1":2},{"lights":"...#.","buttons":[[0,2,3,4],[2,3],[0,4],[0,1,2],[1,2,3,4]],"joltage":[7,5,12,7,2],"presses":[2,5,0,5,0],"levels":[{"target":[7,5,12,7,2],"pressed":[1,3]},{"target":[3,2,5,3,1],"pressed":[0]},{"target":[1,1,2,1,0],"pressed":[1,3]}],"rref":[["1","0","1","0","0","2"],["0","1","-1","0","0","5"],["0","0","0","1","0","5"],["0","0","0","0","1","0"]],"pivots":[0,1,3,4],"free":[2],"bounds":[2],"tried":3,"elim":[2,5,0,5,0],"part1":3},{"lights":".###.#","buttons":[[0,1,2,3,4],[0,3,4],[0,1,2,4,5],[1,2]],"joltage":[10,11,11,5,10,5],"presses":[5,0,5,1],"levels":[{"target":[10,11,11,5,10,5],"pressed":[0,2,3]},{"target":[4,4,4,2,4,2],"pressed":[]},{"target":[2,2,2,1,2,1],"pressed":[0,2]}],"rref":[["1","0","0","1","6"],["0","1","0","-1","-1"],["0","0","1","0","5"]],"pivots":[0,1,2],"free":[3],"bounds":[11],"tried":12,"elim":[5,0,5,1],"part1":2}],"answers":[7,33]}};
+const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-GB');
+const C={bg:'#181412',teal:'#38b39b',ink:'#f0ebe7',mute:'#a89d95',orange:'#f0602f',grid:'#2b2420'};
+const label=b=>'('+b.join(',')+')';
+let stripNote='',ds=ALL.input,mi=0,shown=Infinity,playing=false,timer=0,hoverBar=-1;
+
+function strip(){
+  const cv=$('sc'),r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+  cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);
+  const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+  const ms=ds.machines,n=ms.length,max=Math.max(...ms.map(m=>m.presses.reduce((a,b)=>a+b,0)));
+  const L=8,R=8,T=10,B=8,w=(r.width-L-R)/n,h=r.height-T-B;
+  ctx.fillStyle=C.bg;ctx.fillRect(0,0,r.width,r.height);
+  ms.forEach((m,i)=>{
+    const v=m.presses.reduce((a,b)=>a+b,0),bh=Math.max(2,v/max*h);
+    ctx.fillStyle=i===mi?C.ink:i===hoverBar?'#7fd3c1':C.teal;
+    ctx.fillRect(L+i*w+(w>4?1:0),T+h-bh,Math.max(1,w-(w>4?2:0)),bh);
+  });
+  strip.hit=x=>Math.max(0,Math.min(n-1,Math.floor((x-L)/w)));
+}
+
+function render(){
+  const m=ds.machines[mi],n=m.joltage.length,nb=m.buttons.length,total=m.presses.reduce((a,b)=>a+b,0);
+  $('pick').value=mi;
+  $('mTitle').textContent=`Machine ${mi+1} of ${ds.machines.length}`;
+  $('mLine').textContent=`[${m.lights}] ${m.buttons.map(label).join(' ')} {${m.joltage.join(',')}}`;
+  $('mTotal').textContent=fmt(total);$('mP1').textContent=fmt(m.part1);$('mFree').textContent=m.free.length;
+  const L=m.levels.length,vis=Math.min(shown,L+1);
+
+  // Halving levels: one row per level, the targets left, then the buttons pressed once.
+  let h='<tr><th class="row"></th>'+m.joltage.map((_,i)=>`<th>c${i}</th>`).join('')+'<th style="text-align:left;padding-left:10px">pressed once</th></tr>';
+  m.levels.forEach((lv,k)=>{
+    const hid=k>=vis?' class="hidden"':'';
+    h+=`<tr${hid}><th class="row">level ${k}<br><span style="font-weight:500">&times;${fmt(2**k)}</span></th>`+
+      lv.target.map(t=>`<td class="${t%2?'odd':t===0?'zero':''}">${t}</td>`).join('')+
+      `<td class="chips">${lv.pressed.length?lv.pressed.map(j=>`<span class="chip">${label(m.buttons[j])}</span>`).join(''):'none (all even)'}</td></tr>`;
+    h+=`<tr class="arrow${k>=vis?' hidden':''}"><td></td><td colspan="${n+1}">&darr; subtract what they add, then halve</td></tr>`;
+  });
+  h+=`<tr${L>=vis?' class="hidden"':''}><th class="row">done</th>`+m.joltage.map(()=>'<td class="zero">0</td>').join('')+'<td class="chips">every counter reached</td></tr>';
+  $('levels').innerHTML=h;
+  $('hNote').innerHTML=`Joltages up to <b>${Math.max(...m.joltage)}</b> halve to zero in <b>${L}</b> level${L===1?'':'s'}. At each level the odd counters fix which buttons are pressed once; when several sets of buttons fit, the search keeps the one that gives the fewest presses overall.`;
+
+  // Binary table: rows are buttons, columns levels.
+  let b='<tr><th class="row">button</th>'+m.levels.map((_,k)=>`<th>2<sup>${k}</sup></th>`).join('')+'<th>presses</th></tr>';
+  m.buttons.forEach((bt,j)=>{
+    b+=`<tr><th class="row mono" style="font-size:14px">${label(bt)}</th>`+
+      m.levels.map((_,k)=>{const on=m.presses[j]>>k&1;return k<vis?`<td class="${on?'on':'off'}">${on}</td>`:'<td class="off"></td>';}).join('')+
+      `<td class="sum">${vis>L?m.presses[j]:''}</td></tr>`;
+  });
+  b+=`<tr><th class="row">total</th>${m.levels.map(()=>'<td class="blank"></td>').join('')}<td class="sum">${vis>L?fmt(total):''}</td></tr>`;
+  $('binary').innerHTML=b;
+
+  // Reduced row echelon form.
+  const free=new Set(m.free);
+  let r='<tr><th></th>'+m.buttons.map((bt,j)=>`<th>${free.has(j)?'free':'pivot'}<br><span class="mono" style="font-size:13px;color:var(--mute)">${label(bt)}</span></th>`).join('')+'<th>= rhs</th></tr>';
+  m.rref.forEach(row=>{
+    r+='<tr><th></th>'+row.slice(0,nb).map((v,j)=>`<td class="${free.has(j)?'free':v==='0'?'zero':''}">${v}</td>`).join('')+`<td class="rhs">${row[nb]}</td></tr>`;
+  });
+  $('rref').innerHTML=r;
+  const dropped=n-m.rref.length;
+  $('eNote').innerHTML=`${n} counter equations in ${nb} unknowns reduce to <b>${m.rref.length}</b> independent row${m.rref.length===1?'':'s'}${dropped?` (${dropped} counter${dropped===1?' was':'s were'} implied by the others)`:''}. Each pivot button is its row&rsquo;s right-hand side minus the free buttons times their coefficients.`;
+  if(!m.free.length)$('eSearch').innerHTML='No free buttons: the equations have exactly one solution, so there is nothing to search.';
+  else $('eSearch').innerHTML='Free buttons can&rsquo;t be pressed more often than their smallest counter allows: '+
+    m.free.map((f,i)=>`<b>${label(m.buttons[f])}</b> 0&ndash;${m.bounds[i]}`).join(', ')+
+    `. That is <b>${fmt(m.tried)}</b> combination${m.tried===1?'':'s'} to try; most give a fraction or a negative count for some pivot button.`;
+  const same=m.elim.every((v,j)=>v===m.presses[j]);
+  $('eFound').innerHTML='<tr><th class="row">elimination</th>'+m.elim.map((v,j)=>`<td class="${free.has(j)?'free':''}">${v}</td>`).join('')+`<td class="sum">${fmt(m.elim.reduce((a,b)=>a+b,0))}</td></tr>`+
+    '<tr><th class="row">halving</th>'+m.presses.map(v=>`<td>${v}</td>`).join('')+`<td class="sum">${fmt(total)}</td></tr>`;
+  $('eAgree').innerHTML=same?'Both methods find the <b>same presses</b>.':'The two methods find <b>different presses with the same total</b>: this machine has more than one shortest answer.';
+  strip();
+}
+
+function choose(i){mi=(i+ds.machines.length)%ds.machines.length;render();}
+function pickDs(key){
+  stopPlay();ds=ALL[key];mi=0;shown=Infinity;
+  $('dExample').setAttribute('aria-pressed',key==='example');$('dInput').setAttribute('aria-pressed',key==='input');
+  $('pick').max=ds.machines.length-1;$('hT').textContent=fmt(ds.answers[1]);
+  const ms=ds.machines,fv=[0,1,2,3].map(k=>ms.filter(m=>m.free.length===k).length);
+  $('stripnote').textContent=stripNote=`${ms.length} machines, part 2 total ${fmt(ds.answers[1])}. Free buttons per machine: `+fv.map((c,k)=>`${k}: ${c}`).filter((_,k)=>fv[k]).join(', ')+'.';
+  render();
+}
+
+// Play: reveal the current machine's levels one at a time, then move to the next machine.
+function stepPlay(){
+  const L=ds.machines[mi].levels.length;
+  if(shown<=L){shown++;render();timer=setTimeout(stepPlay,shown>L?1600:650);}
+  else{mi=(mi+1)%ds.machines.length;shown=0;render();timer=setTimeout(stepPlay,650);}
+}
+function startPlay(){playing=true;$('play').textContent='Pause';if(shown>ds.machines[mi].levels.length)shown=0;render();timer=setTimeout(stepPlay,650);}
+function stopPlay(){playing=false;clearTimeout(timer);$('play').textContent='Play';}
+$('play').onclick=()=>playing?stopPlay():startPlay();
+const manual=i=>{stopPlay();shown=Infinity;choose(i);};
+$('prev').onclick=()=>manual(mi-1);$('next').onclick=()=>manual(mi+1);
+$('pick').oninput=e=>manual(+e.target.value);
+$('dExample').onclick=()=>pickDs('example');$('dInput').onclick=()=>pickDs('input');
+const sc=$('sc');
+sc.addEventListener('click',e=>manual(strip.hit(e.clientX-sc.getBoundingClientRect().left)));
+sc.addEventListener('pointermove',e=>{
+  const i=strip.hit(e.clientX-sc.getBoundingClientRect().left);
+  if(i!==hoverBar){hoverBar=i;strip();const m=ds.machines[i];
+    $('stripnote').textContent=`Machine ${i+1}: ${fmt(m.presses.reduce((a,b)=>a+b,0))} presses, ${m.buttons.length} buttons, ${m.joltage.length} counters, ${m.free.length} free.`;}
+});
+sc.addEventListener('pointerleave',()=>{hoverBar=-1;strip();$('stripnote').textContent=stripNote;});
+let lastW=0;
+new ResizeObserver(()=>{const w=$('strip').clientWidth;if(w!==lastW){lastW=w;strip();}}).observe($('strip'));
+pickDs('input');
+}
+</script>
+<script>window.addEventListener('load',()=>{for(const b of document.querySelectorAll('button')){
+if(/^\s*Your input/.test(b.textContent)){const pressed=b.getAttribute('aria-pressed')==='true';b.style.display='none';
+if(pressed){const o=[...b.parentElement.querySelectorAll('button')].find(x=>x!==b);if(o)o.click();}}}
+for(const o of document.querySelectorAll('option'))if(/^\s*Your input/.test(o.textContent))o.remove();});</script>
+</body>
+</html>

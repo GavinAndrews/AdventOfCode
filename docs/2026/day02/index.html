@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2026 Day 2: Fulminating Farmland</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2026</a> / Day 2</p>
+<h1><span class="mute">2026 Day 2:</span> Fulminating Farmland</h1>
+<p><a href="https://adventofcode.com/2026/day/2">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#modular-arithmetic">Modular arithmetic</a><a class="chip" href="../../algorithms.html#greedy">Greedy choice</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">3270</div></div><div class="card"><p>Part 2</p><div class="big">5431</div></div></div>
+<section class="notes"><h2>Approach</h2><p>The six colours sit round a wheel, so a move to the next colour is <code>(target - position) % 6</code> steps, with a full turn of 6 when it is the same colour.</p>
+<p>Part 2 may reorder the colours. Taking, at every step, the remaining colour that is furthest ahead round the wheel maximises the distance travelled. Each step can gain at most a full turn, and the greedy choice never closes off a later one.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="waypoints.html">Open it full size</a>.</p><iframe class="viz" src="waypoints.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day02.py <span>Python, 51 lines</span></summary><pre><code class="language-python">import fileinput
+from collections import Counter
+from math import prod
+
+lines = list(fileinput.input(files=&quot;input.txt&quot;))
+
+colour_index = {c: i for i, c in enumerate(&quot;roygbv&quot;)}
+
+current_position = 0
+
+for c in lines[0].strip():
+    n = colour_index[c]
+    steps = (n - current_position) % 6 or 6
+    current_position += steps
+
+# Part 1
+print(current_position)
+
+original = Counter(lines[0].strip())
+print(original)
+
+def steps_to(c, position):
+    return (colour_index[c] - position) % 6 or 6
+
+
+def choose_best(remaining, position):
+    &quot;&quot;&quot;Pick the colour that moves us furthest from where we are now.&quot;&quot;&quot;
+    return max(remaining, key=lambda c: steps_to(c, position))
+
+
+current_position = 0
+remaining = original.copy()
+order = []
+
+while remaining:
+    c = choose_best(remaining, current_position)
+    current_position += steps_to(c, current_position)
+    order.append(c)
+    remaining[c] -= 1
+    if remaining[c] == 0:
+        del remaining[c]
+
+
+# Part 2
+print(&quot;&quot;.join(order))
+print(current_position)
+
+
+
+
+</code></pre></details></section>
+<nav class="pager"><a href="../day01/index.html">&larr; Day 1</a><a href="../day03/index.html">Day 3 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

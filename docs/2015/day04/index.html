@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2015 Day 4: The Ideal Stocking Stuffer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2015</a> / Day 4</p>
+<h1><span class="mute">2015 Day 4:</span> The Ideal Stocking Stuffer</h1>
+<p><a href="https://adventofcode.com/2015/day/4">The puzzle on adventofcode.com</a> &middot; Kotlin</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">117946</div></div><div class="card"><p>Part 2</p><div class="big">3938038</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>Day4.kt <span>Kotlin, 30 lines</span></summary><pre><code class="language-kotlin">package aoc2015.day04
+
+import java.security.MessageDigest
+
+fun asHex(bytes: ByteArray): String {
+    var s = &quot;&quot;
+    bytes
+            .map { String.format(&quot;%02X&quot;, it).toLowerCase() }
+            .forEach { s += it }
+    return s
+}
+
+private fun makeHash(stem: String, i: Long): String {
+    val md = MessageDigest.getInstance(&quot;MD5&quot;)
+    val digestBytes = md.digest((stem + i.toString()).toByteArray())
+    return asHex(digestBytes)
+}
+
+fun solve(stem:String, start:String=&quot;00000&quot;) : Long {
+
+    var seed = 0L
+
+    while (true) {
+        val hash = makeHash(stem, seed)
+        if (hash.startsWith(start)) break
+        seed++
+    }
+
+    return seed
+}</code></pre></details><details class="code" open><summary>Day4Test.kt <span>Kotlin, 26 lines</span></summary><pre><code class="language-kotlin">package aoc2015.day04
+
+import org.junit.Assert
+import org.junit.Test
+import java.time.LocalDateTime
+
+class Day4Test {
+
+    @Test
+    fun testExamples() {
+        Assert.assertEquals(solve(&quot;abcdef&quot;), 609043)
+        Assert.assertEquals(solve(&quot;pqrstuv&quot;), 1048970 )
+    }
+
+    @Test
+    fun testPart1() {
+        Assert.assertEquals(solve(&quot;ckczppom&quot;), 117946)
+    }
+
+    @Test
+    fun testPart2() {
+        println(&quot;START: ${LocalDateTime.now()}&quot;)
+        Assert.assertEquals(solve(&quot;ckczppom&quot;,&quot;000000&quot;), 3938038)
+        println(&quot;STOP : ${LocalDateTime.now()}&quot;)
+    }
+}</code></pre></details></section>
+<nav class="pager"><a href="../day03/index.html">&larr; Day 3</a><a href="../day05/index.html">Day 5 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

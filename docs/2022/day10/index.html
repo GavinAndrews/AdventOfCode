@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2022 Day 10: Cathode-Ray Tube</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2022</a> / Day 10</p>
+<h1><span class="mute">2022 Day 10:</span> Cathode-Ray Tube</h1>
+<p><a href="https://adventofcode.com/2022/day/10">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#virtual-machine">Virtual machine</a><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">14520</div></div><div class="card"><p>Part 2</p><div class="big">PZBGZEJB</div></div></div>
+<section class="notes"><h2>Approach</h2><p>A tiny CPU with <code>noop</code> and <code>addx</code>. A callback each cycle records the X register. Part 1 adds the signal strength at cycles 20, 60, and so on. Part 2 draws a pixel wherever the 3-wide sprite covers the beam's column, and the 40x6 screen spells eight capital letters.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="crt.html">Open it full size</a>.</p><iframe class="viz" src="crt.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day10.py <span>Python, 85 lines</span></summary><pre><code class="language-python">import fileinput
+
+lines = list(map(lambda s: s.strip(), fileinput.input(files=&quot;input.txt&quot;)))
+
+
+class Instruction:
+    def __init__(self, instruction_string):
+        self.s = instruction_string
+
+    def __str__(self) -&gt; str:
+        return f&quot;{self.s}&quot;
+
+
+class CPU:
+    def __init__(self):
+        self.cycle = 0;
+        self.ip = 0
+        self.x = 1
+
+    def __str__(self) -&gt; str:
+        return f&quot;Cycle={self.cycle} IP={self.ip} X={self.x}&quot;
+
+    def runOneInstruction(self, memory, callback=None):
+        current = memory[self.ip]
+        if current.s == &quot;noop&quot;:
+            self.cycle = self.cycle + 1
+            if callback is not None:
+                callback(self)
+            self.ip = self.ip + 1
+            return True
+        elif current.s.find(&quot;addx&quot;) == 0:
+            arg = int(current.s[5:])
+            self.cycle = self.cycle + 1
+            if callback is not None:
+                callback(self)
+            self.cycle = self.cycle + 1
+            if callback is not None:
+                callback(self)
+            self.x = self.x + arg
+            self.ip = self.ip + 1
+            return True
+        elif current.s == &quot;jmp 0&quot;:
+            self.ip = 0
+            return True
+        return False
+
+
+memory = list()
+
+for l in lines:
+    memory.append(Instruction(l))
+memory.append(Instruction(&quot;jmp 0&quot;))
+
+# for i in memory:
+#     print(i)
+
+signal_strength = 0
+
+
+def callback(cpu):
+    global signal_strength, crt
+    print(cpu)
+    if cpu.cycle in (20, 60, 100, 140, 180, 220):
+        signal_strength = signal_strength + cpu.cycle * cpu.x
+    crt_position = (cpu.cycle - 1) % 40
+    crt.append(1 if (cpu.x == crt_position or cpu.x == crt_position - 1 or cpu.x == crt_position + 1) else 0)
+
+
+cpu = CPU()
+crt = list()
+
+count = 0
+while cpu.cycle &lt;= 240:
+    cpu.runOneInstruction(memory, callback)
+
+print(signal_strength)
+
+for row in range(0, 6):
+    for col in range(0, 40):
+        p = crt[col + row * 40]
+        p = &quot;#&quot; if p == 1 else &quot; &quot;
+        print(p, end=&quot;&quot;)
+    print()
+
+# PZBGZEJB</code></pre></details></section>
+<nav class="pager"><a href="../day09/index.html">&larr; Day 9</a><a href="../day11/index.html">Day 11 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

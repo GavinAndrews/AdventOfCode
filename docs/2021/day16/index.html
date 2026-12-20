@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2021 Day 16: Packet Decoder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2021</a> / Day 16</p>
+<h1><span class="mute">2021 Day 16:</span> Packet Decoder</h1>
+<p><a href="https://adventofcode.com/2021/day/16">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#recursive-descent">Recursive descent</a><a class="chip" href="../../algorithms.html#bit-manipulation">Bit manipulation</a><a class="chip" href="../../algorithms.html#parsing">Parsing</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">886</div></div><div class="card"><p>Part 2</p><div class="big">184487454837</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Expand the hex into bits and parse packets recursively.</p>
+<ul><li>Every packet starts with a version and a type.</li><li>Type 4 is a literal, read in 5-bit groups.</li><li>Any other type is an operator, whose sub-packets are given by a total length in bits or by a count.</li></ul>
+<p>Part 1 adds the versions. Part 2 evaluates the tree: sum, product, min, max, and the comparisons.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="packets.html">Open it full size</a>.</p><iframe class="viz" src="packets.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day16.py <span>Python, 98 lines</span></summary><pre><code class="language-python">import fileinput
+from math import prod
+
+hex_text = &quot;&quot;.join(fileinput.input(&quot;input.txt&quot;)).strip()
+
+# Part 1: decode the transmission into its nested packets and add up every
+# packet&#x27;s version number.
+#
+# 1. Turn the hex into bits: each hex digit is exactly 4 bits, so
+#    format(int(digit, 16), &quot;04b&quot;) per digit keeps the leading zeros that a
+#    single int(hex_text, 16) would lose.
+# 2. Every packet starts with a 3-bit version and a 3-bit type ID.
+#    - Type 4 is a literal: 5-bit groups follow, each a &quot;more?&quot; flag bit and
+#      4 bits of the number; the group with flag 0 is the last.
+#    - Any other type is an operator. One bit says how its sub-packets are
+#      delimited: 0 then a 15-bit total length in bits, or 1 then an 11-bit
+#      count of sub-packets.
+# 3. That is a recursive grammar, so parse it by recursive descent: a
+#    function reads one packet starting at a bit position and returns the
+#    packet and the position just after it. An operator calls it again for
+#    each sub-packet, either until it has used up the given number of bits
+#    or until it has read the given number of packets.
+# 4. The packet becomes a small tree (version, type, value or children).
+#    Part 1 walks the tree summing versions; part 2 will evaluate it.
+# 5. The 0 bits padding the end of the hex are never reached: parsing stops
+#    once the outermost packet is complete.
+
+
+def to_bits(hex_text):
+    return &quot;&quot;.join(format(int(d, 16), &quot;04b&quot;) for d in hex_text)  # step 1
+
+
+def parse(bits, i=0):
+    &quot;&quot;&quot;Read the packet starting at bit i: (packet, position after it).
+    A packet is a dict with version, type and either value or children.&quot;&quot;&quot;
+    version, type_id = int(bits[i:i + 3], 2), int(bits[i + 3:i + 6], 2)  # step 2
+    i += 6
+    if type_id == 4:
+        value, more = 0, True
+        while more:
+            more = bits[i] == &quot;1&quot;
+            value = value &lt;&lt; 4 | int(bits[i + 1:i + 5], 2)
+            i += 5
+        return {&quot;version&quot;: version, &quot;type&quot;: type_id, &quot;value&quot;: value}, i
+    children = []
+    if bits[i] == &quot;0&quot;:
+        length, i = int(bits[i + 1:i + 16], 2), i + 16
+        end = i + length
+        while i &lt; end:  # step 3: until the bits are used up
+            child, i = parse(bits, i)
+            children.append(child)
+    else:
+        count, i = int(bits[i + 1:i + 12], 2), i + 12
+        for _ in range(count):  # step 3: until enough packets are read
+            child, i = parse(bits, i)
+            children.append(child)
+    return {&quot;version&quot;: version, &quot;type&quot;: type_id, &quot;children&quot;: children}, i
+
+
+def version_sum(packet):
+    return packet[&quot;version&quot;] + sum(version_sum(c) for c in packet.get(&quot;children&quot;, []))  # step 4
+
+
+packet, _ = parse(to_bits(hex_text))
+print(&quot;Part 1:&quot;, version_sum(packet))
+
+# Part 2: evaluate the expression the packets spell out. Type 4 is a
+# number; the others are operators on their sub-packets&#x27; values:
+#     0 sum, 1 product, 2 minimum, 3 maximum,
+#     5 greater than, 6 less than, 7 equal to (1 if true, else 0).
+#
+# 6. Evaluate the tree bottom up: a packet&#x27;s value is its operator applied to
+#    its children&#x27;s values, so evaluate the children first (recursion again).
+# 7. Sum, product, min and max take any number of values, and with a single
+#    sub-packet each gives that value back, as the puzzle says. The three
+#    comparisons always have exactly two sub-packets; int(True) is 1 and
+#    int(False) is 0, which is exactly the 1-or-0 the puzzle wants.
+# 8. Python&#x27;s integers have no size limit, so big products are exact.
+
+OPERATORS = {
+    0: sum,
+    1: prod,
+    2: min,
+    3: max,
+    5: lambda v: int(v[0] &gt; v[1]),
+    6: lambda v: int(v[0] &lt; v[1]),
+    7: lambda v: int(v[0] == v[1]),
+}
+
+
+def evaluate(packet):
+    if packet[&quot;type&quot;] == 4:
+        return packet[&quot;value&quot;]
+    return OPERATORS[packet[&quot;type&quot;]]([evaluate(c) for c in packet[&quot;children&quot;]])  # steps 6, 7
+
+
+print(&quot;Part 2:&quot;, evaluate(packet))
+</code></pre></details></section>
+<nav class="pager"><a href="../day15/index.html">&larr; Day 15</a><a href="../day17/index.html">Day 17 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

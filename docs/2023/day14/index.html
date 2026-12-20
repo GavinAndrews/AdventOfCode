@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2023 Day 14: Parabolic Reflector Dish</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2023</a> / Day 14</p>
+<h1><span class="mute">2023 Day 14:</span> Parabolic Reflector Dish</h1>
+<p><a href="https://adventofcode.com/2023/day/14">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a><a class="chip" href="../../algorithms.html#cycle-detection">Cycle detection</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">105003</div></div><div class="card"><p>Part 2</p><div class="big">93742</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Tilting rolls every round rock as far as it goes: between square rocks, a column just sorts its round rocks to one end. A spin cycle tilts north, west, south and east, done as tilt-and-rotate four times.</p>
+<p>A billion cycles is too many, but the platform soon repeats. Remember each state's first cycle, find the period, and skip ahead to the equivalent cycle.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="tilting-platform.html">Open it full size</a>.</p><iframe class="viz" src="tilting-platform.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day14.py <span>Python, 1 lines</span></summary><pre><code class="language-python"># TODO</code></pre></details><details class="code" open><summary>day14b.py <span>Python, 48 lines</span></summary><pre><code class="language-python">def cycle(platform):
+    for _ in range(4):
+        platform = rotate(tilt(platform))
+    return platform
+
+
+def rotate(platform):
+    return [&quot;&quot;.join(line) for line in zip(*map(reversed, platform))]
+
+
+def tilt(platform):
+    tilted_platform = list()
+    for col in platform:
+        tilted = list()
+        for group in col.split(&quot;#&quot;):
+            if group:
+                tilted.append(&quot;&quot;.join([&quot;O&quot;] * group.count(&quot;O&quot;) + [&quot;.&quot;] * group.count(&quot;.&quot;)))
+            else:
+                tilted.append(&quot;&quot;)
+        tilted_platform.append(&quot;#&quot;.join(tilted))
+    return tilted_platform
+
+
+def load(platform):
+    return sum(sum(i * (c == &quot;O&quot;) for i, c in enumerate(col[::-1], 1)) for col in platform)
+
+
+with open(&quot;input.txt&quot;) as f:
+    platform = [&quot;&quot;.join(c) for c in zip(*f.read().splitlines())]
+
+
+# ==== PART 1 ====
+print(load(tilt(platform)))
+
+# ==== PART 2 ====
+states = [platform]
+period = transient = t = 0
+target = 1_000_000_000
+while True:
+    end_cycle = cycle(states[t])
+    if end_cycle in states:
+        transient = states.index(end_cycle)
+        period = t + 1 - states.index(end_cycle)
+        break
+    states.append(end_cycle)
+    t += 1
+print(load(states[(target - transient) % period + transient]))
+</code></pre></details></section>
+<nav class="pager"><a href="../day13/index.html">&larr; Day 13</a><a href="../day15/index.html">Day 15 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

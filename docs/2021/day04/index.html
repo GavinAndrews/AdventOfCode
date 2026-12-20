@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2021 Day 4: Giant Squid</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2021</a> / Day 4</p>
+<h1><span class="mute">2021 Day 4:</span> Giant Squid</h1>
+<p><a href="https://adventofcode.com/2021/day/4">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">25410</div></div><div class="card"><p>Part 2</p><div class="big">2730</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Mark each drawn number on every board. A board wins when a whole row or column is marked, and its score is the sum of its unmarked numbers times the last draw. Part 1 takes the first board to win, part 2 the last.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="bingo.html">Open it full size</a>.</p><iframe class="viz" src="bingo.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day04.py <span>Python, 63 lines</span></summary><pre><code class="language-python">import fileinput
+
+lines = list(fileinput.input(files=&quot;input.txt&quot;))
+#lines = list(fileinput.input(files=&quot;test.txt&quot;))
+lines = list(map(lambda l: l.strip(), lines))
+
+draw = list(map(lambda n : int(n), lines[0].split(&quot;,&quot;)))
+
+lines = lines[2:]
+
+boards = list()
+for i in range(0, len(lines), 6) :
+    board = list()
+    for j in range(0, 5):
+        l = list(map(lambda c : int(c), lines[i+j].split()))
+        board.append(l)
+    boards.append(board)
+
+print(draw)
+print(boards)
+
+
+def play_number(n):
+    for b in boards:
+        for r in b:
+            for i in range(0, 5):
+                if r[i] == n:
+                    r[i] = -1
+
+
+def is_winning_board(b):
+    for r in range(0, 5):
+        if b[r][0] == -1 and b[r][1] == -1 and b[r][2] == -1  and b[r][3] == -1  and b[r][4] == -1:
+            return True
+    for c in range(0, 5):
+        if b[0][c] == -1 and b[1][c] == -1 and b[2][c] == -1  and b[3][c] == -1  and b[4][c] == -1:
+            return True
+    return False
+
+
+def score_of_board(b):
+    sum =  0
+    for r in range(0, 5):
+        for c in range(0, 5):
+            if b[r][c] != -1:
+                sum += b[r][c]
+    return sum
+
+
+for n in draw:
+    play_number(n)
+    winner = False
+    for b in boards:
+        if is_winning_board(b):
+            print(b)
+            print(f&quot;Answer: {score_of_board(b)*n}&quot;)
+            winner = True
+    # Remove winning boards
+    boards = list(filter(lambda b : not is_winning_board(b), boards))
+
+
+
+#print(lines)</code></pre></details></section>
+<nav class="pager"><a href="../day03/index.html">&larr; Day 3</a><a href="../day05/index.html">Day 5 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

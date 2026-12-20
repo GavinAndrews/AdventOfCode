@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2024 Day 15: Warehouse Woes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2024</a> / Day 15</p>
+<h1><span class="mute">2024 Day 15:</span> Warehouse Woes</h1>
+<p><a href="https://adventofcode.com/2024/day/15">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#grid">Grid walking</a><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a><a class="chip" href="../../algorithms.html#flood-fill">Flood fill</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">1515788</div></div><div class="card"><p>Part 2</p><div class="big">1516544</div></div></div>
+<section class="notes"><h2>Approach</h2><p>A move pushes everything in a line ahead of the robot. Collect the cells that would move: from the robot, keep adding the cell ahead of each collected box. If any of them hits a wall, nothing moves.</p>
+<p>In part 2 the boxes are two cells wide, so a vertical push can fan out into a tree of boxes. The same collection works if adding half a box always adds its other half too, gathering the boxes like a flood fill.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="warehouse.html">Open it full size</a>.</p><iframe class="viz" src="warehouse.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day15.py <span>Python, 61 lines</span></summary><pre><code class="language-python">import fileinput
+
+warehouse, moves = &quot;&quot;.join(fileinput.input(&quot;input.txt&quot;)).split(&quot;\n\n&quot;)
+moves = moves.replace(&quot;\n&quot;, &quot;&quot;)
+STEP = {&quot;^&quot;: (-1, 0), &quot;v&quot;: (1, 0), &quot;&lt;&quot;: (0, -1), &quot;&gt;&quot;: (0, 1)}
+
+# Part 1: the sum of the boxes&#x27; GPS coordinates (100 x row + column) after
+# the robot makes all its moves.
+#
+# 1. A move pushes everything in a line in front of the robot. Collect the
+#    cells that would move: starting from the robot, keep adding the cell
+#    ahead of each cell already collected while it holds a box. If any of
+#    them runs into a wall, nothing moves; otherwise everything collected
+#    shifts one step.
+#
+# Part 2: the same in a warehouse twice as wide, where boxes are two cells
+# ([ and ]).
+#
+# 2. The same collecting works if, whenever we add half a box, we add the
+#    other half too: a wide box pushed up or down can then push two boxes
+#    above it, and so on, which the search gathers like a flood fill.
+
+
+def run(lines):
+    grid = {(r, c): ch for r, line in enumerate(lines) for c, ch in enumerate(line)}
+    robot = next(p for p, ch in grid.items() if ch == &quot;@&quot;)
+    for m in moves:
+        dr, dc = STEP[m]
+        todo, moving, blocked = [robot], [], False
+        while todo:  # step 1
+            p = todo.pop()
+            if p in moving:
+                continue
+            moving.append(p)
+            q = (p[0] + dr, p[1] + dc)
+            ahead = grid[q]
+            if ahead == &quot;#&quot;:
+                blocked = True
+                break
+            if ahead in &quot;O[]&quot;:
+                todo.append(q)
+                if ahead == &quot;[&quot;:  # step 2: bring the other half
+                    todo.append((q[0], q[1] + 1))
+                elif ahead == &quot;]&quot;:
+                    todo.append((q[0], q[1] - 1))
+        if blocked:
+            continue
+        old = {p: grid[p] for p in moving}
+        for p in moving:
+            grid[p] = &quot;.&quot;
+        for (r, c), ch in old.items():
+            grid[r + dr, c + dc] = ch
+        robot = (robot[0] + dr, robot[1] + dc)
+    return sum(100 * r + c for (r, c), ch in grid.items() if ch in &quot;O[&quot;)
+
+
+lines = warehouse.split(&quot;\n&quot;)
+print(&quot;Part 1:&quot;, run(lines))
+WIDE = {&quot;#&quot;: &quot;##&quot;, &quot;O&quot;: &quot;[]&quot;, &quot;.&quot;: &quot;..&quot;, &quot;@&quot;: &quot;@.&quot;}
+print(&quot;Part 2:&quot;, run([&quot;&quot;.join(WIDE[ch] for ch in line) for line in lines]))
+</code></pre></details></section>
+<nav class="pager"><a href="../day14/index.html">&larr; Day 14</a><a href="../day16/index.html">Day 16 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

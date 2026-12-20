@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2015 Day 1: Not Quite Lisp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2015</a> / Day 1</p>
+<h1><span class="mute">2015 Day 1:</span> Not Quite Lisp</h1>
+<p><a href="https://adventofcode.com/2015/day/1">The puzzle on adventofcode.com</a> &middot; Kotlin</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">138</div></div><div class="card"><p>Part 2</p><div class="big">1771</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>Day1.kt <span>Kotlin, 33 lines</span></summary><pre><code class="language-kotlin">package aoc2015.day01
+
+import java.io.File
+
+fun processMove(c: Char, current: Int): Int {
+    if (c == &#x27;(&#x27;) return current + 1
+    if (c == &#x27;)&#x27;) return current - 1
+    return current
+}
+
+fun solveFile(fname: String): Pair&lt;Int, Int?&gt; {
+    val input = File(fname).readText()
+    return solve(input = input)
+}
+
+fun solve(input: String): Pair&lt;Int, Int?&gt; {
+
+    var firstBasement: Int? = null
+
+    var floor = 0
+
+    for ((index, c) in input.withIndex()) {
+        floor = processMove(c, floor)
+        if (floor == -1) {
+            if (firstBasement == null) firstBasement = index + 1
+        }
+    }
+
+    return Pair(floor, firstBasement)
+}
+
+
+</code></pre></details><details class="code" open><summary>Day1Test.kt <span>Kotlin, 33 lines</span></summary><pre><code class="language-kotlin">package aoc2015.day01
+
+import org.junit.Assert
+import org.junit.Test
+
+class Day1Test {
+
+    @Test
+    fun testExamples() {
+        Assert.assertEquals(solve(&quot;(())&quot;).first, 0)
+        Assert.assertEquals(solve(&quot;()()&quot;).first, 0)
+        Assert.assertEquals(solve(&quot;(((&quot;).first, 3)
+        Assert.assertEquals(solve(&quot;(()(()(&quot;).first, 3)
+        Assert.assertEquals(solve(&quot;))(((((&quot;).first, 3)
+        Assert.assertEquals(solve(&quot;())&quot;).first, -1)
+        Assert.assertEquals(solve(&quot;))(&quot;).first, -1)
+        Assert.assertEquals(solve(&quot;)))&quot;).first, -3)
+        Assert.assertEquals(solve(&quot;)())())&quot;).first, -3)
+    }
+
+    @Test
+    fun testPart1() {
+        val (floor, _) = solveFile(&quot;main/aoc2015/day01/input.txt&quot;)
+        Assert.assertEquals(floor, 138)
+    }
+
+    @Test
+    fun testPart2() {
+        val (_, basement) = solveFile(&quot;main/aoc2015/day01/input.txt&quot;)
+        Assert.assertEquals(basement, 1771)
+    }
+}
+</code></pre></details></section>
+<nav class="pager"><span></span><a href="../day02/index.html">Day 2 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

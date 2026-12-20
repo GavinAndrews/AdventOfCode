@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2024 Day 8: Resonant Collinearity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2024</a> / Day 8</p>
+<h1><span class="mute">2024 Day 8:</span> Resonant Collinearity</h1>
+<p><a href="https://adventofcode.com/2024/day/8">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#grid">Grid walking</a><a class="chip" href="../../algorithms.html#sets">Sets and set algebra</a><a class="chip" href="../../algorithms.html#number-theory">Number theory</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">247</div></div><div class="card"><p>Part 2</p><div class="big">861</div></div></div>
+<section class="notes"><h2>Approach</h2><p>For each pair of antennas on the same frequency, the antinodes are the points in line with them, the same distance again beyond each one. They go in a set to count.</p>
+<p>Part 2 takes every grid point in line with a pair: step by the difference vector in both directions until the step leaves the map.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="antinodes.html">Open it full size</a>.</p><iframe class="viz" src="antinodes.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day08.py <span>Python, 48 lines</span></summary><pre><code class="language-python">import fileinput
+import itertools
+import math
+from collections import defaultdict
+
+grid = [line.strip() for line in fileinput.input(&quot;input.txt&quot;) if line.strip()]
+H, W = len(grid), len(grid[0])
+antennas = defaultdict(list)
+for r, row in enumerate(grid):
+    for c, ch in enumerate(row):
+        if ch != &quot;.&quot;:
+            antennas[ch].append((r, c))
+
+# Part 1: how many map positions hold an antinode?
+#
+# 1. For each pair of antennas on the same frequency, A and B, the
+#    antinodes are A - (B - A) and B + (B - A): in line with them, twice as
+#    far from one as the other. Keep those on the map, in a set.
+#
+# Part 2: antinodes are now every map position exactly in line with two
+# same-frequency antennas.
+#
+# 2. Walk from A in steps of (B - A) / gcd both ways while still on the map.
+#    (Dividing by the gcd also catches grid points in between the two
+#    antennas, should a pair&#x27;s offset have a common factor.)
+
+
+def on_map(r, c):
+    return 0 &lt;= r &lt; H and 0 &lt;= c &lt; W
+
+
+simple, line = set(), set()
+for spots in antennas.values():
+    for (r1, c1), (r2, c2) in itertools.combinations(spots, 2):
+        dr, dc = r2 - r1, c2 - c1
+        for p in ((r1 - dr, c1 - dc), (r2 + dr, c2 + dc)):  # step 1
+            if on_map(*p):
+                simple.add(p)
+        g = math.gcd(dr, dc)
+        sr, sc = dr // g, dc // g
+        for sign in (1, -1):  # step 2
+            r, c = r1, c1
+            while on_map(r, c):
+                line.add((r, c))
+                r, c = r + sign * sr, c + sign * sc
+print(&quot;Part 1:&quot;, len(simple))
+print(&quot;Part 2:&quot;, len(line))
+</code></pre></details></section>
+<nav class="pager"><a href="../day07/index.html">&larr; Day 7</a><a href="../day09/index.html">Day 9 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

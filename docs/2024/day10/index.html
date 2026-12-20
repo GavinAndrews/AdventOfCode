@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2024 Day 10: Hoof It</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2024</a> / Day 10</p>
+<h1><span class="mute">2024 Day 10:</span> Hoof It</h1>
+<p><a href="https://adventofcode.com/2024/day/10">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#networkx">networkx library</a><a class="chip" href="../../algorithms.html#dynamic-programming">Dynamic programming</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">587</div></div><div class="card"><p>Part 2</p><div class="big">1340</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Build a directed graph with an edge from each cell to each neighbour exactly one higher. A trailhead's score is the number of 9s among its descendants. Its rating, for part 2, is the number of distinct trails: a pass over the heights from 9 down to 0 gives each cell the sum of its uphill neighbours' counts.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="trails.html">Open it full size</a>.</p><iframe class="viz" src="trails.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day10.py <span>Python, 34 lines</span></summary><pre><code class="language-python">import fileinput
+
+import networkx as nx
+
+grid = {(r, c): int(ch) for r, line in enumerate(fileinput.input(&quot;input.txt&quot;)) for c, ch in enumerate(line.strip())}
+
+# Part 1: the sum of the trailhead scores: for each 0, how many 9s can be
+# reached by paths that climb exactly 1 at every step (up/down/left/right).
+#
+# 1. Make a directed graph with an edge from each cell to each neighbour
+#    exactly one higher. A trail is a path in it from a 0 to a 9.
+# 2. A trailhead&#x27;s score is the number of 9s among its descendants.
+#
+# Part 2: the sum of the ratings: the number of distinct trails from each
+# 0 to any 9.
+#
+# 3. Count paths with a pass over the heights from 9 down to 0: a 9 has one
+#    trail (itself); any other cell has the sum of its uphill neighbours&#x27;.
+
+trails = nx.DiGraph()
+trails.add_nodes_from(grid)
+for (r, c), h in grid.items():
+    for q in ((r - 1, c), (r + 1, c), (r, c - 1), (r, c + 1)):
+        if grid.get(q) == h + 1:
+            trails.add_edge((r, c), q)
+
+heads = [p for p, h in grid.items() if h == 0]
+print(&quot;Part 1:&quot;, sum(sum(grid[q] == 9 for q in nx.descendants(trails, p)) for p in heads))  # step 2
+
+paths = {}
+for p in sorted(grid, key=grid.get, reverse=True):  # step 3: highest first
+    paths[p] = 1 if grid[p] == 9 else sum(paths[q] for q in trails.successors(p))
+print(&quot;Part 2:&quot;, sum(paths[p] for p in heads))
+</code></pre></details></section>
+<nav class="pager"><a href="../day09/index.html">&larr; Day 9</a><a href="../day11/index.html">Day 11 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

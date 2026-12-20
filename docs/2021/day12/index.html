@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2021 Day 12: Passage Pathing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2021</a> / Day 12</p>
+<h1><span class="mute">2021 Day 12:</span> Passage Pathing</h1>
+<p><a href="https://adventofcode.com/2021/day/12">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#dfs">Depth-first search</a><a class="chip" href="../../algorithms.html#memoisation">Memoisation</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">3000</div></div><div class="card"><p>Part 2</p><div class="big">74222</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Count the paths from <code>start</code> to <code>end</code> by depth-first search. Small caves may be visited once; in part 2, a single small cave may be visited twice.</p>
+<p>The count depends only on the current cave, the small caves seen so far, and whether the spare visit has been used, so it is cached on those.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="passage-pathing.html">Open it full size</a>.</p><iframe class="viz" src="passage-pathing.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day12.py <span>Python, 60 lines</span></summary><pre><code class="language-python">import fileinput
+from collections import defaultdict
+from functools import cache
+
+links = defaultdict(set)
+for line in fileinput.input(&quot;input.txt&quot;):
+    if line.strip():
+        a, b = line.strip().split(&quot;-&quot;)
+        links[a].add(b)
+        links[b].add(a)
+
+# Part 1: the number of paths from start to end that visit each small
+# (lower-case) cave at most once. Big (upper-case) caves can be revisited.
+#
+# 1. The input is an undirected graph: keep, for each cave, the set of
+#    caves it joins. (networkx could hold the graph, but none of its
+#    path functions knows the small/big cave rule, so a dict is enough.)
+# 2. Count paths recursively: paths(cave, seen) is the number of ways to
+#    get from cave to end without re-entering a small cave in seen. At end
+#    there is exactly one way (stop); otherwise add up over the neighbours,
+#    adding a small neighbour to seen when we step into it.
+# 3. Walking only ever needs the set of small caves seen, not the order, so
+#    the counts can be cached on (cave, seen). Big caves never join each
+#    other (in the examples and the input), else a path could loop between
+#    them for ever; the assert checks that.
+# 4. start is small and in seen from the beginning, so no path returns to it.
+
+assert not any(a.isupper() and b.isupper() for a in links for b in links[a])  # step 3
+
+
+@cache
+def paths(cave, seen, spare_visit=False):
+    &quot;&quot;&quot;Paths from cave to end avoiding the small caves in seen (a frozenset).
+
+    spare_visit (part 2) allows one step into a small cave that is already in seen.
+    &quot;&quot;&quot;
+    if cave == &quot;end&quot;:
+        return 1
+    total = 0
+    for nxt in links[cave]:
+        if nxt.isupper():
+            total += paths(nxt, seen, spare_visit)
+        elif nxt not in seen:
+            total += paths(nxt, seen | {nxt}, spare_visit)
+        elif spare_visit and nxt != &quot;start&quot;:  # step 6
+            total += paths(nxt, seen, False)
+    return total
+
+
+print(&quot;Part 1:&quot;, paths(&quot;start&quot;, frozenset({&quot;start&quot;})))  # step 4
+
+# Part 2: now a single small cave may be visited twice (but not start or end).
+#
+# 5. Carry one more flag: is the second visit still unspent?
+# 6. Stepping into a small cave already seen is then allowed once, if the
+#    flag is set and the cave isn&#x27;t start; it uses the flag up. (end can&#x27;t
+#    come up here: reaching end stops the path, so it is never in seen.)
+
+print(&quot;Part 2:&quot;, paths(&quot;start&quot;, frozenset({&quot;start&quot;}), True))
+</code></pre></details></section>
+<nav class="pager"><a href="../day11/index.html">&larr; Day 11</a><a href="../day13/index.html">Day 13 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

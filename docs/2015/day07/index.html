@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2015 Day 7: Some Assembly Required</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2015</a> / Day 7</p>
+<h1><span class="mute">2015 Day 7:</span> Some Assembly Required</h1>
+<p><a href="https://adventofcode.com/2015/day/7">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">3176</div></div><div class="card"><p>Part 2</p><div class="big">14710</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>day07.py <span>Python, 51 lines</span></summary><pre><code class="language-python">import fileinput
+from functools import cache
+
+wires = {}
+for line in fileinput.input(&quot;input.txt&quot;):
+    if line.strip():
+        expr, target = line.strip().split(&quot; -&gt; &quot;)
+        wires[target] = expr.split()
+
+# Part 1: the signal on wire a.
+#
+# 1. Each line defines one wire as an expression of other wires or numbers:
+#    &quot;x&quot;, &quot;NOT x&quot;, or &quot;x OP y&quot;. Store the tokens by wire name.
+# 2. Evaluate a wire by evaluating what it depends on first, recursively,
+#    caching every wire&#x27;s value (the circuit is a tree of shared parts, so
+#    without the cache the work blows up).
+# 3. Signals are 16-bit, so NOT and LSHIFT are masked with 0xFFFF.
+
+
+@cache
+def signal(name):
+    if name.isdigit():
+        return int(name)
+    tokens = wires[name]
+    if len(tokens) == 1:
+        return signal(tokens[0])
+    if tokens[0] == &quot;NOT&quot;:
+        return ~signal(tokens[1]) &amp; 0xFFFF  # step 3
+    a, op, b = tokens
+    x, y = signal(a), signal(b)
+    if op == &quot;AND&quot;:
+        return x &amp; y
+    if op == &quot;OR&quot;:
+        return x | y
+    if op == &quot;LSHIFT&quot;:
+        return (x &lt;&lt; y) &amp; 0xFFFF
+    return x &gt;&gt; y  # RSHIFT
+
+
+a = signal(&quot;a&quot;)
+print(&quot;Part 1:&quot;, a)
+
+# Part 2: override wire b with part 1&#x27;s signal on a, reset the others, and
+# read a again.
+#
+# 4. Replace b&#x27;s definition with that number and clear the cache.
+
+wires[&quot;b&quot;] = [str(a)]
+signal.cache_clear()
+print(&quot;Part 2:&quot;, signal(&quot;a&quot;))
+</code></pre></details></section>
+<nav class="pager"><a href="../day06/index.html">&larr; Day 6</a><a href="../day08/index.html">Day 8 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

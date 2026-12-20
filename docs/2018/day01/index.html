@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2018 Day 1: Chronal Calibration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2018</a> / Day 1</p>
+<h1><span class="mute">2018 Day 1:</span> Chronal Calibration</h1>
+<p><a href="https://adventofcode.com/2018/day/1">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">522</div></div><div class="card"><p>Part 2</p><div class="big">73364</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>day01.py <span>Python, 23 lines</span></summary><pre><code class="language-python">import fileinput
+import itertools
+
+changes = [int(line) for line in fileinput.input(&quot;input.txt&quot;) if line.strip()]
+
+# Part 1: the frequency after all the changes: their sum.
+#
+# Part 2: the first frequency reached twice, going round the list of
+# changes as many times as needed.
+#
+# 1. Keep a running total over itertools.cycle(changes) and a set of the
+#    frequencies seen (starting with 0); stop at the first repeat.
+
+print(&quot;Part 1:&quot;, sum(changes))
+
+seen, freq = {0}, 0
+for change in itertools.cycle(changes):
+    freq += change
+    if freq in seen:
+        break
+    seen.add(freq)
+print(&quot;Part 2:&quot;, freq)
+</code></pre></details></section>
+<nav class="pager"><span></span><a href="../day02/index.html">Day 2 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

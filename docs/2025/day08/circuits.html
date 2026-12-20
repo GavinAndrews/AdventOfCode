@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Playground</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--surf:#181412;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--teal:#38b39b;--orange:#f0602f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1440px;margin:0 auto;display:grid;gap:14px}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+h1 b{color:var(--teal);white-space:nowrap}
+.lede{color:var(--mute);margin:0;max-width:100ch}
+.lede b{color:var(--ink);font-weight:600}
+code{font:14px ui-monospace,Consolas,monospace;color:var(--ink)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.top input[type=range]{flex:1 1 260px}
+.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:minmax(92px,auto);border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;padding:0 14px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+.btn{min-height:44px;min-width:84px;padding:0 16px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+.btn:hover{background:#28221f}
+select{min-height:44px;padding:0 10px;border:1px solid var(--edge);border-radius:6px;background:var(--panel)}
+input[type=range]{min-height:44px;margin:0;accent-color:var(--teal)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:16px;align-items:start}
+.col{display:grid;gap:12px}
+.fig{position:relative;border:1px solid var(--edge);border-radius:6px;background:var(--surf);overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.tall{height:clamp(420px,calc(100vh - 330px),760px)}
+.mid{height:300px}.short{height:220px}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:6px}
+.card p b{color:var(--ink);font-weight:600}
+.status{min-height:150px;font-variant-numeric:tabular-nums}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{font:700 28px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:14px}
+.legend span{display:inline-flex;gap:7px;align-items:center}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:2px}
+.legend i.ln{height:2px;width:22px;border-radius:0}
+.tip{position:fixed;pointer-events:none;z-index:9;background:#0d0b0a;border:1px solid var(--edge);border-radius:6px;padding:8px 10px;font-size:14px;line-height:1.4;max-width:340px;display:none;font-variant-numeric:tabular-nums}
+.tip b{font-weight:600}
+table.t{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;width:100%}
+table.t th,table.t td{padding:3px 8px;border-bottom:1px solid #2b2420;text-align:right}
+table.t th{color:var(--mute);font-weight:500}
+table.t td:first-child,table.t th:first-child{text-align:left}
+.scroll{max-height:340px;overflow:auto}
+@media(max-width:1100px){.main{grid-template-columns:minmax(0,1fr)}}
+
+#sFig{cursor:grab}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1>The last connection's X coordinates multiply to <b id="h1"></b></h1>
+  <p class="lede">String lights join the junction boxes in order of distance, closest pair first. A pair already in the same circuit counts as a connection but changes nothing.
+    Part 1 stops after the first <b id="np"></b> pairs and multiplies the three biggest circuit sizes. Part 2 carries on until everything is one circuit. The connections that actually join two circuits are exactly <b>Kruskal's</b> minimum spanning tree, so the last join is its longest edge.
+    Drag the picture to turn it. The three biggest circuits are coloured.</p>
+  <div class="top">
+    <div class="seg" id="dSeg" role="group" aria-label="Puzzle input"></div>
+    <button type="button" class="btn" id="play">Play</button>
+    <button type="button" class="btn" id="j1">Part 1</button>
+    <button type="button" class="btn" id="j2">Part 2</button>
+    <input type="range" id="step" min="0" max="1" value="0" aria-label="Joins made">
+  </div>
+  <div class="main">
+    <div class="col">
+      <div class="fig tall" id="sFig"><canvas role="img" aria-label="The junction boxes in 3D, joined into circuits"></canvas></div>
+      <div class="legend"><span><i style="background:#338ced"></i>biggest circuit</span><span><i style="background:#e76624"></i>second</span><span><i style="background:#00a888"></i>third</span><span><i style="background:#6b5f57"></i>other circuits</span><span><i class="ln" style="background:#f0ebe7"></i>the latest join</span></div>
+    </div>
+    <div class="col">
+      <div class="card status" id="status" aria-live="polite"></div>
+      <div class="fig short" id="cFig"><canvas role="img" aria-label="Number of circuits against connections made"></canvas></div>
+      <div class="legend"><span><i class="ln" style="background:#38b39b"></i>circuits left, against pairs connected</span><span>dashed: part 1's cut-off</span></div>
+      <div class="answers"><div class="card"><p>Part 1: three biggest circuits</p><div class="big" id="a1"></div></div><div class="card"><p>Part 2: last join's X &times; X</p><div class="big" id="a2"></div></div></div>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const ALL={"example":{"name":"example","boxes":[[162,817,812],[57,618,57],[906,360,560],[592,479,940],[352,342,300],[466,668,158],[542,29,236],[431,825,988],[739,650,466],[52,470,668],[216,146,977],[819,987,18],[117,168,530],[805,96,715],[346,949,466],[970,615,88],[941,993,340],[862,61,35],[984,92,344],[425,690,689]],"joins":[[0,19,0],[0,7,1],[2,13,2],[17,18,4],[9,12,5],[11,16,6],[2,8,7],[14,19,8],[2,18,9],[3,19,10],[4,6,11],[4,12,12],[4,5,13],[6,17,14],[8,19,16],[11,15,18],[8,16,22],[1,5,23],[10,12,28]],"pairs":10,"answers":[40,25272]},"input":{"name":"example","boxes":[[162,817,812],[57,618,57],[906,360,560],[592,479,940],[352,342,300],[466,668,158],[542,29,236],[431,825,988],[739,650,466],[52,470,668],[216,146,977],[819,987,18],[117,168,530],[805,96,715],[346,949,466],[970,615,88],[941,993,340],[862,61,35],[984,92,344],[425,690,689]],"joins":[[0,19,0],[0,7,1],[2,13,2],[17,18,4],[9,12,5],[11,16,6],[2,8,7],[14,19,8],[2,18,9],[3,19,10],[4,6,11],[4,12,12],[4,5,13],[6,17,14],[8,19,16],[11,15,18],[8,16,22],[1,5,23],[10,12,28]],"pairs":10,"answers":[40,25272]}};
+// ---- kit: shared helpers (same in every day's page)
+const $=id=>document.getElementById(id);
+const fmt=n=>typeof n==='number'?n.toLocaleString('en-GB'):String(n);
+const PAL=['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23'];
+const COL={bg:'#141110',surf:'#181412',edge:'#3a322e',ink:'#f0ebe7',mute:'#a89d95',grid:'#2b2420',teal:'#38b39b',orange:'#f0602f'};
+const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>{const A=hex2rgb(a),B=hex2rgb(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+// A canvas filling a .fig element, redrawn when its size changes.
+function Fig(id,draw){
+  const el=$(id),cv=el.querySelector('canvas')||el.appendChild(document.createElement('canvas')),ctx=cv.getContext('2d');
+  const f={el,cv,ctx,w:0,h:0,dpr:1,draw,key:''};
+  f.size=()=>{const k=[el.clientWidth,el.clientHeight,devicePixelRatio].join();if(k===f.key)return false;f.key=k;
+    f.dpr=devicePixelRatio||1;f.w=el.clientWidth;f.h=el.clientHeight;cv.width=Math.round(f.w*f.dpr);cv.height=Math.round(f.h*f.dpr);return true;};
+  f.redraw=()=>{if(!f.w)f.size();ctx.setTransform(f.dpr,0,0,f.dpr,0,0);ctx.fillStyle=COL.surf;ctx.fillRect(0,0,f.w,f.h);f.draw&&f.draw(ctx,f.w,f.h);};
+  new ResizeObserver(()=>requestAnimationFrame(()=>{if(f.size())f.redraw();})).observe(el);
+  f.size();return f;
+}
+// Segmented buttons: seg('dataSeg',[['example','Example'],...],key,onpick)
+function seg(id,opts,initial,onpick){
+  const el=$(id);el.innerHTML='';const bs={};
+  for(const [k,label] of opts){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{pick(k);onpick(k);};el.appendChild(b);bs[k]=b;}
+  const pick=k=>{for(const j in bs)bs[j].setAttribute('aria-pressed',j===String(k));};pick(initial);return pick;
+}
+// Play button + range slider over frames 0..n.
+function Player(onset,{play='play',step='step',delay=()=>60,stride=()=>1}={}){
+  const P={n:0,k:0,on:false,t:0};
+  P.set=k=>{P.k=Math.max(0,Math.min(P.n,k));$(step).value=P.k;onset(P.k);};
+  P.reset=(n,k=0)=>{P.stop();P.n=n;$(step).max=n;P.set(k);};
+  const tick=()=>{if(P.k>=P.n){P.stop();return;}P.set(P.k+stride(P.k));P.t=setTimeout(tick,delay(P.k));};
+  P.start=()=>{if(P.k>=P.n)P.set(0);P.on=true;$(play).textContent='Pause';P.t=setTimeout(tick,200);};
+  P.stop=()=>{P.on=false;clearTimeout(P.t);$(play).textContent='Play';};
+  $(play).onclick=()=>P.on?P.stop():P.start();
+  $(step).oninput=e=>{P.stop();P.set(+e.target.value);};
+  return P;
+}
+// Tooltip.
+const TIP=(()=>{const d=document.createElement('div');d.className='tip';document.body.appendChild(d);
+  return {show(e,html){d.innerHTML=html;d.style.display='block';const r=d.getBoundingClientRect();
+    let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;d.style.left=x+'px';d.style.top=y+'px';},
+    hide(){d.style.display='none';}};})();
+// Fit a W x H grid of cells into a w x h box; returns {cell,x0,y0}.
+function fitGrid(w,h,W,H,pad=8,dpr=1){const cell=Math.max(.2,Math.min((w-2*pad)/W,(h-2*pad)/H));const c=cell>=2?Math.floor(cell*dpr)/dpr:cell;
+  return {cell:c,x0:Math.floor((w-W*c)/2),y0:Math.floor((h-H*c)/2)};}
+// Paint a W x H grid with rgb(i) -> [r,g,b] (or null for background), crisp.
+const _off=document.createElement('canvas');
+function paintGrid(ctx,W,H,rgb,g){const o=_off;o.width=W;o.height=H;const ox=o.getContext('2d'),img=ox.createImageData(W,H),bg=hex2rgb(COL.surf);
+  for(let i=0;i<W*H;i++){const c=rgb(i)||bg;img.data[i*4]=c[0];img.data[i*4+1]=c[1];img.data[i*4+2]=c[2];img.data[i*4+3]=255;}
+  ox.putImageData(img,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(o,g.x0,g.y0,W*(g.cw||g.cell),H*(g.ch||g.cell));}
+// Line chart. series: [{v:[...],color,label}] ; opts {x0:1, mark:k, ylab, xlab, log, bars}
+function chart(ctx,w,h,series,o={}){
+  const L=o.L||56,R=12,T=12,B=28,n=Math.max(...series.map(s=>s.v.length)),x0=o.x0??0;
+  let lo=o.min??0,hi=o.max??series.reduce((m,s)=>s.v.reduce((a,b)=>b>a?b:a,m),-Infinity);
+  if(o.min===undefined){lo=Math.min(0,series.reduce((m,s)=>s.v.reduce((a,b)=>b<a?b:a,m),Infinity));}
+  if(hi===lo)hi=lo+1;
+  const tr=o.log?v=>Math.log10(Math.max(1,v)):v=>v,TL=tr(o.log?1:lo),TH=tr(hi);
+  const X=k=>L+(w-L-R)*(n<=1?.5:(o.bars?(k+.5)/n:k/(n-1))),Y=v=>h-B-(h-T-B)*(tr(v)-TL)/(TH-TL);
+  ctx.font='12px Barlow,sans-serif';ctx.fillStyle=COL.mute;ctx.textAlign='right';ctx.textBaseline='middle';ctx.lineWidth=1;
+  const ticks=o.log?Array.from({length:Math.floor(TH/Math.ceil(TH/5))+1},(_,i)=>10**(i*Math.ceil(TH/5))):[lo,hi-lo>20?Math.round((lo+hi)/2):(lo+hi)/2,hi];
+  for(const t of ticks){ctx.strokeStyle=COL.grid;ctx.beginPath();ctx.moveTo(L,Y(t));ctx.lineTo(w-R,Y(t));ctx.stroke();ctx.fillText(short(t),L-6,Y(t));}
+  ctx.textAlign='center';const every=niceEvery(n);for(let k=0;k<n;k+=every)ctx.fillText(fmt(k+x0),X(k),h-B+14);
+  if(o.xlab){ctx.textAlign='right';const tw=ctx.measureText(o.xlab).width;ctx.fillStyle=COL.surf;ctx.fillRect(w-R-tw-4,T-2,tw+6,16);ctx.fillStyle=COL.mute;ctx.fillText(o.xlab,w-R,T+6);}
+  if(o.ylab){ctx.textAlign='left';ctx.fillText(o.ylab,L+4,T+6);}
+  for(const s of series){ctx.strokeStyle=s.color;ctx.fillStyle=s.color;ctx.lineWidth=2;
+    if(o.bars){const bw=Math.max(1,(w-L-R)/n-(n<80?2:0));s.v.forEach((v,k)=>{const y=Y(v),y0=Y(Math.max(lo,0));ctx.fillStyle=s.colors?s.colors[k]:s.color;ctx.fillRect(X(k)-bw/2,Math.min(y,y0),bw,Math.max(1,Math.abs(y0-y)));});}
+    else{ctx.beginPath();s.v.forEach((v,k)=>k?ctx.lineTo(X(k),Y(v)):ctx.moveTo(X(k),Y(v)));ctx.stroke();}}
+  if(o.mark!=null&&o.mark>=0&&o.mark<n){ctx.strokeStyle=COL.ink;ctx.setLineDash([3,3]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(o.mark),T);ctx.lineTo(X(o.mark),h-B);ctx.stroke();ctx.setLineDash([]);
+    if(!o.bars)for(const s of series)if(o.mark<s.v.length){ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(X(o.mark),Y(s.v[o.mark]),4.5,0,7);ctx.fill();ctx.strokeStyle=COL.surf;ctx.lineWidth=2;ctx.stroke();}}
+  return {X,Y,L,R,T,B};
+}
+function niceEvery(n){for(const e of [1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,1e5,2e5,5e5,1e6])if(n/e<=10)return e;return 1e7;}
+function short(v){const a=Math.abs(v);if(a>=1e12)return (v/1e12).toFixed(a>=1e13?0:1)+'T';if(a>=1e9)return (v/1e9).toFixed(a>=1e10?0:1)+'B';if(a>=1e6)return (v/1e6).toFixed(a>=1e7?0:1)+'M';if(a>=1e4)return (v/1e3).toFixed(0)+'k';return fmt(Math.round(v*100)/100);}
+// Which dataset to start with: #example / #input / #anything
+const HASH=location.hash.slice(1);
+// ---- end kit
+
+let D,yaw=.6,pitch=.35,comp,sizes,top3;
+function state(k){const n=D.boxes.length,par=Int32Array.from({length:n},(_,i)=>i),f=x=>{while(par[x]!==x){par[x]=par[par[x]];x=par[x];}return x;};
+  for(let i=0;i<k;i++){const [a,b]=D.joins[i];par[f(a)]=f(b);}
+  comp=new Int32Array(n);const cnt=new Map();for(let i=0;i<n;i++){comp[i]=f(i);cnt.set(comp[i],(cnt.get(comp[i])||0)+1);}
+  sizes=[...cnt.entries()].sort((a,b)=>b[1]-a[1]);top3=new Map(sizes.slice(0,3).filter(s=>s[1]>1).map((s,i)=>[s[0],i]));}
+let lo,hi;
+const sf=Fig('sFig',(c,w,h)=>{const B=D.boxes,cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),s=Math.min(w,h)*.42;
+  const P3=B.map(([x,y,z])=>{x=(x-lo[0])/(hi-0)-.5;y=(y-lo[1])/(hi-0)-.5;z=(z-lo[2])/(hi-0)-.5;const X=x*cy-y*sy,Y0=x*sy+y*cy,Y=Y0*cp-z*sp,Z=Y0*sp+z*cp;return [w/2+X*s*1.6,h/2+Z*s*1.6,Y];});
+  const col=i=>{const t=top3.get(comp[i]);return t===undefined?'#6b5f57':PAL[t];};
+  c.lineWidth=1.2;for(let i=0;i<P.k;i++){const [a,b]=D.joins[i];c.strokeStyle=col(a);c.globalAlpha=.75;c.beginPath();c.moveTo(P3[a][0],P3[a][1]);c.lineTo(P3[b][0],P3[b][1]);c.stroke();}
+  c.globalAlpha=1;const idx=[...B.keys()].sort((a,b)=>P3[b][2]-P3[a][2]),r=B.length>100?2.2:5;
+  for(const i of idx){c.fillStyle=col(i);c.beginPath();c.arc(P3[i][0],P3[i][1],r,0,7);c.fill();}
+  if(P.k){const [a,b]=D.joins[P.k-1];c.strokeStyle=COL.ink;c.lineWidth=3;c.beginPath();c.moveTo(P3[a][0],P3[a][1]);c.lineTo(P3[b][0],P3[b][1]);c.stroke();
+    for(const i of [a,b]){c.fillStyle=COL.ink;c.beginPath();c.arc(P3[i][0],P3[i][1],r+2,0,7);c.fill();}}
+});
+let drag=null;sf.el.onpointerdown=e=>{drag=[e.clientX,e.clientY,yaw,pitch];sf.el.setPointerCapture(e.pointerId);sf.el.style.cursor='grabbing';};
+sf.el.onpointermove=e=>{if(!drag)return;yaw=drag[2]+(e.clientX-drag[0])*.01;pitch=Math.max(-1.5,Math.min(1.5,drag[3]+(e.clientY-drag[1])*.01));sf.redraw();};
+sf.el.onpointerup=()=>{drag=null;sf.el.style.cursor='grab';};
+const cf=Fig('cFig',(c,w,h)=>{const last=D.joins.at(-1)[2]+1,n=D.boxes.length,L=48,R=10,T=12,B=26,X=r=>L+(w-L-R)*r/last,Y=v=>h-B-(h-T-B)*(v-1)/(n-1);
+  c.font='12px Barlow,sans-serif';c.fillStyle=COL.mute;c.textAlign='right';c.textBaseline='middle';
+  for(const v of [1,Math.round((n+1)/2),n]){c.strokeStyle=COL.grid;c.beginPath();c.moveTo(L,Y(v));c.lineTo(w-R,Y(v));c.stroke();c.fillText(fmt(v),L-6,Y(v));}
+  c.textAlign='center';const e=niceEvery(last);for(let r=0;r<=last;r+=e)c.fillText(fmt(r),X(r),h-B+14);c.textAlign='right';c.fillText('pairs connected',w-R,T+6);
+  c.strokeStyle=COL.teal;c.lineWidth=2;c.beginPath();c.moveTo(X(0),Y(n));D.joins.forEach(([,,r],i)=>{c.lineTo(X(r+1),Y(n-i));c.lineTo(X(r+1),Y(n-i-1));});c.stroke();
+  c.setLineDash([3,3]);c.strokeStyle=COL.mute;c.lineWidth=1;c.beginPath();c.moveTo(X(D.pairs),T);c.lineTo(X(D.pairs),h-B);c.stroke();c.setLineDash([]);
+  const r=P.k?D.joins[P.k-1][2]+1:0;c.fillStyle=COL.ink;c.beginPath();c.arc(X(r),Y(n-P.k),4.5,0,7);c.fill();
+});
+const p1k=()=>D.joins.filter(j=>j[2]<D.pairs).length;
+function describe(){const k=P.k,n=D.boxes.length,el=$('status'),circ=n-k;
+  if(!k){el.innerHTML=`<h2>${fmt(n)} boxes, no lights yet</h2><p>Every box is its own circuit.</p>`;return;}
+  const [a,b,r]=D.joins[k-1],A=D.boxes[a],Bx=D.boxes[b],d=Math.sqrt(A.reduce((s,v,i)=>s+(v-Bx[i])**2,0));
+  let h=`<h2>Join ${fmt(k)}: pair number ${fmt(r+1)}</h2><p>(${A.join(', ')}) to (${Bx.join(', ')}), distance ${fmt(Math.round(d))}. The ${fmt(r+1-k)} closer pairs that joined nothing were already in one circuit.</p><p><b>${fmt(circ)}</b> circuit${circ===1?'':'s'} now; the biggest: ${sizes.slice(0,3).map(s=>fmt(s[1])).join(', ')}.</p>`;
+  if(k===p1k())h+=`<p>This is the last join within the first ${fmt(D.pairs)} pairs: ${sizes.slice(0,3).map(s=>s[1]).join(' × ')} = <b>${fmt(D.answers[0])}</b>.</p>`;
+  if(k===n-1)h+=`<p>Everything is one circuit. ${fmt(A[0])} × ${fmt(Bx[0])} = <b>${fmt(D.answers[1])}</b>.</p>`;el.innerHTML=h;}
+const P=Player(k=>{state(k);sf.redraw();cf.redraw();describe();},{delay:k=>D.boxes.length>100?(k<p1k()?25:12):400});
+$('j1').onclick=()=>{P.stop();P.set(p1k());};$('j2').onclick=()=>{P.stop();P.set(P.n);};
+function pick(k){D=ALL[k];lo=[0,1,2].map(i=>Math.min(...D.boxes.map(b=>b[i])));hi=Math.max(...[0,1,2].map(i=>Math.max(...D.boxes.map(b=>b[i]))-lo[i]));
+  $('np').textContent=fmt(D.pairs);$('a1').textContent=fmt(D.answers[0]);$('a2').textContent=fmt(D.answers[1]);$('h1').textContent=fmt(D.answers[1]);P.reset(D.joins.length,HASH.endsWith('1')?p1k():D.joins.length);}
+const k0=HASH.startsWith('example')?'example':'input';
+seg('dSeg',[['example','Example'],['input','Your input']],k0,pick);
+pick(k0);
+}
+</script>
+<script>window.addEventListener('load',()=>{for(const b of document.querySelectorAll('button')){
+if(/^\s*Your input/.test(b.textContent)){const pressed=b.getAttribute('aria-pressed')==='true';b.style.display='none';
+if(pressed){const o=[...b.parentElement.querySelectorAll('button')].find(x=>x!==b);if(o)o.click();}}}
+for(const o of document.querySelectorAll('option'))if(/^\s*Your input/.test(o.textContent))o.remove();});</script>
+</body>
+</html>

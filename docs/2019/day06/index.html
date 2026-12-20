@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2019 Day 6: Universal Orbit Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2019</a> / Day 6</p>
+<h1><span class="mute">2019 Day 6:</span> Universal Orbit Map</h1>
+<p><a href="https://adventofcode.com/2019/day/6">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">162816</div></div><div class="card"><p>Part 2</p><div class="big">304</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>day06.py <span>Python, 116 lines</span></summary><pre><code class="language-python">from treelib import Tree
+
+
+class Relation:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+
+    def get_x(self):
+        return self.x
+
+    def get_y(self):
+        return self.y
+
+    def __str__(self) -&gt; str:
+        return &quot;Relation: {0} -&gt; {1}&quot;.format(self.x, self.y)
+
+
+def find_roots(relations):
+    roots = []
+    lhs = sorted(set(list(map(lambda x: x.x, relations))))
+    for p in lhs:
+        rhs = list(map(lambda r: str(r), filter(lambda x: x.y == p, relations)))
+        if len(rhs) == 0:
+            roots.append(p)
+    return roots
+
+
+def build_tree(filename):
+    lines = []
+
+    with open(filename) as fp:
+        for cnt, line in enumerate(fp):
+            line = line.strip()
+            lines.append(line)
+
+    relations = []
+
+    for l in lines:
+        parts = l.split(&quot;)&quot;)
+        parent, name = parts
+        relations.append(Relation(parent, name))
+
+    top_level = find_roots(relations)
+    root_name = top_level[0]
+
+    tree = Tree()
+    tree.create_node(root_name, root_name)  # root_name node
+
+    relations2 = list(filter(lambda r2: r2.x == root_name, relations))
+    for r in relations2:
+        tree.create_node(r.y, r.y, parent=r.x)
+
+    relations = list(filter(lambda r2: r2.x != root_name, relations))
+
+    while len(relations) &gt; 0:
+        second_level = find_roots(relations)
+        for root_name in second_level:
+            relations2 = list(filter(lambda r2: r2.x == root_name, relations))
+            for r in relations2:
+                tree.create_node(r.y, r.y, parent=r.x)
+            relations = list(filter(lambda r2: r2.x != root_name, relations))
+
+    # tree.show()
+
+    return tree
+
+
+def calculate_checksum(tree):
+    total = 0
+    for n in tree.all_nodes():
+        total += tree.depth(n)
+    return total
+
+
+def calculate_santa_transfer(tree):
+    node = None
+
+    for n in tree.rsearch(&quot;YOU&quot;):
+        node = tree.get_node(n)
+        is_ancestor = tree.is_ancestor(node.tag, &quot;SAN&quot;)
+        if is_ancestor:
+            break
+
+    # print(&quot;Common Ancestor: {0}&quot;.format(node))
+
+    subtree = tree.subtree(node.tag)
+    # subtree.show()
+
+    d1 = subtree.depth(&quot;YOU&quot;)
+    d2 = subtree.depth(&quot;SAN&quot;)
+
+    return d1 + d2 - 1 - 1
+
+
+INPUT_FILE = &#x27;input.txt&#x27;
+
+
+def part1(file_name=INPUT_FILE):
+    tree = build_tree(file_name)
+    checksum = calculate_checksum(tree)
+    print(checksum)
+    return checksum
+
+
+def part2(file_name=INPUT_FILE):
+    tree = build_tree(file_name)
+    transfer_cost = calculate_santa_transfer(tree)
+    print(transfer_cost)
+    return transfer_cost
+
+
+if __name__ == &#x27;__main__&#x27;:
+    part1()
+    # part2()
+</code></pre></details><details class="code" open><summary>day06Test.py <span>Python, 26 lines</span></summary><pre><code class="language-python">import unittest
+from src.day06 import day06 as day06
+
+
+class MyTestCase(unittest.TestCase):
+
+    def test_part1test1(self):
+        rc = day06.part1(&quot;test.txt&quot;)
+        self.assertEqual(rc, 42)
+
+    def test_part1(self):
+        rc = day06.part1()
+        self.assertEqual(rc, 162816)
+
+    def test_part2test1(self):
+        rc = day06.part2(&quot;test2.txt&quot;)
+        self.assertEqual(rc, 4)
+
+    def test_part2(self):
+        rc = day06.part2()
+        self.assertEqual(rc, 304)
+
+
+if __name__ == &#x27;__main__&#x27;:
+    unittest.main()
+</code></pre></details></section>
+<nav class="pager"><a href="../day05/index.html">&larr; Day 5</a><a href="../day07/index.html">Day 7 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

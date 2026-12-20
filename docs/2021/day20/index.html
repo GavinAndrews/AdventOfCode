@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2021 Day 20: Trench Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2021</a> / Day 20</p>
+<h1><span class="mute">2021 Day 20:</span> Trench Map</h1>
+<p><a href="https://adventofcode.com/2021/day/20">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#cellular-automaton">Cellular automaton</a><a class="chip" href="../../algorithms.html#sets">Sets and set algebra</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">5597</div></div><div class="card"><p>Part 2</p><div class="big">18723</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Each pixel's 3x3 neighbourhood forms a 9-bit index into the enhancement string. The image is infinite, and in the real input, index 0 is lit. So the whole background flips every step, and it has to be tracked as a separate value alongside the finite rectangle.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="trench-map.html">Open it full size</a>.</p><iframe class="viz" src="trench-map.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day20.py <span>Python, 84 lines</span></summary><pre><code class="language-python">import fileinput
+
+text = &quot;&quot;.join(fileinput.input(&quot;input.txt&quot;))
+algorithm_text, image_text = text.strip().split(&quot;\n\n&quot;)
+algorithm = [c == &quot;#&quot; for c in &quot;&quot;.join(algorithm_text.split())]
+assert len(algorithm) == 512
+
+# Part 1: enhance the infinite image twice and count the lit pixels.
+#
+# 1. Store only the lit pixels as a set of (row, column), plus one more fact:
+#    what every pixel outside the stored region is. That &quot;background&quot; is
+#    the catch. In the example the background stays dark, because a 3x3
+#    block of all-dark pixels is index 0, and algorithm[0] is dark.
+# 2. In the real input algorithm[0] is &quot;#&quot;: after one step the whole
+#    infinite background turns lit. And algorithm[511] (a 3x3 block of all
+#    lit pixels) is &quot;.&quot;, so the step after that it turns dark again. The
+#    background blinks every step. That&#x27;s fine for the question (after an
+#    even number of steps it is dark, so the count is finite), but the
+#    enhancement has to know what the background is at each step.
+# 3. One step: the stored region grows by one pixel on every side (a pixel
+#    one outside the region can see into it). For each pixel in the grown
+#    region, read its 3x3 block row by row into a 9-bit number. Inside the
+#    old region use the set; outside it, use the old background. Look the
+#    number up in the algorithm.
+# 4. The new background is what an all-background block turns into:
+#    algorithm[0] if the background was dark, algorithm[511] if it was lit.
+# 5. So an image is three things: a rectangle (the bounds), the set of lit
+#    pixels inside it, and whether the background is lit. Every pixel
+#    outside the rectangle is the background. When the background is lit,
+#    infinitely many pixels are lit, so counting is only allowed when it is
+#    dark.
+
+
+def parse(image_text):
+    rows = image_text.split()
+    lit = {(r, c) for r, row in enumerate(rows) for c, ch in enumerate(row) if ch == &quot;#&quot;}
+    return lit, (0, len(rows) - 1, 0, len(rows[0]) - 1), False  # lit pixels, bounds, background lit?
+
+
+def enhance(image):  # steps 3 and 4
+    lit, (r0, r1, c0, c1), background = image
+
+    def pixel(r, c):
+        if r0 &lt;= r &lt;= r1 and c0 &lt;= c &lt;= c1:
+            return (r, c) in lit
+        return background
+
+    new_lit = set()
+    for r in range(r0 - 1, r1 + 2):
+        for c in range(c0 - 1, c1 + 2):
+            index = 0
+            for dr in (-1, 0, 1):
+                for dc in (-1, 0, 1):
+                    index = index &lt;&lt; 1 | pixel(r + dr, c + dc)
+            if algorithm[index]:
+                new_lit.add((r, c))
+    new_background = algorithm[511] if background else algorithm[0]
+    return new_lit, (r0 - 1, r1 + 1, c0 - 1, c1 + 1), new_background
+
+
+def count_lit(image):
+    lit, _, background = image
+    assert not background, &quot;infinitely many pixels are lit&quot;
+    return len(lit)
+
+
+image = parse(image_text)
+for _ in range(2):
+    image = enhance(image)
+print(&quot;Part 1:&quot;, count_lit(image))
+
+# Part 2: the same, 50 times.
+#
+# 6. Nothing new is needed: carry on from the image after 2 steps for 48
+#    more. 50 is even, so the background ends dark and the count is finite.
+#    The rectangle grows to 100 + 2 * 50 = 200 pixels a side, so the last
+#    step looks at 202 * 202 pixels, 9 each. All 50 steps take about 4
+#    seconds in plain Python. (numpy, or scipy.ndimage.convolve with the
+#    weights 256, 128, ..., 1, would do each step as one array operation.)
+
+for _ in range(48):
+    image = enhance(image)
+print(&quot;Part 2:&quot;, count_lit(image))
+</code></pre></details></section>
+<nav class="pager"><a href="../day19/index.html">&larr; Day 19</a><a href="../day21/index.html">Day 21 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

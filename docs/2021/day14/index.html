@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2021 Day 14: Extended Polymerization</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2021</a> / Day 14</p>
+<h1><span class="mute">2021 Day 14:</span> Extended Polymerization</h1>
+<p><a href="https://adventofcode.com/2021/day/14">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#counting-not-listing">Count, don&#x27;t list</a><a class="chip" href="../../algorithms.html#hash-map">Hash maps and counters</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">3009</div></div><div class="card"><p>Part 2</p><div class="big">3459822539451</div></div></div>
+<section class="notes"><h2>Approach</h2><p>The polymer doubles in length every step, so keep a <code>Counter</code> of adjacent pairs instead. Each rule <code>AB -&gt; C</code> turns every <code>AB</code> into an <code>AC</code> and a <code>CB</code>.</p>
+<p>Letter counts come from the pairs' first letters, plus the template's last letter. Part 2's 40 steps are as cheap as part 1's 10.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="polymer.html">Open it full size</a>.</p><iframe class="viz" src="polymer.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day14.py <span>Python, 42 lines</span></summary><pre><code class="language-python">import fileinput
+from collections import Counter
+
+lines = [line.strip() for line in fileinput.input(&quot;input.txt&quot;) if line.strip()]
+template = lines[0]
+rules = dict(line.split(&quot; -&gt; &quot;) for line in lines[1:])
+
+# Part 1: after 10 steps of pair insertion, the most common element&#x27;s count
+# minus the least common&#x27;s.
+#
+# 1. The polymer doubles in length every step (40 steps would be trillions
+#    of letters), but each step only depends on which adjacent pairs there
+#    are, not their order. So count pairs: a pair AB with rule AB -&gt; C
+#    becomes one AC and one CB.
+# 2. Every letter except the first and last is in two pairs; the first and
+#    last never change. So letter counts = (first letters of all pairs) +
+#    the polymer&#x27;s last letter.
+#
+# Part 2: the same after 40 steps.
+
+
+def spread(steps):
+    pairs = Counter(a + b for a, b in zip(template, template[1:]))
+    for _ in range(steps):  # step 1
+        nxt = Counter()
+        for pair, n in pairs.items():
+            if pair in rules:
+                nxt[pair[0] + rules[pair]] += n
+                nxt[rules[pair] + pair[1]] += n
+            else:
+                nxt[pair] += n
+        pairs = nxt
+    letters = Counter({template[-1]: 1})  # step 2
+    for pair, n in pairs.items():
+        letters[pair[0]] += n
+    counts = letters.most_common()
+    return counts[0][1] - counts[-1][1]
+
+
+print(&quot;Part 1:&quot;, spread(10))
+print(&quot;Part 2:&quot;, spread(40))
+</code></pre></details></section>
+<nav class="pager"><a href="../day13/index.html">&larr; Day 13</a><a href="../day15/index.html">Day 15 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

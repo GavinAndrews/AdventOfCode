@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2021 Day 13: Transparent Origami</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2021</a> / Day 13</p>
+<h1><span class="mute">2021 Day 13:</span> Transparent Origami</h1>
+<p><a href="https://adventofcode.com/2021/day/13">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#sets">Sets and set algebra</a><a class="chip" href="../../algorithms.html#grid">Grid walking</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">731</div></div><div class="card"><p>Part 2</p><div class="big">ZKAUCFUC</div></div></div>
+<section class="notes"><h2>Approach</h2><p>The dots go in a set. A fold along <code>x = k</code> maps <code>x</code> to <code>2k - x</code> for every dot beyond the line, and the set merges the dots that land together. After all the folds, the dots spell eight capital letters.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="origami.html">Open it full size</a>.</p><iframe class="viz" src="origami.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day13.py <span>Python, 47 lines</span></summary><pre><code class="language-python">import fileinput
+
+# Dots &quot;x,y&quot;, a blank line, then instructions &quot;fold along y=7&quot;.
+dot_block, fold_block = &quot;&quot;.join(fileinput.input(&quot;input.txt&quot;)).strip().split(&quot;\n\n&quot;)
+dots = {tuple(map(int, line.split(&quot;,&quot;))) for line in dot_block.splitlines()}
+folds = []
+for line in fold_block.splitlines():
+    axis, at = line.removeprefix(&quot;fold along &quot;).split(&quot;=&quot;)
+    folds.append((axis, int(at)))
+
+# Part 1: fold once, then count the dots still visible.
+#
+# 1. Folding along y = k sends the bottom half up: a dot at distance d
+#    below the line, y = k + d, lands at the same distance above it,
+#    y = k - d. So y becomes 2k - y, and dots above the line stay put.
+#    Folding along x = k does the same to x.
+# 2. Keep the dots as a set of (x, y). Two dots that land on the same
+#    place merge into one automatically, which is exactly &quot;overlapping dots
+#    count once&quot;.
+# 3. The paper never needs to exist as a grid: each fold just maps every
+#    dot to its new position (about 900 dots, a dozen folds).
+
+
+def fold(dots, axis, k):
+    if axis == &quot;x&quot;:
+        return {(2 * k - x if x &gt; k else x, y) for x, y in dots}  # step 1
+    return {(x, 2 * k - y if y &gt; k else y) for x, y in dots}
+
+
+print(&quot;Part 1:&quot;, len(fold(dots, *folds[0])))  # step 2
+
+# Part 2: do every fold; the dots left spell eight capital letters.
+#
+# 4. After all the folds, the dots fit in a small rectangle: the last x fold
+#    and the last y fold set its width and height. Draw it with # for a dot
+#    and a space otherwise, and read the letters off the picture. Each letter
+#    is 4 columns wide with a blank column after it, 6 rows high.
+#    (The real input reads ZKAUCFUC.)
+
+for axis, k in folds:
+    dots = fold(dots, axis, k)
+
+width, height = max(x for x, _ in dots) + 1, max(y for _, y in dots) + 1
+print(&quot;Part 2:&quot;)
+for y in range(height):
+    print(&quot;&quot;.join(&quot;#&quot; if (x, y) in dots else &quot; &quot; for x in range(width)))  # step 4
+</code></pre></details></section>
+<nav class="pager"><a href="../day12/index.html">&larr; Day 12</a><a href="../day14/index.html">Day 14 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

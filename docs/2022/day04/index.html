@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2022 Day 4: Camp Cleanup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2022</a> / Day 4</p>
+<h1><span class="mute">2022 Day 4:</span> Camp Cleanup</h1>
+<p><a href="https://adventofcode.com/2022/day/4">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#intervals">Interval arithmetic</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">490</div></div><div class="card"><p>Part 2</p><div class="big">921</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Each line is a pair of ranges. Part 1 counts the pairs where one range contains the other, and part 2 the pairs that overlap at all. Both are a couple of comparisons of the ends.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="camp-cleanup.html">Open it full size</a>.</p><iframe class="viz" src="camp-cleanup.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day04.py <span>Python, 67 lines</span></summary><pre><code class="language-python">import fileinput
+import re
+
+lines = list(fileinput.input(files=&quot;input.txt&quot;))
+#lines = list(fileinput.input(files=&quot;test.txt&quot;))
+
+def part_1():
+    global p
+    overlaps = 0
+    for l in lines:
+        z = re.match(&quot;(\d+)\-(\d+),(\d+)\-(\d+)&quot;, l.strip())
+        p = list(map(int, z.groups()))
+        a, b, c, d = p
+
+        p1 = (a, b)
+        p2 = (c, d)
+
+        if p2[0] &lt; p1[0]:
+            p3 = p1
+            p1 = p2
+            p2 = p3
+
+        if p2[0] == p1[0] and p2[1] &gt; p1[1]:
+            p3 = p1
+            p1 = p2
+            p2 = p3
+
+        #print(p1, p2)
+        if p1[1] &gt;= p2[1]:
+            #print(&quot;full overlap&quot;)
+            overlaps = overlaps + 1
+    print(overlaps)
+    return overlaps
+
+
+def part_2():
+    global p
+    overlaps = 0
+    for l in lines:
+        z = re.match(&quot;(\d+)\-(\d+),(\d+)\-(\d+)&quot;, l.strip())
+        p = list(map(int, z.groups()))
+        a, b, c, d = p
+
+        p1 = (a, b)
+        p2 = (c, d)
+
+        if p2[0] &lt; p1[0]:
+            p3 = p1
+            p1 = p2
+            p2 = p3
+
+        if p2[0] == p1[0] and p2[1] &gt; p1[1]:
+            p3 = p1
+            p1 = p2
+            p2 = p3
+
+        #print(p1, p2)
+        if p1[1] &gt;= p2[0]:
+            #print(&quot;partial overlap&quot;)
+            overlaps = overlaps + 1
+    print(overlaps)
+    return overlaps
+
+
+assert part_1() == 490
+assert part_2() == 921
+</code></pre></details></section>
+<nav class="pager"><a href="../day03/index.html">&larr; Day 3</a><a href="../day05/index.html">Day 5 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

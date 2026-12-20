@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2021 Day 19: Beacon Scanner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2021</a> / Day 19</p>
+<h1><span class="mute">2021 Day 19:</span> Beacon Scanner</h1>
+<p><a href="https://adventofcode.com/2021/day/19">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#3d">3D geometry</a><a class="chip" href="../../algorithms.html#hash-map">Hash maps and counters</a><a class="chip" href="../../algorithms.html#bfs">Breadth-first search</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">390</div></div><div class="card"><p>Part 2</p><div class="big">13327</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Each scanner sees its beacons in its own unknown orientation.</p>
+<ol><li>A fingerprint for each scanner is the multiset of squared distances between its beacons, which no rotation changes. Scanners that share many distances probably overlap.</li><li>To match two scanners, try the 24 rotations. For each, vote with a <code>Counter</code> on the offset between every pair of beacons. 12 votes for one offset place the scanner.</li><li>A BFS from scanner 0 places them all.</li></ol>
+<p>Part 2 is the largest Manhattan distance between two scanners.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="beacons.html">Open it full size</a>.</p><iframe class="viz" src="beacons.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day19.py <span>Python, 109 lines</span></summary><pre><code class="language-python">import fileinput
+from collections import Counter
+from itertools import combinations, permutations, product
+
+scanners = []
+for line in fileinput.input(&quot;input.txt&quot;):
+    line = line.strip()
+    if line.startswith(&quot;---&quot;):
+        scanners.append([])
+    elif line:
+        scanners[-1].append(tuple(map(int, line.split(&quot;,&quot;))))
+
+# Part 1: put every scanner&#x27;s beacons into scanner 0&#x27;s frame and count the
+# distinct beacons.
+#
+# 1. The 24 orientations. Each is a way of turning the axes: pick which axis
+#    becomes x, y and z (a permutation, 6 ways) and a sign for each (8
+#    ways). That gives 48, but half of them are mirror images, which no
+#    rotation can make. A turn keeps &quot;handedness&quot;; a mirror flips it. The
+#    determinant of a permutation-with-signs is the permutation&#x27;s parity
+#    (+1 even, -1 odd) times the product of the signs, and rotations are
+#    exactly the ones where that is +1. That leaves 24.
+# 2. A fingerprint that ignores orientation and position: the squared
+#    distance between each pair of beacons a scanner sees. Turning or
+#    moving the scanner doesn&#x27;t change these. If two scanners share 12
+#    beacons, they share at least 12 * 11 / 2 = 66 of these distances. So
+#    only pairs of scanners with 66 or more distances in common are worth
+#    trying; the rest are skipped without the 24-orientation search.
+# 3. Matching a new scanner against one already placed: for each rotation,
+#    every pairing of a placed beacon p with a rotated new beacon q votes
+#    for the offset p - q (where the new scanner would sit). If at least 12
+#    pairings agree on one offset, that is the rotation and the scanner&#x27;s
+#    position: 12 beacons line up exactly.
+# 4. Placing all of them: start from scanner 0 (its frame is the answer&#x27;s
+#    frame) and keep matching unplaced scanners against placed ones, a
+#    breadth-first search over the overlaps. Once a scanner is placed, its
+#    beacons are stored already turned and moved into scanner 0&#x27;s frame,
+#    so it can serve as a reference for the next ones directly.
+# 5. The answer is the size of the set of all placed beacons; shared beacons
+#    land on exactly the same point, so the set merges them.
+#    (numpy would make step 3&#x27;s vote a matrix difference, but at 30
+#    scanners of ~26 beacons the plain version is fast enough.)
+
+
+def parity(p):
+    &quot;&quot;&quot;+1 for an even permutation of (0, 1, 2), -1 for an odd one.&quot;&quot;&quot;
+    inversions = sum(p[i] &gt; p[j] for i, j in combinations(range(3), 2))
+    return -1 if inversions % 2 else 1
+
+
+ROTATIONS = [(p, s) for p in permutations(range(3)) for s in product((1, -1), repeat=3)
+             if parity(p) * s[0] * s[1] * s[2] == 1]  # step 1
+assert len(ROTATIONS) == 24
+
+
+def rotate(point, rotation):
+    p, s = rotation
+    return tuple(s[k] * point[p[k]] for k in range(3))
+
+
+def fingerprint(beacons):  # step 2
+    return Counter(sum((a - b) ** 2 for a, b in zip(u, v)) for u, v in combinations(beacons, 2))
+
+
+def match(placed, beacons):  # step 3
+    &quot;&quot;&quot;Return (rotated and moved beacons, scanner position), or None if they don&#x27;t overlap.&quot;&quot;&quot;
+    for rotation in ROTATIONS:
+        turned = [rotate(b, rotation) for b in beacons]
+        votes = Counter(tuple(p[k] - q[k] for k in range(3)) for p in placed for q in turned)
+        offset, count = votes.most_common(1)[0]
+        if count &gt;= 12:
+            return [tuple(q[k] + offset[k] for k in range(3)) for q in turned], offset
+    return None
+
+
+def assemble(scanners):  # step 4
+    prints = [fingerprint(s) for s in scanners]
+    placed = {0: scanners[0]}
+    positions = {0: (0, 0, 0)}
+    queue, tried = [0], set()
+    while queue:
+        ref = queue.pop(0)
+        for i in range(len(scanners)):
+            if i in placed or (ref, i) in tried:
+                continue
+            tried.add((ref, i))
+            if sum((prints[ref] &amp; prints[i]).values()) &lt; 66:  # step 2&#x27;s filter
+                continue
+            found = match(placed[ref], scanners[i])
+            if found:
+                placed[i], positions[i] = found
+                queue.append(i)
+    assert len(placed) == len(scanners), &quot;some scanners never matched&quot;
+    return placed, positions
+
+
+placed, positions = assemble(scanners)
+beacons = {b for bs in placed.values() for b in bs}  # step 5
+print(&quot;Part 1:&quot;, len(beacons))
+
+# Part 2: the largest Manhattan distance between two scanners.
+#
+# 6. Step 3 already found every scanner&#x27;s position in scanner 0&#x27;s frame
+#    (the offset that won the vote is where the scanner sits). So this is
+#    just the largest |dx| + |dy| + |dz| over all pairs of positions:
+#    30 scanners make 435 pairs.
+
+print(&quot;Part 2:&quot;, max(sum(abs(a - b) for a, b in zip(u, v)) for u, v in combinations(positions.values(), 2)))
+</code></pre></details></section>
+<nav class="pager"><a href="../day18/index.html">&larr; Day 18</a><a href="../day20/index.html">Day 20 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

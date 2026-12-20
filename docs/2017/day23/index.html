@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2017 Day 23: Coprocessor Conflagration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2017</a> / Day 23</p>
+<h1><span class="mute">2017 Day 23:</span> Coprocessor Conflagration</h1>
+<p><a href="https://adventofcode.com/2017/day/23">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">6241</div></div><div class="card"><p>Part 2</p><div class="big">909</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>day23.py <span>Python, 49 lines</span></summary><pre><code class="language-python">import fileinput
+
+import sympy
+
+program = [line.split() for line in fileinput.input(&quot;input.txt&quot;) if line.strip()]
+
+# Part 1: how many times is mul run (with a = 0)?
+#
+# 1. Run the machine (set, sub, mul, jnz) and count the muls.
+#
+# Part 2: the value left in h with a = 1.
+#
+# 2. With a = 1 the program sets up b and c, then for every b from b to c in
+#    steps of 17 it tries every pair d, e &lt; b to see whether d * e = b,
+#    setting f = 0 if so, and adds 1 to h when f was cleared: h counts the
+#    composite numbers among b, b + 17, ..., c. Doing that by running the
+#    program would take forever.
+# 3. So run only the setup (up to the first &quot;set f 1&quot;) to get b and c, read
+#    the step from the &quot;sub b -17&quot; line, and count with sympy.isprime.
+
+
+def run(a, stop_at=None):
+    reg = dict.fromkeys(&quot;abcdefgh&quot;, 0)
+    reg[&quot;a&quot;] = a
+    val = lambda x: reg[x] if x in reg else int(x)
+    pc = muls = 0
+    while 0 &lt;= pc &lt; len(program) and pc != stop_at:
+        op, x, y = program[pc]
+        if op == &quot;set&quot;:
+            reg[x] = val(y)
+        elif op == &quot;sub&quot;:
+            reg[x] -= val(y)
+        elif op == &quot;mul&quot;:
+            reg[x] *= val(y)
+            muls += 1
+        elif op == &quot;jnz&quot; and val(x):
+            pc += val(y)
+            continue
+        pc += 1
+    return reg, muls
+
+
+print(&quot;Part 1:&quot;, run(0)[1])
+
+loop_start = program.index([&quot;set&quot;, &quot;f&quot;, &quot;1&quot;])  # step 3
+reg, _ = run(1, stop_at=loop_start)
+step = -int(next(y for op, x, y in program[loop_start:] if op == &quot;sub&quot; and x == &quot;b&quot;))
+print(&quot;Part 2:&quot;, sum(not sympy.isprime(n) for n in range(reg[&quot;b&quot;], reg[&quot;c&quot;] + 1, step)))
+</code></pre></details></section>
+<nav class="pager"><a href="../day22/index.html">&larr; Day 22</a><a href="../day24/index.html">Day 24 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

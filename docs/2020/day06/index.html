@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2020 Day 6: Custom Customs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2020</a> / Day 6</p>
+<h1><span class="mute">2020 Day 6:</span> Custom Customs</h1>
+<p><a href="https://adventofcode.com/2020/day/6">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">7283</div></div><div class="card"><p>Part 2</p><div class="big">3520</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>day06.py <span>Python, 66 lines</span></summary><pre><code class="language-python">import fileinput
+
+lines = list(fileinput.input(files=&quot;input.txt&quot;))
+
+
+# lines = list(fileinput.input(files=&quot;test2.txt&quot;))
+# lines = list(fileinput.input(files=&quot;test.txt&quot;))
+
+
+def get_chunk():
+    stuff = list()
+    for line in lines:
+        if line == &quot;\n&quot;:
+            yield stuff
+            stuff = list()
+        else:
+            line = line.strip()
+            if len(line) &gt; 0:
+                stuff.append(line.replace(&quot; &quot;, &quot;&quot;))
+    if len(stuff) &gt; 0:
+        yield stuff
+
+
+def solve(part):
+    total = 0
+    total2 = 0
+
+    for family_questionnaires in get_chunk():
+        print(f&quot;Group Questionnaires {family_questionnaires} &quot;, end=&quot; &quot;)
+
+        found = {}
+
+        number_in_group = len(family_questionnaires)
+
+        for p in family_questionnaires:
+
+            for c in p:
+                if c not in found:
+                    found[c] = 1
+                else:
+                    found[c] = found[c] + 1
+
+        # print(found)
+        answered = len(found.keys())
+        print(f&quot;Any: {answered}&quot;, end=&quot; &quot;)
+
+        newDict = dict(filter(lambda elem: elem[1] == number_in_group, found.items()))
+        complete_answered = len(newDict.keys())
+        print(f&quot;All: {complete_answered}&quot;)
+
+        total = total + answered
+        total2 = total2 + complete_answered
+
+    return total, total2
+
+
+print(solve(1))
+
+# Another Solution....
+from functools import partial, reduce
+
+data = list(map(list, map(partial(map, set), map(str.split, open(&#x27;input.txt&#x27;).read().split(&#x27;\n\n&#x27;)))))
+
+print(sum(map(len, map(partial(reduce, set.union), data))))
+print(sum(map(len, map(partial(reduce, set.intersection), data))))
+</code></pre></details></section>
+<nav class="pager"><a href="../day05/index.html">&larr; Day 5</a><a href="../day07/index.html">Day 7 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

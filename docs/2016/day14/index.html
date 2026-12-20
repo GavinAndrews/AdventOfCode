@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2016 Day 14: One-Time Pad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2016</a> / Day 14</p>
+<h1><span class="mute">2016 Day 14:</span> One-Time Pad</h1>
+<p><a href="https://adventofcode.com/2016/day/14">The puzzle on adventofcode.com</a> &middot; Kotlin</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">16106</div></div><div class="card"><p>Part 2</p><div class="big">22423</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>Day14.kt <span>Kotlin, 99 lines</span></summary><pre><code class="language-kotlin">package aoc2016.day14
+
+import java.security.MessageDigest
+
+
+private fun asHex(bytes: ByteArray): String {
+    var s = &quot;&quot;
+    bytes
+            .map { String.format(&quot;%02X&quot;, it) }
+            .forEach { s += it }
+    return s
+}
+
+val md = MessageDigest.getInstance(&quot;MD5&quot;)!!
+
+private fun checkHash(stem: String, i: Long): String {
+    val digestBytes = md.digest((stem + i.toString()).toByteArray())
+    val digest = asHex(digestBytes)
+    return digest.toLowerCase()
+}
+
+fun stretch(s: String): String {
+
+    var s2: String = s
+
+    for (i in 1..2016) {
+        val digestBytes = md.digest(s2.toByteArray())
+        val digest = asHex(digestBytes).toLowerCase()
+        s2 = digest
+    }
+    return s2
+}
+
+var currentSeed = 0L
+val hashCache: MutableList&lt;String&gt; = mutableListOf()
+
+fun reset() {
+    currentSeed = 0L
+    hashCache.clear()
+}
+
+fun getNextHash(salt: String, enableStretch: Boolean): Triple&lt;Long, String, List&lt;String&gt;&gt; {
+    while (hashCache.size &lt; 1001) {
+        val hash = if (enableStretch) stretch(checkHash(salt, currentSeed)) else checkHash(salt, currentSeed)
+        hashCache.add(hash)
+        currentSeed++
+    }
+    val front = hashCache.removeAt(0)
+    return Triple(currentSeed - 1001, front, hashCache)
+}
+
+fun extractTriples(s: String): List&lt;Char&gt; {
+
+    val result: MutableList&lt;Char&gt; = mutableListOf()
+
+    (0..s.length - 3)
+            .filter { (s[it] == s[it + 1]) &amp;&amp; (s[it + 1] == s[it + 2]) }
+            .mapTo(result) { s[it] }
+    return result
+}
+
+fun extractQuintuples(s: String): List&lt;Char&gt; {
+    val result: MutableList&lt;Char&gt; = mutableListOf()
+    (0..s.length - 5)
+            .filter { (s[it] == s[it + 1]) &amp;&amp; (s[it + 1] == s[it + 2]) &amp;&amp; (s[it + 2] == s[it + 3]) &amp;&amp; (s[it + 3] == s[it + 4]) }
+            .mapTo(result) { s[it] }
+    return result.distinct()
+}
+
+fun main(args: Array&lt;String&gt;) {
+//    solve(&quot;abc&quot;)
+    val result = solve(&quot;zpqevtbw&quot;, false)
+    println(result)
+}
+
+fun solve(salt: String, enableStretch: Boolean = false): Long? {
+
+    reset()
+
+    var lastSeed: Long? = null
+
+    var keysFound = 0
+
+    while (keysFound &lt; 64) {
+        val (seed, head, tail) = getNextHash(salt, enableStretch)
+        val triples = extractTriples(head)
+        if (triples.isNotEmpty()) {
+            val quintuples = tail.flatMap { s -&gt; extractQuintuples(s) }.distinct()
+            val intersect = quintuples.contains(triples.first())
+            if (intersect) {
+                keysFound++
+                lastSeed = seed
+                println(&quot;$keysFound $seed $head ... ${tail[0]} ${tail[1]} ${tail[2]} ... &quot;)
+            }
+        }
+    }
+
+    return lastSeed
+}</code></pre></details><details class="code" open><summary>Day14Test.kt <span>Kotlin, 31 lines</span></summary><pre><code class="language-kotlin">package aoc2016.day14
+
+import org.junit.Assert
+import org.junit.Test
+
+class Day14Test {
+
+    @Test
+    fun solveDay14ExamplePart1() {
+        val result = solve(&quot;abc&quot;, false)
+        Assert.assertEquals(22728L, result)
+    }
+
+    @Test
+    fun solveDay14ExamplePart2() {
+        val result = solve(&quot;abc&quot;, true)
+        Assert.assertEquals(22551L, result)
+    }
+
+    @Test
+    fun solveDay14Part1() {
+        val result = solve(&quot;zpqevtbw&quot;, false)
+        Assert.assertEquals(16106L, result)
+    }
+
+    @Test
+    fun solveDay14Part2() {
+        val result = solve(&quot;zpqevtbw&quot;, true)
+        Assert.assertEquals(22423L, result)
+    }
+}</code></pre></details></section>
+<nav class="pager"><a href="../day13/index.html">&larr; Day 13</a><a href="../day15/index.html">Day 15 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

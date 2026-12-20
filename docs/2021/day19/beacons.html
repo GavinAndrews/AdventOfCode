@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beacon Scanner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--surf:#181412;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--teal:#38b39b;--orange:#f0602f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1440px;margin:0 auto;display:grid;gap:14px}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+h1 b{color:var(--teal);white-space:nowrap}
+.lede{color:var(--mute);margin:0;max-width:100ch}
+.lede b{color:var(--ink);font-weight:600}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:grid;grid-template-columns:minmax(0,260px) auto minmax(0,1fr);gap:14px;align-items:center}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+.btns{display:flex;gap:8px;align-items:center}
+.btns button{min-height:44px;padding:0 16px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+.btns button:hover{background:#28221f}
+.btns label{display:flex;gap:8px;align-items:center;min-height:44px;color:var(--mute);cursor:pointer;white-space:nowrap}
+.btns input{width:18px;height:18px;margin:0;accent-color:var(--teal)}
+#play{min-width:84px}
+input[type=range]{width:100%;min-height:44px;margin:0;accent-color:var(--teal)}
+.main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;align-items:start}
+.col{display:grid;gap:12px}
+.fig{position:relative;border:1px solid var(--edge);border-radius:6px;background:var(--surf);overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+#sFig{height:clamp(420px,calc(100vh - 340px),740px);cursor:grab}
+#sFig.drag{cursor:grabbing}
+#mFig{aspect-ratio:1}
+#mat{cursor:crosshair}
+.hint{position:absolute;right:10px;bottom:8px;color:#6b5d55;font-size:13px;pointer-events:none}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:6px}
+.card p b{color:var(--ink);font-weight:600}
+.status{min-height:200px;font-variant-numeric:tabular-nums}
+.big{font:700 28px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:14px}
+.legend span{display:inline-flex;gap:7px;align-items:center}
+@media(max-width:1100px){.main,.top{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1>Beacons: <b id="h1"></b> &middot; furthest scanners: <b id="h2"></b> apart</h1>
+  <p class="lede">Each scanner reports beacons in its own frame, turned one of 24 ways. To place a scanner, <code>day19.py</code> first compares <b>fingerprints</b> (the distances between every two beacons a scanner sees, which no turn or move changes): 12 shared beacons mean at least <b>66</b> shared distances.
+    Only then does it try the 24 turns and let every pair of beacons vote for an offset; when 12 agree, the scanner is placed. Play assembles the map from scanner 0 outwards. Drag the map to turn it.</p>
+  <div class="top">
+    <div class="seg" role="group" aria-label="Puzzle input">
+      <button type="button" id="dExample" aria-pressed="false">Example</button>
+      <button type="button" id="dInput" aria-pressed="true">Your input</button>
+    </div>
+    <div class="btns">
+      <button type="button" id="play">Play</button>
+      <label><input type="checkbox" id="cubes"> Scanner ranges</label>
+      <label><input type="checkbox" id="spin" checked> Turn slowly</label>
+    </div>
+    <input type="range" id="step" min="0" max="1" value="0" aria-label="How many scanners are placed">
+  </div>
+  <div class="main">
+    <div class="col">
+      <div class="fig" id="sFig"><canvas id="scene" role="img" aria-label="The assembled map of beacons and scanners in 3D"></canvas><div class="hint">drag to turn</div></div>
+      <div class="legend">
+        <span><svg width="14" height="14"><rect x="2" y="2" width="10" height="10" fill="#38b39b"/></svg>scanner</span>
+        <span><svg width="14" height="14"><rect x="2" y="2" width="10" height="10" fill="#f0602f"/></svg>scanner just placed</span>
+        <span><svg width="26" height="14"><line x1="1" y1="7" x2="25" y2="7" stroke="#38b39b" stroke-width="1.5"/></svg>matched against</span>
+        <span><svg width="14" height="14"><circle cx="7" cy="7" r="3" fill="#a89d95"/></svg>beacon</span>
+        <span><svg width="14" height="14"><circle cx="7" cy="7" r="4" fill="#f0ebe7"/></svg>beacons that lined up (12 or more)</span>
+        <span><svg width="14" height="14"><circle cx="7" cy="7" r="4" fill="#f0602f"/></svg>new beacons</span>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card status" id="status" aria-live="polite"></div>
+      <div class="fig" id="mFig"><canvas id="mat" role="img" aria-label="Shared distances between every pair of scanners"></canvas></div>
+      <div class="legend">
+        <span>Fingerprint matrix: distances each pair of scanners shares</span><span><svg width="44" height="14"><defs><linearGradient id="g"><stop offset="0" stop-color="#241d1a"/><stop offset="1" stop-color="#9fe8d6"/></linearGradient></defs><rect width="44" height="14" rx="3" fill="url(#g)"/></svg>square root scale</span><span><svg width="14" height="14"><rect x="1" y="1" width="12" height="12" fill="#9fe8d6"/><rect x="3" y="3" width="8" height="8" fill="none" stroke="#17110e" stroke-width="1.5"/></svg>66 or more: worth the full search</span><span><svg width="14" height="14"><circle cx="7" cy="7" r="3.5" fill="#17110e" stroke="#a89d95"/></svg>match the search used</span>
+      </div>
+      <div class="card" id="hover"><p>Hover over the matrix for a pair of scanners.</p></div>
+      <div class="pair">
+        <div class="card"><p>Part 1: beacons</p><div class="big" id="a1"></div></div>
+        <div class="card"><p>Part 2: furthest apart</p><div class="big" id="a2"></div></div>
+      </div>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const ALL={"example":{"name":"example","positions":[[0,0,0],[68,-1246,-43],[1105,-1205,1229],[-92,-2380,-20],[-20,-1133,1061]],"order":[0,1,3,4,2],"parent":[-1,0,4,1,1],"axes":[["+x","+y","+z"],["-x","+y","-z"],["-x","+z","+y"],["-x","+y","-z"],["-y","-z","+x"]],"reported":[25,25,26,25,26],"beacons":[[-892,524,684],[-876,649,763],[-838,591,734],[-789,900,-551],[-739,-1745,668],[-706,-3180,-659],[-697,-3072,-689],[-689,845,-530],[-687,-1600,576],[-661,-816,-575],[-654,-3158,-753],[-635,-1737,486],[-631,-672,1502],[-624,-1620,1868],[-620,-3212,371],[-618,-824,-621],[-612,-1695,1788],[-601,-1648,-643],[-584,868,-557],[-537,-823,-458],[-532,-1715,1894],[-518,-1681,-600],[-499,-1607,-770],[-485,-357,347],[-470,-3283,303],[-456,-621,1527],[-447,-329,318],[-430,-3130,366],[-413,-627,1469],[-345,-311,381],[-36,-1284,1171],[-27,-1108,-65],[7,-33,-71],[12,-2351,-103],[26,-1119,1091],[346,-2985,342],[366,-3059,397],[377,-2827,367],[390,-675,-793],[396,-1931,-563],[404,-588,-901],[408,-1815,803],[423,-701,434],[432,-2009,850],[443,580,662],[455,729,728],[456,-540,1869],[459,-707,401],[465,-695,1988],[474,580,667],[496,-1584,1900],[497,-1838,-617],[527,-524,1933],[528,-643,409],[534,-1912,768],[544,-627,-890],[553,345,-567],[564,392,-477],[568,-2007,-577],[605,-1665,1952],[612,-1593,1893],[630,319,-379],[686,-3108,-505],[776,-3184,-501],[846,-3110,-434],[1135,-1161,1235],[1243,-1093,1063],[1660,-552,429],[1693,-557,386],[1735,-437,1738],[1749,-1800,1813],[1772,-405,1572],[1776,-675,371],[1779,-442,1789],[1780,-1548,337],[1786,-1538,337],[1847,-1591,415],[1889,-1729,1762],[1994,-1805,1792]],"seenBy":[[0],[0],[0],[0],[1,3,4],[3],[3],[0],[1,3,4],[0,1],[3],[1,3,4],[4],[4],[3],[0,1],[4],[1,3],[0],[0,1],[4],[1,3],[1,3],[0,1,4],[3],[4],[0,1,4],[3],[4],[0,1,4],[4],[1],[0],[3],[4],[3],[3],[3],[0,1],[1,3],[0,1],[1,2,3,4],[0,1,2,4],[1,2,3,4],[0],[0],[2,4],[0,1,2,4],[2,4],[0],[2,4],[1,3],[2,4],[0,1,2,4],[1,2,3,4],[0,1],[0],[0],[1,3],[2,4],[2,4],[0],[3],[3],[3],[2],[2],[2],[2],[2],[2],[2],[2],[2],[2],[2],[2],[2],[2]],"shared":[[0,66,3,0,15],[66,0,15,66,66],[3,15,0,3,66],[0,66,3,0,15],[15,66,66,15,0]],"overlap":[[false,true,false,false,false],[true,false,false,true,true],[false,false,false,false,true],[false,true,false,false,false],[false,true,true,false,false]],"far":[2,3],"answers":[79,3621]},"input":{"name":"example","positions":[[0,0,0],[68,-1246,-43],[1105,-1205,1229],[-92,-2380,-20],[-20,-1133,1061]],"order":[0,1,3,4,2],"parent":[-1,0,4,1,1],"axes":[["+x","+y","+z"],["-x","+y","-z"],["-x","+z","+y"],["-x","+y","-z"],["-y","-z","+x"]],"reported":[25,25,26,25,26],"beacons":[[-892,524,684],[-876,649,763],[-838,591,734],[-789,900,-551],[-739,-1745,668],[-706,-3180,-659],[-697,-3072,-689],[-689,845,-530],[-687,-1600,576],[-661,-816,-575],[-654,-3158,-753],[-635,-1737,486],[-631,-672,1502],[-624,-1620,1868],[-620,-3212,371],[-618,-824,-621],[-612,-1695,1788],[-601,-1648,-643],[-584,868,-557],[-537,-823,-458],[-532,-1715,1894],[-518,-1681,-600],[-499,-1607,-770],[-485,-357,347],[-470,-3283,303],[-456,-621,1527],[-447,-329,318],[-430,-3130,366],[-413,-627,1469],[-345,-311,381],[-36,-1284,1171],[-27,-1108,-65],[7,-33,-71],[12,-2351,-103],[26,-1119,1091],[346,-2985,342],[366,-3059,397],[377,-2827,367],[390,-675,-793],[396,-1931,-563],[404,-588,-901],[408,-1815,803],[423,-701,434],[432,-2009,850],[443,580,662],[455,729,728],[456,-540,1869],[459,-707,401],[465,-695,1988],[474,580,667],[496,-1584,1900],[497,-1838,-617],[527,-524,1933],[528,-643,409],[534,-1912,768],[544,-627,-890],[553,345,-567],[564,392,-477],[568,-2007,-577],[605,-1665,1952],[612,-1593,1893],[630,319,-379],[686,-3108,-505],[776,-3184,-501],[846,-3110,-434],[1135,-1161,1235],[1243,-1093,1063],[1660,-552,429],[1693,-557,386],[1735,-437,1738],[1749,-1800,1813],[1772,-405,1572],[1776,-675,371],[1779,-442,1789],[1780,-1548,337],[1786,-1538,337],[1847,-1591,415],[1889,-1729,1762],[1994,-1805,1792]],"seenBy":[[0],[0],[0],[0],[1,3,4],[3],[3],[0],[1,3,4],[0,1],[3],[1,3,4],[4],[4],[3],[0,1],[4],[1,3],[0],[0,1],[4],[1,3],[1,3],[0,1,4],[3],[4],[0,1,4],[3],[4],[0,1,4],[4],[1],[0],[3],[4],[3],[3],[3],[0,1],[1,3],[0,1],[1,2,3,4],[0,1,2,4],[1,2,3,4],[0],[0],[2,4],[0,1,2,4],[2,4],[0],[2,4],[1,3],[2,4],[0,1,2,4],[1,2,3,4],[0,1],[0],[0],[1,3],[2,4],[2,4],[0],[3],[3],[3],[2],[2],[2],[2],[2],[2],[2],[2],[2],[2],[2],[2],[2],[2]],"shared":[[0,66,3,0,15],[66,0,15,66,66],[3,15,0,3,66],[0,66,3,0,15],[15,66,66,15,0]],"overlap":[[false,true,false,false,false],[true,false,false,true,true],[false,false,false,false,true],[false,true,false,false,false],[false,true,true,false,false]],"far":[2,3],"answers":[79,3621]}};
+const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-GB');
+const C={bg:'#181412',grid:'#2b2420',ink:'#f0ebe7',mute:'#a89d95',teal:'#38b39b',orange:'#f0602f'};
+let D,step=0,yaw=.7,pitch=.45,pairSel=null,firstAt,placedAt;
+const man=(a,b)=>Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])+Math.abs(a[2]-b[2]);
+
+function pick(key){
+  stop();D=ALL[key];
+  $('dExample').setAttribute('aria-pressed',key==='example');$('dInput').setAttribute('aria-pressed',key==='input');
+  // placedAt[s]: the step at which scanner s is placed; firstAt[b]: the step at which beacon b first appears
+  placedAt=[];D.order.forEach((s,k)=>placedAt[s]=k);
+  firstAt=D.seenBy.map(ss=>Math.min(...ss.map(s=>placedAt[s])));
+  const lo=[0,1,2].map(k=>Math.min(...D.positions.map(p=>p[k]))-1000),hi=[0,1,2].map(k=>Math.max(...D.positions.map(p=>p[k]))+1000);
+  D.centre=lo.map((v,k)=>(v+hi[k])/2);D.span=Math.max(...hi.map((v,k)=>v-lo[k]));
+  $('step').max=D.order.length;pairSel=null;
+  $('h1').textContent=fmt(D.answers[0]);$('h2').textContent=fmt(D.answers[1]);$('a1').textContent=fmt(D.answers[0]);$('a2').textContent=fmt(D.answers[1]);
+  set(D.order.length);
+}
+
+// ---- 3D: a slow turn about the vertical axis, a tilt, and a little perspective.
+const sc=$('scene'),sx=sc.getContext('2d');let SW=0,SH=0,dpr=1;
+function proj(p){
+  const x=(p[0]-D.centre[0])/D.span,y=(p[1]-D.centre[1])/D.span,z=(p[2]-D.centre[2])/D.span;
+  const cx=Math.cos(yaw),sn=Math.sin(yaw),x1=cx*x+sn*z,z1=-sn*x+cx*z;
+  const cp=Math.cos(pitch),sp=Math.sin(pitch),y2=cp*y-sp*z1,z2=sp*y+cp*z1;
+  const f=1/(1.9+z2),s=Math.min(SW,SH)*1.6;
+  return [SW/2+x1*s*f,SH/2-y2*s*f,z2];
+}
+function line3(a,b){const p=proj(a),q=proj(b);sx.beginPath();sx.moveTo(p[0],p[1]);sx.lineTo(q[0],q[1]);sx.stroke();}
+function cube(c,r){const v=[];for(const dx of[-r,r])for(const dy of[-r,r])for(const dz of[-r,r])v.push([c[0]+dx,c[1]+dy,c[2]+dz]);
+  for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){const d=(i^j);if(d===1||d===2||d===4)line3(v[i],v[j]);}}
+function drawScene(){
+  sx.setTransform(dpr,0,0,dpr,0,0);sx.fillStyle=C.bg;sx.fillRect(0,0,SW,SH);
+  const n=D.order.length,done=step>n-1,k=Math.min(step,n-1),now=D.order[k],par=D.parent[now];
+  const on=s=>placedAt[s]<=k;
+  // axes at scanner 0, 1000 long
+  sx.lineWidth=1;sx.font='12px Barlow,sans-serif';
+  [[1000,0,0,'x'],[0,1000,0,'y'],[0,0,1000,'z']].forEach(([a,b,c,l])=>{sx.strokeStyle='#5a4e47';line3([0,0,0],[a,b,c]);const p=proj([a*1.08,b*1.08,c*1.08]);sx.fillStyle='#6b5d55';sx.fillText(l,p[0]-3,p[1]+4);});
+  if($('cubes').checked){sx.strokeStyle='rgba(56,179,155,.16)';for(const s of D.order)if(on(s))cube(D.positions[s],1000);}
+  if(!done){sx.strokeStyle='rgba(240,96,47,.55)';sx.lineWidth=1.3;cube(D.positions[now],1000);}
+  if(pairSel){sx.strokeStyle='rgba(240,235,231,.5)';sx.lineWidth=1.2;for(const s of pairSel)cube(D.positions[s],1000);}
+  // the tree of matches
+  sx.lineWidth=1.5;
+  for(const s of D.order){if(!on(s)||D.parent[s]<0)continue;sx.strokeStyle=s===now&&!done?C.orange:'rgba(56,179,155,.7)';line3(D.positions[D.parent[s]],D.positions[s]);}
+  // beacons, far ones first
+  const pts=[];
+  D.beacons.forEach((b,i)=>{if(firstAt[i]>k)return;const p=proj(b);
+    const seenNow=D.seenBy[i].includes(now),seenPar=par>=0&&D.seenBy[i].includes(par);
+    let col='#a89d95',r=2.1;
+    if(!done&&seenNow&&seenPar){col=C.ink;r=3.6;}else if(!done&&firstAt[i]===k&&k>0){col=C.orange;r=3.2;}
+    else if(pairSel&&pairSel.every(s=>D.seenBy[i].includes(s))){col=C.ink;r=3.6;}
+    pts.push([p,col,r]);});
+  pts.sort((a,b)=>b[0][2]-a[0][2]);
+  for(const [p,col,r] of pts){sx.globalAlpha=Math.max(.35,Math.min(1,1.2-p[2]*.9));sx.fillStyle=col;sx.beginPath();sx.arc(p[0],p[1],r,0,7);sx.fill();}
+  sx.globalAlpha=1;
+  // part 2: the furthest pair, along the three axes
+  if(done){const [a,b]=D.far.map(s=>D.positions[s]),m1=[b[0],a[1],a[2]],m2=[b[0],b[1],a[2]];
+    sx.strokeStyle=C.orange;sx.lineWidth=2.5;sx.setLineDash([7,5]);line3(a,m1);line3(m1,m2);line3(m2,b);sx.setLineDash([]);}
+  // scanners
+  sx.font='600 12px Barlow,sans-serif';sx.textAlign='left';
+  for(const s of D.order){if(!on(s))continue;const p=proj(D.positions[s]),hot=(s===now&&!done)||(done&&D.far.includes(s))||(pairSel&&pairSel.includes(s));
+    sx.fillStyle=hot?C.orange:C.teal;sx.fillRect(p[0]-5,p[1]-5,10,10);sx.strokeStyle=C.bg;sx.lineWidth=1.5;sx.strokeRect(p[0]-5,p[1]-5,10,10);
+    sx.fillStyle=hot?C.ink:C.mute;sx.fillText(s,p[0]+8,p[1]-6);}
+}
+function describe(){
+  const n=D.order.length,el=$('status');
+  if(step>n-1){const [a,b]=D.far,pa=D.positions[a],pb=D.positions[b],d=[0,1,2].map(k=>Math.abs(pa[k]-pb[k]));
+    el.innerHTML=`<h2>Map assembled: ${fmt(D.answers[0])} beacons</h2><p>All ${n} scanners are placed in scanner 0's frame; beacons seen by several scanners land on the same point and count once (part 1).</p>
+      <p>Part 2: scanners <b>${a}</b> (${pa.join(', ')}) and <b>${b}</b> (${pb.join(', ')}) are furthest apart: ${d.map(fmt).join(' + ')} = <b>${fmt(D.answers[1])}</b>, the dashed path along the three axes.</p>`;return;}
+  const s=D.order[step];
+  if(step===0){el.innerHTML=`<h2>Scanner 0</h2><p>Its frame is the map's frame: it sits at 0,0,0 facing the way it reports. It sees <b>${D.reported[0]}</b> beacons.</p>`;return;}
+  const p=D.parent[s],common=D.beacons.filter((_,i)=>D.seenBy[i].includes(s)&&D.seenBy[i].includes(p)).length,fresh=firstAt.filter(f=>f===step).length;
+  el.innerHTML=`<h2>Scanner ${s}, matched against scanner ${p}</h2>
+    <p>Fingerprints: <b>${fmt(D.shared[s][p])}</b> shared distances (66 needed). Turning it so that our x, y, z are its <b>${D.axes[s].join(', ')}</b>, <b>${common}</b> of its ${D.reported[s]} beacons land exactly on scanner ${p}'s (white).</p>
+    <p>So it sits at <b>${D.positions[s].join(', ')}</b>. <b>${fresh}</b> of its beacons are new to the map (orange). Placed so far: ${step+1} of ${n}.</p>`;
+}
+
+// ---- Fingerprint matrix.
+const mc=$('mat'),mx=mc.getContext('2d');let MW=0,M;
+function drawMatrix(){
+  mx.setTransform(dpr,0,0,dpr,0,0);mx.fillStyle=C.bg;mx.fillRect(0,0,MW,MW);
+  const n=D.order.length,L=30,T=30,cell=Math.floor((MW-L-10)/n);M={L,T,cell,n};
+  const mxv=Math.max(...D.shared.flat()),k=Math.min(step,n-1);
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x=L+j*cell,y=T+i*cell;
+    if(i===j){mx.fillStyle='#100d0c';mx.fillRect(x,y,cell-1,cell-1);continue;}
+    const t=Math.sqrt(D.shared[i][j]/mxv);mx.fillStyle=`rgb(${Math.round(36+123*t)},${Math.round(29+203*t)},${Math.round(26+188*t)})`;mx.fillRect(x,y,cell-1,cell-1);
+    if(D.shared[i][j]>=66){const g=Math.max(2,cell*.12);mx.strokeStyle='#17110e';mx.lineWidth=Math.max(1.2,cell*.05);mx.strokeRect(x+g,y+g,cell-1-2*g,cell-1-2*g);}
+    const used=(D.parent[j]===i||D.parent[i]===j)&&Math.max(placedAt[i],placedAt[j])<=k;
+    if(used){mx.fillStyle=(D.order[k]===i||D.order[k]===j)&&step<n?C.orange:'#17110e';mx.beginPath();mx.arc(x+cell/2-.5,y+cell/2-.5,Math.max(2,cell*.18),0,7);mx.fill();}
+  }
+  if(pairSel){const [i,j]=pairSel;mx.strokeStyle=C.orange;mx.lineWidth=2;mx.strokeRect(L+j*cell-1,T+i*cell-1,cell+1,cell+1);}
+  mx.fillStyle=C.mute;mx.font=`${Math.min(12,cell)}px Barlow,sans-serif`;mx.textAlign='center';mx.textBaseline='middle';
+  const every=cell<14?5:1;
+  for(let i=0;i<n;i+=every){mx.fillText(i,L+i*cell+cell/2,T-10);mx.fillText(i,L-12,T+i*cell+cell/2);}
+}
+mc.addEventListener('pointermove',e=>{
+  const b=mc.getBoundingClientRect(),j=Math.floor((e.clientX-b.left-M.L)/M.cell),i=Math.floor((e.clientY-b.top-M.T)/M.cell),el=$('hover');
+  if(i<0||j<0||i>=M.n||j>=M.n||i===j){if(pairSel){pairSel=null;drawAll();}el.innerHTML='<p>Hover over the matrix for a pair of scanners.</p>';return;}
+  const sh=D.shared[i][j],ov=D.overlap[i][j];
+  const common=ov?D.beacons.filter((_,k)=>D.seenBy[k].includes(i)&&D.seenBy[k].includes(j)).length:0;
+  el.innerHTML=`<p>Scanners <b>${i}</b> and <b>${j}</b>: <b>${fmt(sh)}</b> shared distances. `+(ov?`They overlap: <b>${common}</b> beacons in common (white on the map).`:sh>=66?'Enough to try, but no turn lines up 12 beacons.':'Below 66, so never tried; and indeed they don’t overlap.')+`</p>`;
+  if(!pairSel||pairSel[0]!==i||pairSel[1]!==j){pairSel=[i,j];drawAll();}
+});
+mc.addEventListener('pointerleave',()=>{pairSel=null;drawAll();});
+
+// ---- Steps, Play, dragging, slow turn.
+function drawAll(){drawScene();drawMatrix();}
+function set(s){step=Math.max(0,Math.min(D.order.length,s));$('step').value=step;drawAll();describe();}
+let playing=false,timer=0;
+function tick(){if(step>=D.order.length){stop();return;}set(step+1);timer=setTimeout(tick,D.order.length>10?900:1600);}
+function start(){if(step>=D.order.length)set(0);playing=true;$('play').textContent='Pause';timer=setTimeout(tick,900);}
+function stop(){playing=false;clearTimeout(timer);$('play').textContent='Play';}
+$('play').onclick=()=>playing?stop():start();
+$('step').oninput=e=>{stop();set(+e.target.value);};
+$('dExample').onclick=()=>pick('example');$('dInput').onclick=()=>pick('input');
+$('cubes').onchange=drawScene;
+let drag=null;
+sc.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,yaw,pitch];sc.setPointerCapture(e.pointerId);$('sFig').classList.add('drag');});
+sc.addEventListener('pointermove',e=>{if(!drag)return;yaw=drag[2]+(e.clientX-drag[0])*.008;pitch=Math.max(-1.4,Math.min(1.4,drag[3]+(e.clientY-drag[1])*.008));drawScene();});
+sc.addEventListener('pointerup',()=>{drag=null;$('sFig').classList.remove('drag');});
+let last=0;
+function spin(t){requestAnimationFrame(spin);if(!$('spin').checked||drag||!D){last=t;return;}const dt=Math.min(100,t-(last||t));last=t;if(dt>0){yaw+=dt*.00012;drawScene();}}
+requestAnimationFrame(spin);
+
+let seen='';
+function size(){const key=[$('sFig').clientWidth,$('sFig').clientHeight,$('mFig').clientWidth,devicePixelRatio].join();if(key===seen)return false;seen=key;
+  dpr=devicePixelRatio||1;SW=$('sFig').clientWidth;SH=$('sFig').clientHeight;MW=$('mFig').clientWidth;
+  sc.width=Math.round(SW*dpr);sc.height=Math.round(SH*dpr);mc.width=Math.round(MW*dpr);mc.height=Math.round(MW*dpr);return true;}
+new ResizeObserver(()=>requestAnimationFrame(()=>{if(size()&&D)drawAll();})).observe(document.body);
+size();pick(location.hash==='#example'?'example':'input');
+}
+</script>
+<script>window.addEventListener('load',()=>{for(const b of document.querySelectorAll('button')){
+if(/^\s*Your input/.test(b.textContent)){const pressed=b.getAttribute('aria-pressed')==='true';b.style.display='none';
+if(pressed){const o=[...b.parentElement.querySelectorAll('button')].find(x=>x!==b);if(o)o.click();}}}
+for(const o of document.querySelectorAll('option'))if(/^\s*Your input/.test(o.textContent))o.remove();});</script>
+</body>
+</html>

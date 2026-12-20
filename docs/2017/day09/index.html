@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2017 Day 9: Stream Processing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2017</a> / Day 9</p>
+<h1><span class="mute">2017 Day 9:</span> Stream Processing</h1>
+<p><a href="https://adventofcode.com/2017/day/9">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">10050</div></div><div class="card"><p>Part 2</p><div class="big">4482</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>day09.py <span>Python, 37 lines</span></summary><pre><code class="language-python">import fileinput
+
+stream = &quot;&quot;.join(fileinput.input(&quot;input.txt&quot;)).strip()
+
+# Part 1: the total score of the groups.
+#
+# 1. Read the stream one character at a time with two flags: inside garbage
+#    (between &lt; and &gt;) and &quot;skip the next character&quot; (after !, which works
+#    inside garbage only, the only place it appears).
+# 2. Outside garbage, { opens a group one deeper than the one around it; its
+#    score is its depth. } closes it.
+#
+# Part 2: the number of characters inside garbage, not counting the &lt; &gt; or
+# anything cancelled by !.
+
+score = depth = garbage_chars = 0
+in_garbage = skip = False
+for ch in stream:
+    if skip:
+        skip = False
+    elif in_garbage:
+        if ch == &quot;!&quot;:
+            skip = True
+        elif ch == &quot;&gt;&quot;:
+            in_garbage = False
+        else:
+            garbage_chars += 1
+    elif ch == &quot;&lt;&quot;:
+        in_garbage = True
+    elif ch == &quot;{&quot;:  # step 2
+        depth += 1
+        score += depth
+    elif ch == &quot;}&quot;:
+        depth -= 1
+print(&quot;Part 1:&quot;, score)
+print(&quot;Part 2:&quot;, garbage_chars)
+</code></pre></details></section>
+<nav class="pager"><a href="../day08/index.html">&larr; Day 8</a><a href="../day10/index.html">Day 10 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

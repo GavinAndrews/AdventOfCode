@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2019 Day 5: Sunny with a Chance of Asteroids</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2019</a> / Day 5</p>
+<h1><span class="mute">2019 Day 5:</span> Sunny with a Chance of Asteroids</h1>
+<p><a href="https://adventofcode.com/2019/day/5">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">9654885</div></div><div class="card"><p>Part 2</p><div class="big">7079459</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>day05.py <span>Python, 225 lines</span></summary><pre><code class="language-python">INPUT_FILE = &#x27;input.txt&#x27;
+
+
+class Machine():
+    def __init__(self):
+        self.last_output = -1
+        self.ip = 0
+
+    def get_last_output(self):
+        return self.last_output
+
+    def set_last_output(self, value):
+        self.last_output = value
+
+    def get_ip(self):
+        return self.ip
+
+    def set_ip(self, new_value):
+        self.ip = new_value
+
+    def advance_ip(self, increment):
+        self.ip += increment
+
+
+def get_modes(value):
+    x = (&quot;0000&quot;+str(value))[::-1]
+    x = &quot;0&quot;+x[2:]
+    return list(map(lambda x: int(x), x))
+
+def read(memory, offset, mode):
+    if mode == 1:
+        return memory[offset]
+    else:
+        location = memory[offset]
+        return memory[location]
+
+
+def write(memory, offset, mode, value):
+    if mode == 1:
+        raise ValueError
+    else:
+        memory[offset] = value
+        return value
+
+
+class Instruction:
+    def isHalt(self):
+        return False
+
+
+class Add(Instruction):
+    def opCode(self):
+        return 1
+
+    def execute(self, machine, memory, modes, input_value):
+        arg1 = read(memory, machine.get_ip() + 1, modes[1])
+        arg2 = read(memory, machine.get_ip() + 2, modes[2])
+        arg3 = read(memory, machine.get_ip() + 3, 1)
+        write(memory, arg3, modes[3], arg1+arg2)
+        machine.advance_ip(4)
+
+
+class Multiply(Instruction):
+    def opCode(self):
+        return 2
+
+    def execute(self, machine, memory, modes, input_value):
+        arg1 = read(memory, machine.get_ip() + 1, modes[1])
+        arg2 = read(memory, machine.get_ip() + 2, modes[2])
+        arg3 = read(memory, machine.get_ip() + 3, 1)
+        write(memory, arg3, modes[3], arg1 * arg2)
+        machine.advance_ip(4)
+
+
+class LessThan(Instruction):
+    def opCode(self):
+        return 7
+
+    def execute(self, machine, memory, modes, input_value):
+        arg1 = read(memory, machine.get_ip() + 1, modes[1])
+        arg2 = read(memory, machine.get_ip() + 2, modes[2])
+        arg3 = read(memory, machine.get_ip() + 3, 1)
+        write(memory, arg3, modes[3], 1 if arg1&lt;arg2 else 0)
+        machine.advance_ip(4)
+
+
+class Equals(Instruction):
+    def opCode(self):
+        return 8
+
+    def execute(self, machine, memory, modes, input_value):
+        arg1 = read(memory, machine.get_ip() + 1, modes[1])
+        arg2 = read(memory, machine.get_ip() + 2, modes[2])
+        arg3 = read(memory, machine.get_ip() + 3, 1)
+        write(memory, arg3, modes[3], 1 if arg1 == arg2 else 0)
+        machine.advance_ip(4)
+
+
+class Halt(Instruction):
+    def isHalt(self):
+        return True
+
+    def opCode(self):
+        return 99
+
+    def execute(self, machine, memory, modes, input_value):
+        pass
+
+
+class StoreInput(Instruction):
+    def opCode(self):
+        return 3
+
+    def execute(self, machine, memory, modes, input_value):
+        arg1 = read(memory, machine.get_ip() + 1, 1)
+        write(memory, arg1, 0, input_value)
+        machine.advance_ip(2)
+
+class Output(Instruction):
+    def opCode(self):
+        return 4
+
+    def execute(self, machine, memory, modes, input_value):
+        arg1 = read(memory, machine.get_ip() + 1, modes[1])
+        print(&quot;Output: {}&quot;.format(arg1))
+        machine.append_to_outputs(arg1)
+        machine.advance_ip(2)
+
+
+class JumpIfTrue(Instruction):
+    def opCode(self):
+        return 5
+
+    def execute(self, machine, memory, modes, input_value):
+        arg1 = read(memory, machine.get_ip() + 1, modes[1])
+        arg2 = read(memory, machine.get_ip() + 2, modes[2])
+        if arg1 != 0:
+            machine.set_ip(arg2)
+        else:
+            machine.advance_ip(3)
+
+
+class JumpIfFalse(Instruction):
+    def opCode(self):
+        return 6
+
+    def execute(self, machine, memory, modes, input_value):
+        arg1 = read(memory, machine.get_ip() + 1, modes[1])
+        arg2 = read(memory, machine.get_ip() + 2, modes[2])
+        if arg1 == 0:
+            machine.set_ip(arg2)
+        else:
+            machine.advance_ip(3)
+
+
+def run_program(memory, offset=0, input_value=0, return_memory=True):
+
+    machine = Machine()
+
+    instructions = [Add(), Multiply(), Halt(), StoreInput(), Output(), Equals(), LessThan(), JumpIfTrue(), JumpIfFalse()]
+
+    opCodes = {}
+    for i in instructions:
+        opCodes[i.opCode()] = i
+
+    while (True):
+        nextOpCode = memory[machine.get_ip()] % 100
+        modes = get_modes(memory[machine.get_ip()])
+        instruction = opCodes[nextOpCode]
+        if instruction.isHalt():
+            break
+        instruction.execute(machine, memory, modes, input_value)
+
+    return memory[offset] if return_memory else machine.get_last_output()
+
+
+def run_program_with_noun_verb(input, noun, verb, offset=0):
+    memory = list(input)
+    memory[1] = noun
+    memory[2] = verb
+    return run_program(memory, offset)
+
+
+def part(filename, input_value):
+    lines = []
+
+    with open(filename) as fp:
+        for cnt, line in enumerate(fp):
+            line = line.strip()
+            lines.append(line)
+
+    original_memory = list(map(lambda x: int(x), lines[0].split(&quot;,&quot;)))
+    memory = list(original_memory)
+    return run_program(memory, input_value=input_value)
+
+
+def solve(memory, target):
+    for noun in range(0, 99):
+        for verb in range(0, 99):
+            rc = run_program_with_noun_verb(memory, noun, verb)
+            # print(&quot;Noun: {0}, Verb: {1}, RC: {2}&quot;.format(noun, verb, rc))
+            if rc == target:
+                return noun * 100 + verb
+    return -1
+
+
+def part2(filename):
+    lines = []
+
+    with open(filename) as fp:
+        for cnt, line in enumerate(fp):
+            line = line.strip()
+            lines.append(line)
+
+    original_memory = list(map(lambda x: int(x), lines[0].split(&quot;,&quot;)))
+    memory = list(original_memory)
+
+    return solve(memory, 19690720)
+
+
+if __name__ == &#x27;__main__&#x27;:
+#    print(part1(INPUT_FILE))
+    print(part(INPUT_FILE, 1))
+    print(part(INPUT_FILE, 5))
+</code></pre></details><details class="code" open><summary>day05Test.py <span>Python, 122 lines</span></summary><pre><code class="language-python">import unittest
+import day05
+
+class MyTestCase(unittest.TestCase):
+
+    def test_something1(self):
+        memory = [1, 9, 10, 3, 2, 3, 11, 0, 99, 30, 40, 50]
+        rc = day05.run_program(memory)
+        self.assertEqual(rc, 3500)
+
+    def test_something2(self):
+        memory = [1, 0, 0, 0, 99]
+        rc = day05.run_program(memory)
+        self.assertEqual(rc, 2)
+
+    def test_something3(self):
+        memory = [2,3,0,3,99]
+        rc = day05.run_program(memory,3)
+        self.assertEqual(rc, 6)
+
+    def test_something4(self):
+        memory = [2,4,4,5,99,0]
+        rc = day05.run_program(memory,5)
+        self.assertEqual(rc, 9801)
+
+    def test_something5(self):
+        memory = [1,1,1,4,99,5,6,0,99]
+        rc = day05.run_program(memory)
+        self.assertEqual(rc, 30)
+
+    def testListCopy(self):
+        memory = [1,2,3]
+        memory2 = list(memory)
+        memory2[0] = 999
+        self.assertEqual(memory[0], 1)
+        self.assertEqual(memory2[0], 999)
+
+    def test_something6(self):
+        memory = [1002,4,3,4,33]
+        rc = day05.run_program(memory)
+        self.assertEqual(rc, 1002)
+
+
+    def test_part2_p1(self):
+        memory = [3, 9, 8, 9, 10, 9, 4, 9, 99, -1, 8]
+        rc = day05.run_program(memory, input_value=8, return_memory=False)
+        self.assertEqual(rc, 1)
+        memory = [3, 9, 8, 9, 10, 9, 4, 9, 99, -1, 8]
+        rc = day05.run_program(memory, input_value=12, return_memory=False)
+        self.assertEqual(rc, 0)
+
+
+    def test_part2_p2(self):
+        memory = [3,9,7,9,10,9,4,9,99,-1,8]
+        rc = day05.run_program(memory, input_value=7, return_memory=False)
+        self.assertEqual(rc, 1)
+        memory = [3,9,7,9,10,9,4,9,99,-1,8]
+        rc = day05.run_program(memory, input_value=12, return_memory=False)
+        self.assertEqual(rc, 0)
+
+
+    def test_part2_p3(self):
+        memory = [3,3,1108,-1,8,3,4,3,99]
+        rc = day05.run_program(memory, input_value=8, return_memory=False)
+        self.assertEqual(rc, 1)
+        memory = [3,3,1108,-1,8,3,4,3,99]
+        rc = day05.run_program(memory, input_value=12, return_memory=False)
+        self.assertEqual(rc, 0)
+
+
+    def test_part2_p4(self):
+        memory = [3,3,1107,-1,8,3,4,3,99]
+        rc = day05.run_program(memory, input_value=7, return_memory=False)
+        self.assertEqual(rc, 1)
+        memory = [3,3,1107,-1,8,3,4,3,99]
+        rc = day05.run_program(memory, input_value=12, return_memory=False)
+        self.assertEqual(rc, 0)
+
+
+    def test_XXXpart2_jp1(self):
+        memory = [3, 12, 6, 12, 15, 1, 13, 14, 13, 4, 13, 99, -1, 0, 1, 9]
+        rc = day05.run_program(memory, input_value=0, return_memory=False)
+        self.assertEqual(rc, 0)
+        memory = [3, 12, 6, 12, 15, 1, 13, 14, 13, 4, 13, 99, -1, 0, 1, 9]
+        rc = day05.run_program(memory, input_value=123, return_memory=False)
+        self.assertEqual(rc, 1)
+
+
+    def test_XXXpart2_jp2(self):
+        memory = [3,3,1105,-1,9,1101,0,0,12,4,12,99,1]
+        rc = day05.run_program(memory, input_value=0, return_memory=False)
+        self.assertEqual(rc, 0)
+        memory = [3,3,1105,-1,9,1101,0,0,12,4,12,99,1]
+        rc = day05.run_program(memory, input_value=123, return_memory=False)
+        self.assertEqual(rc, 1)
+
+
+    def test_XXXpart2_jp3(self):
+        memory = [3,21,1008,21,8,20,1005,20,22,107,8,21,20,1006,20,31,
+                    1106,0,36,98,0,0,1002,21,125,20,4,20,1105,1,46,104,
+                            999,1105,1,46,1101,1000,1,20,4,20,1105,1,46,98,99]
+        rc = day05.run_program(memory, input_value=7, return_memory=False)
+        self.assertEqual(rc, 999)
+        memory = [3,21,1008,21,8,20,1005,20,22,107,8,21,20,1006,20,31,1106,0,36,98,0,0,1002,21,125,20,4,20,1105,1,46,104,999,1105,1,46,1101,1000,1,20,4,20,1105,1,46,98,99]
+        rc = day05.run_program(memory, input_value=8, return_memory=False)
+        self.assertEqual(rc, 1000)
+        memory = [3,21,1008,21,8,20,1005,20,22,107,8,21,20,1006,20,31,1106,0,36,98,0,0,1002,21,125,20,4,20,1105,1,46,104,999,1105,1,46,1101,1000,1,20,4,20,1105,1,46,98,99]
+        rc = day05.run_program(memory, input_value=9, return_memory=False)
+        self.assertEqual(rc, 1001)
+
+
+
+
+
+
+
+
+
+
+if __name__ == &#x27;__main__&#x27;:
+    unittest.main()
+</code></pre></details></section>
+<nav class="pager"><a href="../day04/index.html">&larr; Day 4</a><a href="../day06/index.html">Day 6 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

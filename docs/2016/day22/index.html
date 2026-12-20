@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2016 Day 22: Grid Computing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2016</a> / Day 22</p>
+<h1><span class="mute">2016 Day 22:</span> Grid Computing</h1>
+<p><a href="https://adventofcode.com/2016/day/22">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">934</div></div><div class="card"><p>Part 2</p><div class="big">207</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>day22.py <span>Python, 49 lines</span></summary><pre><code class="language-python">import fileinput
+import re
+
+import networkx as nx
+
+nodes = {}
+for line in fileinput.input(&quot;input.txt&quot;):
+    m = re.match(r&quot;/dev/grid/node-x(\d+)-y(\d+)\s+(\d+)T\s+(\d+)T\s+(\d+)T&quot;, line)
+    if m:
+        x, y, size, used, avail = map(int, m.groups())
+        nodes[x, y] = (size, used, avail)
+
+# Part 1: the number of viable pairs: A not empty, A != B, and A&#x27;s data
+# fits in B&#x27;s free space.
+#
+# 1. A straight double loop over the ~1,000 nodes (a million pairs).
+#
+# Part 2: the fewest moves to bring the data in the top-right node to the
+# top-left node, (0, 0).
+#
+# 2. As in the puzzle&#x27;s example, the grid has exactly one empty node, a few
+#    &quot;huge&quot; nodes whose data can&#x27;t move anywhere (walls), and the rest can
+#    only ever swap data with the empty node. So a move is really walking
+#    the empty node one step, and the walls are the huge nodes.
+# 3. First walk the empty node to the spot just left of the goal data
+#    (networkx shortest path through the non-wall nodes), then one move
+#    swaps it with the goal data, which is now one step further left.
+# 4. Each further step left for the data costs 5 moves: the empty node goes
+#    round it (down, left, left, up) and swaps (1). The data starts at x_max
+#    and must reach x = 0, so after the first swap it needs x_max - 1 more
+#    such steps. The asserts check the top two rows are free of walls, so
+#    the empty node really can go round.
+
+print(&quot;Part 1:&quot;, sum(1 for a, (_, used, _) in nodes.items() if used
+                     for b, (_, _, avail) in nodes.items() if a != b and used &lt;= avail))
+
+empty = next(p for p, (_, used, _) in nodes.items() if used == 0)
+smallest = min(size for size, _, _ in nodes.values())
+walls = {p for p, (_, used, _) in nodes.items() if used &gt; smallest}  # step 2: data that fits nowhere
+x_max = max(x for x, _ in nodes)
+assert sum(used == 0 for _, used, _ in nodes.values()) == 1
+assert not any(y &lt;= 1 for _, y in walls)  # step 4
+grid = nx.grid_2d_graph(x_max + 1, max(y for _, y in nodes) + 1)
+grid.remove_nodes_from(walls)
+goal = (x_max, 0)
+grid_without_goal = grid.subgraph(set(grid) - {goal})
+to_beside_goal = nx.shortest_path_length(grid_without_goal, empty, (x_max - 1, 0))  # step 3
+print(&quot;Part 2:&quot;, to_beside_goal + 1 + 5 * (x_max - 1))
+</code></pre></details></section>
+<nav class="pager"><a href="../day21/index.html">&larr; Day 21</a><a href="../day23/index.html">Day 23 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

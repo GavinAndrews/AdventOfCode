@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2025 Day 10: Factory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2025</a> / Day 10</p>
+<h1><span class="mute">2025 Day 10:</span> Factory</h1>
+<p><a href="https://adventofcode.com/2025/day/10">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#bit-manipulation">Bit manipulation</a><a class="chip" href="../../algorithms.html#brute-force">Brute force</a><a class="chip" href="../../algorithms.html#linear-algebra">Linear equations</a><a class="chip" href="../../algorithms.html#memoisation">Memoisation</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">545</div></div><div class="card"><p>Part 2</p><div class="big">22430</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Part 1: pressing a button twice undoes it, so each button is pressed 0 or 1 times. Lights are bits and buttons are XOR masks. Try sets of buttons in increasing size until one matches.</p>
+<p>Part 2 needs counters to reach exact joltages, with presses counted. Two methods, which agree:</p>
+<ol><li>Parity halving. Any solution is <code>x = p + 2y</code>, where <code>p</code>, the 0/1 presses, fixes the parity of each counter. Try every parity pattern <code>p</code> that matches, halve the remainder, and recurse with memoisation.</li><li>Gaussian elimination. Reduce the button matrix to row echelon form and search the few free buttons. The rest follow.</li></ol>
+<p>The second method was added as an independent check.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="factory.html">Open it full size</a>.</p><iframe class="viz" src="factory.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day10.py <span>Python, 212 lines</span></summary><pre><code class="language-python">import fileinput
+from functools import lru_cache
+from fractions import Fraction
+from itertools import combinations, product
+from math import inf, lcm
+
+# One machine per line: [lights] (button) (button) ... {joltages}.
+machines = []
+for line in fileinput.input(&quot;input.txt&quot;):
+    if not line.strip():
+        continue
+    lights, *buttons, joltage = line.split()
+    machines.append((
+        lights[1:-1],
+        [tuple(map(int, b[1:-1].split(&quot;,&quot;))) for b in buttons],
+        tuple(map(int, joltage[1:-1].split(&quot;,&quot;))),
+    ))
+
+# Part 1: all lights start off. Each button toggles some lights. Find the
+# fewest presses that make the lights match the diagram, summed over all
+# machines.
+#
+# 1. Pressing a button twice toggles the same lights twice, which changes
+#    nothing. So in a shortest answer every button is pressed 0 or 1 times,
+#    and the question is just which buttons to press.
+# 2. The order of presses doesn&#x27;t matter either: each light ends up on if an
+#    odd number of the pressed buttons touch it.
+# 3. Write the lights as bits of an integer (light i is bit i). A button is
+#    then a mask, and pressing it is XOR. A set of presses gives the XOR of
+#    its masks.
+# 4. Try sets of buttons by size, 0 first, then 1, 2, ...; the first size
+#    with a set whose XOR equals the target is the answer for that machine.
+#    With at most 13 buttons there are at most 2^13 = 8192 sets, so this is
+#    instant. (The same thing as a graph: light states are nodes, buttons
+#    are edges, and the answer is a shortest path from &quot;all off&quot;, which
+#    networkx&#x27;s shortest_path_length would also find.)
+# 5. A solution always exists in the puzzle, so the loop always returns.
+
+
+def mask(lights):
+    return sum(1 &lt;&lt; i for i in lights)  # step 3
+
+
+def fewest_presses(lights, buttons):
+    target = mask(i for i, ch in enumerate(lights) if ch == &quot;#&quot;)
+    masks = [mask(b) for b in buttons]
+    for size in range(len(masks) + 1):  # step 4
+        for pressed in combinations(masks, size):
+            state = 0
+            for m in pressed:
+                state ^= m
+            if state == target:
+                return size
+    raise ValueError(&quot;no way to match &quot; + lights)  # step 5
+
+
+print(&quot;Part 1:&quot;, sum(fewest_presses(lights, buttons) for lights, buttons, _ in machines))
+
+# Part 2: now each button adds 1 to each of its counters, and the counters
+# must reach the joltages exactly. Fewest presses in total, summed over all
+# machines.
+#
+# 1. This is an integer linear programme: find whole press counts x &gt;= 0
+#    with A x = b (A[i][j] = 1 if button j adds to counter i) and sum(x) as
+#    small as possible. A solver such as scipy&#x27;s milp or z3 would do it, but
+#    there is a neat way that reuses part 1, with only the standard library.
+# 2. Split every press count into its last bit and the rest:
+#    x = p + 2y, where p = x mod 2 is 0 or 1 for each button. Pressing the
+#    buttons in p once each adds A p to the counters; the rest, 2y, must add
+#    the remaining b - A p.
+# 3. 2y adds an even amount to every counter. So A p must have the same
+#    parity as b on every counter: exactly a part 1 problem, with lights &quot;on&quot;
+#    where the joltage is odd. And b - A p must not go negative.
+# 4. Then A y = (b - A p) / 2: the same problem with every target halved. So
+#        fewest(b) = min over valid p of |p| + 2 * fewest((b - A p) / 2),
+#    and fewest(0, 0, ...) = 0. Every answer x is reached this way (take
+#    p = x mod 2, y = x // 2), so trying every valid p finds the true minimum.
+# 5. It is fast because the targets halve each level: joltages up to about
+#    300 need about 9 levels, and lru_cache stops repeated sub-problems being
+#    solved twice. Each level tries at most 2^13 sets p, grouped in advance by
+#    the parity pattern they produce so only the matching ones are looked at.
+# 6. If no p works, that branch has no answer; inf keeps it out of the min.
+
+
+def halving_presses(buttons, joltage):
+    &quot;&quot;&quot;Press counts for each button, found by halving (steps 2-6).&quot;&quot;&quot;
+    n = len(joltage)
+    # Step 5: every set p of buttons pressed once, as (button indices,
+    # counter increases), grouped by which counters it makes odd.
+    by_parity = {}
+    for size in range(len(buttons) + 1):
+        for pressed in combinations(range(len(buttons)), size):
+            add = [0] * n
+            for j in pressed:
+                for i in buttons[j]:
+                    add[i] += 1
+            by_parity.setdefault(mask(i for i in range(n) if add[i] % 2), []).append((pressed, add))
+
+    @lru_cache(maxsize=None)
+    def fewest(target):
+        &quot;&quot;&quot;(fewest presses, the set p pressed once at this level).&quot;&quot;&quot;
+        if not any(target):
+            return 0, ()
+        best = inf, None  # step 6
+        parity = mask(i for i in range(n) if target[i] % 2)
+        for pressed, add in by_parity.get(parity, []):  # step 3
+            if all(a &lt;= t for a, t in zip(add, target)):
+                half = tuple((t - a) // 2 for t, a in zip(target, add))
+                cost = len(pressed) + 2 * fewest(half)[0]  # step 4
+                if cost &lt; best[0]:
+                    best = cost, pressed
+        return best
+
+    # Step 7: walk back down the levels. A button in p at level k (counting
+    # from 0) was pressed 2^k times there, so its press count&#x27;s binary digits
+    # are exactly which levels it was in.
+    presses, target, k = [0] * len(buttons), tuple(joltage), 0
+    while any(target):
+        pressed = fewest(target)[1]
+        for j in pressed:
+            presses[j] += 1 &lt;&lt; k
+        target = tuple((t - sum(1 for j in pressed if i in buttons[j])) // 2 for i, t in enumerate(target))
+        k += 1
+    return presses
+
+
+# 7. To report the presses rather than only their number, keep the p chosen
+#    at each level. Button j&#x27;s press count is then the sum of 2^k over the
+#    levels k whose p contains j: the levels are its press count in binary.
+#
+# Check: Gaussian elimination. A x = b is a linear system, so solve it the
+# school way, then deal with what elimination can&#x27;t: whole numbers, nothing
+# negative, fewest presses.
+#
+# A. Row-reduce [A | b] over the rationals (Fraction keeps it exact) to
+#    reduced row echelon form: each pivot column has a single 1 and zeros
+#    elsewhere. A row 0 = c with c != 0 would mean no solution at all.
+# B. There are often more buttons than independent counters, so some
+#    columns get no pivot. Those buttons are free variables: any values for
+#    them give exactly one value for every pivot button, from its row:
+#    x_pivot = rhs - sum(coefficient * x_free).
+# C. In the real input 107 machines have no free variable (one solution),
+#    47 have 1, 39 have 2 and 7 have 3.
+# D. Each free button can&#x27;t be pressed more often than the smallest target
+#    among the counters it adds to. Try every combination of free values in
+#    those ranges (about 2 million over all machines), work out the pivot
+#    buttons, and keep the cheapest combination where they all come out as
+#    whole numbers &gt;= 0.
+# E. To keep the inner loop in integers, scale each row by the lowest common
+#    denominator d of its fractions: d * x_pivot = R - sum(a * x_free), and
+#    the value is valid only if that is &gt;= 0 and divisible by d.
+
+
+def row_reduce(buttons, joltage):
+    &quot;&quot;&quot;Step A: reduced row echelon form of [A | b], its pivot columns, and its free columns.&quot;&quot;&quot;
+    m = len(buttons)
+    rows = [[Fraction(int(i in b)) for b in buttons] + [Fraction(t)] for i, t in enumerate(joltage)]
+    pivots, r = [], 0
+    for c in range(m):
+        p = next((i for i in range(r, len(rows)) if rows[i][c]), None)
+        if p is None:
+            continue  # step B: a free column
+        rows[r], rows[p] = rows[p], rows[r]
+        rows[r] = [v / rows[r][c] for v in rows[r]]
+        for i in range(len(rows)):
+            if i != r and rows[i][c]:
+                f = rows[i][c]
+                rows[i] = [v - f * w for v, w in zip(rows[i], rows[r])]
+        pivots.append(c)
+        r += 1
+    assert not any(row[-1] for row in rows[r:]), &quot;no solution&quot;  # step A
+    free = [c for c in range(m) if c not in pivots]
+    return rows[:r], pivots, free
+
+
+def elimination_presses(buttons, joltage):
+    &quot;&quot;&quot;Press counts for each button, by elimination and a search of the free variables (steps A-E).&quot;&quot;&quot;
+    rows, pivots, free = row_reduce(buttons, joltage)
+    scaled = []  # step E: (d, R, [a for each free column]) per pivot row
+    for row in rows:
+        d = lcm(*(v.denominator for v in row))
+        scaled.append((d, int(row[-1] * d), [int(row[f] * d) for f in free]))
+    bounds = [min(joltage[i] for i in buttons[f]) for f in free]  # step D
+    best, best_presses = inf, None
+    for values in product(*(range(b + 1) for b in bounds)):
+        pivot_values = []
+        for d, R, coeffs in scaled:
+            v = R - sum(a * x for a, x in zip(coeffs, values))
+            if v &lt; 0 or v % d:
+                break
+            pivot_values.append(v // d)
+        else:
+            total = sum(values) + sum(pivot_values)
+            if total &lt; best:
+                best = total
+                best_presses = [0] * len(buttons)
+                for c, v in zip(pivots + free, pivot_values + list(values)):
+                    best_presses[c] = v
+    return best_presses
+
+
+def check(presses, buttons, joltage):
+    assert all(x &gt;= 0 for x in presses)
+    assert [sum(x for x, b in zip(presses, buttons) if i in b) for i in range(len(joltage))] == list(joltage)
+    return sum(presses)
+
+
+halving = [check(halving_presses(b, j), b, j) for _, b, j in machines]
+elimination = [check(elimination_presses(b, j), b, j) for _, b, j in machines]
+assert halving == elimination, &quot;halving and elimination disagree&quot;
+print(&quot;Part 2:&quot;, sum(halving))
+</code></pre></details></section>
+<nav class="pager"><a href="../day09/index.html">&larr; Day 9</a><a href="../day11/index.html">Day 11 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2015 Day 11: Corporate Policy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2015</a> / Day 11</p>
+<h1><span class="mute">2015 Day 11:</span> Corporate Policy</h1>
+<p><a href="https://adventofcode.com/2015/day/11">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">cqjxxyzz</div></div><div class="card"><p>Part 2</p><div class="big">cqkaabcc</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>day11.py <span>Python, 53 lines</span></summary><pre><code class="language-python">import fileinput
+
+start = next(line.strip() for line in fileinput.input(&quot;input.txt&quot;) if line.strip())
+
+# Part 1: Santa&#x27;s next password after his current one.
+#
+# 1. A password is 8 lower-case letters; &quot;incrementing&quot; it is counting in
+#    base 26 with a = 0 ... z = 25, carrying from the right.
+# 2. A valid one has a straight of three increasing letters (abc, xyz...),
+#    none of i, o, l, and two different non-overlapping pairs (aa, bb).
+# 3. Speed-up: if a forbidden letter appears, every password until it
+#    changes is invalid too, so jump straight past it: bump that letter and
+#    set everything after it to a.
+# 4. Increment until valid.
+
+LETTERS = &quot;abcdefghijklmnopqrstuvwxyz&quot;
+
+
+def increment(p):  # step 1
+    digits = [LETTERS.index(ch) for ch in p]
+    i = len(digits) - 1
+    while digits[i] == 25:
+        digits[i] = 0
+        i -= 1
+    digits[i] += 1
+    return &quot;&quot;.join(LETTERS[d] for d in digits)
+
+
+def valid(p):  # step 2
+    straight = any(ord(a) + 1 == ord(b) and ord(b) + 1 == ord(c) for a, b, c in zip(p, p[1:], p[2:]))
+    pairs = {a for a, b in zip(p, p[1:]) if a == b}  # &quot;aaa&quot; gives one pair letter, and can&#x27;t make two pairs
+    return straight and len(pairs) &gt;= 2 and not set(p) &amp; set(&quot;iol&quot;)
+
+
+def next_password(p):
+    p = increment(p)
+    while not valid(p):
+        for i, ch in enumerate(p):  # step 3
+            if ch in &quot;iol&quot;:
+                p = p[:i] + chr(ord(ch) + 1) + &quot;a&quot; * (len(p) - i - 1)
+                break
+        else:
+            p = increment(p)
+    return p
+
+
+first = next_password(start)
+print(&quot;Part 1:&quot;, first)
+
+# Part 2: the one after that. Same search again from part 1&#x27;s answer.
+
+print(&quot;Part 2:&quot;, next_password(first))
+</code></pre></details></section>
+<nav class="pager"><a href="../day10/index.html">&larr; Day 10</a><a href="../day12/index.html">Day 12 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

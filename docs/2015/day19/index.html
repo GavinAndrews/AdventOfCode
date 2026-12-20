@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2015 Day 19: Medicine for Rudolph</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2015</a> / Day 19</p>
+<h1><span class="mute">2015 Day 19:</span> Medicine for Rudolph</h1>
+<p><a href="https://adventofcode.com/2015/day/19">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">535</div></div><div class="card"><p>Part 2</p><div class="big">212</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>day19.py <span>Python, 37 lines</span></summary><pre><code class="language-python">import fileinput
+import re
+
+lines = [line.strip() for line in fileinput.input(&quot;input.txt&quot;) if line.strip()]
+rules = [tuple(line.split(&quot; =&gt; &quot;)) for line in lines[:-1]]
+molecule = lines[-1]
+
+# Part 1: how many distinct molecules can one replacement make?
+#
+# 1. For every rule a =&gt; b and every place a occurs in the molecule, replace
+#    that one occurrence; collect the results in a set.
+#
+# Part 2: the fewest steps to build the molecule starting from &quot;e&quot;.
+#
+# 2. A general search is hopeless, but the rules have a special shape. Read
+#    elements as tokens (a capital letter and any lower-case letter after
+#    it). Every rule turns one token into either two tokens, or into the
+#    pattern X Rn Y Ar, X Rn Y Y Ar, or X Rn Y Y Y Ar with Y-separated parts
+#    (Rn, Y and Ar never appear on the left of a rule: they act like &quot;(&quot;,
+#    &quot;,&quot; and &quot;)&quot;).
+# 3. So each step adds one token, plus 2 for an Rn...Ar pair, plus 2 more for
+#    each Y. Starting from one token (e), the number of steps is therefore
+#        tokens - #Rn - #Ar - 2 * #Y - 1
+#    whatever order the rules are used in.
+# 4. The asserts check the shape that argument relies on.
+
+made = set()
+for a, b in rules:  # step 1
+    for m in re.finditer(a, molecule):
+        made.add(molecule[:m.start()] + b + molecule[m.end():])
+print(&quot;Part 1:&quot;, len(made))
+
+tokens = re.findall(r&quot;[A-Z][a-z]?&quot;, molecule)
+assert not any(a in (&quot;Rn&quot;, &quot;Y&quot;, &quot;Ar&quot;) for a, _ in rules)  # step 4
+assert all(len(re.findall(r&quot;[A-Z][a-z]?&quot;, b)) - b.count(&quot;Rn&quot;) - b.count(&quot;Ar&quot;) - 2 * b.count(&quot;Y&quot;) == 2 for a, b in rules if a != &quot;e&quot;)
+print(&quot;Part 2:&quot;, len(tokens) - tokens.count(&quot;Rn&quot;) - tokens.count(&quot;Ar&quot;) - 2 * tokens.count(&quot;Y&quot;) - 1)  # step 3
+</code></pre></details></section>
+<nav class="pager"><a href="../day18/index.html">&larr; Day 18</a><a href="../day20/index.html">Day 20 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

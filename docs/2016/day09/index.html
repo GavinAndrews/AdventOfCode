@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2016 Day 9: Explosives in Cyberspace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2016</a> / Day 9</p>
+<h1><span class="mute">2016 Day 9:</span> Explosives in Cyberspace</h1>
+<p><a href="https://adventofcode.com/2016/day/9">The puzzle on adventofcode.com</a> &middot; Kotlin</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">138735</div></div><div class="card"><p>Part 2</p><div class="big">11125026826</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>Day9.kt <span>Kotlin, 51 lines</span></summary><pre><code class="language-kotlin">package aoc2016.day09
+
+import java.io.File
+
+fun solve(fname: String, version: Int = 1): List&lt;Long&gt; {
+
+    val results: MutableList&lt;Long&gt; = mutableListOf()
+
+    val lines = File(fname).readLines()
+    for (l in lines) {
+        val result = expand(l, version)
+        results.add(result)
+        println(result)
+
+    }
+
+    return results
+}
+
+fun expand(line: String, version: Int): Long {
+
+    var remaining = line
+
+    var count = 0L
+
+    while (remaining.isNotEmpty()) {
+        if (remaining[0] != &#x27;(&#x27;) {
+            count++
+            remaining = remaining.substring(1)
+        } else {
+            // Extract Operation
+            val reg = Regex(&quot;&quot;&quot;\((\d+)x(\d+)\)(.*)&quot;&quot;&quot;)
+            val matches = reg.matchEntire(remaining)
+            val a = matches!!.groups[1]!!.value.toInt()
+            val b = matches.groups[2]!!.value.toInt()
+
+            val other = matches.groups[3]!!.value
+
+            @Suppress(&quot;LiftReturnOrAssignment&quot;)
+            if (version == 1) {
+                count += a * b
+            } else {
+                val expanding = other.substring(0, a)
+                val subcount = expand(expanding, version)
+                count += subcount * b
+            }
+            remaining = other.substring(a)
+        }
+    }
+    return count
+}</code></pre></details><details class="code" open><summary>Day9Test.kt <span>Kotlin, 30 lines</span></summary><pre><code class="language-kotlin">package aoc2016.day09
+
+import org.junit.Assert
+import org.junit.Test
+
+class Day9Test {
+    @Test
+    fun solveDay9ExamplePart1() {
+        val results = solve(&quot;main/aoc2016/day09/test.txt&quot;, 1)
+        Assert.assertEquals(listOf(6L, 7L, 9L, 11L, 6L, 18L, 324L, 238L), results)
+    }
+
+    @Test
+    fun solveDay9ExamplePart2() {
+        val results = solve(&quot;main/aoc2016/day09/test.txt&quot;, 2)
+        Assert.assertEquals(listOf(6L, 7L, 9L, 11L, 3L, 20L, 241920L, 445L), results)
+    }
+
+    @Test
+    fun solveDay9Part2() {
+        val results = solve(&quot;main/aoc2016/day09/input.txt&quot;, 1)
+        Assert.assertEquals(138735, results[0])
+    }
+
+    @Test
+    fun solveDay9Part1() {
+        val results = solve(&quot;main/aoc2016/day09/input.txt&quot;, 2)
+        Assert.assertEquals(11125026826, results[0])
+    }
+}</code></pre></details></section>
+<nav class="pager"><a href="../day08/index.html">&larr; Day 8</a><a href="../day10/index.html">Day 10 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2023 Day 8: Haunted Wasteland</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2023</a> / Day 8</p>
+<h1><span class="mute">2023 Day 8:</span> Haunted Wasteland</h1>
+<p><a href="https://adventofcode.com/2023/day/8">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#lcm-of-cycles">LCM of cycles</a><a class="chip" href="../../algorithms.html#input-structure">Exploiting the input&#x27;s structure</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">24253</div></div><div class="card"><p>Part 2</p><div class="big">12357789728873</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Part 1 follows the left/right instructions from <code>AAA</code> to <code>ZZZ</code>.</p>
+<p>Part 2 runs a ghost from every <code>..A</code> node at once, which would take far too long to simulate. But each ghost loops: it first reaches a <code>Z</code> after <code>T</code> steps, and then again every <code>T</code> steps. That is a property of the input, not the rules. So all the ghosts stand on <code>Z</code> together at the LCM of their <code>T</code>s.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="haunted-wasteland.html">Open it full size</a>.</p><iframe class="viz" src="haunted-wasteland.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day08.py <span>Python, 77 lines</span></summary><pre><code class="language-python">import fileinput
+import math
+import re
+
+part = 2
+
+
+class Node:
+
+    def __init__(self, name, left, right):
+        self.name = name
+        self.left = left
+        self.right = right
+
+
+lines = list(fileinput.input(files=&quot;input.txt&quot;))
+
+moves = [x for x in lines[0].strip()]
+
+nodes = dict()
+
+for l in lines[2:]:
+    print(l.strip())
+    parts = re.split(&quot;^(.*) = \((.*), (.*)\)$&quot;, l.strip())
+    name = parts[1]
+    left = parts[2]
+    right = parts[3]
+
+    node = Node(name, left, right)
+    nodes[name] = node
+
+start_nodes = list()
+for n in nodes.values():
+    if (n.name == &quot;AAA&quot; and part == 1) or (n.name[-1] == &quot;A&quot; and part == 2):
+        start_nodes.append(n)
+
+numbers = list()
+
+for current_node in start_nodes:
+    move_count = 0
+
+    try:
+        while True:
+            for move in moves:
+                if move == &quot;L&quot;:
+                    current_node = nodes[current_node.left]
+                else:
+                    current_node = nodes[current_node.right]
+                move_count += 1
+
+                if (current_node.name == &quot;ZZZ&quot; and part == 1) or (current_node.name[-1] == &quot;Z&quot; and part == 2):
+                    raise StopIteration
+
+    except StopIteration:
+        pass
+
+    numbers.append(move_count)
+
+
+# Function to calculate the LCM of two numbers
+def lcm(a, b):
+    return abs(a * b) // math.gcd(a, b)
+
+
+# Function to calculate the LCM of a list of numbers
+def find_lcm(numbers):
+    result = 1
+    for num in numbers:
+        result = lcm(result, num)
+    return result
+
+
+# Calculate the LCM of the given numbers
+result = find_lcm(numbers)
+
+print(&quot;The lowest number divisible by&quot;, &quot;, &quot;.join(map(str, numbers)), &quot;is:&quot;, result)
+</code></pre></details></section>
+<nav class="pager"><a href="../day07/index.html">&larr; Day 7</a><a href="../day09/index.html">Day 9 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2020 Day 17: Conway Cubes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2020</a> / Day 17</p>
+<h1><span class="mute">2020 Day 17:</span> Conway Cubes</h1>
+<p><a href="https://adventofcode.com/2020/day/17">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">298</div></div><div class="card"><p>Part 2</p><div class="big">1792</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>day17.py <span>Python, 24 lines</span></summary><pre><code class="language-python">import fileinput
+
+import numpy as np
+from scipy.signal import convolve
+
+
+def evolve(a, n=6):
+    kernel = np.ones((3,) * a.ndim, dtype=a.dtype)
+    kernel[(1,) * a.ndim] = 0  # hollow center
+    for _ in range(n):
+        C = convolve(a, kernel)
+        a = np.pad(a, pad_width=1)
+        a = ((a == 1) &amp; ((C == 2) | (C == 3))) | ((a == 0) &amp; (C == 3))
+        a = a.astype(int)
+    return a
+
+
+lines = [*fileinput.input(files=&quot;input.txt&quot;)]
+data = &quot;&quot;.join(lines)
+
+a0 = (np.array([[*r] for r in data.splitlines()]) == &quot;#&quot;).astype(int)
+print(&quot;part a:&quot;, evolve(a0[..., None]).sum())
+print(&quot;part b:&quot;, evolve(a0[..., None, None]).sum())
+</code></pre></details></section>
+<nav class="pager"><a href="../day16/index.html">&larr; Day 16</a><a href="../day18/index.html">Day 18 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2017 Day 10: Knot Hash</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2017</a> / Day 10</p>
+<h1><span class="mute">2017 Day 10:</span> Knot Hash</h1>
+<p><a href="https://adventofcode.com/2017/day/10">The puzzle on adventofcode.com</a> &middot; Kotlin</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">19591</div></div><div class="card"><p>Part 2</p><div class="big">62e2204d2ca4f4924f6e7a80f1288786</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>Day10.kt <span>Kotlin, 105 lines</span></summary><pre><code class="language-kotlin">package aoc2017.day10
+
+import java.io.File
+
+enum class Part {
+    ONE, TWO
+}
+
+class HashString(private val n: Int) {
+
+    var elements: MutableList&lt;Int&gt; = mutableListOf()
+
+    init {
+        for (i in 0 until n) {
+            elements.add(i)
+        }
+    }
+
+    private fun adjOffset(position: Int, offset: Int): Int {
+        var adjOffset = position + offset
+        while (adjOffset &lt; 0) adjOffset += n
+        while (adjOffset &gt;= n) adjOffset -= n
+        return adjOffset
+    }
+
+    private fun getElement(position: Int, offset: Int): Int {
+        val adjOffset = adjOffset(position, offset)
+        return elements[adjOffset]
+    }
+
+    private fun setElement(position: Int, offset: Int, value: Int) {
+        val adjOffset = adjOffset(position, offset)
+        elements[adjOffset] = value
+    }
+
+    fun reverseSegment(position: Int, length: Int) {
+
+        val copy: MutableList&lt;Int&gt; = mutableListOf()
+        (length - 1 downTo 0).forEach { i -&gt; copy.add(getElement(position, i)) }
+        for (i in 0 until length) {
+            setElement(position, i, copy[i])
+        }
+    }
+
+    fun calculateHashString(): String {
+        var hash = &quot;&quot;
+
+        for (i in 0..15) {
+            var x = elements[i * 16]
+            for (j in 1..15) {
+                x = x xor elements[i * 16 + j]
+            }
+            x = x and 255
+
+            var h = x.toString(16)
+            if (h.length &lt; 2) h = &quot;0&quot; + h
+            hash += h
+        }
+        return hash
+    }
+
+    override fun toString(): String {
+        return &quot;HashString(elements=$elements)&quot;
+    }
+}
+
+
+fun solveFile(fname: String, n: Int, p: Part = Part.ONE): Any {
+    val line = File(fname).readText()
+    return solve(line, n, p)
+}
+
+fun solve(line: String, n: Int, p: Part = Part.ONE): Any {
+
+    val rounds : Int
+    val ops: List&lt;Int&gt;
+
+    if (p == Part.ONE) {
+        ops = line.split(&quot;,&quot;).map { s -&gt; s.toInt() }
+        rounds = 1
+    } else {
+        ops = line.map { c -&gt; c.toInt() } + listOf(17, 31, 73, 47, 23)
+        rounds = 64
+    }
+
+    val hs = HashString(n)
+
+    var currentPosition = 0
+    var currentSkip = 0
+
+    for (round in 1..rounds) {
+        for (op in ops) {
+            hs.reverseSegment(currentPosition, op)
+            currentPosition += op + currentSkip
+            currentSkip++
+        }
+    }
+
+    return if (p == Part.ONE) {
+        hs.elements[0] * hs.elements[1]
+    } else {
+        val hash = hs.calculateHashString()
+        hash
+    }
+}</code></pre></details><details class="code" open><summary>Day10Test.kt <span>Kotlin, 30 lines</span></summary><pre><code class="language-kotlin">package aoc2017.day10
+
+import org.junit.Assert
+import org.junit.Test
+
+class Day10Test {
+
+    @Test
+    fun testExamplePart1() {
+        Assert.assertEquals(12, solveFile(&quot;main/aoc2017/day10/test.txt&quot;, 5, Part.ONE))
+    }
+
+    @Test
+    fun testPart1() {
+        Assert.assertEquals(19591, solveFile(&quot;main/aoc2017/day10/input.txt&quot;, 256, Part.ONE))
+    }
+
+    @Test
+    fun testExamplePart2() {
+        Assert.assertEquals(&quot;a2582a3a0e66e6e86e3812dcb672a272&quot;, solve(&quot;&quot;, 256, Part.TWO))
+        Assert.assertEquals(&quot;33efeb34ea91902bb2f59c9920caa6cd&quot;, solve(&quot;AoC 2017&quot;, 256, Part.TWO))
+        Assert.assertEquals(&quot;3efbe78a8d82f29979031a4aa0b16a9d&quot;, solve(&quot;1,2,3&quot;, 256, Part.TWO))
+        Assert.assertEquals(&quot;63960835bcdc130f0b66d7ff4f6a5a8e&quot;, solve(&quot;1,2,4&quot;, 256, Part.TWO))
+    }
+
+    @Test
+    fun testPart2() {
+        Assert.assertEquals(&quot;62e2204d2ca4f4924f6e7a80f1288786&quot;, solveFile(&quot;main/aoc2017/day10/input.txt&quot;, 256, Part.TWO))
+    }
+}</code></pre></details></section>
+<nav class="pager"><a href="../day09/index.html">&larr; Day 9</a><a href="../day11/index.html">Day 11 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

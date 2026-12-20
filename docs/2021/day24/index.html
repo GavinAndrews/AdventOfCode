@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2021 Day 24: Arithmetic Logic Unit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2021</a> / Day 24</p>
+<h1><span class="mute">2021 Day 24:</span> Arithmetic Logic Unit</h1>
+<p><a href="https://adventofcode.com/2021/day/24">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#reverse-engineering">Reverse engineering</a><a class="chip" href="../../algorithms.html#input-structure">Exploiting the input&#x27;s structure</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">74929995999389</div></div><div class="card"><p>Part 2</p><div class="big">11118151637112</div></div></div>
+<section class="notes"><h2>Approach</h2><p>MONAD is 14 near-identical blocks, one per digit. Each block either pushes a digit plus a constant onto a base-26 stack held in <code>z</code>, or must pop with a matching digit. Seven pushes paired with seven pops give seven rules of the form <code>digit j = digit i + d</code>.</p>
+<p>The largest model number maximises each pair, and the smallest minimises it. The answer is checked by running the real ALU program.</p></section>
+<section><h2>Visualisation</h2><p class="mute">This day&#x27;s visualisation runs on the real puzzle input, which is not published here.</p></section>
+<section><h2>Solution</h2><details class="code" open><summary>day24.py <span>Python, 107 lines</span></summary><pre><code class="language-python">import fileinput
+
+program = [line.split() for line in fileinput.input(&quot;input.txt&quot;) if line.strip()]
+
+# Part 1: the largest fourteen-digit model number (digits 1-9) that MONAD
+# accepts, i.e. that leaves z = 0.
+#
+# 1. Trying numbers is hopeless (9^14 is 23 trillion), so read the program.
+#    It is 14 blocks of 18 instructions, one per digit, all the same except
+#    for three constants: block k does &quot;div z D&quot;, &quot;add x A&quot; and &quot;add y B&quot;.
+#    Written out, a block with digit w does:
+#        x = (z % 26) + A != w
+#        z = z // D
+#        if x: z = 26 * z + w + B
+# 2. So z is a stack of base-26 &quot;digits&quot;: 26 * z + v pushes v, z % 26 reads
+#    the top, and z // 26 pops it.
+# 3. When D is 1, A is always at least 10, so (z % 26) + A can never equal a
+#    digit 1-9: x is 1 and the block always pushes w + B.
+# 4. When D is 26 the block pops the top value t (pushed by some earlier
+#    digit i as w_i + B_i), and pushes again unless w = t + A. There are 7
+#    pushing blocks and 7 popping ones, so z ends at 0 only if no popping
+#    block pushes back: every one must have w_j = w_i + B_i + A_j.
+# 5. Pair each popping block j with the block i whose push it pops (a stack
+#    walk over the blocks), giving 7 rules w_j = w_i + d, d = B_i + A_j. The
+#    rules don&#x27;t share digits, so each pair is chosen on its own: for the
+#    largest number make the earlier digit as big as possible, w_i = 9 - d
+#    if d &gt;= 0 (then w_j = 9), else w_i = 9 (then w_j = 9 + d).
+# 6. To be sure the reading is right, an ALU interpreter runs the real
+#    program on the answer and must end with z = 0.
+
+TEMPLATE = [line for line in program[:18]]
+blocks = [program[i:i + 18] for i in range(0, len(program), 18)]
+assert len(blocks) == 14
+for block in blocks:  # step 1: the blocks really are alike apart from lines 4, 5 and 15
+    for k, (mine, theirs) in enumerate(zip(block, TEMPLATE)):
+        assert mine == theirs or k in (4, 5, 15), (k, mine)
+D = [int(b[4][2]) for b in blocks]
+A = [int(b[5][2]) for b in blocks]
+B = [int(b[15][2]) for b in blocks]
+assert all((d == 1) == (a &gt;= 10) for d, a in zip(D, A))  # step 3
+
+
+def pairs():  # step 5: (i, j, d) meaning digit j = digit i + d
+    stack, out = [], []
+    for j in range(14):
+        if D[j] == 1:
+            stack.append(j)
+        else:
+            i = stack.pop()
+            out.append((i, j, B[i] + A[j]))
+    assert not stack
+    return out
+
+
+def largest():
+    digits = [0] * 14
+    for i, j, d in pairs():
+        digits[i] = 9 - d if d &gt;= 0 else 9
+        digits[j] = digits[i] + d
+    return &quot;&quot;.join(map(str, digits))
+
+
+def run(program, digits):  # step 6
+    &quot;&quot;&quot;The ALU: run the program on the given digits and return z.&quot;&quot;&quot;
+    reg = dict.fromkeys(&quot;wxyz&quot;, 0)
+    feed = iter(digits)
+    for op, a, *rest in program:
+        if op == &quot;inp&quot;:
+            reg[a] = int(next(feed))
+            continue
+        b = reg[rest[0]] if rest[0] in reg else int(rest[0])
+        if op == &quot;add&quot;:
+            reg[a] += b
+        elif op == &quot;mul&quot;:
+            reg[a] *= b
+        elif op == &quot;div&quot;:
+            reg[a] = int(reg[a] / b)  # truncates toward zero
+        elif op == &quot;mod&quot;:
+            reg[a] %= b
+        elif op == &quot;eql&quot;:
+            reg[a] = int(reg[a] == b)
+    return reg[&quot;z&quot;]
+
+
+answer = largest()
+assert run(program, answer) == 0
+print(&quot;Part 1:&quot;, answer)
+
+# Part 2: the smallest accepted model number.
+#
+# 7. The same 7 rules, now making the earlier digit of each pair as small as
+#    possible: w_i = 1 if d &gt;= 0 (then w_j = 1 + d), else w_i = 1 - d (then
+#    w_j = 1). Checked on the real program the same way.
+
+
+def smallest():
+    digits = [0] * 14
+    for i, j, d in pairs():
+        digits[i] = 1 if d &gt;= 0 else 1 - d
+        digits[j] = digits[i] + d
+    return &quot;&quot;.join(map(str, digits))
+
+
+answer = smallest()
+assert run(program, answer) == 0
+print(&quot;Part 2:&quot;, answer)
+</code></pre></details></section>
+<nav class="pager"><a href="../day23/index.html">&larr; Day 23</a><a href="../day25/index.html">Day 25 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

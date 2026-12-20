@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2022 Day 8: Treetop Tree House</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2022</a> / Day 8</p>
+<h1><span class="mute">2022 Day 8:</span> Treetop Tree House</h1>
+<p><a href="https://adventofcode.com/2022/day/8">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#grid">Grid walking</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">1809</div></div><div class="card"><p>Part 2</p><div class="big">479400</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Part 1: a tree is visible if it is taller than every tree between it and some edge. Sweep in from each side, keeping the tallest seen so far.</p>
+<p>Part 2: from each tree, look in each direction up to the first tree at least as tall, and multiply the four viewing distances.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="treetop.html">Open it full size</a>.</p><iframe class="viz" src="treetop.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day08.py <span>Python, 125 lines</span></summary><pre><code class="language-python">import fileinput
+
+import numpy as np
+
+lines = list(map(lambda s: s.strip(), fileinput.input(files=&quot;input.txt&quot;)))
+
+height = len(lines)
+width = len(lines[0])
+
+trees = np.zeros((width, height))
+
+for y, l in enumerate(lines):
+    for x, c in enumerate(l):
+        trees[x, y] = int(c)
+
+
+def print_array(a):
+    for y in range(0, height):
+        for x in range(0, width):
+            v = int(a[x, y])
+            if v == -1:
+                v = &quot;x&quot;
+            print(v, end=&quot;&quot;)
+        print()
+
+
+def part_1():
+    global y, z, x, n
+
+    from_left = np.zeros((width, height))
+    from_right = np.zeros((width, height))
+    from_top = np.zeros((width, height))
+    from_bottom = np.zeros((width, height))
+
+    for y in range(0, height):
+        z = -1
+        for x in range(0, width):
+            from_left[x, y] = z
+            z = max(z, trees[x, y])
+
+    for y in range(0, height):
+        z = -1
+        for x in range(width - 1, -1, -1):
+            from_right[x, y] = z
+            z = max(z, trees[x, y])
+    for x in range(0, width):
+        z = -1
+        for y in range(0, height):
+            from_top[x, y] = z
+            z = max(z, trees[x, y])
+    for x in range(0, width):
+        z = -1
+        for y in range(height - 1, -1, -1):
+            from_bottom[x, y] = z
+            z = max(z, trees[x, y])
+
+    n = 0
+    for y in range(0, height):
+        for x in range(0, width):
+            z = trees[x, y]
+            if z &gt; from_left[x, y] or z &gt; from_right[x, y] or z &gt; from_top[x, y] or z &gt; from_bottom[x, y]:
+                n = n + 1
+
+    print(f&quot;Hidden Trees: {n}&quot;)
+    return n
+
+
+def part_2():
+    global y, x, z
+    max_scenic_score = None
+    for y in range(0, height):
+        for x in range(0, width):
+
+            z = trees[x, y]
+            # Look Left
+            x1 = x - 1
+            n1 = 0
+            while x1 &gt;= 0:
+                z1 = trees[x1, y]
+                n1 = n1 + 1
+                if z1 &gt;= z:
+                    break
+                x1 = x1 - 1
+
+            # Look Right
+            x1 = x + 1
+            n2 = 0
+            while x1 &lt; width:
+                z1 = trees[x1, y]
+                n2 = n2 + 1
+                if z1 &gt;= z:
+                    break
+                x1 = x1 + 1
+
+            # Look Up
+            y1 = y - 1
+            n3 = 0
+            while y1 &gt;= 0:
+                z1 = trees[x, y1]
+                n3 = n3 + 1
+                if z1 &gt;= z:
+                    break
+                y1 = y1 - 1
+
+            # Look Down
+            y1 = y + 1
+            n4 = 0
+            while y1 &lt; height:
+                z1 = trees[x, y1]
+                n4 = n4 + 1
+                if z1 &gt;= z:
+                    break
+                y1 = y1 + 1
+
+            scenic_score = n1 * n2 * n3 * n4
+
+            max_scenic_score = scenic_score if max_scenic_score is None else max(max_scenic_score, scenic_score)
+
+    print(f&quot;Best Scenic Score: {max_scenic_score}&quot;)
+    return max_scenic_score
+
+
+assert part_1() == 1809
+assert part_2() == 479400
+</code></pre></details></section>
+<nav class="pager"><a href="../day07/index.html">&larr; Day 7</a><a href="../day09/index.html">Day 9 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

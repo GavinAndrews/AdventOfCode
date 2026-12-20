@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2015 Day 12: JSAbacusFramework.io</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2015</a> / Day 12</p>
+<h1><span class="mute">2015 Day 12:</span> JSAbacusFramework.io</h1>
+<p><a href="https://adventofcode.com/2015/day/12">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">191164</div></div><div class="card"><p>Part 2</p><div class="big">87842</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>day12.py <span>Python, 33 lines</span></summary><pre><code class="language-python">import fileinput
+import json
+
+document = json.loads(&quot;&quot;.join(fileinput.input(&quot;input.txt&quot;)))
+
+# Part 1: the sum of every number in the JSON document.
+#
+# 1. Walk the parsed structure recursively: numbers count, lists and objects
+#    add up their contents (for objects, the values: keys are strings),
+#    strings count 0.
+#
+# Part 2: the same, but ignore any object (and everything inside it) that
+# has &quot;red&quot; as one of its values. Arrays containing &quot;red&quot; still count.
+#
+# 2. One flag: when skipping red, an object with &quot;red&quot; among its values
+#    adds 0.
+
+
+def total(node, skip_red=False):
+    if isinstance(node, int):
+        return node
+    if isinstance(node, list):
+        return sum(total(x, skip_red) for x in node)
+    if isinstance(node, dict):
+        if skip_red and &quot;red&quot; in node.values():  # step 2
+            return 0
+        return sum(total(x, skip_red) for x in node.values())
+    return 0
+
+
+print(&quot;Part 1:&quot;, total(document))
+print(&quot;Part 2:&quot;, total(document, skip_red=True))
+</code></pre></details></section>
+<nav class="pager"><a href="../day11/index.html">&larr; Day 11</a><a href="../day13/index.html">Day 13 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

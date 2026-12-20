@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2023 Day 3: Gear Ratios</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2023</a> / Day 3</p>
+<h1><span class="mute">2023 Day 3:</span> Gear Ratios</h1>
+<p><a href="https://adventofcode.com/2023/day/3">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#grid">Grid walking</a><a class="chip" href="../../algorithms.html#parsing">Parsing</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">527364</div></div><div class="card"><p>Part 2</p><div class="big">79026871</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Find every number in the schematic with its row and column span. A number counts in part 1 if a symbol touches any cell around it.</p>
+<p>For part 2, a gear is a <code><i></code> touching exactly two numbers. Group the numbers by the <code></i></code> cells they touch, and multiply each pair.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="engine-schematic.html">Open it full size</a>.</p><iframe class="viz" src="engine-schematic.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day03.py <span>Python, 110 lines</span></summary><pre><code class="language-python">import fileinput
+
+
+class Point:
+    def __init__(self, x, y) -&gt; None:
+        self.x = x
+        self.y = y
+
+    def __hash__(self) -&gt; int:
+        return self.x * 1024 + self.y
+
+    def __eq__(self, o: object) -&gt; bool:
+        return o.x == self.x and o.y == self.y
+
+    def __str__(self) -&gt; str:
+        return f&quot;Point {self.x},{self.y}&quot;
+
+
+class PartNumber:
+
+    def __init__(self, value, x, y) -&gt; None:
+        super().__init__()
+        self.value = value
+        self.p = Point(x, y)
+
+        neighbours = set()
+        for x in range(self.p.x, self.p.x + len(self.value)):
+            neighbours.add(Point(x, self.p.y))
+            neighbours.add(Point(x - 1, self.p.y))
+            neighbours.add(Point(x + 1, self.p.y))
+            neighbours.add(Point(x, self.p.y - 1))
+            neighbours.add(Point(x, self.p.y + 1))
+            neighbours.add(Point(x - 1, self.p.y - 1))
+            neighbours.add(Point(x - 1, self.p.y + 1))
+            neighbours.add(Point(x + 1, self.p.y - 1))
+            neighbours.add(Point(x + 1, self.p.y + 1))
+        self.neighbours = neighbours
+
+    def __str__(self) -&gt; str:
+        return f&quot;PN# {self.value} at {self.p.x},{self.p.y}&quot;
+
+    def neigbours(self):
+        return self.neighbours
+
+
+class Symbol:
+
+    def __init__(self, value, x, y) -&gt; None:
+        super().__init__()
+        self.value = value
+        self.p = Point(x, y)
+
+    def __str__(self) -&gt; str:
+        return f&quot;SYMBOL {self.value} at {self.p.x},{self.p.y}&quot;
+
+
+lines = list(fileinput.input(files=&quot;input.txt&quot;))
+
+part_numbers = list()
+symbols = list()
+
+for y, l in enumerate(lines):
+    x = 0
+    current = &quot;&quot;
+    for c in l.strip() + &quot;.&quot;:
+        if &quot;0&quot; &lt;= c &lt;= &quot;9&quot;:
+            current += c
+        else:
+            if len(current) &gt; 0:
+                pn = PartNumber(current, x - len(current), y)
+                part_numbers.append(pn)
+                current = &quot;&quot;
+            if c != &quot;.&quot;:
+                symbols.append(Symbol(c, x, y))
+
+        x += 1
+
+symbol_map = dict()
+for s in symbols:
+    symbol_map[s.p] = s
+
+sum = 0
+for p in part_numbers:
+    n = p.neigbours()
+    found = False
+    for pp in n:
+        if pp in symbol_map:
+            found = True
+            break
+    if found:
+        sum += int(p.value)
+
+print(f&quot;PartSum = {sum}&quot;)
+
+psum = 0
+for s in symbols:
+    if s.value != &quot;*&quot;:
+        continue
+    count = 0
+    product = 1
+    for p in part_numbers:
+        n = p.neigbours()
+        if s.p in n:
+            count += 1
+            product *= int(p.value)
+    if count == 2:
+        psum += product
+
+print(f&quot;ProductSum = {psum}&quot;)
+</code></pre></details></section>
+<nav class="pager"><a href="../day02/index.html">&larr; Day 2</a><a href="../day04/index.html">Day 4 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

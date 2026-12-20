@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2022 Day 11: Monkey in the Middle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2022</a> / Day 11</p>
+<h1><span class="mute">2022 Day 11:</span> Monkey in the Middle</h1>
+<p><a href="https://adventofcode.com/2022/day/11">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a><a class="chip" href="../../algorithms.html#modular-arithmetic">Modular arithmetic</a><a class="chip" href="../../algorithms.html#parsing">Parsing</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">88208</div></div><div class="card"><p>Part 2</p><div class="big">21115867968</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Each monkey is a class with its items, operation, divisibility test and targets.</p>
+<ul><li>Part 1 runs 20 rounds, dividing worry by 3 after each inspection.</li><li>Part 2 runs 10,000 rounds without dividing, so the worry levels would explode. But every test only asks "divisible by <code>d</code>?", so reduce every level modulo the product of all the divisors. That keeps every answer the same and the numbers small.</li></ul></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="monkey-business.html">Open it full size</a>.</p><iframe class="viz" src="monkey-business.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day11.py <span>Python, 90 lines</span></summary><pre><code class="language-python">import fileinput
+import re
+
+
+class Monkey:
+    def __init__(self, lines):
+        z = re.match(r&quot;Monkey (\d+):&quot;, lines[0])
+        self.n = z.group(1)
+        z = re.match(r&quot;.*Starting items: (.*)&quot;, lines[1].strip())
+        self.items = list(map(lambda s: int(s), z.group(1).split(&quot;,&quot;)))
+        z = re.match(r&quot;.*Operation: new = old ([+*]) (\d+|old)&quot;, lines[2].strip())
+        self.op = z.group(1)
+        self.arg = z.group(2) if z.group(2) == &quot;old&quot; else int(z.group(2))
+        z = re.match(r&quot;.*Test: divisible by (\d+)&quot;, lines[3].strip())
+        self.divider = int(z.group(1))
+        z = re.match(r&quot;.*If true: throw to monkey (\d+)&quot;, lines[4].strip())
+        self.monkey_true = int(z.group(1))
+        z = re.match(r&quot;.*If false: throw to monkey (\d+)&quot;, lines[5].strip())
+        self.monkey_false = int(z.group(1))
+        self.inspections = 0
+
+    def __str__(self) -&gt; str:
+        return f&quot;Monkey: {self.n}, Items={self.items}, Op={self.op}, Arg={self.arg}, Divider={self.divider}, &quot; \
+               f&quot;True={self.monkey_true}, False={self.monkey_false}, Inspections={self.inspections}&quot;
+
+    def turn(self, monkeys, modulus=None):
+        new_items = list()
+        for item in self.items:
+            n = item
+            arg = n if self.arg == &quot;old&quot; else self.arg
+            n = n * arg if self.op == &quot;*&quot; else n + arg
+            if modulus is None:
+                n = int(n / 3)
+            else:
+                n = n % modulus
+            if n % self.divider == 0:
+                target = self.monkey_true
+            else:
+                target = self.monkey_false
+            monkeys[target].items.append(n)
+            self.inspections = self.inspections + 1
+        self.items = new_items
+
+
+def part_1(lines):
+    monkeys = list()
+    for i, l in enumerate(lines):
+        if l.find(&quot;Monkey &quot;) == 0:
+            m = Monkey(lines[i:i + 6])
+            monkeys.append(m)
+
+    # One Round
+    for r in range(0, 20):
+        for m in monkeys:
+            m.turn(monkeys)
+
+    inspections = sorted(list(map(lambda m: m.inspections, monkeys)), reverse=True)
+    product = inspections[0] * inspections[1]
+    print(product)
+    return product
+
+
+def part_2(lines):
+    monkeys = list()
+    for i, l in enumerate(lines):
+        if l.find(&quot;Monkey &quot;) == 0:
+            m = Monkey(lines[i:i + 6])
+            monkeys.append(m)
+
+    modulus = 1
+    for m in monkeys:
+        modulus = modulus * m.divider
+
+    # One Round
+    for r in range(0, 10000):
+        for m in monkeys:
+            m.turn(monkeys, modulus)
+
+    inspections = sorted(list(map(lambda m: m.inspections, monkeys)), reverse=True)
+    # print(inspections)
+    product = inspections[0] * inspections[1]
+    print(product)
+    return product
+
+
+lines = list(map(lambda s: s.strip(), fileinput.input(files=&quot;input.txt&quot;)))
+
+assert part_1(lines) == 88208
+assert part_2(lines) == 21115867968
+</code></pre></details></section>
+<nav class="pager"><a href="../day10/index.html">&larr; Day 10</a><a href="../day12/index.html">Day 12 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

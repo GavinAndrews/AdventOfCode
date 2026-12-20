@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2022 Day 15: Beacon Exclusion Zone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2022</a> / Day 15</p>
+<h1><span class="mute">2022 Day 15:</span> Beacon Exclusion Zone</h1>
+<p><a href="https://adventofcode.com/2022/day/15">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#manhattan-geometry">Manhattan geometry</a><a class="chip" href="../../algorithms.html#intervals">Interval arithmetic</a><a class="chip" href="../../algorithms.html#line-intersection">Line intersection</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">6275922</div></div><div class="card"><p>Part 2</p><div class="big">11747175442119</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Each sensor rules out a diamond: every point within its Manhattan distance of its beacon.</p>
+<p>Part 1 cuts each diamond with the row into an interval, merges the intervals, and counts the points covered, less any beacons on the row.</p>
+<p>Part 2 wants the one uncovered point in the square. The original solution unions the diamonds as shapely polygons and takes the hole. Without shapely: the gap must sit just outside two diamonds' edges, so intersect the diagonal lines one step beyond each diamond and test those few candidates.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="beacon-exclusion.html">Open it full size</a>.</p><iframe class="viz" src="beacon-exclusion.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day15.py <span>Python, 49 lines</span></summary><pre><code class="language-python">import shapely.ops as so
+from shapely import Polygon, LineString
+
+with open(&#x27;input.txt&#x27;, &#x27;r&#x27;) as f:
+    data = f.read().split(&#x27;\n&#x27;)
+
+max_coor = 4000000
+y_part1 = 2000000
+
+min_xs, max_xs = [], []
+polygons = []
+sensors_in_y_part1 = 0
+for line in data:
+    line2 = line.split(&#x27; &#x27;)
+    print(line2)
+    sensor = (int(line2[2][2:-1]), int(line2[3][2:-1]))
+    beacon = (int(line2[8][2:-1]), int(line2[9][2:]))
+    print(sensor)
+    print(beacon)
+
+    xs, ys = sensor[0], sensor[1]
+    xv, yv = beacon[0], beacon[1]
+    dis_x, dis_y = abs(xs - xv), abs(ys - yv)
+    dis = dis_x + dis_y
+    min_xs.append(xs - dis)
+    max_xs.append(xs + dis)
+    if ys == y_part1:
+        sensors_in_y_part1 += 1
+    dists = ((dis, 0), (0, dis), (-dis, 0), (0, -dis))
+    polygons.append(Polygon([(xs + x, ys + y) for x, y in dists]))
+
+all_polygons = so.unary_union([i for i in polygons])
+
+# PART 1
+line_part1 = LineString([(min(min_xs), y_part1), (max(max_xs), y_part1)])
+part1_rec = all_polygons.intersection(line_part1)
+xs, ys = part1_rec.coords.xy
+part1 = abs(xs[0]) + abs(xs[1]) - sensors_in_y_part1
+print(&#x27;Problem 1:&#x27;, part1)
+
+# PART 2
+mapa = Polygon([(0, 0), (0, max_coor), (max_coor, max_coor), (max_coor, 0)])
+all_polygons_recortado = mapa.intersection(all_polygons)
+hole = mapa.difference(all_polygons_recortado)
+xs, ys = hole.exterior.coords.xy
+x, y = xs[1], ys[0]
+part2 = 4000000 * x + y
+print(&#x27;Problem 2:&#x27;, part2)
+</code></pre></details></section>
+<nav class="pager"><a href="../day14/index.html">&larr; Day 14</a><a href="../day16/index.html">Day 16 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

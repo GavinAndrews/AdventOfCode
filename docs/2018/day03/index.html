@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2018 Day 3: No Matter How You Slice It</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2018</a> / Day 3</p>
+<h1><span class="mute">2018 Day 3:</span> No Matter How You Slice It</h1>
+<p><a href="https://adventofcode.com/2018/day/3">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">107043</div></div><div class="card"><p>Part 2</p><div class="big">346</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>day03.py <span>Python, 21 lines</span></summary><pre><code class="language-python">import fileinput
+import re
+
+import numpy as np
+
+claims = [tuple(map(int, re.findall(r&quot;\d+&quot;, line))) for line in fileinput.input(&quot;input.txt&quot;) if line.strip()]
+
+# Part 1: how many square inches of fabric are in two or more claims?
+#
+# 1. Paint every claim onto a 1000 x 1000 numpy array of counts (each claim
+#    is one slice += 1) and count the cells above 1.
+#
+# Part 2: the ID of the only claim that overlaps no other: every cell of
+# its rectangle has count exactly 1.
+
+fabric = np.zeros((1000, 1000), dtype=np.int32)
+for _, x, y, w, h in claims:
+    fabric[y:y + h, x:x + w] += 1
+print(&quot;Part 1:&quot;, int((fabric &gt; 1).sum()))
+print(&quot;Part 2:&quot;, next(i for i, x, y, w, h in claims if (fabric[y:y + h, x:x + w] == 1).all()))
+</code></pre></details></section>
+<nav class="pager"><a href="../day02/index.html">&larr; Day 2</a><a href="../day04/index.html">Day 4 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

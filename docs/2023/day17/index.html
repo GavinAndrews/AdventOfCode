@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2023 Day 17: Clumsy Crucible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2023</a> / Day 17</p>
+<h1><span class="mute">2023 Day 17:</span> Clumsy Crucible</h1>
+<p><a href="https://adventofcode.com/2023/day/17">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#dijkstra">Dijkstra&#x27;s algorithm</a><a class="chip" href="../../algorithms.html#state-space-search">State-space search</a><a class="chip" href="../../algorithms.html#priority-queue">Priority queue</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">959</div></div><div class="card"><p>Part 2</p><div class="big">1135</div></div></div>
+<section class="notes"><h2>Approach</h2><p>A state is <code>(cell, direction, steps in a straight line)</code>, and Dijkstra with a heap finds the least heat loss. Part 1 allows at most 3 steps straight. The ultra crucible in part 2 must go 4 to 10 before it can turn or stop.</p>
+<p>A smaller state space: only turns matter. From a block, turn and go 1 to 3 (or 4 to 10) blocks at once, and the state is just the block and whether the last move was across or along.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="crucible.html">Open it full size</a>.</p><iframe class="viz" src="crucible.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day17.py <span>Python, 80 lines</span></summary><pre><code class="language-python">import networkx as nx
+
+
+def minimal_heat_loss(grid):
+    rows, cols = len(grid), len(grid[0])
+    destination = (rows - 1, cols - 1)
+
+    # Directions: up, right, down, left
+    directions = [(-1, 0), (0, 1), (1, 0), (0, -1)]
+
+    # Create a directed graph
+    G = nx.DiGraph()
+
+    # Iterate over all possible states
+    for row in range(rows):
+        for col in range(cols):
+            for dir_idx in range(4):  # 0: up, 1: right, 2: down, 3: left
+                for consecutive in range(1, 4):  # 1, 2, or 3 consecutive moves
+                    # Current state
+                    current_state = (row, col, dir_idx, consecutive)
+
+                    # Generate next states
+                    for new_dir_idx, (dr, dc) in enumerate(directions):
+                        new_row, new_col = row + dr, col + dc
+
+                        # Check if the new position is within the grid
+                        if 0 &lt;= new_row &lt; rows and 0 &lt;= new_col &lt; cols:
+                            # Check if the move is valid (not reversing direction)
+                            if new_dir_idx != (dir_idx + 2) % 4:
+                                # Calculate new consecutive moves
+                                if new_dir_idx == dir_idx:
+                                    new_consecutive = consecutive + 1
+                                else:
+                                    new_consecutive = 1
+
+                                # Ensure the crucible doesn&#x27;t move more than 3 times in the same direction
+                                if new_consecutive &lt;= 3:
+                                    # Add edge with weight equal to the heat loss of the destination block
+                                    next_state = (new_row, new_col, new_dir_idx, new_consecutive)
+                                    G.add_edge(current_state, next_state, weight=grid[new_row][new_col])
+
+    # Add start and end nodes
+    start_state = (0, 0, -1, 0)  # No initial direction
+    end_states = [(destination[0], destination[1], dir_idx, consecutive)
+                  for dir_idx in range(4) for consecutive in range(1, 4)]
+
+    # Add edges from the start state to all possible initial moves
+    for dir_idx, (dr, dc) in enumerate(directions):
+        new_row, new_col = 0 + dr, 0 + dc
+        if 0 &lt;= new_row &lt; rows and 0 &lt;= new_col &lt; cols:
+            next_state = (new_row, new_col, dir_idx, 1)
+            G.add_edge(start_state, next_state, weight=grid[new_row][new_col])
+
+    # Find the shortest path from the start state to any end state
+    min_heat_loss = float(&#x27;inf&#x27;)
+    for end_state in end_states:
+        if nx.has_path(G, start_state, end_state):
+            heat_loss = nx.shortest_path_length(G, start_state, end_state, weight=&#x27;weight&#x27;)
+            if heat_loss &lt; min_heat_loss:
+                min_heat_loss = heat_loss
+
+    return min_heat_loss
+
+
+# Step 1: Read the file
+with open(&#x27;input.txt&#x27;, &#x27;r&#x27;) as file:
+    lines = file.readlines()
+
+# Step 2: Convert each line into a list of integers
+grid = []
+for line in lines:
+    row = [int(char) for char in line.strip()]
+    grid.append(row)
+
+# Step 3: Print the grid to verify
+for row in grid:
+    print(row)
+
+
+print(minimal_heat_loss(grid))  # Output the minimal heat loss</code></pre></details><details class="code" open><summary>day17b.py <span>Python, 76 lines</span></summary><pre><code class="language-python">import networkx as nx
+from heapq import heappush, heappop
+
+# Define directions: right, down, left, up
+DIRECTIONS = [(0, 1), (1, 0), (0, -1), (-1, 0)]
+
+
+def minimal_heat_loss(grid):
+    rows, cols = len(grid), len(grid[0])
+    start = (0, 0)
+    end = (rows - 1, cols - 1)
+
+    # Priority queue: (total_heat_loss, x, y, direction_index, consecutive_moves)
+    pq = [(0, start[0], start[1], -1, 0)]
+
+    # Visited dictionary: key = (x, y, direction_index, consecutive_moves), value = heat_loss
+    visited = {}
+
+    while pq:
+        heat_loss, x, y, dir_idx, consecutive = heappop(pq)
+
+        # Check if we reached the end
+        if (x, y) == end and consecutive &gt;= 4:
+            return heat_loss
+
+        # Skip if this state has been visited with a lower or equal heat loss
+        if (x, y, dir_idx, consecutive) in visited and visited[(x, y, dir_idx, consecutive)] &lt;= heat_loss:
+            continue
+
+        # Mark this state as visited
+        visited[(x, y, dir_idx, consecutive)] = heat_loss
+
+        # Explore all possible moves
+        for new_dir_idx, (dx, dy) in enumerate(DIRECTIONS):
+            nx, ny = x + dx, y + dy
+
+            # Check if the new position is within the grid
+            if 0 &lt;= nx &lt; rows and 0 &lt;= ny &lt; cols:
+                # Calculate new consecutive moves
+                if new_dir_idx == dir_idx:
+                    new_consecutive = consecutive + 1
+                else:
+                    new_consecutive = 1
+
+                # Check movement constraints for ultra crucible
+                if new_consecutive &gt; 10:
+                    continue  # Cannot move more than 10 blocks in a row
+                if dir_idx != -1 and new_dir_idx != dir_idx and consecutive &lt; 4:
+                    continue  # Must move at least 4 blocks before turning
+                if dir_idx != -1 and (new_dir_idx + 2) % 4 == dir_idx:
+                    continue  # Cannot reverse direction
+
+                # Add the new state to the priority queue
+                new_heat_loss = heat_loss + grid[nx][ny]
+                heappush(pq, (new_heat_loss, nx, ny, new_dir_idx, new_consecutive))
+
+    return -1  # If no path is found
+
+
+# Step 1: Read the file
+with open(&#x27;input.txt&#x27;, &#x27;r&#x27;) as file:
+    lines = file.readlines()
+
+# Step 2: Convert each line into a list of integers
+grid = []
+for line in lines:
+    row = [int(char) for char in line.strip()]
+    grid.append(row)
+
+# Step 3: Print the grid to verify
+for row in grid:
+    print(row)
+
+# Compute the minimal heat loss
+result = minimal_heat_loss(grid)
+print(&quot;Minimal heat loss for ultra crucible:&quot;, result)</code></pre></details></section>
+<nav class="pager"><a href="../day16/index.html">&larr; Day 16</a><a href="../day18/index.html">Day 18 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

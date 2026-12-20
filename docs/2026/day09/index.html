@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2026 Day 9: Peaceful Parlor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2026</a> / Day 9</p>
+<h1><span class="mute">2026 Day 9:</span> Peaceful Parlor</h1>
+<p><a href="https://adventofcode.com/2026/day/9">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#constraint-propagation">Constraint propagation</a><a class="chip" href="../../algorithms.html#bit-manipulation">Bit manipulation</a><a class="chip" href="../../algorithms.html#backtracking">Backtracking</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">7948364570</div></div><div class="card"><p>Part 2</p><div class="big">8651487363</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Each tile is a 6-bit mask of the pipe shapes it could still be. Part 1 is local deduction:</p>
+<ul><li>A connection has to be matched by the neighbour.</li><li>So shapes that point at a wall, or at a neighbour that can't point back, are dropped.</li><li>Shapes that don't point at a neighbour that must point back are dropped too.</li><li>A queue repeats this until nothing changes.</li></ul>
+<p>The deduction is deliberately local: a full search would deduce more than the puzzle counts.</p>
+<p>Part 2 needs a single closed loop through every tile. Following only the certain connections gives chains of tiles. When two ends of the same chain are neighbours, joining them would close a loop too small to hold the other tiles, so that connection is ruled out. The deduction and the loop rule feed each other until neither changes anything, and on the real input that solves the whole board. Backtracking over the tile with the fewest shapes left is there only as a fallback, and the search goes on after the first solution to make sure the answer is unique.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="board.html">Open it full size</a>.</p><iframe class="viz" src="board.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day09.py <span>Python, 250 lines</span></summary><pre><code class="language-python">import fileinput
+import sys
+from collections import deque
+
+grid = [line.strip() for line in fileinput.input(&quot;input.txt&quot;) if line.strip()]
+height, width = len(grid), len(grid[0])
+
+# The directions each trace connects in, and its base print time.
+SHAPES = {&quot;|&quot;: &quot;UD&quot;, &quot;-&quot;: &quot;LR&quot;, &quot;F&quot;: &quot;DR&quot;, &quot;7&quot;: &quot;DL&quot;, &quot;L&quot;: &quot;UR&quot;, &quot;J&quot;: &quot;UL&quot;}
+COST = {&quot;|&quot;: 2, &quot;-&quot;: 3, &quot;F&quot;: 5, &quot;7&quot;: 7, &quot;L&quot;: 11, &quot;J&quot;: 13}
+STEP = {&quot;U&quot;: (-1, 0), &quot;D&quot;: (1, 0), &quot;L&quot;: (0, -1), &quot;R&quot;: (0, 1)}
+OPPOSITE = {&quot;U&quot;: &quot;D&quot;, &quot;D&quot;: &quot;U&quot;, &quot;L&quot;: &quot;R&quot;, &quot;R&quot;: &quot;L&quot;}
+DIRECTIONS = &quot;UDLR&quot;
+
+# The shapes a tile could still be are kept as a 6-bit mask, one bit per shape, so a whole
+# board is just a list of ints: cheap to copy when part 2 has to guess.
+NAMES = list(SHAPES)
+ALL = (1 &lt;&lt; len(NAMES)) - 1
+BIT = {name: 1 &lt;&lt; i for i, name in enumerate(NAMES)}
+# HAS[d]: the shapes that connect in direction d.
+HAS = {d: sum(BIT[name] for name in NAMES if d in SHAPES[name]) for d in DIRECTIONS}
+
+# Tiles are numbered r * width + c. neighbours[t][d] is the tile next to t in direction d,
+# or None for the board edge or a &#x27;#&#x27;, which never connect.
+tiles = [r * width + c for r in range(height) for c in range(width) if grid[r][c] != &quot;#&quot;]
+neighbours = {}
+for t in tiles:
+    r, c = divmod(t, width)
+    neighbours[t] = {}
+    for d, (dr, dc) in STEP.items():
+        nr, nc = r + dr, c + dc
+        inside = 0 &lt;= nr &lt; height and 0 &lt;= nc &lt; width and grid[nr][nc] != &quot;#&quot;
+        neighbours[t][d] = nr * width + nc if inside else None
+
+start = [0] * (height * width)
+for t in tiles:
+    ch = grid[t // width][t % width]
+    start[t] = BIT[ch] if ch in SHAPES else ALL
+
+
+# Part 1: local deduction
+#
+# Every tile that isn&#x27;t &#x27;#&#x27; is a trace, and connects in exactly two directions. An intact
+# trace has one possible shape; a damaged one (&#x27;.&#x27;) starts with all six.
+#
+# A connection is shared by two neighbouring tiles: if one points at the other, the other
+# must point back, and if one doesn&#x27;t, neither does the other. So in each direction d:
+#   - if the neighbour is the board edge or a &#x27;#&#x27;, drop every shape that connects in d;
+#   - if none of the neighbour&#x27;s shapes point back, drop every shape that connects in d;
+#   - if all of the neighbour&#x27;s shapes point back, drop every shape that doesn&#x27;t.
+# Removing shapes from a tile can rule out shapes next to it, so a queue holds the tiles
+# whose neighbours have changed, until nothing changes. A tile left with exactly one shape
+# is deduced.
+#
+# This is deliberately local. Backtracking over every complete board would also find tiles
+# that are only forced by the board as a whole, and so would deduce MORE than part 1
+# counts: on the 10x10 example it gives 2080566 instead of the expected 1853455.
+
+
+def propagate(possible, queue):
+    &quot;&quot;&quot;Narrow possible in place until nothing changes. False if some tile has no shape left.&quot;&quot;&quot;
+    queued = set(queue)
+    while queue:
+        t = queue.popleft()
+        queued.discard(t)
+        mask = possible[t]
+        for d in DIRECTIONS:
+            n = neighbours[t][d]
+            if n is None:
+                mask &amp;= ~HAS[d]
+                continue
+            back = HAS[OPPOSITE[d]]
+            if not possible[n] &amp; back:
+                mask &amp;= ~HAS[d]
+            elif not possible[n] &amp; ~back:
+                mask &amp;= HAS[d]
+        if mask == possible[t]:
+            continue
+        possible[t] = mask
+        if not mask:
+            return False
+        for n in neighbours[t].values():
+            if n is not None and n not in queued:
+                queue.append(n)
+                queued.add(n)
+    return True
+
+
+def print_time(possible):
+    &quot;&quot;&quot;Total print time of the tiles whose shape is known.&quot;&quot;&quot;
+    total = 0
+    for t in tiles:
+        mask = possible[t]
+        if mask &amp; (mask - 1) == 0:  # exactly one bit set
+            r, c = divmod(t, width)
+            # Position factor: 1, plus 1 per row down, plus 1000 per column across.
+            total += COST[NAMES[mask.bit_length() - 1]] * (1 + r + 1000 * c)
+    return total
+
+
+part1 = start[:]
+if not propagate(part1, deque(tiles)):
+    raise ValueError(&quot;the board contradicts itself&quot;)
+print(&quot;Part 1:&quot;, print_time(part1))
+
+
+# Part 2: one closed loop
+#
+# Now every damaged trace must get a shape, and all the traces together must form a single
+# closed loop.
+#
+# 1. What a complete board looks like. Once every tile has a shape, each one connects in
+#    exactly two directions and every connection is matched by the neighbour. Start
+#    anywhere and follow the connections: there are no dead ends and no junctions, so you
+#    must come back to where you started. Any complete board is therefore a set of closed
+#    loops. We need exactly ONE, through every tile. Local deduction alone can&#x27;t ensure
+#    that (it would happily allow two small loops side by side), so part 2 adds a rule.
+#
+# 2. The loop rule. A connection is &quot;certain&quot; when every shape the tile could still be has
+#    it (a tile that could only be F or 7 certainly connects down). Follow only the certain
+#    connections and you get paths: chains of tiles linked end to end.
+#
+#         A--+
+#            |     If end A and end B are neighbours, linking them closes the path
+#         B--+     into a loop.
+#
+#    - If the path already contains every tile, closing it is exactly what we want.
+#    - Otherwise that loop would be too small: the tiles outside it could never join it.
+#      So A and B must NOT connect: drop A&#x27;s shapes pointing at B, and B&#x27;s pointing at A.
+#    - If a closed loop is already certain and doesn&#x27;t cover every tile, this board is
+#      impossible. That&#x27;s how a wrong guess (step 4) gets thrown away.
+#    The rule only looks at path ends that are next to each other, so it doesn&#x27;t catch
+#    every doomed board early, but the final check on a finished board catches the rest.
+#
+# 3. The two rules feed each other. solve() runs propagate (local deduction), then the
+#    loop rule, then propagate again on the neighbours of whatever the loop rule changed,
+#    and so on. Deduction makes connections certain, so paths grow and new ends land next
+#    to each other; the loop rule rules out shapes, so deduction can settle more tiles
+#    nearby. This stops when a full round changes nothing.
+#
+# 4. Guessing (backtracking) only when stuck. If tiles are still undecided:
+#    - pick the undecided tile with the FEWEST shapes left (fewer branches, and a wrong
+#      guess shows up sooner);
+#    - for each possible shape, push a copy of the board with that tile set to it onto a
+#      stack (boards are lists of small ints, so copying is cheap);
+#    - take a board off the stack and run step 3 on it. If a tile runs out of shapes or a
+#      loop that&#x27;s too small appears, drop it and try the next.
+#    On the real input steps 2 and 3 solve the whole board, so no guessing is needed; it is
+#    there in case they ever get stuck.
+#
+# 5. The answer must be unique. The search keeps going after the first solution in case
+#    there&#x27;s a second. The puzzle says to &quot;figure out&quot; the repair, implying exactly one; if
+#    we find none, or two, we stop with an error rather than print a score that might be
+#    wrong.
+#
+# 6. Scoring is print_time() from part 1; every tile is known now, so every tile counts.
+
+
+def certain(possible, t, d):
+    &quot;&quot;&quot;Is it certain that tile t connects in direction d?&quot;&quot;&quot;
+    return possible[t] &amp; ~HAS[d] == 0
+
+
+def apply_loop_rule(possible):
+    &quot;&quot;&quot;Apply the loop rule once.
+
+    Returns None for a contradiction, otherwise the tiles that lost shapes (empty if none).
+    &quot;&quot;&quot;
+    links = {t: [d for d in DIRECTIONS if certain(possible, t, d)] for t in tiles}
+    seen = set()
+    changed = []
+    # Paths start and end at tiles with exactly one certain connection.
+    for end in tiles:
+        if len(links[end]) != 1 or end in seen:
+            continue
+        previous, t, length = None, end, 1
+        seen.add(end)
+        while True:
+            step = [neighbours[t][d] for d in links[t] if neighbours[t][d] != previous]
+            if not step:
+                break
+            previous, t = t, step[0]
+            seen.add(t)
+            length += 1
+            if len(links[t]) != 2:
+                break
+        if length == len(tiles):
+            continue  # this path covers everything, so closing it is exactly what we want
+        for d in DIRECTIONS:
+            if neighbours[end][d] == t:
+                if possible[end] &amp; HAS[d]:
+                    possible[end] &amp;= ~HAS[d]
+                    possible[t] &amp;= ~HAS[OPPOSITE[d]]
+                    if not possible[end] or not possible[t]:
+                        return None
+                    changed += [end, t]
+    # Any connected tile not on a path is on a closed loop. That&#x27;s only fine if the loop
+    # is the whole board.
+    on_loop = next((t for t in tiles if links[t] and t not in seen), None)
+    if on_loop is not None:
+        previous, t, length = None, on_loop, 0
+        while True:
+            step = [neighbours[t][d] for d in links[t] if neighbours[t][d] != previous]
+            previous, t = t, step[0]
+            length += 1
+            if t == on_loop:
+                break
+        if length != len(tiles):
+            return None
+    return changed
+
+
+def solve(possible):
+    &quot;&quot;&quot;A list of the one-shape-per-tile boards that make a single loop (at most two, to check
+    the answer is unique), or [] if there are none.&quot;&quot;&quot;
+    solutions = []
+    stack = [(possible, deque(tiles))]
+    while stack and len(solutions) &lt; 2:
+        board, queue = stack.pop()
+        ok = True
+        while queue:
+            if not propagate(board, queue):
+                ok = False
+                break
+            changed = apply_loop_rule(board)
+            if changed is None:
+                ok = False
+                break
+            # The changed tiles are already narrowed; it&#x27;s their neighbours that need checking.
+            queue = deque({n for t in changed for n in neighbours[t].values() if n is not None})
+        if not ok:
+            continue
+        open_tiles = [t for t in tiles if board[t] &amp; (board[t] - 1)]
+        if not open_tiles:
+            solutions.append(board)
+            continue
+        t = min(open_tiles, key=lambda t: board[t].bit_count())
+        for name in NAMES:
+            if board[t] &amp; BIT[name]:
+                guess = board[:]
+                guess[t] = BIT[name]
+                stack.append((guess, deque([t] + [n for n in neighbours[t].values() if n is not None])))
+    return solutions
+
+
+solutions = solve(start[:])
+if len(solutions) != 1:
+    sys.exit(f&quot;expected exactly one way to repair the board, found {len(solutions)}&quot;)
+print(&quot;Part 2:&quot;, print_time(solutions[0]))
+</code></pre></details></section>
+<nav class="pager"><a href="../day08/index.html">&larr; Day 8</a><a href="../day10/index.html">Day 10 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

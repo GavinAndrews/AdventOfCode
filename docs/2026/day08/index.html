@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2026 Day 8: Word Pass</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2026</a> / Day 8</p>
+<h1><span class="mute">2026 Day 8:</span> Word Pass</h1>
+<p><a href="https://adventofcode.com/2026/day/8">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#closed-form">Closed-form formula</a><a class="chip" href="../../algorithms.html#number-theory">Number theory</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">nscnkhscmqkhsjsc</div></div><div class="card"><p>Part 2</p><div class="big">hcsjnmqkkncmqkhs</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Every step appends a reversed copy of an earlier stretch of the string. Part 2 asks about position about 10^14, so the string can't be built. Instead, trace a position back to the letter it was copied from.</p>
+<ol><li>Before step N, the string has <code>L + N(N-1)/2</code> letters.</li><li>The step that wrote position <code>p</code> comes straight from <code>isqrt</code>. It is exact, so there is no floating-point error at 10^14.</li><li>Step N copies positions <code>N .. 2N-1</code> in reverse, so the <code>i</code>-th new letter came from position <code>2N-1-i</code>.</li></ol>
+<p>Each move takes <code>p</code> down to about <code>2*sqrt(2p)</code>, so only a handful are needed to land in the seed.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="password-trail.html">Open it full size</a>.</p><iframe class="viz" src="password-trail.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day08.py <span>Python, 74 lines</span></summary><pre><code class="language-python">import fileinput
+import sys
+from math import isqrt
+
+lines = [line.strip() for line in fileinput.input(&quot;input.txt&quot;)]
+
+params = dict(line.split(&quot;:&quot;, 1) for line in lines if line)
+seed = params[&quot;Seed&quot;].strip()
+start = int(params[&quot;Password start&quot;])
+length = int(params[&quot;Password length&quot;])
+
+
+# Why not just build the string?
+#
+# Step N adds N letters, so after k steps the string is L + k(k+1)/2 long (L = len(seed)).
+# That is fine for part 1, but part 2 asks about position ~10^14: that needs ~14 million
+# steps and a string of 10^14 letters, far too big to hold in memory.
+#
+# Working backwards instead
+#
+# Letters never change once written, and every letter after the seed is a copy of an
+# earlier letter. So to find the letter at position p we only need to know which earlier
+# position it was copied from, and follow those copies back until we land in the seed.
+#
+# All positions are 1-based, as in the puzzle. Write L for len(seed).
+#
+# 1. Length before step N. Steps 1..N-1 have added 1 + 2 + ... + (N-1) letters, so
+#        S(N) = L + N(N-1)/2
+#    and step N writes positions S(N)+1 .. S(N)+N.
+#
+# 2. Which step wrote p? The step N with S(N) &lt; p &lt;= S(N) + N, i.e. the largest N with
+#        N(N-1)/2 &lt; p - L.
+#    Write m = p - L. In integers N(N-1)/2 &lt; m means N(N-1)/2 &lt;= m-1, i.e.
+#        N^2 - N - 2(m-1) &lt;= 0  =&gt;  N &lt;= (1 + sqrt(1 + 8(m-1))) / 2
+#    so N = (1 + isqrt(8(m-1) + 1)) // 2. isqrt is exact, so no floating-point errors even
+#    at 10^14.
+#
+# 3. Where was it copied from? Step N reads positions N .. 2N-1 and appends them reversed.
+#    The i-th new letter (i = p - S(N) - 1, counting from 0) is therefore the i-th letter
+#    from the END of that block: position 2N-1-i.
+#
+#    (That block always exists by the time step N runs: 2N-1 &lt;= L + N(N-1)/2 holds for
+#    every N as long as the seed has at least 2 letters.)
+#
+# 4. Repeat with the new position until p &lt;= L, then read it straight from the seed.
+#
+# Why this is fast: the source 2N-1-i is at most 2N-1, and N is about sqrt(2m), so each
+# move takes p down to roughly 2*sqrt(2p). 10^14 -&gt; ~3*10^7 -&gt; ~1.5*10^4 -&gt; ~350 -&gt; ...
+# reaches the seed in a handful of moves. Each move goes to a strictly smaller position,
+# so the loop always ends.
+
+
+def letter(p):
+    &quot;&quot;&quot;The letter at 1-based position p of the extended string, found without building it.&quot;&quot;&quot;
+    seed_length = len(seed)
+    while p &gt; seed_length:
+        m = p - seed_length
+        # The step that wrote p: the largest N with N(N-1)/2 &lt; m (point 2 above).
+        n = (1 + isqrt(8 * (m - 1) + 1)) // 2
+        # How far into that step&#x27;s new letters p is, counting from 0.
+        i = p - (seed_length + n * (n - 1) // 2) - 1
+        # Step n copied positions n .. 2n-1 reversed, so new letter i came from 2n-1-i.
+        p = 2 * n - 1 - i
+    return seed[p - 1]
+
+
+def password(first):
+    return &quot;&quot;.join(letter(p) for p in range(first, first + length))
+
+
+print(&quot;Part 1:&quot;, password(start))
+# Part 2 is the same question 10^14 positions further on; working backwards handles it unchanged.
+print(&quot;Part 2:&quot;, password(start + 100000000000000))
+</code></pre></details></section>
+<nav class="pager"><a href="../day07/index.html">&larr; Day 7</a><a href="../day09/index.html">Day 9 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

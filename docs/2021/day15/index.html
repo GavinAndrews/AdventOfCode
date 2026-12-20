@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2021 Day 15: Chiton</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2021</a> / Day 15</p>
+<h1><span class="mute">2021 Day 15:</span> Chiton</h1>
+<p><a href="https://adventofcode.com/2021/day/15">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#dijkstra">Dijkstra&#x27;s algorithm</a><a class="chip" href="../../algorithms.html#networkx">networkx library</a><a class="chip" href="../../algorithms.html#grid">Grid walking</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">540</div></div><div class="card"><p>Part 2</p><div class="big">2879</div></div></div>
+<section class="notes"><h2>Approach</h2><p>The risk of entering a cell is the weight of each edge into it, in a networkx directed grid graph, and <code>dijkstra_path_length</code> gives the lowest total risk. Part 2 tiles the map 5 by 5 with the risks raised and wrapped from 9 back to 1.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="chiton.html">Open it full size</a>.</p><iframe class="viz" src="chiton.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day15.py <span>Python, 67 lines</span></summary><pre><code class="language-python">import fileinput
+
+import networkx as nx
+
+risk = [list(map(int, line.strip())) for line in fileinput.input(&quot;input.txt&quot;) if line.strip()]
+
+# Part 1: find the path from the top left to the bottom right, moving up,
+# down, left or right, with the lowest total risk. Each position adds its
+# risk when it is entered; the start is never entered, so it adds nothing.
+#
+# 1. This is a shortest path problem. Positions are nodes; each move from a
+#    position to a neighbour is an edge, weighted by the risk of the
+#    neighbour, because that is what entering it costs.
+# 2. The weight belongs to the position being entered, so a move costs
+#    different amounts in the two directions: going from a 1 into a 9 costs
+#    9, coming back costs 1. That makes it a directed graph, with an edge
+#    each way between neighbours.
+# 3. Weights are positive and differ, so a plain breadth-first search won&#x27;t
+#    do; Dijkstra&#x27;s algorithm will. networkx&#x27;s dijkstra_path_length runs it.
+# 4. The start&#x27;s own risk never appears: it is only ever the &quot;from&quot; end of an
+#    edge, and only the &quot;to&quot; end is charged.
+# 5. The paths can wander up and left as well as down and right, so it isn&#x27;t
+#    enough to only look at moves towards the goal (dynamic programming over
+#    right and down moves can miss the best path; on the real input it
+#    gives 557 instead of 540).
+
+
+def grid_graph(risk):
+    h, w = len(risk), len(risk[0])
+    G = nx.DiGraph()
+    for y in range(h):
+        for x in range(w):
+            for a, b in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                if 0 &lt;= a &lt; w and 0 &lt;= b &lt; h:
+                    G.add_edge((x, y), (a, b), weight=risk[b][a])  # steps 1, 2
+    return G
+
+
+def lowest_risk(risk):
+    G = grid_graph(risk)
+    end = (len(risk[0]) - 1, len(risk) - 1)
+    return nx.dijkstra_path_length(G, (0, 0), end)  # steps 3, 4
+
+
+print(&quot;Part 1:&quot;, lowest_risk(risk))
+
+# Part 2: the real cave is the map repeated 5 times across and 5 times
+# down. Each tile one step right or down adds 1 to every risk, wrapping
+# 9 back round to 1.
+#
+# 6. The tile tx across and ty down adds tx + ty to the original risk r.
+#    Wrapping 10 to 1 (not 0) is arithmetic mod 9 shifted by one:
+#        (r + tx + ty - 1) % 9 + 1
+#    which leaves 1..9 alone and sends 10 to 1, 11 to 2 and so on.
+# 7. Then it&#x27;s the same problem on a 500 x 500 grid: 250,000 nodes and about
+#    a million edges. Dijkstra is O(E log V), so that&#x27;s still only a few
+#    seconds, most of it building the networkx graph.
+
+
+def full_map(risk, times=5):
+    h, w = len(risk), len(risk[0])
+    return [[(risk[y % h][x % w] + x // w + y // h - 1) % 9 + 1 for x in range(w * times)]
+            for y in range(h * times)]  # step 6
+
+
+print(&quot;Part 2:&quot;, lowest_risk(full_map(risk)))
+</code></pre></details></section>
+<nav class="pager"><a href="../day14/index.html">&larr; Day 14</a><a href="../day16/index.html">Day 16 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

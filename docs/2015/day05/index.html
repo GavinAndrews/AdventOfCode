@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2015 Day 5: Doesn&#x27;t He Have Intern-Elves For This?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2015</a> / Day 5</p>
+<h1><span class="mute">2015 Day 5:</span> Doesn&#x27;t He Have Intern-Elves For This?</h1>
+<p><a href="https://adventofcode.com/2015/day/5">The puzzle on adventofcode.com</a> &middot; Kotlin</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">238</div></div><div class="card"><p>Part 2</p><div class="big">69</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>Day5.kt <span>Kotlin, 30 lines</span></summary><pre><code class="language-kotlin">package aoc2015.day05
+
+import java.io.File
+
+val regExDoubles = Regex(&quot;&quot;&quot;.*(.)\1.*&quot;&quot;&quot;)
+
+fun part1NicenessTest(s: String): Boolean {
+    val vowels = (s.count { c -&gt; c == &#x27;a&#x27; } + s.count { c -&gt; c == &#x27;e&#x27; } + s.count { c -&gt; c == &#x27;i&#x27; } + s.count { c -&gt; c == &#x27;o&#x27; } + s.count { c -&gt; c == &#x27;u&#x27; }) &gt;= 3
+    val forbidden = s.contains(&quot;ab&quot;) || s.contains(&quot;cd&quot;) || s.contains(&quot;pq&quot;) || s.contains(&quot;xy&quot;)
+    val doubles = regExDoubles.matches(s)
+    return vowels &amp;&amp; !forbidden &amp;&amp; doubles
+}
+
+val regExRepeatedDoubles = Regex(&quot;&quot;&quot;.*(..).*\1.*&quot;&quot;&quot;)
+val regExXYX = Regex(&quot;&quot;&quot;.*(.).\1.*&quot;&quot;&quot;)
+
+fun part2NicenessTest(s: String): Boolean {
+    val repeatedDoubles = regExRepeatedDoubles.matches(s)
+    val xYx = regExXYX.matches(s)
+    return repeatedDoubles &amp;&amp; xYx
+}
+
+fun solveFile(fname: String, nicenessTest: (String) -&gt; Boolean = ::part1NicenessTest): Int {
+    val lines = File(fname).readLines()
+    return lines.count { solve(it, nicenessTest) }
+}
+
+fun solve(input: String, nicenessTest: (String) -&gt; Boolean = ::part1NicenessTest): Boolean {
+    return nicenessTest.invoke(input)
+}</code></pre></details><details class="code" open><summary>Day5Test.kt <span>Kotlin, 34 lines</span></summary><pre><code class="language-kotlin">package aoc2015.day05
+
+import org.junit.Assert
+import org.junit.Test
+
+class Day5Test {
+
+    @Test
+    fun testPart1Examples() {
+        Assert.assertEquals(solve(&quot;ugknbfddgicrmopn&quot;), true)
+        Assert.assertEquals(solve(&quot;aaa&quot;), true)
+        Assert.assertEquals(solve(&quot;jchzalrnumimnmhp&quot;), false)
+        Assert.assertEquals(solve(&quot;haegwjzuvuyypxyu&quot;), false)
+        Assert.assertEquals(solve(&quot;dvszwmarrgswjxmb&quot;), false)
+    }
+
+    @Test
+    fun testPart1() {
+        Assert.assertEquals(solveFile(&quot;main/aoc2015/day05/input.txt&quot;), 238)
+    }
+
+    @Test
+    fun testPart2Examples() {
+        Assert.assertEquals(solve(&quot;qjhvhtzxzqqjkmpb&quot;, ::part2NicenessTest), true)
+        Assert.assertEquals(solve(&quot;xxyxx&quot;, ::part2NicenessTest), true)
+        Assert.assertEquals(solve(&quot;uurcxstgmygtbstg&quot;, ::part2NicenessTest), false)
+        Assert.assertEquals(solve(&quot;ieodomkazucvgmuy&quot;, ::part2NicenessTest), false)
+    }
+
+    @Test
+    fun testPart2() {
+        Assert.assertEquals(solveFile(&quot;main/aoc2015/day05/input.txt&quot;, ::part2NicenessTest), 69)
+    }
+}</code></pre></details></section>
+<nav class="pager"><a href="../day04/index.html">&larr; Day 4</a><a href="../day06/index.html">Day 6 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

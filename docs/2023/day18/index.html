@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2023 Day 18: Lavaduct Lagoon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2023</a> / Day 18</p>
+<h1><span class="mute">2023 Day 18:</span> Lavaduct Lagoon</h1>
+<p><a href="https://adventofcode.com/2023/day/18">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#shoelace-pick">Shoelace formula and Pick&#x27;s theorem</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">62500</div></div><div class="card"><p>Part 2</p><div class="big">122109860712709</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Walk the dig plan to get the polygon's corners. The shoelace formula gives the area, and Pick's theorem adds the boundary: area + border / 2 + 1 cells.</p>
+<p>Part 2 reads huge lengths out of the hex colours. The formula doesn't care, while a flood fill would be hopeless.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="lagoon.html">Open it full size</a>.</p><iframe class="viz" src="lagoon.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day18.py <span>Python, 24 lines</span></summary><pre><code class="language-python"># Shoelace formula + Pick&#x27;s theorem with itertools.
+# Adding together the computations of inner area and border length allows computing the outer area in a single loop.
+
+import sys
+from itertools import accumulate, pairwise
+
+def parse(line):
+    direction, distance, color = line.split()
+    d = int(distance)
+    yield ((d, 0), (0, d), (-d, 0), (0, -d))[&#x27;RDLU&#x27;.index(direction)]
+    d = int(color[2:7], 16)
+    yield ((d, 0), (0, d), (-d, 0), (0, -d))[int(color[7])]
+
+def dig(steps):
+    xy = list(zip(*map(accumulate, zip(*steps))))
+    return sum(xa * yb - ya * xb + abs(xb - xa + yb - ya)
+               for (xa, ya), (xb, yb) in pairwise(xy + xy[:1])) // 2 + 1
+
+with open(&#x27;input.txt&#x27;, &#x27;r&#x27;) as file:
+    lines = file.readlines()
+
+wrong, color = zip(*map(parse, lines))
+print(dig(wrong))
+print(dig(color))</code></pre></details></section>
+<nav class="pager"><a href="../day17/index.html">&larr; Day 17</a><a href="../day19/index.html">Day 19 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

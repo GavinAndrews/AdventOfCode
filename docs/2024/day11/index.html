@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2024 Day 11: Plutonian Pebbles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2024</a> / Day 11</p>
+<h1><span class="mute">2024 Day 11:</span> Plutonian Pebbles</h1>
+<p><a href="https://adventofcode.com/2024/day/11">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#counting-not-listing">Count, don&#x27;t list</a><a class="chip" href="../../algorithms.html#hash-map">Hash maps and counters</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">186424</div></div><div class="card"><p>Part 2</p><div class="big">219838428124832</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Each blink, every stone follows the first rule that applies: 0 becomes 1, an even-length number splits in two, and anything else is multiplied by 2024.</p>
+<p>The order of the stones never matters and the same numbers keep coming up, so keep a count per number instead of a list. 75 blinks then take a few thousand distinct numbers, not 10^14 stones.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="stones.html">Open it full size</a>.</p><iframe class="viz" src="stones.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day11.py <span>Python, 39 lines</span></summary><pre><code class="language-python">import fileinput
+from collections import Counter
+
+stones = Counter(map(int, &quot;&quot;.join(fileinput.input(&quot;input.txt&quot;)).split()))
+
+# Part 1: how many stones after blinking 25 times?
+#
+# 1. Each blink, every stone changes by the first rule that applies: 0
+#    becomes 1; a number with an even count of digits splits into its left
+#    and right halves; anything else is multiplied by 2024.
+# 2. The order of the stones never matters and the same numbers come up
+#    again and again, so keep a count per number instead of a list.
+#
+# Part 2: after 75 blinks (hundreds of trillions of stones, but only a few
+# thousand different numbers).
+
+
+def change(n):  # step 1
+    if n == 0:
+        return [1]
+    s = str(n)
+    if len(s) % 2 == 0:
+        return [int(s[:len(s) // 2]), int(s[len(s) // 2:])]
+    return [n * 2024]
+
+
+def blink(stones, times):  # step 2
+    for _ in range(times):
+        nxt = Counter()
+        for n, count in stones.items():
+            for m in change(n):
+                nxt[m] += count
+        stones = nxt
+    return stones.total()
+
+
+print(&quot;Part 1:&quot;, blink(stones, 25))
+print(&quot;Part 2:&quot;, blink(stones, 75))
+</code></pre></details></section>
+<nav class="pager"><a href="../day10/index.html">&larr; Day 10</a><a href="../day12/index.html">Day 12 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

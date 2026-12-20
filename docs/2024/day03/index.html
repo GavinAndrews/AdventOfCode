@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2024 Day 3: Mull It Over</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2024</a> / Day 3</p>
+<h1><span class="mute">2024 Day 3:</span> Mull It Over</h1>
+<p><a href="https://adventofcode.com/2024/day/3">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#regex">Regular expressions</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">171183089</div></div><div class="card"><p>Part 2</p><div class="big">63866497</div></div></div>
+<section class="notes"><h2>Approach</h2><p>One regular expression finds every <code>mul(X,Y)</code> with 1 to 3 digit numbers, and every <code>do()</code> and <code>don't()</code>, in the order they appear. Part 1 adds every product. Part 2 walks the matches with a switch that <code>do()</code> turns on and <code>don't()</code> turns off.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="corrupted-memory.html">Open it full size</a>.</p><iframe class="viz" src="corrupted-memory.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day03.py <span>Python, 18 lines</span></summary><pre><code class="language-python">import re
+import fileinput
+
+lines = list(fileinput.input(files=&quot;input.txt&quot;))
+
+in_text = &quot;&quot;.join(lines)
+
+muls = re.findall(r&#x27;mul\(\d+,\d+\)&#x27;, in_text)
+
+total = 0
+for mul in muls:
+    p = mul.split(&quot;(&quot;)[1].split(&quot;)&quot;)[0].split(&quot;,&quot;)
+    a = int(p[0])
+    b = int(p[1])
+    total += a*b
+
+print(total)
+</code></pre></details><details class="code" open><summary>day03b.py <span>Python, 60 lines</span></summary><pre><code class="language-python">import re
+import fileinput
+
+lines = list(fileinput.input(files=&quot;input.txt&quot;))
+
+in_text = &quot;&quot;.join(lines)
+
+on_array = [0]
+matches = re.finditer(r&#x27;do\(\)&#x27;, in_text)
+for match in matches:
+    on_array.append(match.span()[1])
+
+off_array = []
+matches = re.finditer(r&#x27;don\&#x27;t\(\)&#x27;, in_text)
+for match in matches:
+    off_array.append(match.span()[1])
+
+print(on_array)
+print(off_array)
+
+def is_enabled(pos):
+    last_on = 0
+    for i in on_array:
+        if i &gt; pos:
+            break
+        last_on = i
+
+    last_off = None
+    for i in off_array:
+        if i &gt; pos:
+            break
+        last_off = i
+
+    # print(f&quot;{pos} {last_on} {last_off}&quot;)
+
+    if last_off is None:
+        return True
+
+    if last_off &gt; last_on:
+        return False
+
+    return True
+
+
+
+matches = re.finditer(r&#x27;mul\(\d+,\d+\)&#x27;, in_text)
+
+total = 0
+for match in matches:
+    pos = match.span()[0]
+    if not is_enabled(pos):
+        continue
+    mul = match.group()
+    p = mul.split(&quot;(&quot;)[1].split(&quot;)&quot;)[0].split(&quot;,&quot;)
+    a = int(p[0])
+    b = int(p[1])
+    total += a*b
+
+print(total)
+</code></pre></details></section>
+<nav class="pager"><a href="../day02/index.html">&larr; Day 2</a><a href="../day04/index.html">Day 4 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

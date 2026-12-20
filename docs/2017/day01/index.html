@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2017 Day 1: Inverse Captcha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2017</a> / Day 1</p>
+<h1><span class="mute">2017 Day 1:</span> Inverse Captcha</h1>
+<p><a href="https://adventofcode.com/2017/day/1">The puzzle on adventofcode.com</a> &middot; Kotlin</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">1343</div></div><div class="card"><p>Part 2</p><div class="big">1274</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>Day1.kt <span>Kotlin, 38 lines</span></summary><pre><code class="language-kotlin">package aoc2017.day01
+
+import java.io.File
+
+enum class Part {
+    ONE, TWO
+}
+
+fun solveFile(fname: String, part:Part = Part.ONE): Int {
+    val line = File(fname).readText()
+    return solve(line, part)
+}
+
+fun extractorPrevious(input:String, index:Int) : Char {
+    return input[(index+input.length+1) % input.length]
+}
+
+fun extractorHalfWayAlong(input:String, index:Int) : Char {
+    return input[(index+input.length/2) % input.length]
+}
+
+fun solve(input: String, part:Part = Part.ONE): Int {
+
+    val fn: (String, Int) -&gt; Char = if (part==Part.ONE) ::extractorPrevious else ::extractorHalfWayAlong
+
+    var total = 0
+
+    for ((i,c) in input.withIndex()) {
+        val comparison = fn(input,i)
+        if (c==comparison) {
+            total += c.toString().toInt()
+        }
+    }
+
+    return total
+}
+
+</code></pre></details><details class="code" open><summary>Day1Test.kt <span>Kotlin, 34 lines</span></summary><pre><code class="language-kotlin">package aoc2017.day01
+
+import org.junit.Assert
+import org.junit.Test
+
+class Day1Test {
+
+    @Test
+    fun testPart1Examples() {
+        Assert.assertEquals(solve(&quot;1122&quot;), 3)
+        Assert.assertEquals(solve(&quot;1111&quot;), 4)
+        Assert.assertEquals(solve(&quot;1234&quot;), 0)
+        Assert.assertEquals(solve(&quot;91212129&quot;), 9)
+    }
+
+    @Test
+    fun testPart1() {
+        Assert.assertEquals(solveFile(&quot;main/aoc2017/day01/input.txt&quot;), 1343)
+    }
+
+    @Test
+    fun testPart2Examples() {
+        Assert.assertEquals(solve(&quot;1212&quot;, Part.TWO), 6)
+        Assert.assertEquals(solve(&quot;1221&quot;, Part.TWO), 0)
+        Assert.assertEquals(solve(&quot;123425&quot;, Part.TWO), 4)
+        Assert.assertEquals(solve(&quot;123123&quot;, Part.TWO), 12)
+        Assert.assertEquals(solve(&quot;12131415&quot;, Part.TWO), 4)
+    }
+
+    @Test
+    fun testPart2() {
+        Assert.assertEquals(solveFile(&quot;main/aoc2017/day01/input.txt&quot;, Part.TWO), 1274)
+    }
+}</code></pre></details></section>
+<nav class="pager"><span></span><a href="../day02/index.html">Day 2 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

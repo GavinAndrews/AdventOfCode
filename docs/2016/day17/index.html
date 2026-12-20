@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2016 Day 17: Two Steps Forward</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2016</a> / Day 17</p>
+<h1><span class="mute">2016 Day 17:</span> Two Steps Forward</h1>
+<p><a href="https://adventofcode.com/2016/day/17">The puzzle on adventofcode.com</a> &middot; Kotlin</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">DDRRULRDRD</div></div><div class="card"><p>Part 2</p><div class="big">536</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>Day17.kt <span>Kotlin, 113 lines</span></summary><pre><code class="language-kotlin">package aoc2016.day17
+
+import java.security.MessageDigest
+
+
+val md = MessageDigest.getInstance(&quot;MD5&quot;)!!
+
+data class DoorStates(val upOpen: Boolean, val downOpen: Boolean, val leftOpen: Boolean, val rightOpen: Boolean)
+
+fun evalDoors(stem: String, path: String): DoorStates {
+    val hash = makeHash(stem, path)
+    return DoorStates(isDoorOpen(hash[0]), isDoorOpen(hash[1]), isDoorOpen(hash[2]), isDoorOpen(hash[3]))
+
+}
+
+fun isDoorOpen(c: Char): Boolean {
+    return (&quot;bcdef&quot;.contains(c))
+}
+
+private fun makeHash(stem: String, path: String): String {
+    val digestBytes = md.digest((stem + path).toByteArray())
+    val digest = asHex(digestBytes)
+    return digest.toLowerCase()
+}
+
+private fun asHex(bytes: ByteArray): String {
+    var s = &quot;&quot;
+    bytes
+            .map { String.format(&quot;%02X&quot;, it) }
+            .forEach { s += it }
+    return s
+}
+
+
+data class Position(val x: Int, val y: Int, val path: String) {
+
+    fun positionsFromHere(stem: String, path: String): List&lt;Position&gt; {
+        val possibles: MutableList&lt;Position&gt; = mutableListOf()
+
+        val (up, down, left, right) = evalDoors(stem, path)
+
+        if (y &gt; 0) {
+            if (up) possibles.add(Position(x, y - 1, path + &quot;U&quot;))
+        }
+        if (y &lt; 3) {
+            if (down) possibles.add(Position(x, y + 1, path + &quot;D&quot;))
+        }
+        if (x &gt; 0) {
+            if (left) possibles.add(Position(x - 1, y, path + &quot;L&quot;))
+        }
+        if (x &lt; 3) {
+            if (right) possibles.add(Position(x + 1, y, path + &quot;R&quot;))
+        }
+        return possibles
+    }
+
+
+}
+
+val initial = Position(0, 0, &quot;&quot;)
+val queue = mutableListOf&lt;Position&gt;()
+val visited: MutableSet&lt;Position&gt; = mutableSetOf()
+
+fun traverse(seed: String, stopOnVault: Boolean): Position? {
+
+    var solutionPosition:Position? = null
+
+    queue.clear()
+    visited.clear()
+
+    queue.add(initial)
+    visited.add(initial)
+
+    while (queue.size &gt; 0) {
+        val position = queue.removeAt(0)
+
+//        print(position)
+//        print(makeHash(seed, position.path))
+//        println(position.positionsFromHere(seed, position.path))
+
+        if ((position.x == 3) &amp;&amp; (position.y == 3)) {
+            if (stopOnVault) {
+                return position
+            } else {
+                if ((solutionPosition==null)||(solutionPosition.path.length&lt;position.path.length)) {
+                    solutionPosition=position
+                }
+            }
+        } else {
+            val positionsFromHere = position.positionsFromHere(seed, position.path)
+            for (p in positionsFromHere) {
+                if (!visited.contains(p)) {
+                    visited.add(p)
+                    queue.add(p)
+                }
+            }
+        }
+    }
+    return solutionPosition
+}
+
+
+fun main(args: Array&lt;String&gt;) {
+    val seed = &quot;ihgpwlah&quot;
+    println(&quot;Seed: $seed&quot;)
+    val position = traverse(seed, false)
+    println(position)
+    println(position!!.path.length)
+}
+
+fun solve(seed: String, stopOnVault:Boolean): Position? {
+    return traverse(seed, stopOnVault)
+}</code></pre></details><details class="code" open><summary>Day17Test.kt <span>Kotlin, 56 lines</span></summary><pre><code class="language-kotlin">package aoc2016.day17
+
+import org.junit.Assert
+import org.junit.Test
+
+class Day17Test {
+
+    @Test
+    fun solveDay17Part1Example1() {
+        val solution = solve(&quot;ihgpwlah&quot;, true)
+        Assert.assertEquals(&quot;DDRRRD&quot;, solution!!.path)
+    }
+
+    @Test
+    fun solveDay17Part1Example2() {
+        val solution = solve(&quot;kglvqrro&quot;,true)
+        Assert.assertEquals(&quot;DDUDRLRRUDRD&quot;, solution!!.path)
+    }
+
+    @Test
+    fun solveDay17Part1Example3() {
+        val solution = solve(&quot;ulqzkmiv&quot;,true)
+        Assert.assertEquals(&quot;DRURDRUDDLLDLUURRDULRLDUUDDDRR&quot;, solution!!.path)
+    }
+
+    @Test
+    fun solveDay17Part1() {
+        val solution = solve(&quot;veumntbg&quot;,true)
+        Assert.assertEquals(&quot;DDRRULRDRD&quot;, solution!!.path)
+    }
+
+    @Test
+    fun solveDay17Part2Example1() {
+        val solution = solve(&quot;ihgpwlah&quot;, false)
+        Assert.assertEquals(370, solution!!.path.length)
+    }
+
+    @Test
+    fun solveDay17Part2Example2() {
+        val solution = solve(&quot;kglvqrro&quot;,false)
+        Assert.assertEquals(492, solution!!.path.length)
+    }
+
+    @Test
+    fun solveDay17Part2Example3() {
+        val solution = solve(&quot;ulqzkmiv&quot;,false)
+        Assert.assertEquals(830, solution!!.path.length)
+    }
+
+    @Test
+    fun solveDay17Part2() {
+        val solution = solve(&quot;veumntbg&quot;,false)
+        Assert.assertEquals(536, solution!!.path.length)
+    }
+
+}</code></pre></details></section>
+<nav class="pager"><a href="../day16/index.html">&larr; Day 16</a><a href="../day18/index.html">Day 18 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

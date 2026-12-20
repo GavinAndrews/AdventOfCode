@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2021 Day 9: Smoke Basin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2021</a> / Day 9</p>
+<h1><span class="mute">2021 Day 9:</span> Smoke Basin</h1>
+<p><a href="https://adventofcode.com/2021/day/9">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#grid">Grid walking</a><a class="chip" href="../../algorithms.html#flood-fill">Flood fill</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">545</div></div><div class="card"><p>Part 2</p><div class="big">950600</div></div></div>
+<section class="notes"><h2>Approach</h2><p>The low points are lower than all four neighbours. A basin is the flood fill from a low point that stops at height 9. Multiply the three largest basins' sizes.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="smoke-basin.html">Open it full size</a>.</p><iframe class="viz" src="smoke-basin.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day09.py <span>Python, 54 lines</span></summary><pre><code class="language-python">import fileinput
+import math
+
+heights = {(r, c): int(ch)
+           for r, line in enumerate(fileinput.input(&quot;input.txt&quot;))
+           for c, ch in enumerate(line.strip())}
+
+# Part 1: the sum of the risk levels (height + 1) of the low points.
+#
+# 1. Keep the map as a dict from (row, column) to height. A missing key is
+#    off the map, so neighbours() just filters on &quot;in heights&quot; and the edges
+#    and corners need no special cases.
+# 2. A low point is lower than every one of its (up to four) neighbours:
+#    strictly lower, so two equal neighbouring heights are neither of them
+#    a low point.
+# 3. Add up height + 1 over the low points.
+
+
+def neighbours(p):  # step 1
+    r, c = p
+    for q in ((r - 1, c), (r + 1, c), (r, c - 1), (r, c + 1)):
+        if q in heights:
+            yield q
+
+
+low_points = [p for p, h in heights.items()  # step 2
+              if all(h &lt; heights[q] for q in neighbours(p))]
+print(&quot;Part 1:&quot;, sum(heights[p] + 1 for p in low_points))  # step 3
+
+# Part 2: multiply together the sizes of the three largest basins.
+#
+# 4. The puzzle promises that the 9s are the walls: every other location
+#    belongs to exactly one basin. So a basin is just a region of non-9
+#    cells joined up/down/left/right, and each one holds one low point.
+# 5. Flood-fill outwards from each low point, never stepping onto a 9, and
+#    count the cells reached.
+# 6. As a check of step 4, every non-9 cell must be in exactly one basin.
+# 7. Multiply the three biggest sizes.
+
+
+def basin(low):  # step 5
+    seen, todo = {low}, [low]
+    while todo:
+        for q in neighbours(todo.pop()):
+            if q not in seen and heights[q] != 9:
+                seen.add(q)
+                todo.append(q)
+    return seen
+
+
+basins = [basin(p) for p in low_points]
+assert sum(map(len, basins)) == len(set().union(*basins)) == sum(h != 9 for h in heights.values())  # step 6
+print(&quot;Part 2:&quot;, math.prod(sorted(map(len, basins))[-3:]))  # step 7
+</code></pre></details></section>
+<nav class="pager"><a href="../day08/index.html">&larr; Day 8</a><a href="../day10/index.html">Day 10 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

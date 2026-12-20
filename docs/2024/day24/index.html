@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2024 Day 24: Crossed Wires</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2024</a> / Day 24</p>
+<h1><span class="mute">2024 Day 24:</span> Crossed Wires</h1>
+<p><a href="https://adventofcode.com/2024/day/24">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#reverse-engineering">Reverse engineering</a><a class="chip" href="../../algorithms.html#recursive-descent">Recursive descent</a><a class="chip" href="../../algorithms.html#permutations">Permutations and combinations</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">51715173446832</div></div><div class="card"><p>Part 2</p><div class="big">dpg,kmb,mmf,tvp,vdk,z10,z15,z25</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Part 1 evaluates each wire recursively from its gate.</p>
+<p>Part 2: the circuit should be a ripple-carry adder, and in one every gate fits a pattern:</p>
+<ul><li>a <code>z</code> output comes from an XOR (except the last <code>z</code>, which comes from an OR);</li><li>an XOR that doesn't read <code>x</code> and <code>y</code> directly must output a <code>z</code>;</li><li>an AND (beyond bit 0) must feed an OR.</li></ul>
+<p>The outputs that break those rules are the 8 swapped wires. To confirm, try every way of pairing them (105) and test one on random additions.</p></section>
+<section><h2>Visualisation</h2><p class="mute">This day&#x27;s visualisation runs on the real puzzle input, which is not published here.</p></section>
+<section><h2>Solution</h2><details class="code" open><summary>day24.py <span>Python, 104 lines</span></summary><pre><code class="language-python">import fileinput
+import random
+
+start_block, gate_block = &quot;&quot;.join(fileinput.input(&quot;input.txt&quot;)).strip().split(&quot;\n\n&quot;)
+start = {name: int(v) for name, v in (line.split(&quot;: &quot;) for line in start_block.splitlines())}
+gates = {}
+for line in gate_block.splitlines():
+    a, op, b, _, out = line.split()
+    gates[out] = (op, a, b)
+
+# Part 1: the decimal number on the z wires once every gate has its value.
+#
+# 1. Each wire is either given or the output of one AND/OR/XOR gate:
+#    evaluate recursively. z00 is the lowest bit.
+#
+# Part 2: the circuit is meant to add the x number and the y number, but
+# four pairs of gate outputs have been swapped. Name the 8 wires.
+#
+# 2. A correct adder is a ripple-carry adder, and in one every gate fits a
+#    pattern (bit 0 is a half adder, the last z is the final carry):
+#      - a z output comes from an XOR (except the last z, from an OR);
+#      - an XOR that doesn&#x27;t read x and y directly must output a z;
+#      - an XOR that reads x and y (bit &gt; 0) must feed another XOR;
+#      - an AND (bit &gt; 0) must feed an OR.
+#    The outputs of gates breaking those rules are the swapped wires.
+# 3. Check the answer: the rules name the wires but not which pairs were
+#    swapped, so try every way of pairing the 8 wires (105 ways) and
+#    confirm that one of them makes the circuit add 50 random pairs of
+#    numbers correctly.
+
+
+def number(prefix, value):
+    return sum(value(w) &lt;&lt; int(w[1:]) for w in sorted(set(gates) | set(start)) if w.startswith(prefix))
+
+
+def evaluator(inputs, gates):
+    memo = dict(inputs)
+
+    def value(w, depth=0):
+        if w not in memo:
+            if depth &gt; 300:  # a swap can make a loop
+                raise RecursionError
+            op, a, b = gates[w]
+            x, y = value(a, depth + 1), value(b, depth + 1)
+            memo[w] = x &amp; y if op == &quot;AND&quot; else x | y if op == &quot;OR&quot; else x ^ y
+        return memo[w]
+    return value
+
+
+print(&quot;Part 1:&quot;, number(&quot;z&quot;, evaluator(start, gates)))
+
+last_z = max(w for w in gates if w.startswith(&quot;z&quot;))
+feeds = {w: {g[0] for g in gates.values() if w in g[1:]} for w in gates}
+is_xy = lambda a: a[0] in &quot;xy&quot;
+bad = set()
+for out, (op, a, b) in gates.items():  # step 2
+    first_bit = {a, b} == {&quot;x00&quot;, &quot;y00&quot;}
+    if out.startswith(&quot;z&quot;) and out != last_z and op != &quot;XOR&quot;:
+        bad.add(out)
+    if op == &quot;XOR&quot; and not is_xy(a) and not out.startswith(&quot;z&quot;):
+        bad.add(out)
+    if op == &quot;XOR&quot; and is_xy(a) and not first_bit and &quot;XOR&quot; not in feeds[out]:
+        bad.add(out)
+    if op == &quot;AND&quot; and not first_bit and &quot;OR&quot; not in feeds[out]:
+        bad.add(out)
+assert len(bad) == 8
+
+
+def pairings(items):
+    if not items:
+        yield []
+        return
+    first, rest = items[0], items[1:]
+    for i, other in enumerate(rest):
+        for more in pairings(rest[:i] + rest[i + 1:]):
+            yield [(first, other)] + more
+
+
+bits = sum(w.startswith(&quot;x&quot;) for w in start)
+random.seed(24)
+tests = [(random.getrandbits(bits), random.getrandbits(bits)) for _ in range(50)]
+
+
+def adds(fixed):
+    for x, y in tests:
+        inputs = {f&quot;x{i:02d}&quot;: x &gt;&gt; i &amp; 1 for i in range(bits)} | {f&quot;y{i:02d}&quot;: y &gt;&gt; i &amp; 1 for i in range(bits)}
+        try:
+            if number(&quot;z&quot;, evaluator(inputs, fixed)) != x + y:
+                return False
+        except RecursionError:
+            return False
+    return True
+
+
+def swapped(pairs):
+    fixed = dict(gates)
+    for a, b in pairs:
+        fixed[a], fixed[b] = gates[b], gates[a]
+    return fixed
+
+
+assert any(adds(swapped(p)) for p in pairings(sorted(bad)))  # step 3
+print(&quot;Part 2:&quot;, &quot;,&quot;.join(sorted(bad)))
+</code></pre></details></section>
+<nav class="pager"><a href="../day23/index.html">&larr; Day 23</a><a href="../day25/index.html">Day 25 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2025 Day 12: Christmas Tree Farm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2025</a> / Day 12</p>
+<h1><span class="mute">2025 Day 12:</span> Christmas Tree Farm</h1>
+<p><a href="https://adventofcode.com/2025/day/12">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#input-structure">Exploiting the input&#x27;s structure</a><a class="chip" href="../../algorithms.html#backtracking">Backtracking</a><a class="chip" href="../../algorithms.html#brute-force">Brute force</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">544</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Packing presents into a region is hard in general, but two cheap bounds settle every region of the real input:</p>
+<ul><li><b>Too small:</b> the presents' cells add up to more than the region's area.</li><li><b>Easily big enough:</b> every shape fits in a 3x3 square, so if the region holds at least as many separate 3x3 blocks as there are presents, it fits.</li></ul>
+<p>Only the example's regions fall between the bounds. For those, a backtracking placement search, with a memo of failed states, decides whether they fit.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="tree-farm.html">Open it full size</a>.</p><iframe class="viz" src="tree-farm.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day12.py <span>Python, 113 lines</span></summary><pre><code class="language-python">import fileinput
+
+# Shapes come first, as blocks &quot;N:&quot; then rows of # and .; then one region
+# per line, &quot;WxH: count count ...&quot;.
+*shape_blocks, region_block = &quot;&quot;.join(fileinput.input(&quot;input.txt&quot;)).strip().split(&quot;\n\n&quot;)
+shapes = [[row for row in block.splitlines()[1:]] for block in shape_blocks]
+regions = []
+for line in region_block.splitlines():
+    size, counts = line.split(&quot;:&quot;)
+    w, h = map(int, size.split(&quot;x&quot;))
+    regions.append((w, h, list(map(int, counts.split()))))
+
+# Part 1: count the regions that can hold all of their presents (rotating
+# and flipping allowed, no overlaps; the . parts of a shape can be used by
+# another present).
+#
+# 1. In general this is a packing puzzle, which is hard: a search over every
+#    way to place every present. The example&#x27;s third region needs that: its
+#    presents cover 49 of its 60 cells, yet they can&#x27;t all be fitted in.
+# 2. But two cheap bounds settle most regions without any search:
+#    a. Too small: if the presents&#x27; # cells add up to more than the region&#x27;s
+#       area, they can&#x27;t fit, however they&#x27;re arranged.
+#    b. Easily big enough: every shape fits in a 3x3 square. Cut the region
+#       into (w // 3) * (h // 3) separate 3x3 squares; if there are at least
+#       as many squares as presents, give each present its own square.
+# 3. In the real input every region is one or the other (544 fit, 456
+#    don&#x27;t), so the answer comes from arithmetic alone. Only the example
+#    reaches the search below; it&#x27;s kept so the script stays correct on
+#    regions the bounds can&#x27;t decide.
+# 4. The search, for regions in between: fill the region cell by cell in
+#    reading order. At the first undecided cell, either put a present there
+#    (some orientation of some shape still needed, placed so that its own
+#    first # cell lands on this cell), or leave the cell empty for good.
+#    Every packing is found this way, because the first undecided cell is
+#    either covered by some present&#x27;s first cell or left empty.
+# 5. Leaving cells empty is limited: the region has area - (# cells needed)
+#    spare cells, its &quot;slack&quot;, and each cell left empty uses one up. With
+#    little slack that prunes the search hard; the example&#x27;s third region
+#    has 11.
+# 6. Keep the region as one integer, a bit per cell, so checking and placing
+#    a present are single AND / OR operations on precomputed masks.
+# 7. Different orders of placing the same presents often reach the same
+#    state, so remember states that failed. Every cell before the first
+#    undecided one is decided, so the state is just the bits from there on,
+#    the slack left and the counts still to place. Proving the example&#x27;s
+#    third region impossible took about 50 s without this, about 5 s with
+#    it. (The real input never gets here, and runs in a fraction of a second.)
+
+
+def orientations(shape):
+    &quot;&quot;&quot;The distinct rotations and reflections of a shape, each as a list of
+    (row, col) offsets from its first # cell in reading order.&quot;&quot;&quot;
+    cells = {(r, c) for r, row in enumerate(shape) for c, ch in enumerate(row) if ch == &quot;#&quot;}
+    found = set()
+    for _ in range(2):
+        for _ in range(4):
+            cells = {(c, -r) for r, c in cells}  # rotate a quarter turn
+            r0, c0 = min(cells)
+            found.add(tuple(sorted((r - r0, c - c0) for r, c in cells)))
+        cells = {(r, -c) for r, c in cells}  # flip
+    return [list(o) for o in found]
+
+
+ORIENTATIONS = [orientations(s) for s in shapes]
+SIZE = [len(o[0]) for o in ORIENTATIONS]  # # cells per shape
+
+
+def fits(w, h, counts):
+    need = sum(n * s for n, s in zip(counts, SIZE))
+    if need &gt; w * h:
+        return False  # step 2a
+    if sum(counts) &lt;= (w // 3) * (h // 3):
+        return True  # step 2b
+    # Step 6: the region as one integer, bit y * w + x set when that cell is
+    # decided (covered or left empty); each placement is a mask too.
+    placements = [[] for _ in range(w * h)]  # per first cell: (shape, mask)
+    for s, options in enumerate(ORIENTATIONS):
+        for cells in options:
+            for y in range(h):
+                for x in range(w):
+                    spots = [(y + dy, x + dx) for dy, dx in cells]
+                    if all(0 &lt;= yy &lt; h and 0 &lt;= xx &lt; w for yy, xx in spots):
+                        placements[y * w + x].append((s, sum(1 &lt;&lt; (yy * w + xx) for yy, xx in spots)))
+    full = (1 &lt;&lt; (w * h)) - 1
+    counts = counts[:]
+    dead = set()  # step 7: states already shown to fail
+
+    def search(filled, slack):  # step 4
+        if not any(counts):
+            return True
+        if filled == full:
+            return False
+        pos = (~filled &amp; (filled + 1)).bit_length() - 1  # lowest undecided cell
+        key = (filled &gt;&gt; pos, pos, slack, tuple(counts))
+        if key in dead:
+            return False
+        for s, m in placements[pos]:
+            if counts[s] and not filled &amp; m:
+                counts[s] -= 1
+                ok = search(filled | m, slack)
+                counts[s] += 1
+                if ok:
+                    return True
+        if slack and search(filled | 1 &lt;&lt; pos, slack - 1):  # step 5: leave it empty
+            return True
+        dead.add(key)
+        return False
+
+    return search(0, w * h - need)
+
+
+print(&quot;Part 1:&quot;, sum(fits(w, h, counts) for w, h, counts in regions))
+</code></pre></details></section>
+<nav class="pager"><a href="../day11/index.html">&larr; Day 11</a><span></span></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

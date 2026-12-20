@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2022 Day 3: Rucksack Reorganization</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2022</a> / Day 3</p>
+<h1><span class="mute">2022 Day 3:</span> Rucksack Reorganization</h1>
+<p><a href="https://adventofcode.com/2022/day/3">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#sets">Sets and set algebra</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">7821</div></div><div class="card"><p>Part 2</p><div class="big">2752</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Priorities run a to z as 1 to 26 and A to Z as 27 to 52. Part 1 splits each rucksack in half and takes the one item in both halves, a set intersection. Part 2 intersects each group of three rucksacks to find the badge.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="rucksacks.html">Open it full size</a>.</p><iframe class="viz" src="rucksacks.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day03.py <span>Python, 47 lines</span></summary><pre><code class="language-python">import fileinput
+
+lines = list(fileinput.input(files=&quot;input.txt&quot;))
+# lines = list(fileinput.input(files=&quot;test.txt&quot;))
+
+def score(c):
+    if &#x27;a&#x27; &lt;= c &lt;= &#x27;z&#x27;:
+        return ord(c) - ord(&#x27;a&#x27;) + 1
+    else:
+        return ord(c) - ord(&#x27;A&#x27;) + 27
+
+
+def part_1():
+    total = 0
+    for l in lines:
+        s = l.strip()
+        s1 = set(s[0:int(len(s) / 2)])
+        s2 = set(s[int(len(s) / 2):])
+        intersection = s1.intersection(s2)
+        priority = score(list(intersection)[0])
+        print(f&quot;{s} {s1} {s2} {priority}&quot;)
+        total = total + priority
+    print(total)
+    return total
+
+
+def threes(lines):
+    for i in range(0, len(lines), 3):
+        l1 = lines[i].strip()
+        l2 = lines[i + 1].strip()
+        l3 = lines[i + 2].strip()
+        yield set(l1), set(l2), set(l3)
+
+
+def part_2():
+    total = 0
+    for x, y, z in threes(lines):
+        intersection = z.intersection(x.intersection(y))
+        priority = score(list(intersection)[0])
+        total = total + priority
+    print(total)
+    return total
+
+
+assert part_1() == 7821
+assert part_2() == 2752
+</code></pre></details></section>
+<nav class="pager"><a href="../day02/index.html">&larr; Day 2</a><a href="../day04/index.html">Day 4 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

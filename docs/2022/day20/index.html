@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2022 Day 20: Grove Positioning System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2022</a> / Day 20</p>
+<h1><span class="mute">2022 Day 20:</span> Grove Positioning System</h1>
+<p><a href="https://adventofcode.com/2022/day/20">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#linked-list">Linked list / circular buffer</a><a class="chip" href="../../algorithms.html#modular-arithmetic">Modular arithmetic</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">5962</div></div><div class="card"><p>Part 2</p><div class="big">9862431387256</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Keep the numbers as <code>(original index, value)</code> pairs in a list. Moving a number means finding it, popping it, and inserting it at <code>(position + value) mod (n - 1)</code>. The modulus is <code>n - 1</code> because the moving number isn't in the ring while it moves.</p>
+<p>Part 2 multiplies every value by a large key and mixes 10 times, and the modulus keeps each move cheap.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="mixing.html">Open it full size</a>.</p><iframe class="viz" src="mixing.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day20.py <span>Python, 33 lines</span></summary><pre><code class="language-python">import fileinput
+
+
+def _mix(tuples: list[tuple[int, int]]):
+    for i in range(len(tuples)):
+        i, entry = next((j, entry) for j, entry in enumerate(tuples) if entry[0] == i)
+        j = (i + entry[1]) % (len(tuples) - 1)
+        if i &lt; j:
+            tuples[i:j] = tuples[i + 1 : j + 1]
+        elif i &gt; j:
+            tuples[j + 1 : i + 1] = tuples[j:i]
+        tuples[j] = entry
+
+
+def part1(lines):
+    tuples = list(enumerate(map(int, lines)))
+    _mix(tuples)
+    i = next(i for i, entry in enumerate(tuples) if entry[1] == 0)
+    return sum(tuples[(i + x) % len(tuples)][1] for x in range(1000, 3001, 1000))
+
+
+def part2(lines):
+    tuples = list(enumerate(811589153 * int(line) for line in lines))
+    for _ in range(10):
+        _mix(tuples)
+    i = next(i for i, entry in enumerate(tuples) if entry[1] == 0)
+    return sum(tuples[(i + x) % len(tuples)][1] for x in range(1000, 3001, 1000))
+
+
+lines = list(map(lambda s: s.strip(), fileinput.input(files=&quot;input.txt&quot;)))
+
+print(part1(lines))
+print(part2(lines))</code></pre></details></section>
+<nav class="pager"><a href="../day19/index.html">&larr; Day 19</a><a href="../day21/index.html">Day 21 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

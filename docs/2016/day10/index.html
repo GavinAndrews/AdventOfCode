@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2016 Day 10: Balance Bots</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2016</a> / Day 10</p>
+<h1><span class="mute">2016 Day 10:</span> Balance Bots</h1>
+<p><a href="https://adventofcode.com/2016/day/10">The puzzle on adventofcode.com</a> &middot; Kotlin</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">73</div></div><div class="card"><p>Part 2</p><div class="big">3965</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>Day10.kt <span>Kotlin, 170 lines</span></summary><pre><code class="language-kotlin">package aoc2016.day10
+
+import java.io.File
+import kotlin.streams.toList
+
+abstract class MoveRule {
+    abstract fun execute(i: Int)
+}
+
+class Output(private val id:Int) {
+    var value:Int? = null
+    fun append(i: Int) {
+        println(&quot;MOVE $i TO OUTPUT $id&quot;)
+        value=i;
+    }
+}
+
+val bots: MutableMap&lt;Int, Bot&gt; = mutableMapOf()
+val outputs: MutableMap&lt;Int, Output&gt; = mutableMapOf()
+
+class BotMoveRule(private val target: Int) : MoveRule() {
+    override fun execute(i: Int) {
+        println(&quot;MOVE $i TO BOT $target&quot;)
+        val bot = bots[target]
+        bot?.addValue(i)
+    }
+}
+
+class OutputMoveRule(private val target: Int) : MoveRule() {
+    override fun execute(i: Int) {
+        if (!outputs.containsKey(target)) {
+            outputs.put(target, Output(target))
+        }
+        val output = outputs[target]
+        output?.append(i)
+    }
+}
+
+data class Bot(private val id: Int) {
+
+    val values: MutableList&lt;Int&gt; = mutableListOf()
+
+    private var lowMoveRule: MoveRule? = null
+    private var highMoveRule: MoveRule? = null
+
+    fun addValue(b: Int) {
+        values.add(b)
+
+        // If we have two values then fire rules...
+        processRules()
+    }
+
+    fun processRules() : Boolean {
+        if ((values.size == 2) &amp;&amp; (lowMoveRule != null) &amp;&amp; (highMoveRule != null)) {
+            val sortedValues = values.stream().sorted().toList()
+            values.clear()
+
+            if ((sortedValues[0]==17)&amp;&amp;(sortedValues[1]==61)) {
+                println(&quot;******************* BOT $id&quot;)
+            }
+
+            lowMoveRule?.execute(sortedValues[0])
+            highMoveRule?.execute(sortedValues[1])
+            return true
+        }
+        return false
+    }
+
+    override fun toString(): String {
+        return &quot;Bot(id=$id, values=$values)&quot;
+    }
+
+    fun setLowRule(rule: MoveRule) {
+        lowMoveRule = rule
+    }
+
+    fun setHighRule(rule: MoveRule) {
+        highMoveRule = rule
+    }
+}
+
+fun main(args: Array&lt;String&gt;) {
+
+    val fname = &quot;main/aoc2016/day10/input.txt&quot;
+
+    val lines = File(fname).readLines()
+
+    for (line in lines) {
+
+        if (line.startsWith(&quot;value&quot;)) {
+            // value 5 goes to bot 2
+
+            val regex = Regex(&quot;&quot;&quot;value (\d+) goes to bot (\d+)&quot;&quot;&quot;)
+
+            val matches = regex.matchEntire(line)
+
+            val value = matches!!.groups[1]!!.value.toInt()
+            val targetBot = matches.groups[2]!!.value.toInt()
+
+
+            println(&quot;VALUE $value -&gt; BOT $targetBot&quot;)
+
+            if (!bots.contains(targetBot)) {
+                bots.put(targetBot, Bot(targetBot))
+            }
+
+            val bot = bots[targetBot]
+            bot!!.addValue(value)
+
+        } else {
+
+            val regex = Regex(&quot;&quot;&quot;bot (\d+) gives low to (\w+) (\d+) and high to (\w+) (\d+)&quot;&quot;&quot;)
+
+            val matches = regex.matchEntire(line)
+
+            val a = matches!!.groups[1]!!.value.toInt()
+
+            // Ensure it exists
+            if (!bots.contains(a)) {
+                bots.put(a, Bot(a))
+            }
+
+            val bot = bots[a]
+
+            val b = matches.groups[2]!!.value
+            val b2 = matches.groups[3]!!.value.toInt()
+
+            var lowRule: MoveRule?
+            lowRule = if (b == &quot;bot&quot;) {
+                BotMoveRule(b2)
+            } else {
+                OutputMoveRule(b2)
+            }
+
+            bot!!.setLowRule(lowRule)
+
+            val c = matches.groups[4]!!.value
+            val c2 = matches.groups[5]!!.value.toInt()
+
+            var highRule: MoveRule?
+            highRule = if (c == &quot;bot&quot;) {
+                BotMoveRule(c2)
+            } else {
+                OutputMoveRule(c2)
+            }
+
+            bot.setHighRule(highRule)
+
+            println(&quot;MOVE RULE: FROM $a LOW [ $b $b2 ], HIGH [ $c $c2 ]&quot;)
+        }
+    }
+
+    var changed = true
+    while (changed) {
+        changed=false
+        for (bot in bots.values) {
+            if (bot.processRules()) changed=true
+        }
+    }
+    println(&quot;DONE&quot;)
+
+    val o0 = outputs[0]?.value ?: 0
+    val o1 = outputs[1]?.value  ?: 0
+    val o2 = outputs[2]?.value ?: 0
+
+    println(&quot;Output0 : $o0&quot;)
+    println(&quot;Output1 : $o1&quot;)
+    println(&quot;Output2 : $o2&quot;)
+    println(&quot;Product ${o0*o1*o2}&quot;)
+}</code></pre></details></section>
+<nav class="pager"><a href="../day09/index.html">&larr; Day 9</a><a href="../day11/index.html">Day 11 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

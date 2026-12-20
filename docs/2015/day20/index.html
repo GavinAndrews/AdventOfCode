@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2015 Day 20: Infinite Elves and Infinite Houses</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2015</a> / Day 20</p>
+<h1><span class="mute">2015 Day 20:</span> Infinite Elves and Infinite Houses</h1>
+<p><a href="https://adventofcode.com/2015/day/20">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">776160</div></div><div class="card"><p>Part 2</p><div class="big">786240</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>day20.py <span>Python, 31 lines</span></summary><pre><code class="language-python">import fileinput
+
+import numpy as np
+
+target = int(next(line for line in fileinput.input(&quot;input.txt&quot;) if line.strip()))
+
+# Part 1: the lowest house number that gets at least the target presents.
+#
+# 1. Elf n visits houses n, 2n, 3n, ... and leaves 10n presents, so house h
+#    gets 10 times the sum of h&#x27;s divisors.
+# 2. Sum of divisors &gt;= target / 10 happens before house target / 10 (house
+#    h itself gets at least 10h from elf h), so a sieve over that range finds
+#    it: every elf adds its presents to every multiple, with numpy slices.
+#
+# Part 2: each elf now stops after 50 houses and leaves 11n presents.
+#
+# 3. Same sieve, but elf n only reaches n, 2n, ..., 50n.
+
+
+def first_house(per_elf, limit=None):
+    size = target // per_elf + 1  # step 2
+    presents = np.zeros(size + 1, dtype=np.int64)
+    for elf in range(1, size + 1):
+        end = size + 1 if limit is None else min(size + 1, elf * limit + 1)
+        presents[elf:end:elf] += per_elf * elf
+    return int(np.argmax(presents &gt;= target))
+
+
+print(&quot;Part 1:&quot;, first_house(10))
+print(&quot;Part 2:&quot;, first_house(11, limit=50))  # step 3
+</code></pre></details></section>
+<nav class="pager"><a href="../day19/index.html">&larr; Day 19</a><a href="../day21/index.html">Day 21 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

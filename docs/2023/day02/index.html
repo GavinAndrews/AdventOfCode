@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2023 Day 2: Cube Conundrum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2023</a> / Day 2</p>
+<h1><span class="mute">2023 Day 2:</span> Cube Conundrum</h1>
+<p><a href="https://adventofcode.com/2023/day/2">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#parsing">Parsing</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">2795</div></div><div class="card"><p>Part 2</p><div class="big">75561</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Parse each game's draws into colour counts. Part 1 keeps the games whose draws never exceed 12 red, 13 green and 14 blue. Part 2 multiplies each game's largest count of each colour, the fewest cubes it could have used.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="cube-game.html">Open it full size</a>.</p><iframe class="viz" src="cube-game.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day02.py <span>Python, 77 lines</span></summary><pre><code class="language-python">import fileinput
+
+
+class Game:
+    def __init__(self, line):
+        self.rounds = []
+
+        parts = line.strip().split(&quot;:&quot;, maxsplit=1)
+        self.game_id = int(parts[0][5:])
+
+        self.rounds = list()
+
+        parts2 = parts[1].split(&quot;;&quot;)
+        for p in parts2:
+            parts3 = p.split(&quot;,&quot;)
+
+            terms = dict()
+            for q in parts3:
+                term = q.strip().split(&quot; &quot;)
+                terms[term[1]] = int(term[0])
+
+            self.rounds.append(terms)
+
+    def __str__(self) -&gt; str:
+        return f&quot;Game {self.game_id} : &quot;+str(self.rounds)
+
+    def possible(self, constraints):
+        good = True
+        for r in self.rounds:
+            for k, v in r.items():
+                if k in constraints:
+                    if constraints[k] &lt; v:
+                        good = False
+                else:
+                    good = False
+        return good
+
+    def power(self):
+        maximums = dict()
+        for r in self.rounds:
+            for k, v in r.items():
+                if k in maximums:
+                    maximums[k] = max(maximums[k], v)
+                else:
+                    maximums[k] = v
+        power = 1
+        for k, v in maximums.items():
+            power *= v
+        return power
+
+
+games = list()
+
+lines = list(fileinput.input(files=&quot;input.txt&quot;))
+for l in lines:
+    g = Game(l)
+    games.append(g)
+
+
+constraints = dict()
+constraints[&#x27;red&#x27;] = 12
+constraints[&#x27;green&#x27;] = 13
+constraints[&#x27;blue&#x27;] = 14
+
+sum = 0
+psum = 0
+
+for g in games:
+    print(g)
+    print(g.possible(constraints))
+    print(g.power())
+    psum += g.power()
+    if g.possible(constraints):
+        sum += g.game_id
+
+print(f&quot;Sum {sum}&quot;)
+print(f&quot;Power {psum}&quot;)</code></pre></details></section>
+<nav class="pager"><a href="../day01/index.html">&larr; Day 1</a><a href="../day03/index.html">Day 3 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

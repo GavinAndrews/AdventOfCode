@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2021 Day 3: Binary Diagnostic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2021</a> / Day 3</p>
+<h1><span class="mute">2021 Day 3:</span> Binary Diagnostic</h1>
+<p><a href="https://adventofcode.com/2021/day/3">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#bit-manipulation">Bit manipulation</a><a class="chip" href="../../algorithms.html#brute-force">Brute force</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">4001724</div></div><div class="card"><p>Part 2</p><div class="big">587895</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Part 1: gamma takes the most common bit in each column, and epsilon is its complement.</p>
+<p>Part 2 filters the numbers bit by bit: keep those matching the most (or least) common bit in the current column, until one remains. Do that once for the oxygen rating and once for the CO2 rating.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="diagnostic.html">Open it full size</a>.</p><iframe class="viz" src="diagnostic.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day03.py <span>Python, 84 lines</span></summary><pre><code class="language-python">import fileinput
+
+lines = list(fileinput.input(files=&quot;input.txt&quot;))
+lines = list(map(lambda l: l.strip(), lines))
+
+width = len(lines[0])
+
+
+def part1():
+    gamma = 0
+    epsilon = 0
+
+    for i in range(0, width):
+        gamma *= 2
+        epsilon *= 2
+
+        c_0 = 0
+        c_1 = 0
+        for l in lines:
+            c = int(l[i])
+            if c == 0:
+                c_0 += 1
+            elif c == 1:
+                c_1 += 1
+
+        print(c_0, c_1)
+        if c_1 &gt; c_0:
+            gamma += 1
+
+        if c_0 &gt; c_1:
+            epsilon += 1
+
+    print(f&quot;Gamma {gamma}, Epsilon {epsilon}, Answer {gamma*epsilon}&quot;)
+
+
+#part1()
+
+def part2(lines):
+
+
+    def filter_lines(combo_lines2, most_common):
+        c_0 = 0
+        c_1 = 0
+        for l,z in combo_lines2:
+            c = l[0]
+            if c == &quot;0&quot;:
+                c_0 += 1
+            elif c == &quot;1&quot;:
+                c_1 += 1
+
+        if most_common:
+            if c_0 &gt; c_1:
+                keep = &quot;0&quot;
+            else:
+                keep = &quot;1&quot;
+        else:
+            if c_0 &gt; c_1:
+                keep = &quot;1&quot;
+            else:
+                keep = &quot;0&quot;
+
+        print(f&quot;0s = {c_0}, 1s = {c_1}, keep={keep}&quot;)
+        lines3 = filter(lambda l : l[0][0] == keep, combo_lines2)
+        lines4 = list(map(lambda l : [l[0][1:], l[1]], lines3))
+        return lines4
+
+    combo_lines = list(map(lambda l : [l,l], lines))
+    while (len(combo_lines)&gt;1):
+        combo_lines = filter_lines(combo_lines, True)
+        print(combo_lines)
+
+    co2_scrubber = int(combo_lines[0][1],2)
+
+    combo_lines = list(map(lambda l : [l,l], lines))
+    while (len(combo_lines)&gt;1):
+        combo_lines = filter_lines(combo_lines, False)
+        print(combo_lines)
+
+    o2_scrubber =  int(combo_lines[0][1],2)
+
+    print(co2_scrubber*o2_scrubber)
+
+
+part2(lines)</code></pre></details></section>
+<nav class="pager"><a href="../day02/index.html">&larr; Day 2</a><a href="../day04/index.html">Day 4 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

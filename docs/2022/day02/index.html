@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2022 Day 2: Rock Paper Scissors</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2022</a> / Day 2</p>
+<h1><span class="mute">2022 Day 2:</span> Rock Paper Scissors</h1>
+<p><a href="https://adventofcode.com/2022/day/2">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#modular-arithmetic">Modular arithmetic</a><a class="chip" href="../../algorithms.html#hash-map">Hash maps and counters</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">13268</div></div><div class="card"><p>Part 2</p><div class="big">15508</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Each round scores the shape played plus 0, 3 or 6 for the outcome. Rock, paper and scissors form a cycle, so who wins is a difference mod 3.</p>
+<p>Part 2 reads the second column as the outcome needed instead, and works backwards to the shape to play.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="rock-paper-scissors.html">Open it full size</a>.</p><iframe class="viz" src="rock-paper-scissors.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day02.py <span>Python, 98 lines</span></summary><pre><code class="language-python">import fileinput
+
+
+def to_real_name(s):
+    match s:
+        case &#x27;A&#x27;:
+            return &quot;Rock&quot;
+        case &#x27;B&#x27;:
+            return &quot;Paper&quot;
+        case other:
+            return &quot;Scissors&quot;
+
+
+def move_value(s):
+    match s:
+        case &#x27;A&#x27;:
+            return 1
+        case &#x27;B&#x27;:
+            return 2
+        case other:
+            return 3
+
+
+def game_outcome(player_1, player_2):
+    if player_1 == player_2:
+        return 0;
+    match player_1:
+        case &#x27;A&#x27;:  # Rock
+            return 1 if player_2 == &#x27;C&#x27; else -1
+        case &#x27;B&#x27;:  # Paper
+            return 1 if player_2 == &#x27;A&#x27; else -1
+        case other:  # Scissors
+            return 1 if player_2 == &#x27;B&#x27; else -1
+
+
+lines = list(fileinput.input(files=&quot;input.txt&quot;))
+
+
+def part_1():
+    mapping = {&quot;X&quot;: &quot;A&quot;, &quot;Y&quot;: &quot;B&quot;, &quot;Z&quot;: &quot;C&quot;}
+    total = 0
+    for l in lines:
+        s = l.strip().split(sep=&quot; &quot;)
+        player_1 = s[0]
+        player_2 = mapping[s[1]]
+        game_value_to_player_2 = move_value(player_2) + 3 * (-game_outcome(player_1, player_2) + 1)
+        print(
+            f&quot;{player_1} {to_real_name(player_1)} {s[1]} {to_real_name(player_2)} {game_outcome(player_1, player_2)} {game_value_to_player_2}&quot;)
+        total = total + game_value_to_player_2
+    print(total)
+    return total
+
+# part_1()
+
+total = 0
+
+
+def determine_move(opponent_move, required_outcome):
+    match required_outcome:
+        case &#x27;Y&#x27;:  # Draw
+            return opponent_move
+        case &#x27;X&#x27;:  # Lose
+            match opponent_move:
+                case &#x27;A&#x27;:  # Rock
+                    return &quot;C&quot;  # Scissors
+                case &#x27;B&#x27;:  # Paper
+                    return &quot;A&quot;  # Rock
+                case &#x27;C&#x27;:  # Scissors
+                    return &quot;B&quot;  # Paper
+        case &#x27;Z&#x27;:  # Win
+            match opponent_move:
+                case &#x27;A&#x27;:  # Rock
+                    return &quot;B&quot;  # Paper
+                case &#x27;B&#x27;:  # Paper
+                    return &quot;C&quot;  # Scissors
+                case &#x27;C&#x27;:  # Scissors
+                    return &quot;A&quot;  # Rock
+
+
+def part_2():
+    global total
+    for l in lines:
+        s = l.strip().split(sep=&quot; &quot;)
+        player_1 = s[0]
+        player_2 = determine_move(s[0], s[1])
+        game_value_to_player_2 = move_value(player_2) + 3 * (-game_outcome(player_1, player_2) + 1)
+        print(
+            f&quot;{player_1} {to_real_name(player_1)} {s[1]} {to_real_name(player_2)} {game_outcome(player_1, player_2)} {game_value_to_player_2}&quot;)
+        total = total + game_value_to_player_2
+    print(total)
+    return total
+
+
+p_1 = part_1()
+p_2 = part_2()
+
+print(f&quot;{p_1} {p_2}&quot;)
+</code></pre></details></section>
+<nav class="pager"><a href="../day01/index.html">&larr; Day 1</a><a href="../day03/index.html">Day 3 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

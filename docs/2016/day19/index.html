@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2016 Day 19: An Elephant Named Joseph</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2016</a> / Day 19</p>
+<h1><span class="mute">2016 Day 19:</span> An Elephant Named Joseph</h1>
+<p><a href="https://adventofcode.com/2016/day/19">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">1808357</div></div><div class="card"><p>Part 2</p><div class="big">1407007</div></div></div>
+<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+
+<section><h2>Solution</h2><details class="code" open><summary>day19.py <span>Python, 52 lines</span></summary><pre><code class="language-python">import fileinput
+from collections import deque
+
+elves = int(next(line for line in fileinput.input(&quot;input.txt&quot;) if line.strip()))
+
+# Part 1: elves in a circle each steal from the elf on their left; which elf
+# ends up with all the presents?
+#
+# 1. This is the Josephus problem with every second elf removed. Writing
+#    n = 2^m + l (l &lt; 2^m), the winner is 2l + 1.
+#
+# Part 2: now each elf steals from the elf directly across the circle.
+#
+# 2. Simulate it with two queues holding the two halves of the circle: the
+#    elf across from the stealer is always at the front of the second half.
+#    Remove that elf, move the stealer to the back, and rebalance the
+#    halves. Each turn is O(1), so 3 million elves take a few seconds.
+# 3. Both are checked against a slow direct simulation for small circles.
+
+
+def josephus(n):  # step 1
+    return 2 * (n - (1 &lt;&lt; (n.bit_length() - 1))) + 1
+
+
+def across(n):  # step 2
+    left = deque(range(1, n // 2 + 1))
+    right = deque(range(n // 2 + 1, n + 1))
+    while left and right:
+        if len(left) &gt; len(right):
+            left.pop()
+        else:
+            right.popleft()
+        right.append(left.popleft())
+        left.append(right.popleft())
+    return (left or right)[0]
+
+
+def slow(n, rule):  # step 3
+    circle, i = list(range(1, n + 1)), 0
+    while len(circle) &gt; 1:
+        victim = (i + 1) % len(circle) if rule == &quot;left&quot; else (i + len(circle) // 2) % len(circle)
+        circle.pop(victim)
+        if victim &gt; i:
+            i += 1
+        i %= len(circle)
+    return circle[0]
+
+
+assert all(josephus(n) == slow(n, &quot;left&quot;) and across(n) == slow(n, &quot;across&quot;) for n in range(1, 200))
+print(&quot;Part 1:&quot;, josephus(elves))
+print(&quot;Part 2:&quot;, across(elves))
+</code></pre></details></section>
+<nav class="pager"><a href="../day18/index.html">&larr; Day 18</a><a href="../day20/index.html">Day 20 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2024 Day 16: Reindeer Maze</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2024</a> / Day 16</p>
+<h1><span class="mute">2024 Day 16:</span> Reindeer Maze</h1>
+<p><a href="https://adventofcode.com/2024/day/16">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#dijkstra">Dijkstra&#x27;s algorithm</a><a class="chip" href="../../algorithms.html#networkx">networkx library</a><a class="chip" href="../../algorithms.html#state-space-search">State-space search</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">102504</div></div><div class="card"><p>Part 2</p><div class="big">535</div></div></div>
+<section class="notes"><h2>Approach</h2><p>A state is <code>(cell, facing)</code>. A step forward costs 1 and a quarter turn costs 1000, and networkx's Dijkstra gives the best score.</p>
+<p>For part 2, a tile is on some best path when its distance from the start plus its distance to the end, run backwards, equals the best score. That takes two Dijkstra runs.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="reindeer-maze.html">Open it full size</a>.</p><iframe class="viz" src="reindeer-maze.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day16.py <span>Python, 43 lines</span></summary><pre><code class="language-python">import fileinput
+
+import networkx as nx
+
+grid = {(r, c): ch for r, line in enumerate(fileinput.input(&quot;input.txt&quot;)) for c, ch in enumerate(line.strip())}
+start = next(p for p, ch in grid.items() if ch == &quot;S&quot;)
+end = next(p for p, ch in grid.items() if ch == &quot;E&quot;)
+DIRS = [(0, 1), (1, 0), (0, -1), (-1, 0)]  # east first: the reindeer starts facing east
+
+# Part 1: the lowest score from S to E: 1 per step forward, 1000 per
+# quarter turn.
+#
+# 1. A state is (cell, facing). Edges: step forward (cost 1) into an open
+#    cell, or turn left or right on the spot (cost 1000). Every facing at
+#    E leads to one finishing node at cost 0. Dijkstra (networkx) gives the
+#    best score.
+#
+# Part 2: how many cells are on at least one best path?
+#
+# 2. A state lies on a best path exactly when (best cost from the start to
+#    it) + (best cost from it to the finish) equals the best score. Get the
+#    second set of distances by running Dijkstra backwards from the finish.
+
+maze = nx.DiGraph()
+for p, ch in grid.items():
+    if ch == &quot;#&quot;:
+        continue
+    for i, (dr, dc) in enumerate(DIRS):
+        q = (p[0] + dr, p[1] + dc)
+        if grid.get(q, &quot;#&quot;) != &quot;#&quot;:
+            maze.add_edge((p, i), (q, i), weight=1)
+        maze.add_edge((p, i), (p, (i + 1) % 4), weight=1000)
+        maze.add_edge((p, i), (p, (i - 1) % 4), weight=1000)
+for i in range(4):
+    maze.add_edge((end, i), &quot;finish&quot;, weight=0)
+
+from_start = nx.single_source_dijkstra_path_length(maze, (start, 0))
+to_finish = nx.single_source_dijkstra_path_length(maze.reverse(copy=False), &quot;finish&quot;)
+best = from_start[&quot;finish&quot;]
+print(&quot;Part 1:&quot;, best)
+print(&quot;Part 2:&quot;, len({state[0] for state in maze if state != &quot;finish&quot;
+                      and from_start.get(state, 1e18) + to_finish.get(state, 1e18) == best}))  # step 2
+</code></pre></details></section>
+<nav class="pager"><a href="../day15/index.html">&larr; Day 15</a><a href="../day17/index.html">Day 17 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

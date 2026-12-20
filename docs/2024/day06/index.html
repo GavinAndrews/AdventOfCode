@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2024 Day 6: Guard Gallivant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2024</a> / Day 6</p>
+<h1><span class="mute">2024 Day 6:</span> Guard Gallivant</h1>
+<p><a href="https://adventofcode.com/2024/day/6">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#grid">Grid walking</a><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a><a class="chip" href="../../algorithms.html#cycle-detection">Cycle detection</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">5404</div></div><div class="card"><p>Part 2</p><div class="big">1984</div></div></div>
+<section class="notes"><h2>Approach</h2><p>Walk the guard: step forward, or turn right when blocked, until she leaves the map. The squares she visits are part 1.</p>
+<p>A new obstacle can only matter on a square she visits, so part 2 tries just those. With the obstacle in place, walk her again: it is a loop if she is ever on the same square facing the same way twice.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="guard-patrol.html">Open it full size</a>.</p><iframe class="viz" src="guard-patrol.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day06.py <span>Python, 71 lines</span></summary><pre><code class="language-python">from setuptools.package_index import local_open
+
+with open(&#x27;input.txt&#x27;) as file:
+    lines = file.readlines()
+    data = &#x27;&#x27;.join(line.strip() for line in lines).replace(&#x27;.&#x27;, &#x27;0&#x27;).replace(&#x27;#&#x27;, &#x27;1&#x27;).replace(&#x27;^&#x27;, &#x27;2&#x27;)
+    int_array = [int(char) for char in data]
+    width = len(lines[0].strip())
+    height = len(lines)
+
+#print(int_array)
+#print(f&quot;Width: {width}, Height: {height}&quot;)
+
+position = int_array.index(2)
+#print (f&quot;Position: {position}&quot;)
+
+row = position // width
+col = position % width
+
+#print(f&quot;Row: {row}, Col: {col}&quot;)
+
+directions = [(-1, 0), (0, 1), (1, 0), (0, -1)]
+
+
+def analyse_scenario(obx, oby):
+
+    current_direction = 0
+    current_row = row
+    current_col = col
+
+    visited = set()
+    visited.add((current_row, current_col))
+    visited_with_direction = set()
+    visited_with_direction.add((current_row, current_col, current_direction))
+    loop_detected = False
+    while True:
+        # print(f&quot;Row: {current_row}, Col: {current_col}&quot;)
+        new_row = current_row + directions[current_direction][0]
+        new_col = current_col + directions[current_direction][1]
+        if new_row &lt; 0 or new_row &gt;= height or new_col &lt; 0 or new_col &gt;= width:
+            break
+        if int_array[new_row * width + new_col] == 1 or (new_row == obx and new_col == oby):
+            current_direction = (current_direction + 1) % 4
+        else:
+            current_row = new_row
+            current_col = new_col
+            visited.add((current_row, current_col))
+        if (current_row, current_col, current_direction) in visited_with_direction:
+            loop_detected = True
+            break
+        else:
+            visited_with_direction.add((current_row, current_col, current_direction))
+
+    return len(visited), loop_detected
+
+
+
+num_visited, loop_detect = analyse_scenario(None, None)
+
+print(num_visited, loop_detect)
+
+loop_count = 0
+
+for i in range(height):
+    for j in range(width):
+        num_visited, loop_detect = analyse_scenario(i, j)
+        if loop_detect:
+            print(num_visited, i, j)
+            loop_count += 1
+
+print(loop_count)
+</code></pre></details></section>
+<nav class="pager"><a href="../day05/index.html">&larr; Day 5</a><a href="../day07/index.html">Day 7 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

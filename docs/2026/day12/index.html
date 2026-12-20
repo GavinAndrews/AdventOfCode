@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2026 Day 12: Unfathomable Workshop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2026</a> / Day 12</p>
+<h1><span class="mute">2026 Day 12:</span> Unfathomable Workshop</h1>
+<p><a href="https://adventofcode.com/2026/day/12">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#dijkstra">Dijkstra&#x27;s algorithm</a><a class="chip" href="../../algorithms.html#bfs">Breadth-first search</a><a class="chip" href="../../algorithms.html#dynamic-programming">Dynamic programming</a><a class="chip" href="../../algorithms.html#input-structure">Exploiting the input&#x27;s structure</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">905961868637174</div></div></div>
+<section class="notes"><h2>Approach</h2><p>The workshop expands recursively: each room is a grid of rooms, eight levels deep, far too large to build. Describe any block, at any level, by a 4x4 table of the shortest distances between the doorways in the middle of its four sides.</p>
+<ol><li>For a plain room, a BFS from each doorway gives the table.</li><li>For a room one level up, lay its children's tables out on its diagram, joining facing doorways with one step. A Dijkstra over those <code>4n^2</code> doorway nodes gives the new table.</li></ol>
+<p>This is exact only if the off-centre doorways are dead ends. The code checks that at every level, and it holds for both the example and the input, so the puzzle clearly intends it. The answer is the left-to-right entry of the top room's table.</p></section>
+<section><h2>Visualisation</h2><p class="mute">This day&#x27;s visualisation runs on the real puzzle input, which is not published here.</p></section>
+<section><h2>Solution</h2><details class="code" open><summary>day12.py <span>Python, 132 lines</span></summary><pre><code class="language-python">import fileinput
+import heapq
+import re
+from collections import deque
+
+# Each room is &#x27;Room &quot;X&quot;:&#x27; followed by two square diagrams separated by a blank
+# line: the recursive diagram (room names) and the mundane diagram (# and .).
+text = &quot;&quot;.join(fileinput.input(&quot;input.txt&quot;))
+parts = re.split(r&#x27;Room &quot;(.)&quot;:&#x27;, text)[1:]
+rooms = {}
+for name, body in zip(parts[::2], parts[1::2]):
+    recursive, mundane = (chunk.split() for chunk in body.strip().split(&quot;\n\n&quot;))
+    rooms[name] = (recursive, mundane)
+
+EXPANSIONS = 8
+INF = float(&quot;inf&quot;)
+SIDES = &quot;LRUD&quot;
+OPPOSITE = {&quot;L&quot;: &quot;R&quot;, &quot;R&quot;: &quot;L&quot;, &quot;U&quot;: &quot;D&quot;, &quot;D&quot;: &quot;U&quot;}
+STEP = {&quot;L&quot;: (0, -1), &quot;R&quot;: (0, 1), &quot;U&quot;: (-1, 0), &quot;D&quot;: (1, 0)}
+
+
+# Part 1: shortest left-to-right walk across the fully expanded workshop
+#
+# 1. The final map is far too big to build: the input&#x27;s rooms are 19x19, so
+#    after 8 expansions it is 19^10 (about 6e12) cells wide. Instead, describe
+#    any block (a single mundane room, or a room expanded any number of times)
+#    by a 4x4 table of the shortest distances between the doorways in the
+#    middle of its four sides. A pair that can&#x27;t be connected is INF.
+#
+# 2. A mundane room has exactly one doorway per side, in the middle of the
+#    wall. A BFS from each doorway inside the room gives its table.
+#
+# 3. A room at level k is an n x n grid of level-(k-1) blocks, laid out by its
+#    recursive diagram. Treat each child block&#x27;s four middle doorways as nodes.
+#    Inside a child, the child&#x27;s table gives the edge costs. Facing doorways of
+#    neighbouring children are one step apart; they line up because both sit
+#    in the middle row or column of the shared edge. A Dijkstra over these
+#    4*n*n nodes from each outer middle doorway gives the level-k table.
+#
+# 4. The catch: a level-k block has n^k doorways along each side, not one.
+#    Step 3 is only exact if the doorways other than the middle one are dead
+#    ends, i.e. entering through one can never lead to a different doorway on
+#    the block&#x27;s edge. That holds by induction, if it holds for mundane rooms
+#    (one doorway per side, so trivially) and if, at every level, each outer
+#    middle doorway of a non-middle child on the block&#x27;s edge reaches no other
+#    outer doorway. block_table() checks that at every level and stops if it
+#    fails. It holds for both the example and the input, so the design
+#    clearly intends it.
+#
+# 5. The starting cells (floor in the leftmost column) are exactly the
+#    left-hand doorways of the left-edge rooms, and by step 4 only the middle
+#    one goes anywhere. The same holds on the right. So the answer is the L-&gt;R
+#    entry of room T&#x27;s table after EXPANSIONS + 1 levels: the room-T map we
+#    start from is itself one level above mundane.
+#    Example: 0 expansions -&gt; 40, 8 expansions -&gt; 19472200 (both as given).
+#    Cell-level BFS of the fully built map agrees for the example at 0, 1 and 2
+#    expansions (40, 222, 1168) and for the input at 0 (1236).
+#
+# 6. Why T&#x27;s table has INF for its U and D doors. In T&#x27;s floor plan, the U
+#    doorway opens into a pocket along the top that reaches no other doorway,
+#    and the D doorway opens into one along the bottom. Only L &lt;-&gt; R connect.
+#    The same holds at every level: every room type keeps exactly the door
+#    connections of its own floor plan at levels 0 to 9, only with bigger
+#    distances. For T at level 1, a flood fill from the top-middle doorway over
+#    the children&#x27;s tables reaches 57 of the 361 children, all in the top three
+#    rows, and touches no other middle doorway. So the templates look designed
+#    to connect their doors exactly as the room&#x27;s floor plan does, which is
+#    why the pattern repeats at every size. It doesn&#x27;t affect the answer: the
+#    walk goes in at L and out at R, and that is the entry we print.
+def mundane_table(cells):
+    n = len(cells)
+    h = n // 2
+    doors = {&quot;L&quot;: (h, 0), &quot;R&quot;: (h, n - 1), &quot;U&quot;: (0, h), &quot;D&quot;: (n - 1, h)}
+    table = {}
+    for a in SIDES:
+        dist = {doors[a]: 0}
+        queue = deque([doors[a]])
+        while queue:
+            r, c = queue.popleft()
+            for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+                if 0 &lt;= nr &lt; n and 0 &lt;= nc &lt; n and cells[nr][nc] == &quot;.&quot; and (nr, nc) not in dist:
+                    dist[nr, nc] = dist[r, c] + 1
+                    queue.append((nr, nc))
+        for b in SIDES:
+            table[a, b] = dist.get(doors[b], INF)
+    return table
+
+
+def block_table(grid, child_tables):
+    n = len(grid)
+    h = n // 2
+
+    def neighbours(node):
+        r, c, side = node
+        table = child_tables[grid[r][c]]
+        for other in SIDES:
+            if other != side and table[side, other] &lt; INF:
+                yield (r, c, other), table[side, other]
+        dr, dc = STEP[side]
+        if 0 &lt;= r + dr &lt; n and 0 &lt;= c + dc &lt; n:
+            yield (r + dr, c + dc, OPPOSITE[side]), 1
+
+    middles = {&quot;L&quot;: (h, 0, &quot;L&quot;), &quot;R&quot;: (h, n - 1, &quot;R&quot;), &quot;U&quot;: (0, h, &quot;U&quot;), &quot;D&quot;: (n - 1, h, &quot;D&quot;)}
+    outer = [(r, c, s) for r in range(n) for c in range(n) for s in SIDES
+             if (s, c) == (&quot;L&quot;, 0) or (s, c) == (&quot;R&quot;, n - 1) or (s, r) == (&quot;U&quot;, 0) or (s, r) == (&quot;D&quot;, n - 1)]
+    table = {}
+    for start in outer:
+        dist = {start: 0}
+        heap = [(0, start)]
+        while heap:
+            d, node = heapq.heappop(heap)
+            if d &gt; dist[node]:
+                continue
+            for nxt, w in neighbours(node):
+                if d + w &lt; dist.get(nxt, INF):
+                    dist[nxt] = d + w
+                    heapq.heappush(heap, (d + w, nxt))
+        side = next((s for s, p in middles.items() if p == start), None)
+        if side:
+            for b in SIDES:
+                table[side, b] = dist.get(middles[b], INF)
+        elif any(p != start and p in dist for p in outer):
+            raise ValueError(f&quot;non-middle doorway {start} is not a dead end; step 4 fails&quot;)
+    return table
+
+
+tables = {name: mundane_table(mundane) for name, (_, mundane) in rooms.items()}
+for _ in range(EXPANSIONS + 1):
+    tables = {name: block_table(recursive, tables) for name, (recursive, _) in rooms.items()}
+
+print(&quot;Part 1:&quot;, tables[&quot;T&quot;][&quot;L&quot;, &quot;R&quot;])
+</code></pre></details></section>
+<nav class="pager"><a href="../day11/index.html">&larr; Day 11</a><span></span></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations on this site run on the puzzles' small examples.</p></footer>
+</body>
+</html>

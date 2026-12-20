@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Extended Polymerization</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--surf:#181412;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--teal:#38b39b;--orange:#f0602f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1440px;margin:0 auto;display:grid;gap:14px}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+h1 b{color:var(--teal);white-space:nowrap}
+.lede{color:var(--mute);margin:0;max-width:100ch}
+.lede b{color:var(--ink);font-weight:600}
+code{font:14px ui-monospace,Consolas,monospace;color:var(--ink)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.top input[type=range]{flex:1 1 260px}
+.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:minmax(92px,auto);border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;padding:0 14px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+.btn{min-height:44px;min-width:84px;padding:0 16px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+.btn:hover{background:#28221f}
+select{min-height:44px;padding:0 10px;border:1px solid var(--edge);border-radius:6px;background:var(--panel)}
+input[type=range]{min-height:44px;margin:0;accent-color:var(--teal)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:16px;align-items:start}
+.col{display:grid;gap:12px}
+.fig{position:relative;border:1px solid var(--edge);border-radius:6px;background:var(--surf);overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.tall{height:clamp(420px,calc(100vh - 330px),760px)}
+.mid{height:300px}.short{height:220px}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:6px}
+.card p b{color:var(--ink);font-weight:600}
+.status{min-height:150px;font-variant-numeric:tabular-nums}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{font:700 28px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:14px}
+.legend span{display:inline-flex;gap:7px;align-items:center}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:2px}
+.legend i.ln{height:2px;width:22px;border-radius:0}
+.tip{position:fixed;pointer-events:none;z-index:9;background:#0d0b0a;border:1px solid var(--edge);border-radius:6px;padding:8px 10px;font-size:14px;line-height:1.4;max-width:340px;display:none;font-variant-numeric:tabular-nums}
+.tip b{font-weight:600}
+table.t{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;width:100%}
+table.t th,table.t td{padding:3px 8px;border-bottom:1px solid #2b2420;text-align:right}
+table.t th{color:var(--mute);font-weight:500}
+table.t td:first-child,table.t th:first-child{text-align:left}
+.scroll{max-height:340px;overflow:auto}
+@media(max-width:1100px){.main{grid-template-columns:minmax(0,1fr)}}
+
+#hFig{height:520px;cursor:crosshair}
+#cFig{height:260px}
+.poly{font:13px/1.5 ui-monospace,Consolas,monospace;word-break:break-all;max-height:120px;overflow:auto;color:var(--mute)}
+.poly b{color:var(--ink);font-weight:400}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1>After 40 steps the commonest element beats the rarest by <b id="h1"></b></h1>
+  <p class="lede">Each step puts a new element between every adjacent pair, so the polymer roughly doubles each time: after 40 steps it would have twenty trillion letters. But what a pair produces doesn't depend on where it is, so your solution only <b>counts the pairs</b>: AB with the rule AB &rarr; C becomes one AC and one CB.
+    Every letter is the first of exactly one pair, except the last letter, which never changes, so the letter counts come straight from the pair counts. The grid shows how many of each pair there are (first letter down the side, second across the top). Step through, or hover over a cell.</p>
+  <div class="top"><div class="seg" id="dSeg" role="group" aria-label="Puzzle input"></div><button type="button" class="btn" id="play">Play</button><input type="range" id="step" min="0" max="40" value="0" aria-label="Step"></div>
+  <div class="main">
+    <div class="col">
+      <div class="fig" id="hFig"><canvas role="img" aria-label="Counts of each pair at this step"></canvas></div>
+      <div class="legend"><span><i style="background:linear-gradient(90deg,#1f2c40,#5d9be0,#e6f0ff)"></i>pair count (log scale)</span><span><i style="background:#1d1917"></i>none</span><span>the letter in each cell is what that pair inserts</span></div>
+    </div>
+    <div class="col">
+      <div class="card status" id="status" aria-live="polite"></div>
+      <div class="fig" id="cFig"><canvas role="img" aria-label="Each element's count over the steps, log scale"></canvas></div>
+      <div class="legend" id="lg"></div>
+      <div class="answers"><div class="card"><p>Part 1: after 10 steps</p><div class="big" id="a1"></div></div><div class="card"><p>Part 2: after 40 steps</p><div class="big" id="a2"></div></div></div>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const ALL={"example":{"name":"example","template":"NNCB","rules":{"CH":"B","HH":"N","CB":"H","NH":"C","HB":"C","HC":"B","HN":"C","NN":"C","BH":"H","NC":"B","NB":"B","BN":"B","BB":"N","BC":"B","CC":"N","CN":"C"},"steps":[{"pairs":{"NN":"1","NC":"1","CB":"1"},"letters":{"B":"1","N":"2","C":"1"}},{"pairs":{"NC":"1","CN":"1","NB":"1","BC":"1","CH":"1","HB":"1"},"letters":{"B":"2","N":"2","C":"2","H":"1"}},{"pairs":{"NB":"2","BC":"2","CC":"1","CN":"1","BB":"2","CB":"2","BH":"1","HC":"1"},"letters":{"B":"6","N":"2","C":"4","H":"1"}},{"pairs":{"NB":"4","BB":"4","BC":"3","CN":"2","NC":"1","CC":"1","BN":"2","CH":"2","HB":"3","BH":"1","HH":"1"},"letters":{"B":"11","N":"5","C":"5","H":"4"}},{"pairs":{"NB":"9","BB":"9","BN":"6","BC":"4","CC":"2","CN":"3","NC":"1","CB":"5","BH":"3","HC":"3","HH":"1","HN":"1","NH":"1"},"letters":{"B":"23","N":"11","C":"10","H":"5"}},{"pairs":{"NB":"19","BB":"19","BN":"15","BC":"8","CN":"6","NC":"3","CC":"3","CH":"6","HB":"8","BH":"3","HH":"3","HN":"1","NH":"1","HC":"1"},"letters":{"B":"46","N":"23","C":"15","H":"13"}},{"pairs":{"NB":"41","BB":"42","BN":"34","BC":"12","CC":"6","CN":"10","NC":"4","CB":"14","BH":"9","HC":"9","HH":"3","HN":"3","NH":"3","CH":"1","HB":"1"},"letters":{"B":"98","N":"48","C":"31","H":"16"}},{"pairs":{"NB":"87","BB":"87","BN":"76","BC":"25","CN":"19","NC":"9","CC":"10","CH":"17","HB":"23","BH":"10","HH":"9","HN":"3","NH":"3","HC":"4","CB":"2"},"letters":{"B":"199","N":"99","C":"48","H":"39"}},{"pairs":{"NB":"183","BB":"188","BN":"163","BC":"38","CC":"19","CN":"32","NC":"13","CB":"40","BH":"27","HC":"26","HH":"10","HN":"9","NH":"9","CH":"5","HB":"6"},"letters":{"B":"417","N":"205","C":"96","H":"51"}},{"pairs":{"NB":"384","BB":"384","BN":"351","BC":"77","CN":"60","NC":"28","CC":"32","CH":"49","HB":"66","BH":"32","HH":"27","HN":"10","NH":"10","HC":"15","CB":"11"},"letters":{"B":"845","N":"422","C":"152","H":"118"}},{"pairs":{"NB":"796","BB":"812","BN":"735","BC":"120","CC":"60","CN":"102","NC":"42","CB":"115","BH":"81","HC":"76","HH":"32","HN":"27","NH":"27","CH":"21","HB":"26"},"letters":{"B":"1749","N":"865","C":"298","H":"161"}},{"pairs":{"NB":"1650","BB":"1651","BN":"1547","BC":"238","CN":"189","NC":"87","CC":"102","CH":"142","HB":"191","BH":"102","HH":"81","HN":"32","NH":"32","HC":"53","CB":"47"},"letters":{"B":"3539","N":"1769","C":"480","H":"357"}},{"pairs":{"NB":"3388","BB":"3435","BN":"3198","BC":"378","CC":"189","CN":"323","NC":"134","CB":"333","BH":"244","HC":"223","HH":"102","HN":"81","NH":"81","CH":"79","HB":"100"},"letters":{"B":"7256","N":"3603","C":"924","H":"506"}},{"pairs":{"NB":"6957","BB":"6964","BN":"6633","BC":"735","CN":"593","NC":"270","CC":"323","CH":"414","HB":"556","BH":"323","HH":"244","HN":"102","NH":"102","HC":"181","CB":"179"},"letters":{"B":"14656","N":"7329","C":"1509","H":"1083"}},{"pairs":{"NB":"14191","BB":"14325","BN":"13597","BC":"1186","CC":"593","CN":"1018","NC":"425","CB":"970","BH":"737","HC":"658","HH":"323","HN":"244","NH":"244","CH":"281","HB":"360"},"letters":{"B":"29846","N":"14860","C":"2862","H":"1585"}},{"pairs":{"NB":"28941","BB":"28974","BN":"27922","BC":"2269","CN":"1855","NC":"837","CC":"1018","CH":"1214","HB":"1628","BH":"1018","HH":"737","HN":"323","NH":"323","HC":"604","CB":"641"},"letters":{"B":"60184","N":"30101","C":"4728","H":"3292"}},{"pairs":{"NB":"58752","BB":"59132","BN":"56896","BC":"3710","CC":"1855","CN":"3196","NC":"1341","CB":"2842","BH":"2232","HC":"1951","HH":"1018","HN":"737","NH":"737","CH":"964","HB":"1245"},"letters":{"B":"121971","N":"60830","C":"8857","H":"4951"}},{"pairs":{"NB":"119225","BB":"119358","BN":"116028","BC":"7002","CN":"5788","NC":"2592","CC":"3196","CH":"3579","HB":"4793","BH":"3196","HH":"2232","HN":"1018","NH":"1018","HC":"1982","CB":"2209"},"letters":{"B":"245585","N":"122835","C":"14772","H":"10025"}},{"pairs":{"NB":"241175","BB":"242255","BN":"235386","BC":"11576","CC":"5788","CN":"10002","NC":"4214","CB":"8372","BH":"6775","HC":"5811","HH":"3196","HN":"2232","NH":"2232","CH":"3227","HB":"4191"},"letters":{"B":"495993","N":"247621","C":"27389","H":"15430"}},{"pairs":{"NB":"487644","BB":"488137","BN":"477641","BC":"21601","CN":"18022","NC":"8020","CC":"10002","CH":"10604","HB":"14183","BH":"10002","HH":"6775","HN":"3196","NH":"3196","HC":"6423","CB":"7418"},"letters":{"B":"997382","N":"498860","C":"46046","H":"30577"}},{"pairs":{"NB":"983801","BB":"986886","BN":"965778","BC":"36044","CC":"18022","CN":"31220","NC":"13198","CB":"24787","BH":"20606","HC":"17379","HH":"10002","HN":"6775","NH":"6775","CH":"10614","HB":"13841"},"letters":{"B":"2009315","N":"1003774","C":"84643","H":"47997"}},{"pairs":{"NB":"1983885","BB":"1985623","BN":"1952664","BC":"66621","CN":"56017","NC":"24797","CC":"31220","CH":"31562","HB":"42166","BH":"31220","HH":"20606","HN":"10002","NH":"10002","HC":"20616","CB":"24455"},"letters":{"B":"4036129","N":"2018684","C":"143254","H":"93390"}},{"pairs":{"NB":"3994305","BB":"4003170","BN":"3938287","BC":"112034","CC":"56017","CN":"97239","NC":"41222","CB":"73728","BH":"62782","HC":"52168","HH":"31220","HN":"20606","NH":"20606","CH":"34457","HB":"45071"},"letters":{"B":"8116274","N":"4056133","C":"261441","H":"149065"}},{"pairs":{"NB":"8038697","BB":"8044626","BN":"7941457","BC":"205424","CN":"173862","NC":"76623","CC":"97239","CH":"94334","HB":"125896","BH":"97239","HH":"62782","HN":"31220","NH":"31220","HC":"65677","CB":"79528"},"letters":{"B":"16288747","N":"8146540","C":"444963","H":"285575"}},{"pairs":{"NB":"16159946","BB":"16185578","BN":"15986083","BC":"347724","CC":"173862","CN":"302321","NC":"128459","CB":"220230","BH":"191573","HC":"157116","HH":"97239","HN":"62782","NH":"62782","CH":"110748","HB":"145205"},"letters":{"B":"32710959","N":"16351187","C":"807161","H":"462342"}},{"pairs":{"NB":"32473983","BB":"32493753","BN":"32171661","BC":"633299","CN":"538965","NC":"236644","CC":"302321","CH":"283012","HB":"377346","BH":"302321","HH":"191573","HN":"97239","NH":"97239","HC":"207987","CB":"255953"},"letters":{"B":"65601035","N":"32807866","C":"1380251","H":"874145"}},{"pairs":{"NB":"65204380","BB":"65278943","BN":"64665414","BC":"1077930","CC":"538965","CN":"938525","NC":"399560","CB":"660358","BH":"585333","HC":"474585","HH":"302321","HN":"191573","NH":"191573","CH":"353192","HB":"463940"},"letters":{"B":"131607621","N":"65795513","C":"2491040","H":"1432419"}},{"pairs":{"NB":"130882883","BB":"130947724","BN":"129944357","BC":"1952075","CN":"1669063","NC":"730538","CC":"938525","CH":"851931","HB":"1134943","BH":"938525","HH":"585333","HN":"302321","NH":"302321","HC":"655513","CB":"817132"},"letters":{"B":"263782682","N":"131915742","C":"4276651","H":"2678110"}},{"pairs":{"NB":"262561145","BB":"262779315","BN":"260892081","BC":"3338126","CC":"1669063","CN":"2909909","NC":"1240846","CB":"1986874","BH":"1790456","HC":"1437264","HH":"938525","HN":"585333","NH":"585333","CH":"1119453","HB":"1472645"},"letters":{"B":"528799979","N":"264387324","C":"7685299","H":"4433767"}},{"pairs":{"NB":"526581306","BB":"526791352","BN":"523671396","BC":"6016236","CN":"5164305","NC":"2254396","CC":"2909909","CH":"2572207","HB":"3424138","BH":"2909909","HH":"1790456","HN":"938525","NH":"938525","HC":"2057978","CB":"2592098"},"letters":{"B":"1059388894","N":"529774227","C":"13238519","H":"8211097"}},{"pairs":{"NB":"1055627054","BB":"1056268938","BN":"1050462748","BC":"10328610","CC":"5164305","CN":"9012739","NC":"3848434","CB":"5996345","BH":"5482116","HC":"4362663","HH":"2909909","HN":"1790456","NH":"1790456","CH":"3530623","HB":"4650076"},"letters":{"B":"2122542413","N":"1061265944","C":"23704012","H":"13713104"}},{"pairs":{"NB":"2115744426","BB":"2116418412","BN":"2106731686","BC":"18539707","CN":"15967500","NC":"6954761","CC":"9012739","CH":"7786801","HB":"10359008","BH":"9012739","HH":"5482116","HN":"2909909","NH":"2909909","HC":"6440532","CB":"8180699"},"letters":{"B":"4250702545","N":"2125609096","C":"40947739","H":"25191565"}},{"pairs":{"NB":"4239117599","BB":"4241015819","BN":"4223150098","BC":"31935000","CC":"15967500","CN":"27890148","NC":"11922648","CB":"18145809","BH":"16799540","HC":"13268917","HH":"9012739","HN":"5482116","NH":"5482116","CH":"11090608","HB":"14621231"},"letters":{"B":"8512900458","N":"4256522363","C":"73094065","H":"42385003"}},{"pairs":{"NB":"8492056066","BB":"8494202697","BN":"8464165917","BC":"57126565","CN":"49339764","NC":"21449616","CC":"27890148","CH":"23627925","HB":"31414726","BH":"27890148","HH":"16799540","HN":"9012739","NH":"9012739","HC":"20103347","CB":"25711839"},"letters":{"B":"17043385328","N":"8522518421","C":"126569676","H":"77330352"}},{"pairs":{"NB":"17007708379","BB":"17013348548","BN":"16958368614","BC":"98679528","CC":"49339764","CN":"86242651","NC":"36902887","CB":"55042651","BH":"51518073","HC":"40427465","HH":"27890148","HN":"16799540","NH":"16799540","CH":"34724578","HB":"45815186"},"letters":{"B":"34121914764","N":"17061410806","C":"225349644","H":"130932339"}},{"pairs":{"NB":"34057959814","BB":"34064756521","BN":"33971717162","BC":"176009880","CN":"152381955","NC":"66139304","CC":"86242651","CH":"71842191","HB":"95470116","BH":"86242651","HH":"51518073","HN":"27890148","NH":"27890148","HC":"62614726","CB":"80539764"},"letters":{"B":"68298726215","N":"34151989266","C":"391006561","H":"237493063"}},{"pairs":{"NB":"68188855639","BB":"68205686856","BN":"68036473683","BC":"304763910","CC":"152381955","CN":"266514754","NC":"114132799","CB":"167312307","BH":"158084842","HC":"123360264","HH":"86242651","HN":"51518073","NH":"51518073","CH":"108429912","HB":"143154490"},"letters":{"B":"136705009292","N":"68354506511","C":"694638928","H":"404275478"}},{"pairs":{"NB":"136508675294","BB":"136530093232","BN":"136242160539","BC":"542256973","CN":"470414782","NC":"203900028","CC":"266514754","CH":"218830380","HB":"290672571","BH":"266514754","HH":"158084842","HN":"86242651","NH":"86242651","HC":"194672563","CB":"251584402"},"letters":{"B":"273581025499","N":"136798817973","C":"1207344318","H":"729672627"}},{"pairs":{"NB":"273242668554","BB":"273293092806","BN":"272772253771","BC":"940829564","CC":"470414782","CN":"823172187","NC":"352757405","CB":"509502951","BH":"485345134","HC":"376915222","HH":"266514754","HN":"158084842","NH":"158084842","CH":"337827053","HB":"446256965"},"letters":{"B":"547491521276","N":"273753510801","C":"2140916973","H":"1247771783"}},{"pairs":{"NB":"546888518765","BB":"546955751889","BN":"546065346577","BC":"1670502191","CN":"1451671811","NC":"628499624","CC":"823172187","CH":"667587793","HB":"886418173","BH":"823172187","HH":"485345134","HN":"266514754","NH":"266514754","HC":"604341807","CB":"784084018"},"letters":{"B":"1095514772845","N":"547783533143","C":"3726515809","H":"2242619868"}},{"pairs":{"NB":"1094472770278","BB":"1094624367533","BN":"1093021098466","BC":"2903343622","CC":"1451671811","CN":"2541358752","NC":"1089686941","CB":"1554005966","BH":"1490759980","HC":"1152932927","HH":"823172187","HN":"485345134","NH":"485345134","CH":"1050598772","HB":"1388425825"},"letters":{"B":"2192039569602","N":"1096047802353","C":"6597635301","H":"3849876073"}}],"answers":["1588","2188189693529"]},"input":{"name":"example","template":"NNCB","rules":{"CH":"B","HH":"N","CB":"H","NH":"C","HB":"C","HC":"B","HN":"C","NN":"C","BH":"H","NC":"B","NB":"B","BN":"B","BB":"N","BC":"B","CC":"N","CN":"C"},"steps":[{"pairs":{"NN":"1","NC":"1","CB":"1"},"letters":{"B":"1","N":"2","C":"1"}},{"pairs":{"NC":"1","CN":"1","NB":"1","BC":"1","CH":"1","HB":"1"},"letters":{"B":"2","N":"2","C":"2","H":"1"}},{"pairs":{"NB":"2","BC":"2","CC":"1","CN":"1","BB":"2","CB":"2","BH":"1","HC":"1"},"letters":{"B":"6","N":"2","C":"4","H":"1"}},{"pairs":{"NB":"4","BB":"4","BC":"3","CN":"2","NC":"1","CC":"1","BN":"2","CH":"2","HB":"3","BH":"1","HH":"1"},"letters":{"B":"11","N":"5","C":"5","H":"4"}},{"pairs":{"NB":"9","BB":"9","BN":"6","BC":"4","CC":"2","CN":"3","NC":"1","CB":"5","BH":"3","HC":"3","HH":"1","HN":"1","NH":"1"},"letters":{"B":"23","N":"11","C":"10","H":"5"}},{"pairs":{"NB":"19","BB":"19","BN":"15","BC":"8","CN":"6","NC":"3","CC":"3","CH":"6","HB":"8","BH":"3","HH":"3","HN":"1","NH":"1","HC":"1"},"letters":{"B":"46","N":"23","C":"15","H":"13"}},{"pairs":{"NB":"41","BB":"42","BN":"34","BC":"12","CC":"6","CN":"10","NC":"4","CB":"14","BH":"9","HC":"9","HH":"3","HN":"3","NH":"3","CH":"1","HB":"1"},"letters":{"B":"98","N":"48","C":"31","H":"16"}},{"pairs":{"NB":"87","BB":"87","BN":"76","BC":"25","CN":"19","NC":"9","CC":"10","CH":"17","HB":"23","BH":"10","HH":"9","HN":"3","NH":"3","HC":"4","CB":"2"},"letters":{"B":"199","N":"99","C":"48","H":"39"}},{"pairs":{"NB":"183","BB":"188","BN":"163","BC":"38","CC":"19","CN":"32","NC":"13","CB":"40","BH":"27","HC":"26","HH":"10","HN":"9","NH":"9","CH":"5","HB":"6"},"letters":{"B":"417","N":"205","C":"96","H":"51"}},{"pairs":{"NB":"384","BB":"384","BN":"351","BC":"77","CN":"60","NC":"28","CC":"32","CH":"49","HB":"66","BH":"32","HH":"27","HN":"10","NH":"10","HC":"15","CB":"11"},"letters":{"B":"845","N":"422","C":"152","H":"118"}},{"pairs":{"NB":"796","BB":"812","BN":"735","BC":"120","CC":"60","CN":"102","NC":"42","CB":"115","BH":"81","HC":"76","HH":"32","HN":"27","NH":"27","CH":"21","HB":"26"},"letters":{"B":"1749","N":"865","C":"298","H":"161"}},{"pairs":{"NB":"1650","BB":"1651","BN":"1547","BC":"238","CN":"189","NC":"87","CC":"102","CH":"142","HB":"191","BH":"102","HH":"81","HN":"32","NH":"32","HC":"53","CB":"47"},"letters":{"B":"3539","N":"1769","C":"480","H":"357"}},{"pairs":{"NB":"3388","BB":"3435","BN":"3198","BC":"378","CC":"189","CN":"323","NC":"134","CB":"333","BH":"244","HC":"223","HH":"102","HN":"81","NH":"81","CH":"79","HB":"100"},"letters":{"B":"7256","N":"3603","C":"924","H":"506"}},{"pairs":{"NB":"6957","BB":"6964","BN":"6633","BC":"735","CN":"593","NC":"270","CC":"323","CH":"414","HB":"556","BH":"323","HH":"244","HN":"102","NH":"102","HC":"181","CB":"179"},"letters":{"B":"14656","N":"7329","C":"1509","H":"1083"}},{"pairs":{"NB":"14191","BB":"14325","BN":"13597","BC":"1186","CC":"593","CN":"1018","NC":"425","CB":"970","BH":"737","HC":"658","HH":"323","HN":"244","NH":"244","CH":"281","HB":"360"},"letters":{"B":"29846","N":"14860","C":"2862","H":"1585"}},{"pairs":{"NB":"28941","BB":"28974","BN":"27922","BC":"2269","CN":"1855","NC":"837","CC":"1018","CH":"1214","HB":"1628","BH":"1018","HH":"737","HN":"323","NH":"323","HC":"604","CB":"641"},"letters":{"B":"60184","N":"30101","C":"4728","H":"3292"}},{"pairs":{"NB":"58752","BB":"59132","BN":"56896","BC":"3710","CC":"1855","CN":"3196","NC":"1341","CB":"2842","BH":"2232","HC":"1951","HH":"1018","HN":"737","NH":"737","CH":"964","HB":"1245"},"letters":{"B":"121971","N":"60830","C":"8857","H":"4951"}},{"pairs":{"NB":"119225","BB":"119358","BN":"116028","BC":"7002","CN":"5788","NC":"2592","CC":"3196","CH":"3579","HB":"4793","BH":"3196","HH":"2232","HN":"1018","NH":"1018","HC":"1982","CB":"2209"},"letters":{"B":"245585","N":"122835","C":"14772","H":"10025"}},{"pairs":{"NB":"241175","BB":"242255","BN":"235386","BC":"11576","CC":"5788","CN":"10002","NC":"4214","CB":"8372","BH":"6775","HC":"5811","HH":"3196","HN":"2232","NH":"2232","CH":"3227","HB":"4191"},"letters":{"B":"495993","N":"247621","C":"27389","H":"15430"}},{"pairs":{"NB":"487644","BB":"488137","BN":"477641","BC":"21601","CN":"18022","NC":"8020","CC":"10002","CH":"10604","HB":"14183","BH":"10002","HH":"6775","HN":"3196","NH":"3196","HC":"6423","CB":"7418"},"letters":{"B":"997382","N":"498860","C":"46046","H":"30577"}},{"pairs":{"NB":"983801","BB":"986886","BN":"965778","BC":"36044","CC":"18022","CN":"31220","NC":"13198","CB":"24787","BH":"20606","HC":"17379","HH":"10002","HN":"6775","NH":"6775","CH":"10614","HB":"13841"},"letters":{"B":"2009315","N":"1003774","C":"84643","H":"47997"}},{"pairs":{"NB":"1983885","BB":"1985623","BN":"1952664","BC":"66621","CN":"56017","NC":"24797","CC":"31220","CH":"31562","HB":"42166","BH":"31220","HH":"20606","HN":"10002","NH":"10002","HC":"20616","CB":"24455"},"letters":{"B":"4036129","N":"2018684","C":"143254","H":"93390"}},{"pairs":{"NB":"3994305","BB":"4003170","BN":"3938287","BC":"112034","CC":"56017","CN":"97239","NC":"41222","CB":"73728","BH":"62782","HC":"52168","HH":"31220","HN":"20606","NH":"20606","CH":"34457","HB":"45071"},"letters":{"B":"8116274","N":"4056133","C":"261441","H":"149065"}},{"pairs":{"NB":"8038697","BB":"8044626","BN":"7941457","BC":"205424","CN":"173862","NC":"76623","CC":"97239","CH":"94334","HB":"125896","BH":"97239","HH":"62782","HN":"31220","NH":"31220","HC":"65677","CB":"79528"},"letters":{"B":"16288747","N":"8146540","C":"444963","H":"285575"}},{"pairs":{"NB":"16159946","BB":"16185578","BN":"15986083","BC":"347724","CC":"173862","CN":"302321","NC":"128459","CB":"220230","BH":"191573","HC":"157116","HH":"97239","HN":"62782","NH":"62782","CH":"110748","HB":"145205"},"letters":{"B":"32710959","N":"16351187","C":"807161","H":"462342"}},{"pairs":{"NB":"32473983","BB":"32493753","BN":"32171661","BC":"633299","CN":"538965","NC":"236644","CC":"302321","CH":"283012","HB":"377346","BH":"302321","HH":"191573","HN":"97239","NH":"97239","HC":"207987","CB":"255953"},"letters":{"B":"65601035","N":"32807866","C":"1380251","H":"874145"}},{"pairs":{"NB":"65204380","BB":"65278943","BN":"64665414","BC":"1077930","CC":"538965","CN":"938525","NC":"399560","CB":"660358","BH":"585333","HC":"474585","HH":"302321","HN":"191573","NH":"191573","CH":"353192","HB":"463940"},"letters":{"B":"131607621","N":"65795513","C":"2491040","H":"1432419"}},{"pairs":{"NB":"130882883","BB":"130947724","BN":"129944357","BC":"1952075","CN":"1669063","NC":"730538","CC":"938525","CH":"851931","HB":"1134943","BH":"938525","HH":"585333","HN":"302321","NH":"302321","HC":"655513","CB":"817132"},"letters":{"B":"263782682","N":"131915742","C":"4276651","H":"2678110"}},{"pairs":{"NB":"262561145","BB":"262779315","BN":"260892081","BC":"3338126","CC":"1669063","CN":"2909909","NC":"1240846","CB":"1986874","BH":"1790456","HC":"1437264","HH":"938525","HN":"585333","NH":"585333","CH":"1119453","HB":"1472645"},"letters":{"B":"528799979","N":"264387324","C":"7685299","H":"4433767"}},{"pairs":{"NB":"526581306","BB":"526791352","BN":"523671396","BC":"6016236","CN":"5164305","NC":"2254396","CC":"2909909","CH":"2572207","HB":"3424138","BH":"2909909","HH":"1790456","HN":"938525","NH":"938525","HC":"2057978","CB":"2592098"},"letters":{"B":"1059388894","N":"529774227","C":"13238519","H":"8211097"}},{"pairs":{"NB":"1055627054","BB":"1056268938","BN":"1050462748","BC":"10328610","CC":"5164305","CN":"9012739","NC":"3848434","CB":"5996345","BH":"5482116","HC":"4362663","HH":"2909909","HN":"1790456","NH":"1790456","CH":"3530623","HB":"4650076"},"letters":{"B":"2122542413","N":"1061265944","C":"23704012","H":"13713104"}},{"pairs":{"NB":"2115744426","BB":"2116418412","BN":"2106731686","BC":"18539707","CN":"15967500","NC":"6954761","CC":"9012739","CH":"7786801","HB":"10359008","BH":"9012739","HH":"5482116","HN":"2909909","NH":"2909909","HC":"6440532","CB":"8180699"},"letters":{"B":"4250702545","N":"2125609096","C":"40947739","H":"25191565"}},{"pairs":{"NB":"4239117599","BB":"4241015819","BN":"4223150098","BC":"31935000","CC":"15967500","CN":"27890148","NC":"11922648","CB":"18145809","BH":"16799540","HC":"13268917","HH":"9012739","HN":"5482116","NH":"5482116","CH":"11090608","HB":"14621231"},"letters":{"B":"8512900458","N":"4256522363","C":"73094065","H":"42385003"}},{"pairs":{"NB":"8492056066","BB":"8494202697","BN":"8464165917","BC":"57126565","CN":"49339764","NC":"21449616","CC":"27890148","CH":"23627925","HB":"31414726","BH":"27890148","HH":"16799540","HN":"9012739","NH":"9012739","HC":"20103347","CB":"25711839"},"letters":{"B":"17043385328","N":"8522518421","C":"126569676","H":"77330352"}},{"pairs":{"NB":"17007708379","BB":"17013348548","BN":"16958368614","BC":"98679528","CC":"49339764","CN":"86242651","NC":"36902887","CB":"55042651","BH":"51518073","HC":"40427465","HH":"27890148","HN":"16799540","NH":"16799540","CH":"34724578","HB":"45815186"},"letters":{"B":"34121914764","N":"17061410806","C":"225349644","H":"130932339"}},{"pairs":{"NB":"34057959814","BB":"34064756521","BN":"33971717162","BC":"176009880","CN":"152381955","NC":"66139304","CC":"86242651","CH":"71842191","HB":"95470116","BH":"86242651","HH":"51518073","HN":"27890148","NH":"27890148","HC":"62614726","CB":"80539764"},"letters":{"B":"68298726215","N":"34151989266","C":"391006561","H":"237493063"}},{"pairs":{"NB":"68188855639","BB":"68205686856","BN":"68036473683","BC":"304763910","CC":"152381955","CN":"266514754","NC":"114132799","CB":"167312307","BH":"158084842","HC":"123360264","HH":"86242651","HN":"51518073","NH":"51518073","CH":"108429912","HB":"143154490"},"letters":{"B":"136705009292","N":"68354506511","C":"694638928","H":"404275478"}},{"pairs":{"NB":"136508675294","BB":"136530093232","BN":"136242160539","BC":"542256973","CN":"470414782","NC":"203900028","CC":"266514754","CH":"218830380","HB":"290672571","BH":"266514754","HH":"158084842","HN":"86242651","NH":"86242651","HC":"194672563","CB":"251584402"},"letters":{"B":"273581025499","N":"136798817973","C":"1207344318","H":"729672627"}},{"pairs":{"NB":"273242668554","BB":"273293092806","BN":"272772253771","BC":"940829564","CC":"470414782","CN":"823172187","NC":"352757405","CB":"509502951","BH":"485345134","HC":"376915222","HH":"266514754","HN":"158084842","NH":"158084842","CH":"337827053","HB":"446256965"},"letters":{"B":"547491521276","N":"273753510801","C":"2140916973","H":"1247771783"}},{"pairs":{"NB":"546888518765","BB":"546955751889","BN":"546065346577","BC":"1670502191","CN":"1451671811","NC":"628499624","CC":"823172187","CH":"667587793","HB":"886418173","BH":"823172187","HH":"485345134","HN":"266514754","NH":"266514754","HC":"604341807","CB":"784084018"},"letters":{"B":"1095514772845","N":"547783533143","C":"3726515809","H":"2242619868"}},{"pairs":{"NB":"1094472770278","BB":"1094624367533","BN":"1093021098466","BC":"2903343622","CC":"1451671811","CN":"2541358752","NC":"1089686941","CB":"1554005966","BH":"1490759980","HC":"1152932927","HH":"823172187","HN":"485345134","NH":"485345134","CH":"1050598772","HB":"1388425825"},"letters":{"B":"2192039569602","N":"1096047802353","C":"6597635301","H":"3849876073"}}],"answers":["1588","2188189693529"]}};
+// ---- kit: shared helpers (same in every day's page)
+const $=id=>document.getElementById(id);
+const fmt=n=>typeof n==='number'?n.toLocaleString('en-GB'):String(n);
+const PAL=['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23'];
+const COL={bg:'#141110',surf:'#181412',edge:'#3a322e',ink:'#f0ebe7',mute:'#a89d95',grid:'#2b2420',teal:'#38b39b',orange:'#f0602f'};
+const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>{const A=hex2rgb(a),B=hex2rgb(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+// A canvas filling a .fig element, redrawn when its size changes.
+function Fig(id,draw){
+  const el=$(id),cv=el.querySelector('canvas')||el.appendChild(document.createElement('canvas')),ctx=cv.getContext('2d');
+  const f={el,cv,ctx,w:0,h:0,dpr:1,draw,key:''};
+  f.size=()=>{const k=[el.clientWidth,el.clientHeight,devicePixelRatio].join();if(k===f.key)return false;f.key=k;
+    f.dpr=devicePixelRatio||1;f.w=el.clientWidth;f.h=el.clientHeight;cv.width=Math.round(f.w*f.dpr);cv.height=Math.round(f.h*f.dpr);return true;};
+  f.redraw=()=>{if(!f.w)f.size();ctx.setTransform(f.dpr,0,0,f.dpr,0,0);ctx.fillStyle=COL.surf;ctx.fillRect(0,0,f.w,f.h);f.draw&&f.draw(ctx,f.w,f.h);};
+  new ResizeObserver(()=>requestAnimationFrame(()=>{if(f.size())f.redraw();})).observe(el);
+  f.size();return f;
+}
+// Segmented buttons: seg('dataSeg',[['example','Example'],...],key,onpick)
+function seg(id,opts,initial,onpick){
+  const el=$(id);el.innerHTML='';const bs={};
+  for(const [k,label] of opts){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{pick(k);onpick(k);};el.appendChild(b);bs[k]=b;}
+  const pick=k=>{for(const j in bs)bs[j].setAttribute('aria-pressed',j===String(k));};pick(initial);return pick;
+}
+// Play button + range slider over frames 0..n.
+function Player(onset,{play='play',step='step',delay=()=>60,stride=()=>1}={}){
+  const P={n:0,k:0,on:false,t:0};
+  P.set=k=>{P.k=Math.max(0,Math.min(P.n,k));$(step).value=P.k;onset(P.k);};
+  P.reset=(n,k=0)=>{P.stop();P.n=n;$(step).max=n;P.set(k);};
+  const tick=()=>{if(P.k>=P.n){P.stop();return;}P.set(P.k+stride(P.k));P.t=setTimeout(tick,delay(P.k));};
+  P.start=()=>{if(P.k>=P.n)P.set(0);P.on=true;$(play).textContent='Pause';P.t=setTimeout(tick,200);};
+  P.stop=()=>{P.on=false;clearTimeout(P.t);$(play).textContent='Play';};
+  $(play).onclick=()=>P.on?P.stop():P.start();
+  $(step).oninput=e=>{P.stop();P.set(+e.target.value);};
+  return P;
+}
+// Tooltip.
+const TIP=(()=>{const d=document.createElement('div');d.className='tip';document.body.appendChild(d);
+  return {show(e,html){d.innerHTML=html;d.style.display='block';const r=d.getBoundingClientRect();
+    let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;d.style.left=x+'px';d.style.top=y+'px';},
+    hide(){d.style.display='none';}};})();
+// Fit a W x H grid of cells into a w x h box; returns {cell,x0,y0}.
+function fitGrid(w,h,W,H,pad=8,dpr=1){const cell=Math.max(.2,Math.min((w-2*pad)/W,(h-2*pad)/H));const c=cell>=2?Math.floor(cell*dpr)/dpr:cell;
+  return {cell:c,x0:Math.floor((w-W*c)/2),y0:Math.floor((h-H*c)/2)};}
+// Paint a W x H grid with rgb(i) -> [r,g,b] (or null for background), crisp.
+const _off=document.createElement('canvas');
+function paintGrid(ctx,W,H,rgb,g){const o=_off;o.width=W;o.height=H;const ox=o.getContext('2d'),img=ox.createImageData(W,H),bg=hex2rgb(COL.surf);
+  for(let i=0;i<W*H;i++){const c=rgb(i)||bg;img.data[i*4]=c[0];img.data[i*4+1]=c[1];img.data[i*4+2]=c[2];img.data[i*4+3]=255;}
+  ox.putImageData(img,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(o,g.x0,g.y0,W*(g.cw||g.cell),H*(g.ch||g.cell));}
+// Line chart. series: [{v:[...],color,label}] ; opts {x0:1, mark:k, ylab, xlab, log, bars}
+function chart(ctx,w,h,series,o={}){
+  const L=o.L||56,R=12,T=12,B=28,n=Math.max(...series.map(s=>s.v.length)),x0=o.x0??0;
+  let lo=o.min??0,hi=o.max??series.reduce((m,s)=>s.v.reduce((a,b)=>b>a?b:a,m),-Infinity);
+  if(o.min===undefined){lo=Math.min(0,series.reduce((m,s)=>s.v.reduce((a,b)=>b<a?b:a,m),Infinity));}
+  if(hi===lo)hi=lo+1;
+  const tr=o.log?v=>Math.log10(Math.max(1,v)):v=>v,TL=tr(o.log?1:lo),TH=tr(hi);
+  const X=k=>L+(w-L-R)*(n<=1?.5:(o.bars?(k+.5)/n:k/(n-1))),Y=v=>h-B-(h-T-B)*(tr(v)-TL)/(TH-TL);
+  ctx.font='12px Barlow,sans-serif';ctx.fillStyle=COL.mute;ctx.textAlign='right';ctx.textBaseline='middle';ctx.lineWidth=1;
+  const ticks=o.log?Array.from({length:Math.floor(TH/Math.ceil(TH/5))+1},(_,i)=>10**(i*Math.ceil(TH/5))):[lo,hi-lo>20?Math.round((lo+hi)/2):(lo+hi)/2,hi];
+  for(const t of ticks){ctx.strokeStyle=COL.grid;ctx.beginPath();ctx.moveTo(L,Y(t));ctx.lineTo(w-R,Y(t));ctx.stroke();ctx.fillText(short(t),L-6,Y(t));}
+  ctx.textAlign='center';const every=niceEvery(n);for(let k=0;k<n;k+=every)ctx.fillText(fmt(k+x0),X(k),h-B+14);
+  if(o.xlab){ctx.textAlign='right';const tw=ctx.measureText(o.xlab).width;ctx.fillStyle=COL.surf;ctx.fillRect(w-R-tw-4,T-2,tw+6,16);ctx.fillStyle=COL.mute;ctx.fillText(o.xlab,w-R,T+6);}
+  if(o.ylab){ctx.textAlign='left';ctx.fillText(o.ylab,L+4,T+6);}
+  for(const s of series){ctx.strokeStyle=s.color;ctx.fillStyle=s.color;ctx.lineWidth=2;
+    if(o.bars){const bw=Math.max(1,(w-L-R)/n-(n<80?2:0));s.v.forEach((v,k)=>{const y=Y(v),y0=Y(Math.max(lo,0));ctx.fillStyle=s.colors?s.colors[k]:s.color;ctx.fillRect(X(k)-bw/2,Math.min(y,y0),bw,Math.max(1,Math.abs(y0-y)));});}
+    else{ctx.beginPath();s.v.forEach((v,k)=>k?ctx.lineTo(X(k),Y(v)):ctx.moveTo(X(k),Y(v)));ctx.stroke();}}
+  if(o.mark!=null&&o.mark>=0&&o.mark<n){ctx.strokeStyle=COL.ink;ctx.setLineDash([3,3]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(o.mark),T);ctx.lineTo(X(o.mark),h-B);ctx.stroke();ctx.setLineDash([]);
+    if(!o.bars)for(const s of series)if(o.mark<s.v.length){ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(X(o.mark),Y(s.v[o.mark]),4.5,0,7);ctx.fill();ctx.strokeStyle=COL.surf;ctx.lineWidth=2;ctx.stroke();}}
+  return {X,Y,L,R,T,B};
+}
+function niceEvery(n){for(const e of [1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,1e5,2e5,5e5,1e6])if(n/e<=10)return e;return 1e7;}
+function short(v){const a=Math.abs(v);if(a>=1e12)return (v/1e12).toFixed(a>=1e13?0:1)+'T';if(a>=1e9)return (v/1e9).toFixed(a>=1e10?0:1)+'B';if(a>=1e6)return (v/1e6).toFixed(a>=1e7?0:1)+'M';if(a>=1e4)return (v/1e3).toFixed(0)+'k';return fmt(Math.round(v*100)/100);}
+// Which dataset to start with: #example / #input / #anything
+const HASH=location.hash.slice(1);
+// ---- end kit
+
+let D,L,g,hov=null,lit=[];
+function setup(){L=[...new Set(Object.keys(D.rules).join(''))].sort();
+  let pairs=new Map();for(let i=0;i+1<D.template.length;i++){const p=D.template.slice(i,i+2);pairs.set(p,(pairs.get(p)||0n)+1n);}
+  for(let s=0;s<=40;s++){const want=D.steps[s].pairs;console.assert(pairs.size===Object.keys(want).length&&[...pairs].every(([p,n])=>String(n)===want[p]),'pairs at step '+s);
+    if(s===10||s===40){const c=Object.values(D.steps[s].letters).map(BigInt);let mx=c[0],mn=c[0];for(const v of c){if(v>mx)mx=v;if(v<mn)mn=v;}console.assert(String(mx-mn)===D.answers[s===10?0:1],'answer at '+s);}
+    const nx=new Map();for(const [p,n] of pairs){const r=D.rules[p];for(const q of [p[0]+r,r+p[1]])nx.set(q,(nx.get(q)||0n)+n);}pairs=nx;}
+  lit=[D.template];for(let s=1;s<=6;s++){const t=lit[s-1];if(t.length>4000)break;let o=t[0];for(let i=1;i<t.length;i++)o+=D.rules[t[i-1]+t[i]]+t[i];lit.push(o);}}
+const big=v=>BigInt(v).toLocaleString('en-GB');
+const hf=Fig('hFig',(c,w,h)=>{const n=L.length,P=D.steps[P_.k].pairs,mx=Math.max(1,...Object.values(P).map(Number));g=fitGrid(w-24,h-24,n,n,6,hf.dpr);const k=g.cell,x0=g.x0+24,y0=g.y0+24;g.ox=x0;g.oy=y0;
+  c.fillStyle=COL.mute;c.font='12px Barlow,sans-serif';c.textAlign='center';L.forEach((a,i)=>{c.fillText(a,x0+(i+.5)*k,y0-8);c.fillText(a,x0-12,y0+(i+.5)*k+4);});
+  L.forEach((a,r)=>L.forEach((b,col)=>{const v=Number(P[a+b]||0),t=v?Math.log(v)/Math.log(mx+1):0;c.fillStyle=v?(t<.5?mix('#1f2c40','#5d9be0',t*2):mix('#5d9be0','#e6f0ff',(t-.5)*2)):'#1d1917';c.fillRect(x0+col*k+1,y0+r*k+1,k-2,k-2);
+    if(k>=22){c.fillStyle=t>.6?'#141110':'rgba(246,242,238,.55)';c.font=`${Math.min(18,Math.floor(k*.36))}px Barlow,sans-serif`;c.fillText(D.rules[a+b]||'',x0+(col+.5)*k,y0+(r+.62)*k);}}));
+  if(hov){const [r,col]=hov;c.strokeStyle=COL.orange;c.lineWidth=2;c.strokeRect(x0+col*k,y0+r*k,k,k);const ins=D.rules[L[r]+L[col]];if(ins){const j=L.indexOf(ins);c.strokeStyle=COL.teal;c.strokeRect(x0+j*k+3,y0+r*k+3,k-6,k-6);c.strokeRect(x0+col*k+3,y0+j*k+3,k-6,k-6);}c.lineWidth=1;}});
+hf.el.onmousemove=e=>{const b=hf.el.getBoundingClientRect(),col=Math.floor((e.clientX-b.left-g.ox)/g.cell),r=Math.floor((e.clientY-b.top-g.oy)/g.cell);if(r<0||col<0||r>=L.length||col>=L.length){TIP.hide();if(hov){hov=null;hf.redraw();}return;}
+  if(!hov||hov[0]!==r||hov[1]!==col){hov=[r,col];hf.redraw();}const p=L[r]+L[col],ins=D.rules[p];TIP.show(e,`<b>${p}</b> &times; ${big(D.steps[P_.k].pairs[p]||0)}<br>${ins?`${p} &rarr; ${ins}: each becomes ${p[0]+ins} and ${ins+p[1]} (outlined)`:'no rule'}`);};
+hf.el.onmouseleave=()=>{hov=null;TIP.hide();hf.redraw();};
+let top2;const cf=Fig('cFig',(c,w,h)=>{chart(c,w,h,L.map(a=>({v:D.steps.map(s=>Number(s.letters[a]||0)),color:a===top2[0]?COL.orange:a===top2[1]?PAL[0]:'#6e625a'})),{log:true,mark:P_.k,xlab:'step'});});
+function show(){hf.redraw();cf.redraw();const s=P_.k,lt=Object.entries(D.steps[s].letters).sort((a,b)=>BigInt(b[1])>BigInt(a[1])?1:-1),len=Object.values(D.steps[s].pairs).reduce((a,b)=>a+BigInt(b),0n)+1n;
+  $('status').innerHTML=`<h2>Step ${s}</h2><p>The polymer is ${big(len)} letters long, made of ${Object.keys(D.steps[s].pairs).length} different pairs.</p><p>Commonest <b>${lt[0][0]}</b> (${big(lt[0][1])}), rarest <b>${lt.at(-1)[0]}</b> (${big(lt.at(-1)[1])}): the difference is <b>${(BigInt(lt[0][1])-BigInt(lt.at(-1)[1])).toLocaleString('en-GB')}</b>.</p>${lit[s]?`<div class="poly">${lit[s].length>600?esc(lit[s].slice(0,600))+'…':esc(lit[s])}</div>`:''}`;}
+const P_=Player(show,{delay:()=>500});
+function pick(k){D=ALL[k];setup();const f=Object.entries(D.steps[40].letters).sort((a,b)=>BigInt(b[1])>BigInt(a[1])?1:-1);top2=[f[0][0],f.at(-1)[0]];
+  $('lg').innerHTML=`<span><i class="ln" style="background:${COL.orange}"></i>${top2[0]}, commonest at step 40</span><span><i class="ln" style="background:${PAL[0]}"></i>${top2[1]}, rarest</span><span><i class="ln" style="background:#6e625a"></i>the other elements</span>`;
+  $('a1').textContent=big(D.answers[0]);$('a2').textContent=big(D.answers[1]);$('h1').textContent=big(D.answers[1]);P_.reset(40,10);}
+const k0=HASH.startsWith('example')?'example':'input';
+seg('dSeg',[['example','Example'],['input','Your input']],k0,pick);
+pick(k0);
+}
+</script>
+<script>window.addEventListener('load',()=>{for(const b of document.querySelectorAll('button')){
+if(/^\s*Your input/.test(b.textContent)){const pressed=b.getAttribute('aria-pressed')==='true';b.style.display='none';
+if(pressed){const o=[...b.parentElement.querySelectorAll('button')].find(x=>x!==b);if(o)o.click();}}}
+for(const o of document.querySelectorAll('option'))if(/^\s*Your input/.test(o.textContent))o.remove();});</script>
+</body>
+</html>
