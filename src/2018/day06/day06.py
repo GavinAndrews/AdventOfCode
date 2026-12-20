@@ -1,0 +1,40 @@
+import fileinput
+from collections import Counter
+
+points = [tuple(map(int, line.split(","))) for line in fileinput.input("input.txt") if line.strip()]
+
+# Part 1: the size of the largest finite area (cells closer, by Manhattan
+# distance, to one point than to any other).
+#
+# 1. Check every cell of the bounding box of the points. A cell tied between
+#    points belongs to none.
+# 2. An area touching the box's edge carries on outward for ever (beyond
+#    the box, the closest point only changes by drifting further out), so
+#    those areas are infinite and don't count.
+#
+# Part 2: the number of cells whose total distance to all points is below
+# 10,000.
+#
+# 3. Only the box needs checking: stepping outward from the box's edge moves
+#    further from every point (they are all inside), so if no edge cell
+#    qualifies, no cell outside does either. The assert checks that.
+
+xs, ys = [x for x, _ in points], [y for _, y in points]
+x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+owner, infinite, region, edge_hits = Counter(), set(), 0, 0
+for x in range(x0, x1 + 1):
+    for y in range(y0, y1 + 1):
+        dists = [abs(x - px) + abs(y - py) for px, py in points]
+        best = min(dists)
+        on_edge = x in (x0, x1) or y in (y0, y1)
+        if dists.count(best) == 1:
+            i = dists.index(best)
+            owner[i] += 1
+            if on_edge:  # step 2
+                infinite.add(i)
+        if sum(dists) < 10_000:
+            region += 1
+            edge_hits += on_edge
+assert edge_hits == 0  # step 3
+print("Part 1:", max(n for i, n in owner.items() if i not in infinite))
+print("Part 2:", region)
