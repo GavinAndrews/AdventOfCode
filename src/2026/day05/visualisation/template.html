@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Fancy Microwave</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--surf:#181412;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--teal:#38b39b;--orange:#f0602f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1440px;margin:0 auto;display:grid;gap:14px}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+h1 b{color:var(--teal);white-space:nowrap}
+.lede{color:var(--mute);margin:0;max-width:100ch}
+.lede b{color:var(--ink);font-weight:600}
+code{font:14px ui-monospace,Consolas,monospace;color:var(--ink)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.top input[type=range]{flex:1 1 260px}
+.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:minmax(92px,auto);border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;padding:0 14px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+.btn{min-height:44px;min-width:84px;padding:0 16px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+.btn:hover{background:#28221f}
+select{min-height:44px;padding:0 10px;border:1px solid var(--edge);border-radius:6px;background:var(--panel)}
+input[type=range]{min-height:44px;margin:0;accent-color:var(--teal)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:16px;align-items:start}
+.col{display:grid;gap:12px}
+.fig{position:relative;border:1px solid var(--edge);border-radius:6px;background:var(--surf);overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.tall{height:clamp(420px,calc(100vh - 330px),760px)}
+.mid{height:300px}.short{height:220px}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:6px}
+.card p b{color:var(--ink);font-weight:600}
+.status{min-height:150px;font-variant-numeric:tabular-nums}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{font:700 28px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:14px}
+.legend span{display:inline-flex;gap:7px;align-items:center}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:2px}
+.legend i.ln{height:2px;width:22px;border-radius:0}
+.tip{position:fixed;pointer-events:none;z-index:9;background:#0d0b0a;border:1px solid var(--edge);border-radius:6px;padding:8px 10px;font-size:14px;line-height:1.4;max-width:340px;display:none;font-variant-numeric:tabular-nums}
+.tip b{font-weight:600}
+table.t{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;width:100%}
+table.t th,table.t td{padding:3px 8px;border-bottom:1px solid #2b2420;text-align:right}
+table.t th{color:var(--mute);font-weight:500}
+table.t td:first-child,table.t th:first-child{text-align:left}
+.scroll{max-height:340px;overflow:auto}
+@media(max-width:1100px){.main{grid-template-columns:minmax(0,1fr)}}
+
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.btns span{font:600 16px ui-monospace,Consolas,monospace;padding:6px 10px;border:1px solid var(--edge);border-radius:6px;background:var(--panel)}
+.seq{font:600 18px ui-monospace,Consolas,monospace;color:var(--ink);overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1>Every number the microwave can show sums to <b id="h1"></b></h1>
+  <p class="lede">Starting from a blank display (0), each button changes the number: append digits, multiply, divide, replace digits, rewrite in octal or delete the last digit.
+    A <b>breadth-first search</b> presses every button on every number found so far, one press at a time, so each number is first found in the fewest presses.
+    Part 1 stops after three presses; part 2 keeps going until no new numbers appear, with presses that would go past four digits doing nothing.
+    The map shows 0&ndash;9999 as a 100 &times; 100 grid, row by hundreds: brighter cells take fewer presses.</p>
+  <div class="top">
+    <div class="seg" id="dSeg" role="group" aria-label="Puzzle input"></div>
+    <div class="seg" id="pSeg" role="group" aria-label="Part"></div>
+    <button type="button" class="btn" id="play">Play</button>
+    <input type="range" id="step" min="0" max="1" value="0" aria-label="Presses so far">
+  </div>
+  <div class="btns" id="btns" aria-label="The buttons"></div>
+  <div class="main">
+    <div class="col">
+      <div class="fig tall" id="mFig"><canvas role="img" aria-label="The numbers 0 to 9999, coloured by the fewest presses that show them"></canvas></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="col">
+      <div class="card status" id="status" aria-live="polite"></div>
+      <div class="card" id="pick"><h2>Hover a number</h2><p>to see the fewest presses that reach it.</p></div>
+      <div class="fig short" id="cFig"><canvas role="img" aria-label="New numbers found by each press"></canvas></div>
+      <div class="legend"><span><i style="background:#38b39b"></i>new numbers found by each press</span></div>
+      <div class="card" id="big" hidden><h2>Past 9999</h2><p id="bigList"></p></div>
+      <div class="answers"><div class="card"><p>Part 1: up to 3 presses</p><div class="big" id="a1"></div></div><div class="card"><p>Part 2: any presses, 4 digits</p><div class="big" id="a2"></div></div></div>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const ALL=/*DATA*/null;
+// ---- kit: shared helpers (same in every day's page)
+const $=id=>document.getElementById(id);
+const fmt=n=>typeof n==='number'?n.toLocaleString('en-GB'):String(n);
+const PAL=['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23'];
+const COL={bg:'#141110',surf:'#181412',edge:'#3a322e',ink:'#f0ebe7',mute:'#a89d95',grid:'#2b2420',teal:'#38b39b',orange:'#f0602f'};
+const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>{const A=hex2rgb(a),B=hex2rgb(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+// A canvas filling a .fig element, redrawn when its size changes.
+function Fig(id,draw){
+  const el=$(id),cv=el.querySelector('canvas')||el.appendChild(document.createElement('canvas')),ctx=cv.getContext('2d');
+  const f={el,cv,ctx,w:0,h:0,dpr:1,draw,key:''};
+  f.size=()=>{const k=[el.clientWidth,el.clientHeight,devicePixelRatio].join();if(k===f.key)return false;f.key=k;
+    f.dpr=devicePixelRatio||1;f.w=el.clientWidth;f.h=el.clientHeight;cv.width=Math.round(f.w*f.dpr);cv.height=Math.round(f.h*f.dpr);return true;};
+  f.redraw=()=>{if(!f.w)f.size();ctx.setTransform(f.dpr,0,0,f.dpr,0,0);ctx.fillStyle=COL.surf;ctx.fillRect(0,0,f.w,f.h);f.draw&&f.draw(ctx,f.w,f.h);};
+  new ResizeObserver(()=>requestAnimationFrame(()=>{if(f.size())f.redraw();})).observe(el);
+  f.size();return f;
+}
+// Segmented buttons: seg('dataSeg',[['example','Example'],...],key,onpick)
+function seg(id,opts,initial,onpick){
+  const el=$(id);el.innerHTML='';const bs={};
+  for(const [k,label] of opts){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{pick(k);onpick(k);};el.appendChild(b);bs[k]=b;}
+  const pick=k=>{for(const j in bs)bs[j].setAttribute('aria-pressed',j===String(k));};pick(initial);return pick;
+}
+// Play button + range slider over frames 0..n.
+function Player(onset,{play='play',step='step',delay=()=>60,stride=()=>1}={}){
+  const P={n:0,k:0,on:false,t:0};
+  P.set=k=>{P.k=Math.max(0,Math.min(P.n,k));$(step).value=P.k;onset(P.k);};
+  P.reset=(n,k=0)=>{P.stop();P.n=n;$(step).max=n;P.set(k);};
+  const tick=()=>{if(P.k>=P.n){P.stop();return;}P.set(P.k+stride(P.k));P.t=setTimeout(tick,delay(P.k));};
+  P.start=()=>{if(P.k>=P.n)P.set(0);P.on=true;$(play).textContent='Pause';P.t=setTimeout(tick,200);};
+  P.stop=()=>{P.on=false;clearTimeout(P.t);$(play).textContent='Play';};
+  $(play).onclick=()=>P.on?P.stop():P.start();
+  $(step).oninput=e=>{P.stop();P.set(+e.target.value);};
+  return P;
+}
+// Tooltip.
+const TIP=(()=>{const d=document.createElement('div');d.className='tip';document.body.appendChild(d);
+  return {show(e,html){d.innerHTML=html;d.style.display='block';const r=d.getBoundingClientRect();
+    let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;d.style.left=x+'px';d.style.top=y+'px';},
+    hide(){d.style.display='none';}};})();
+// Fit a W x H grid of cells into a w x h box; returns {cell,x0,y0}.
+function fitGrid(w,h,W,H,pad=8,dpr=1){const cell=Math.max(.2,Math.min((w-2*pad)/W,(h-2*pad)/H));const c=cell>=2?Math.floor(cell*dpr)/dpr:cell;
+  return {cell:c,x0:Math.floor((w-W*c)/2),y0:Math.floor((h-H*c)/2)};}
+// Paint a W x H grid with rgb(i) -> [r,g,b] (or null for background), crisp.
+const _off=document.createElement('canvas');
+function paintGrid(ctx,W,H,rgb,g){const o=_off;o.width=W;o.height=H;const ox=o.getContext('2d'),img=ox.createImageData(W,H),bg=hex2rgb(COL.surf);
+  for(let i=0;i<W*H;i++){const c=rgb(i)||bg;img.data[i*4]=c[0];img.data[i*4+1]=c[1];img.data[i*4+2]=c[2];img.data[i*4+3]=255;}
+  ox.putImageData(img,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(o,g.x0,g.y0,W*(g.cw||g.cell),H*(g.ch||g.cell));}
+// Line chart. series: [{v:[...],color,label}] ; opts {x0:1, mark:k, ylab, xlab, log, bars}
+function chart(ctx,w,h,series,o={}){
+  const L=o.L||56,R=12,T=12,B=28,n=Math.max(...series.map(s=>s.v.length)),x0=o.x0??0;
+  let lo=o.min??0,hi=o.max??series.reduce((m,s)=>s.v.reduce((a,b)=>b>a?b:a,m),-Infinity);
+  if(o.min===undefined){lo=Math.min(0,series.reduce((m,s)=>s.v.reduce((a,b)=>b<a?b:a,m),Infinity));}
+  if(hi===lo)hi=lo+1;
+  const tr=o.log?v=>Math.log10(Math.max(1,v)):v=>v,TL=tr(o.log?1:lo),TH=tr(hi);
+  const X=k=>L+(w-L-R)*(n<=1?.5:(o.bars?(k+.5)/n:k/(n-1))),Y=v=>h-B-(h-T-B)*(tr(v)-TL)/(TH-TL);
+  ctx.font='12px Barlow,sans-serif';ctx.fillStyle=COL.mute;ctx.textAlign='right';ctx.textBaseline='middle';ctx.lineWidth=1;
+  const ticks=o.log?Array.from({length:Math.floor(TH/Math.ceil(TH/5))+1},(_,i)=>10**(i*Math.ceil(TH/5))):[lo,hi-lo>20?Math.round((lo+hi)/2):(lo+hi)/2,hi];
+  for(const t of ticks){ctx.strokeStyle=COL.grid;ctx.beginPath();ctx.moveTo(L,Y(t));ctx.lineTo(w-R,Y(t));ctx.stroke();ctx.fillText(short(t),L-6,Y(t));}
+  ctx.textAlign='center';const every=niceEvery(n);for(let k=0;k<n;k+=every)ctx.fillText(fmt(k+x0),X(k),h-B+14);
+  if(o.xlab){ctx.textAlign='right';const tw=ctx.measureText(o.xlab).width;ctx.fillStyle=COL.surf;ctx.fillRect(w-R-tw-4,T-2,tw+6,16);ctx.fillStyle=COL.mute;ctx.fillText(o.xlab,w-R,T+6);}
+  if(o.ylab){ctx.textAlign='left';ctx.fillText(o.ylab,L+4,T+6);}
+  for(const s of series){ctx.strokeStyle=s.color;ctx.fillStyle=s.color;ctx.lineWidth=2;
+    if(o.bars){const bw=Math.max(1,(w-L-R)/n-(n<80?2:0));s.v.forEach((v,k)=>{const y=Y(v),y0=Y(Math.max(lo,0));ctx.fillStyle=s.colors?s.colors[k]:s.color;ctx.fillRect(X(k)-bw/2,Math.min(y,y0),bw,Math.max(1,Math.abs(y0-y)));});}
+    else{ctx.beginPath();s.v.forEach((v,k)=>k?ctx.lineTo(X(k),Y(v)):ctx.moveTo(X(k),Y(v)));ctx.stroke();}}
+  if(o.mark!=null&&o.mark>=0&&o.mark<n){ctx.strokeStyle=COL.ink;ctx.setLineDash([3,3]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(o.mark),T);ctx.lineTo(X(o.mark),h-B);ctx.stroke();ctx.setLineDash([]);
+    if(!o.bars)for(const s of series)if(o.mark<s.v.length){ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(X(o.mark),Y(s.v[o.mark]),4.5,0,7);ctx.fill();ctx.strokeStyle=COL.surf;ctx.lineWidth=2;ctx.stroke();}}
+  return {X,Y,L,R,T,B};
+}
+function niceEvery(n){for(const e of [1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,1e5,2e5,5e5,1e6])if(n/e<=10)return e;return 1e7;}
+function short(v){const a=Math.abs(v);if(a>=1e12)return (v/1e12).toFixed(a>=1e13?0:1)+'T';if(a>=1e9)return (v/1e9).toFixed(a>=1e10?0:1)+'B';if(a>=1e6)return (v/1e6).toFixed(a>=1e7?0:1)+'M';if(a>=1e4)return (v/1e3).toFixed(0)+'k';return fmt(Math.round(v*100)/100);}
+// Which dataset to start with: #example / #input / #anything
+const HASH=location.hash.slice(1);
+// ---- end kit
+
+let D,part=1,depth,prev,btn,maxD,layerCount;
+const ramp=d=>{const t=maxD<=1?0:(d-1)/(maxD-1);return hex2rgb(mix('#d4f5ec','#1d7a68',t));};
+function prepare(){
+  if(part===1){depth=new Int32Array(10000).fill(-1);prev=new Map();btn=new Map();for(const [v,d,p,b] of D.p1){if(v<10000)depth[v]=d;prev.set(v,p);btn.set(v,b);}
+    maxD=3;}
+  else{depth=Int32Array.from(D.p2[0]);prev=new Map();btn=new Map();D.p2[1].forEach((p,v)=>{if(depth[v]>=0){prev.set(v,p);btn.set(v,D.p2[2][v]);}});maxD=Math.max(...depth);}
+  layerCount=new Array(maxD+1).fill(0);
+  if(part===1)for(const [v,d] of D.p1)layerCount[d]++;else for(const d of depth)if(d>=0)layerCount[d]++;
+}
+let geo=null;
+const mf=Fig('mFig',(c,w,h)=>{const k=P.k;geo=fitGrid(w,h,100,100,10,mf.dpr);
+  paintGrid(c,100,100,i=>{const d=depth[i];return d<0||d>k?null:d===0?[240,235,231]:ramp(d);},geo);
+  c.strokeStyle=COL.edge;c.strokeRect(geo.x0-.5,geo.y0-.5,100*geo.cell+1,100*geo.cell+1);
+  if(hover!=null&&hover<10000){const x=geo.x0+hover%100*geo.cell,y=geo.y0+Math.floor(hover/100)*geo.cell;c.strokeStyle=COL.orange;c.lineWidth=2;c.strokeRect(x-1,y-1,geo.cell+2,geo.cell+2);}
+  c.fillStyle=COL.mute;c.font='11px Barlow,sans-serif';c.textAlign='right';c.textBaseline='middle';
+  for(let r=0;r<100;r+=20)c.fillText(r*100,geo.x0-3,geo.y0+(r+.5)*geo.cell);
+});
+const cf=Fig('cFig',(c,w,h)=>chart(c,w,h,[{v:layerCount.slice(1),color:COL.teal}],{bars:true,x0:1,mark:P.k-1,xlab:'press'}));
+function sequence(v){const s=[];let n=0;while(v!==0&&n++<99){s.push(D.buttons[btn.get(v)]);v=prev.get(v);}return s.reverse();}
+let hover=null;
+mf.el.onmousemove=e=>{if(!geo)return;const r=mf.el.getBoundingClientRect(),x=Math.floor((e.clientX-r.left-geo.x0)/geo.cell),y=Math.floor((e.clientY-r.top-geo.y0)/geo.cell);
+  if(x<0||y<0||x>99||y>99){hover=null;TIP.hide();mf.redraw();return;}const v=y*100+x;hover=v;mf.redraw();
+  const d=depth[v];TIP.show(e,d<0?`<b>${v}</b> can never be shown${part===1?' in 3 presses':''}`:d>P.k?`<b>${v}</b>: found on press ${d}`:`<b>${v}</b>: ${d} press${d===1?'':'es'}`);
+  showPick(v);};
+mf.el.onmouseleave=()=>{hover=null;TIP.hide();mf.redraw();};
+function showPick(v){const d=depth[v];
+  $('pick').innerHTML=d<0?`<h2>${v}</h2><p>Never shown${part===1?' in three presses':''}.</p>`:`<h2>${v}: ${d} press${d===1?'':'es'}</h2><p class="seq">${d?sequence(v).map(b=>'['+esc(b)+']').join(' '):'the blank display'}</p>`+
+    (d?`<p>One shortest way: each press is the one that first reached the next number in the search.</p>`:'');}
+function describe(){const k=P.k,total=layerCount.slice(0,k+1).reduce((a,b)=>a+b,0);
+  let sum=0;if(part===1){for(const [v,d] of D.p1)if(d<=k)sum+=v;}else depth.forEach((d,v)=>{if(d>=0&&d<=k)sum+=v;});
+  $('status').innerHTML=`<h2>${k?`After ${k} press${k===1?'':'es'}`:'Before any press'}</h2><p><b>${fmt(total)}</b> different numbers so far, summing to <b>${fmt(sum)}</b>.</p>`+
+   (k?`<p>Press ${k} found <b>${fmt(layerCount[k])}</b> new number${layerCount[k]===1?'':'s'}.</p>`:'<p>The display shows 0.</p>')+
+   (k===maxD?`<p>${part===1?'Three presses is the limit, so the sum is the part 1 answer.':`The next press finds nothing new, so the search is over: <b>${fmt(total)}</b> numbers in all.`}</p>`:'');}
+const P=Player(()=>{mf.redraw();cf.redraw();describe();},{delay:()=>part===1?700:420});
+function legend(){let h='<span><i style="background:#f0ebe7"></i>0, the start</span>';
+  for(const d of maxD>6?[1,Math.round(maxD/2),maxD]:Array.from({length:maxD},(_,i)=>i+1))h+=`<span><i style="background:rgb(${ramp(d).join()})"></i>${d} press${d===1?'':'es'}</span>`;
+  $('legend').innerHTML=h+'<span><i style="background:#181412;border:1px solid #3a322e"></i>not shown (yet)</span><span>Hover for the shortest presses.</span>';}
+function pick(k){D=ALL[k];$('btns').innerHTML=D.buttons.map(b=>`<span>[${esc(b)}]</span>`).join('');$('a1').textContent=fmt(D.sums[0]);$('a2').textContent=fmt(D.sums[1]);setPart(part);}
+function setPart(p){part=p;prepare();legend();$('h1').textContent=fmt(D.sums[p-1]);
+  const big=D.p1.filter(r=>r[0]>9999);$('big').hidden=!(p===1&&big.length);$('bigList').innerHTML=`${big.length} of the three-press numbers are too big for the map: `+big.map(r=>fmt(r[0])).join(', ')+'.';
+  showPick(Math.max(...(p===1?D.p1.map(r=>r[0]).filter(v=>v<10000):[...depth.keys()].filter(v=>depth[v]===maxD))));P.reset(maxD,maxD);}
+const k0=HASH.startsWith('example')?'example':'input';part=HASH.endsWith('1')?1:2;
+seg('dSeg',[['example','Example'],['input','Your input']],k0,pick);
+seg('pSeg',[[1,'Part 1'],[2,'Part 2']],part,k=>setPart(+k));
+pick(k0);
+}
+</script>
+</body>
+</html>
