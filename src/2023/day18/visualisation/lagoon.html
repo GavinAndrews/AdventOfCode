@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Lavaduct Lagoon</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--surf:#181412;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--teal:#38b39b;--orange:#f0602f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1440px;margin:0 auto;display:grid;gap:14px}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+h1 b{color:var(--teal);white-space:nowrap}
+.lede{color:var(--mute);margin:0;max-width:100ch}
+.lede b{color:var(--ink);font-weight:600}
+code{font:14px ui-monospace,Consolas,monospace;color:var(--ink)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.top input[type=range]{flex:1 1 260px}
+.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:minmax(92px,auto);border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;padding:0 14px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+.btn{min-height:44px;min-width:84px;padding:0 16px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+.btn:hover{background:#28221f}
+select{min-height:44px;padding:0 10px;border:1px solid var(--edge);border-radius:6px;background:var(--panel)}
+input[type=range]{min-height:44px;margin:0;accent-color:var(--teal)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:16px;align-items:start}
+.col{display:grid;gap:12px}
+.fig{position:relative;border:1px solid var(--edge);border-radius:6px;background:var(--surf);overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.tall{height:clamp(420px,calc(100vh - 330px),760px)}
+.mid{height:300px}.short{height:220px}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:6px}
+.card p b{color:var(--ink);font-weight:600}
+.status{min-height:150px;font-variant-numeric:tabular-nums}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{font:700 28px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:14px}
+.legend span{display:inline-flex;gap:7px;align-items:center}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:2px}
+.legend i.ln{height:2px;width:22px;border-radius:0}
+.tip{position:fixed;pointer-events:none;z-index:9;background:#0d0b0a;border:1px solid var(--edge);border-radius:6px;padding:8px 10px;font-size:14px;line-height:1.4;max-width:340px;display:none;font-variant-numeric:tabular-nums}
+.tip b{font-weight:600}
+table.t{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;width:100%}
+table.t th,table.t td{padding:3px 8px;border-bottom:1px solid #2b2420;text-align:right}
+table.t th{color:var(--mute);font-weight:500}
+table.t td:first-child,table.t th:first-child{text-align:left}
+.scroll{max-height:340px;overflow:auto}
+@media(max-width:1100px){.main{grid-template-columns:minmax(0,1fr)}}
+
+#pFig{height:600px}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1>The lagoon holds <b id="h1"></b> cubic metres</h1>
+  <p class="lede">The dig plan traces the edge of a polygon. The <b>shoelace formula</b> gives its area from the corners alone: walk round adding x<sub>i</sub>&middot;y<sub>i+1</sub> &minus; x<sub>i+1</sub>&middot;y<sub>i</sub> and halve the total. But the trench is a row of one-metre squares, and that area is measured through their centres, so half the border is missing.
+    <b>Pick's theorem</b> settles it: the squares inside the line, plus the squares on it, come to area + border/2 + 1. Part 2 reads the real plan out of the colours; the numbers are huge but the sum is no harder. Play walks the outline, with the shoelace sum so far.</p>
+  <div class="top"><div class="seg" id="dSeg" role="group" aria-label="Puzzle input"></div><div class="seg" id="pSeg" role="group" aria-label="Part"></div>
+    <button type="button" class="btn" id="play">Play</button><input type="range" id="step" min="0" max="1" value="0" aria-label="Corners walked"></div>
+  <div class="main">
+    <div class="col">
+      <div class="fig" id="pFig"><canvas role="img" aria-label="The trench outline, with the area swept so far"></canvas></div>
+      <div class="legend"><span><i class="ln" style="background:#e8e2dc"></i>the trench</span><span><i style="background:rgba(56,179,155,.5)"></i>adds to the shoelace sum</span><span><i style="background:rgba(240,96,47,.5)"></i>takes away from it</span><span><i style="background:#f0602f"></i>the latest corner</span></div>
+    </div>
+    <div class="col">
+      <div class="card status" id="status" aria-live="polite"></div>
+      <div class="card"><h2>Pick's theorem</h2><table class="t" id="pick"></table></div>
+      <div class="answers"><div class="card"><p>Part 1: as written</p><div class="big" id="a1"></div></div><div class="card"><p>Part 2: from the colours</p><div class="big" id="a2"></div></div></div>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const ALL={"example":{"name":"example","plans":[[[6,0],[0,5],[-2,0],[0,2],[2,0],[0,2],[-5,0],[0,-2],[-1,0],[0,-2],[2,0],[0,-3],[-2,0],[0,-2]],[[461937,0],[0,56407],[356671,0],[0,863240],[367720,0],[0,266681],[-577262,0],[0,-829975],[-112010,0],[0,829975],[-491645,0],[0,-686074],[-5411,0],[0,-500254]]],"answers":["62","952408144115"]},"input":{"name":"input","plans":[[[9,0],[0,-3],[9,0],[0,-5],[2,0],[0,-3],[7,0],[0,-3],[8,0],[0,-4],[-8,0],[0,-7],[-7,0],[0,-6],[4,0],[0,-8],[-4,0],[0,-3],[-5,0],[0,5],[-6,0],[0,8],[6,0],[0,6],[-2,0],[0,5],[-4,0],[0,-8],[-3,0],[0,-4],[-3,0],[0,10],[-2,0],[0,3],[-3,0],[0,-9],[-4,0],[0,-4],[-3,0],[0,-3],[-3,0],[0,-3],[-8,0],[0,-4],[8,0],[0,-3],[4,0],[0,-9],[5,0],[0,-5],[-10,0],[0,-2],[-7,0],[0,-5],[-6,0],[0,7],[-8,0],[0,3],[8,0],[0,5],[-3,0],[0,4],[5,0],[0,3],[-5,0],[0,4],[-5,0],[0,2],[-7,0],[0,2],[-2,0],[0,3],[10,0],[0,6],[-10,0],[0,3],[-5,0],[0,3],[-5,0],[0,3],[-3,0],[0,5],[4,0],[0,2],[-4,0],[0,4],[-5,0],[0,-4],[-3,0],[0,-2],[-9,0],[0,-3],[5,0],[0,-2],[7,0],[0,-3],[-4,0],[0,-4],[-3,0],[0,-6],[-5,0],[0,-4],[-6,0],[0,-10],[-5,0],[0,-6],[-6,0],[0,-4],[8,0],[0,-7],[-8,0],[0,-4],[-5,0],[0,-3],[-4,0],[0,-3],[-6,0],[0,-10],[-3,0],[0,-5],[3,0],[0,-2],[10,0],[0,-4],[9,0],[0,4],[4,0],[0,6],[2,0],[0,3],[4,0],[0,2],[7,0],[0,5],[3,0],[0,10],[3,0],[0,3],[4,0],[0,3],[4,0],[0,6],[4,0],[0,-6],[3,0],[0,-4],[3,0],[0,-3],[-11,0],[0,-4],[11,0],[0,-5],[4,0],[0,7],[4,0],[0,-7],[4,0],[0,-3],[4,0],[0,-10],[5,0],[0,10],[4,0],[0,-4],[8,0],[0,-3],[7,0],[0,-7],[4,0],[0,-3],[3,0],[0,-4],[7,0],[0,-9],[6,0],[0,-5],[4,0],[0,-8],[7,0],[0,-8],[3,0],[0,-5],[9,0],[0,-5],[-2,0],[0,-3],[-3,0],[0,-5],[-6,0],[0,-3],[-5,0],[0,-3],[-5,0],[0,-10],[-4,0],[0,7],[-3,0],[0,6],[-7,0],[0,-2],[-3,0],[0,-5],[-3,0],[0,-2],[-5,0],[0,-4],[7,0],[0,-6],[3,0],[0,-5],[6,0],[0,-7],[3,0],[0,7],[3,0],[0,2],[10,0],[0,3],[3,0],[0,-6],[3,0],[0,-6],[3,0],[0,-2],[5,0],[0,-8],[2,0],[0,-6],[5,0],[0,-7],[2,0],[0,-4],[8,0],[0,-4],[2,0],[0,-3],[-10,0],[0,-6],[-7,0],[0,-2],[-5,0],[0,-8],[3,0],[0,-8],[2,0],[0,-4],[5,0],[0,-10],[3,0],[0,10],[2,0],[0,8],[4,0],[0,4],[3,0],[0,-3],[4,0],[0,7],[3,0],[0,-11],[2,0],[0,-2],[4,0],[0,3],[2,0],[0,10],[4,0],[0,4],[5,0],[0,2],[4,0],[0,6],[4,0],[0,6],[-2,0],[0,7],[-4,0],[0,3],[-4,0],[0,3],[-7,0],[0,-8],[-7,0],[0,8],[-4,0],[0,3],[8,0],[0,3],[2,0],[0,7],[4,0],[0,-6],[3,0],[0,-4],[4,0],[0,4],[3,0],[0,5],[3,0],[0,5],[5,0],[0,7],[8,0],[0,8],[4,0],[0,2],[5,0],[0,3],[4,0],[0,5],[5,0],[0,8],[2,0],[0,6],[3,0],[0,6],[10,0],[0,3],[8,0],[0,3],[3,0],[0,3],[9,0],[0,4],[3,0],[0,7],[2,0],[0,6],[5,0],[0,7],[4,0],[0,8],[5,0],[0,9],[2,0],[0,9],[4,0],[0,-5],[4,0],[0,-6],[3,0],[0,-4],[3,0],[0,-8],[5,0],[0,-2],[5,0],[0,-3],[-7,0],[0,-8],[7,0],[0,-8],[5,0],[0,3],[9,0],[0,7],[-9,0],[0,5],[6,0],[0,5],[-5,0],[0,5],[-2,0],[0,6],[4,0],[0,5],[3,0],[0,8],[5,0],[0,8],[-5,0],[0,5],[-4,0],[0,6],[-8,0],[0,-7],[-3,0],[0,-6],[-6,0],[0,-3],[-4,0],[0,5],[-7,0],[0,2],[-2,0],[0,9],[-6,0],[0,5],[-2,0],[0,5],[2,0],[0,3],[10,0],[0,2],[6,0],[0,3],[-6,0],[0,3],[-6,0],[0,5],[-4,0],[0,3],[-3,0],[0,3],[-4,0],[0,8],[-2,0],[0,2],[-9,0],[0,4],[-2,0],[0,3],[-5,0],[0,3],[8,0],[0,6],[8,0],[0,6],[2,0],[0,9],[4,0],[0,7],[3,0],[0,3],[3,0],[0,4],[-8,0],[0,5],[8,0],[0,4],[5,0],[0,11],[4,0],[0,2],[3,0],[0,2],[7,0],[0,3],[3,0],[0,10],[5,0],[0,5],[2,0],[0,7],[7,0],[0,2],[3,0],[0,9],[6,0],[0,-5],[4,0],[0,-4],[5,0],[0,3],[3,0],[0,4],[-4,0],[0,8],[-5,0],[0,9],[-6,0],[0,2],[-2,0],[0,9],[-6,0],[0,5],[-5,0],[0,3],[4,0],[0,2],[9,0],[0,5],[6,0],[0,4],[4,0],[0,3],[6,0],[0,-6],[3,0],[0,-4],[5,0],[0,-2],[7,0],[0,-3],[4,0],[0,-8],[-4,0],[0,-3],[5,0],[0,-11],[-5,0],[0,-4],[8,0],[0,8],[4,0],[0,2],[5,0],[0,4],[-7,0],[0,3],[-2,0],[0,8],[5,0],[0,4],[4,0],[0,8],[2,0],[0,4],[6,0],[0,-3],[3,0],[0,-11],[5,0],[0,-3],[-4,0],[0,-8],[4,0],[0,-3],[-5,0],[0,-7],[-8,0],[0,-5],[-4,0],[0,-9],[7,0],[0,-5],[10,0],[0,-5],[9,0],[0,4],[2,0],[0,6],[4,0],[0,7],[2,0],[0,5],[2,0],[0,3],[3,0],[0,8],[2,0],[0,4],[4,0],[0,5],[7,0],[0,3],[4,0],[0,8],[-6,0],[0,9],[-5,0],[0,3],[-8,0],[0,-4],[-6,0],[0,-6],[-3,0],[0,-2],[-8,0],[0,3],[-3,0],[0,3],[-4,0],[0,3],[-7,0],[0,5],[-5,0],[0,5],[-7,0],[0,-5],[-2,0],[0,-5],[-4,0],[0,8],[-4,0],[0,2],[-3,0],[0,6],[-3,0],[0,7],[-3,0],[0,3],[-8,0],[0,6],[-3,0],[0,3],[-6,0],[0,4],[-3,0],[0,3],[-3,0],[0,3],[-10,0],[0,2],[-4,0],[0,5],[-5,0],[0,2],[-5,0],[0,5],[-4,0],[0,7],[-4,0],[0,9],[-2,0],[0,4],[-5,0],[0,-7],[-4,0],[0,-4],[-4,0],[0,-7],[-2,0],[0,-7],[-7,0],[0,-6],[-7,0],[0,-7],[-8,0],[0,-2],[-3,0],[0,6],[-8,0],[0,3],[-4,0],[0,-3],[-4,0],[0,-5],[-4,0],[0,-5],[-8,0],[0,3],[-3,0],[0,3],[-5,0],[0,-11],[-5,0],[0,9],[-4,0],[0,2],[-4,0],[0,-6],[-6,0],[0,3],[-3,0],[0,5],[-3,0],[0,5],[-4,0],[0,-7],[-5,0],[0,-5],[-3,0],[0,-4],[-2,0],[0,-5],[-10,0],[0,-6],[7,0],[0,-9],[4,0],[0,-5],[4,0],[0,-2],[5,0],[0,-7],[7,0],[0,-4],[4,0],[0,-4],[6,0],[0,-8],[5,0],[0,-7],[3,0],[0,-2],[5,0],[0,-6],[-4,0],[0,-2],[-6,0],[0,-4],[-2,0],[0,-7],[-2,0],[0,-2],[-7,0],[0,-6],[-9,0],[0,-3],[-5,0],[0,10],[-3,0],[0,-10],[-4,0],[0,-2],[-5,0],[0,-4],[5,0],[0,-4],[9,0],[0,-5],[3,0],[0,-3],[-4,0],[0,-8],[-7,0],[0,-6],[7,0],[0,-6],[-5,0],[0,-9],[-5,0],[0,-2],[-3,0],[0,-2],[-3,0],[0,-3],[-5,0],[0,-6],[-8,0],[0,-3],[-6,0],[0,-6],[4,0],[0,-5],[4,0],[0,7],[4,0],[0,-7],[5,0],[0,5],[3,0],[0,-2],[6,0],[0,-6],[-4,0],[0,-3],[-5,0],[0,-9],[-7,0],[0,9],[-3,0],[0,-6],[-7,0],[0,-6],[-3,0],[0,-5],[-5,0],[0,10],[-7,0],[0,2],[7,0],[0,9],[-3,0],[0,9],[-5,0],[0,4],[-3,0],[0,3],[-5,0],[0,-5],[-11,0],[0,-5],[11,0],[0,-3],[-2,0],[0,-8],[-3,0],[0,-4],[-7,0],[0,-4]],[[-42925,0],[0,45630],[-443928,0],[0,608614],[443928,0],[0,281961],[-466341,0],[0,-15831],[-55246,0],[0,-274525],[-389998,0],[0,-514745],[-190380,0],[0,191033],[-279276,0],[0,353604],[279276,0],[0,244633],[-339564,0],[0,15831],[-354112,0],[0,328632],[481926,0],[0,520951],[248733,0],[0,340288],[600873,0],[0,-340288],[464109,0],[0,468875],[-624089,0],[0,58030],[-230388,0],[0,195636],[-187376,0],[0,437034],[-88642,0],[0,327389],[-464316,0],[0,406898],[-204970,0],[0,-556662],[-283573,0],[0,556662],[-270084,0],[0,-72608],[-312119,0],[0,-189686],[-42397,0],[0,-79974],[-11815,0],[0,-418956],[-580277,0],[0,-110959],[-33621,0],[0,-299138],[-35154,0],[0,-195636],[-152124,0],[0,-407552],[-307709,0],[0,-432762],[-255484,0],[0,-281215],[-361369,0],[0,450345],[-38123,0],[0,11409],[-521375,0],[0,-11409],[-222182,0],[0,165230],[17532,0],[0,41698],[581808,0],[0,458421],[88742,0],[0,2206],[93598,0],[0,3629],[-499469,0],[0,353973],[451959,0],[0,255037],[38142,0],[0,383343],[432370,0],[0,190546],[93771,0],[0,8147],[388167,0],[0,197053],[36532,0],[0,534970],[431524,0],[0,71385],[395318,0],[0,-21632],[324130,0],[0,21632],[106015,0],[0,-7958],[474411,0],[0,281857],[371462,0],[0,-281857],[158578,0],[0,-68391],[144253,0],[0,-484711],[130738,0],[0,441242],[571721,0],[0,111860],[159097,0],[0,7958],[236788,0],[0,325101],[133572,0],[0,91133],[-21296,0],[0,527949],[-497927,0],[0,149318],[519223,0],[0,178079],[-133572,0],[0,63134],[-343289,0],[0,337973],[48492,0],[0,361728],[-48492,0],[0,580680],[-429216,0],[0,7390],[-412744,0],[0,-468446],[-191478,0],[0,-579356],[-229725,0],[0,-38533],[-407397,0],[0,-454391],[-140470,0],[0,-309023],[-209418,0],[0,214247],[-520729,0],[0,483387],[520729,0],[0,21368],[-428888,0],[0,381601],[428888,0],[0,361583],[-7933,0],[0,34680],[7933,0],[0,352883],[-268735,0],[0,-7390],[-478188,0],[0,-574308],[-310047,0],[0,-256291],[310047,0],[0,-449782],[-14358,0],[0,-113599],[-353624,0],[0,-544336],[353624,0],[0,-3918],[-6152,0],[0,-91655],[-456378,0],[0,558599],[-221199,0],[0,145985],[-379528,0],[0,282641],[-389303,0],[0,-282641],[-425250,0],[0,-175635],[-140038,0],[0,-528949],[-355933,0],[0,-562150],[-102775,0],[0,-8149],[-47963,0],[0,-250579],[-372116,0],[0,-548359],[-67184,0],[0,-33084],[-512723,0],[0,-83228],[-134212,0],[0,-126718],[-262817,0],[0,-547791],[-178772,0],[0,-262434],[-179211,0],[0,-414805],[-601868,0],[0,-133953],[167991,0],[0,-301477],[98068,0],[0,-247806],[-98068,0],[0,-166772],[226442,0],[0,355902],[226155,0],[0,270351],[-226155,0],[0,89802],[386646,0],[0,-296038],[-50006,0],[0,-611187],[-375762,0],[0,-102661],[-389715,0],[0,-608416],[-379297,0],[0,180659],[-525552,0],[0,258681],[525552,0],[0,271737],[-346974,0],[0,-209007],[-352271,0],[0,-346559],[-279068,0],[0,-262141],[279068,0],[0,-192171],[-104172,0],[0,-538461],[35809,0],[0,-141310],[405946,0],[0,-468607],[456428,0],[0,-424052],[163400,0],[0,-563531],[-19424,0],[0,-292816],[-126376,0],[0,-423451],[-256963,0],[0,423451],[-315555,0],[0,-248156],[-343265,0],[0,-450588],[137711,0],[0,-328124],[482149,0],[0,-571827],[87633,0],[0,-317124],[349750,0],[0,-273170],[122273,0],[0,-294769],[452452,0],[0,-539133],[-452452,0],[0,-253493],[318470,0],[0,-324010],[626666,0],[0,-131336],[84044,0],[0,-128687],[541738,0],[0,128687],[194626,0],[0,-438707],[296899,0],[0,-288475],[408601,0],[0,-249343],[-289752,0],[0,-326316],[-415748,0],[0,-481144],[322008,0],[0,-337336],[100150,0],[0,-3387],[313419,0],[0,338393],[95383,0],[0,-338393],[374395,0],[0,-165193],[496039,0],[0,165193],[334202,0],[0,366343],[495369,0],[0,345848],[125736,0],[0,382807],[-147959,0],[0,324225],[276067,0],[0,145973],[-276067,0],[0,189307],[-203118,0],[0,-659505],[-332997,0],[0,321859],[-394347,0],[0,618105],[394347,0],[0,83621],[62717,0],[0,595345],[445673,0],[0,66566],[175684,0],[0,445955],[-621105,0],[0,57118],[342775,0],[0,542781],[545733,0],[0,94733],[335075,0],[0,150706],[-493924,0],[0,485448],[493924,0],[0,282861],[519143,0],[0,-366033],[-243578,0],[0,179063],[-159583,0],[0,-179063],[-358304,0],[0,-339069],[72770,0],[0,100648],[570745,0],[0,-100648],[117950,0],[0,-141078],[47437,0],[0,-72835],[279859,0],[0,333622],[279814,0],[0,482339],[29073,0],[0,92528],[195548,0],[0,206820],[618122,0],[0,320132],[-384365,0],[0,-218564],[-607854,0],[0,218564],[-297069,0],[0,591304],[495013,0],[0,-548506],[405766,0],[0,548506],[388509,0],[0,540631],[217011,0],[0,-562684],[512891,0],[0,-327080],[-194646,0],[0,-3660],[-348527,0],[0,3660],[-119200,0],[0,-131415],[-62790,0],[0,-285049],[79936,0],[0,132304],[620063,0],[0,-132304],[25164,0],[0,-264212],[-512891,0],[0,-88447],[91907,0],[0,-302470],[609324,0],[0,302470],[127006,0],[0,-177372],[285850,0],[0,-200911],[420973,0],[0,-197121],[593850,0],[0,-353265],[-593850,0],[0,-126090],[-325136,0],[0,519340],[-456921,0],[0,228346],[-94786,0],[0,-133228],[-424528,0],[0,-614458],[-238807,0],[0,-364188],[449431,0],[0,-135752],[79461,0],[0,-215047],[593864,0],[0,-271746],[4784,0],[0,622545],[412638,0],[0,-283896],[231873,0],[0,-352268],[256253,0],[0,-361380],[-598896,0],[0,-165836],[-71481,0],[0,-421890],[84479,0],[0,-99152],[585898,0],[0,-370745],[-488126,0],[0,-464479],[-168363,0],[0,-244132],[-538460,0],[0,-320042],[150126,0],[0,-511072],[400210,0],[0,511072],[197000,0],[0,812],[208610,0],[0,118251],[316151,0],[0,209371],[396186,0],[0,259734],[73365,0],[0,10280],[188166,0],[0,313013],[370815,0],[0,521921],[160949,0],[0,27181],[420756,0],[0,384489],[470507,0],[0,195515],[-563040,0],[0,215270],[-278973,0],[0,471851],[371594,0],[0,-196199],[263020,0],[0,196199],[207399,0],[0,256116],[-437800,0],[0,269145],[-228667,0],[0,40794],[334833,0],[0,622858],[-334833,0],[0,82542],[-263841,0],[0,-30212],[-143292,0],[0,-178582],[144277,0],[0,-411053],[-144277,0],[0,-113028],[143292,0],[0,-13319],[-281498,0],[0,80948],[-399387,0],[0,302563],[-418184,0],[0,173239],[168582,0],[0,307728],[-168582,0],[0,286748],[418184,0],[0,305996],[309392,0],[0,379808],[475364,0],[0,311576],[437573,0],[0,-125169],[494032,0],[0,-355662],[430189,0],[0,-160973],[-430189,0],[0,-352363],[-494032,0],[0,-63745],[606483,0],[0,16078],[93613,0],[0,265270],[502143,0],[0,298616],[-595756,0],[0,477948],[413232,0],[0,87610],[410502,0],[0,537816],[117819,0],[0,544682],[83290,0],[0,432786],[5809,0],[0,74032],[559469,0],[0,516884],[361991,0],[0,279364],[438864,0],[0,101106],[47686,0],[0,30106],[462705,0],[0,614197],[252226,0],[0,438458],[145225,0],[0,306019],[413896,0],[0,-447835],[39593,0],[0,393101],[475002,0],[0,247907],[1805,0],[0,-641008],[145465,0],[0,-442032],[-184361,0],[0,-131808],[-321362,0],[0,131808],[-156142,0],[0,-202242],[554078,0],[0,-397777],[476296,0],[0,288454],[348258,0],[0,181262],[234767,0],[0,72756],[15542,0],[0,415895],[278775,0],[0,186208],[229933,0],[0,151175],[69803,0],[0,320147],[-576456,0],[0,392685],[-153065,0],[0,65943],[181684,0],[0,541623],[-181684,0],[0,168297],[-498611,0],[0,333529],[-459689,0],[0,-45884],[-221931,0],[0,-140273],[-33073,0],[0,-366927],[-570940,0],[0,281368],[-33898,0],[0,271716],[-371026,0],[0,35264],[453196,0],[0,-474234],[424260,0],[0,474234],[77764,0],[0,509975],[-374462,0],[0,142064],[623529,0],[0,466753],[7475,0],[0,194146],[-631004,0],[0,108770],[-196830,0],[0,-261585],[284606,0],[0,-497472],[-284606,0],[0,-152676],[-383928,0],[0,507715],[-469732,0],[0,550275],[-19585,0],[0,-455035],[-5139,0],[0,-252023],[-34462,0],[0,-393343],[-611148,0],[0,-341447],[-333540,0],[0,380325],[287538,0],[0,208108],[-287538,0],[0,513558],[-487736,0],[0,339857],[-116526,0],[0,45887],[-474128,0],[0,-45887],[-114092,0],[0,-179383],[-207065,0],[0,-4743],[-125125,0],[0,327811],[-461268,0],[0,-327811],[-86301,0],[0,4743],[-94766,0],[0,-79530],[-493427,0],[0,-184918],[280336,0],[0,-453761],[-280336,0],[0,-259828],[321159,0],[0,-392132],[183978,0],[0,-456358],[459833,0],[0,-106828],[58358,0],[0,543154],[473708,0],[0,116684],[135104,0],[0,-222590],[-48076,0],[0,-142653],[48076,0],[0,-294595],[289436,0],[0,-586653],[269546,0],[0,-130100],[-202765,0],[0,-4629],[374245,0],[0,-73150],[489245,0],[0,73150],[28465,0],[0,-447664],[48857,0],[0,-596652],[-305334,0],[0,263882],[-216617,0],[0,228098],[216617,0],[0,365514],[-276469,0],[0,-336075],[33417,0],[0,-365721],[-33417,0],[0,-155698],[-359009,0],[0,-116285],[-14331,0],[0,-76212],[-384413,0],[0,22329],[-113322,0],[0,336266],[207572,0],[0,126255],[-207572,0],[0,349779],[113322,0],[0,7095],[-219977,0],[0,-317821],[-274940,0],[0,-523903],[-38659,0],[0,325453],[-517232,0],[0,389188],[-254827,0],[0,526801],[-283978,0],[0,-152119],[-160795,0],[0,-123696],[-461888,0],[0,-179295],[-654191,0],[0,179295],[-397634,0],[0,-270454],[-37620,0],[0,-296474],[-638015,0],[0,-154929],[207646,0],[0,25576],[338465,0],[0,-25576],[129524,0],[0,-22867],[-375738,0],[0,-359799],[-387651,0],[0,-427691]]],"answers":["62500","122109860712709"]}};
+// ---- kit: shared helpers (same in every day's page)
+const $=id=>document.getElementById(id);
+const fmt=n=>typeof n==='number'?n.toLocaleString('en-GB'):String(n);
+const PAL=['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23'];
+const COL={bg:'#141110',surf:'#181412',edge:'#3a322e',ink:'#f0ebe7',mute:'#a89d95',grid:'#2b2420',teal:'#38b39b',orange:'#f0602f'};
+const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>{const A=hex2rgb(a),B=hex2rgb(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+// A canvas filling a .fig element, redrawn when its size changes.
+function Fig(id,draw){
+  const el=$(id),cv=el.querySelector('canvas')||el.appendChild(document.createElement('canvas')),ctx=cv.getContext('2d');
+  const f={el,cv,ctx,w:0,h:0,dpr:1,draw,key:''};
+  f.size=()=>{const k=[el.clientWidth,el.clientHeight,devicePixelRatio].join();if(k===f.key)return false;f.key=k;
+    f.dpr=devicePixelRatio||1;f.w=el.clientWidth;f.h=el.clientHeight;cv.width=Math.round(f.w*f.dpr);cv.height=Math.round(f.h*f.dpr);return true;};
+  f.redraw=()=>{if(!f.w)f.size();ctx.setTransform(f.dpr,0,0,f.dpr,0,0);ctx.fillStyle=COL.surf;ctx.fillRect(0,0,f.w,f.h);f.draw&&f.draw(ctx,f.w,f.h);};
+  new ResizeObserver(()=>requestAnimationFrame(()=>{if(f.size())f.redraw();})).observe(el);
+  f.size();return f;
+}
+// Segmented buttons: seg('dataSeg',[['example','Example'],...],key,onpick)
+function seg(id,opts,initial,onpick){
+  const el=$(id);el.innerHTML='';const bs={};
+  for(const [k,label] of opts){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{pick(k);onpick(k);};el.appendChild(b);bs[k]=b;}
+  const pick=k=>{for(const j in bs)bs[j].setAttribute('aria-pressed',j===String(k));};pick(initial);return pick;
+}
+// Play button + range slider over frames 0..n.
+function Player(onset,{play='play',step='step',delay=()=>60,stride=()=>1}={}){
+  const P={n:0,k:0,on:false,t:0};
+  P.set=k=>{P.k=Math.max(0,Math.min(P.n,k));$(step).value=P.k;onset(P.k);};
+  P.reset=(n,k=0)=>{P.stop();P.n=n;$(step).max=n;P.set(k);};
+  const tick=()=>{if(P.k>=P.n){P.stop();return;}P.set(P.k+stride(P.k));P.t=setTimeout(tick,delay(P.k));};
+  P.start=()=>{if(P.k>=P.n)P.set(0);P.on=true;$(play).textContent='Pause';P.t=setTimeout(tick,200);};
+  P.stop=()=>{P.on=false;clearTimeout(P.t);$(play).textContent='Play';};
+  $(play).onclick=()=>P.on?P.stop():P.start();
+  $(step).oninput=e=>{P.stop();P.set(+e.target.value);};
+  return P;
+}
+// Tooltip.
+const TIP=(()=>{const d=document.createElement('div');d.className='tip';document.body.appendChild(d);
+  return {show(e,html){d.innerHTML=html;d.style.display='block';const r=d.getBoundingClientRect();
+    let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;d.style.left=x+'px';d.style.top=y+'px';},
+    hide(){d.style.display='none';}};})();
+// Fit a W x H grid of cells into a w x h box; returns {cell,x0,y0}.
+function fitGrid(w,h,W,H,pad=8,dpr=1){const cell=Math.max(.2,Math.min((w-2*pad)/W,(h-2*pad)/H));const c=cell>=2?Math.floor(cell*dpr)/dpr:cell;
+  return {cell:c,x0:Math.floor((w-W*c)/2),y0:Math.floor((h-H*c)/2)};}
+// Paint a W x H grid with rgb(i) -> [r,g,b] (or null for background), crisp.
+const _off=document.createElement('canvas');
+function paintGrid(ctx,W,H,rgb,g){const o=_off;o.width=W;o.height=H;const ox=o.getContext('2d'),img=ox.createImageData(W,H),bg=hex2rgb(COL.surf);
+  for(let i=0;i<W*H;i++){const c=rgb(i)||bg;img.data[i*4]=c[0];img.data[i*4+1]=c[1];img.data[i*4+2]=c[2];img.data[i*4+3]=255;}
+  ox.putImageData(img,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(o,g.x0,g.y0,W*(g.cw||g.cell),H*(g.ch||g.cell));}
+// Line chart. series: [{v:[...],color,label}] ; opts {x0:1, mark:k, ylab, xlab, log, bars}
+function chart(ctx,w,h,series,o={}){
+  const L=o.L||56,R=12,T=12,B=28,n=Math.max(...series.map(s=>s.v.length)),x0=o.x0??0;
+  let lo=o.min??0,hi=o.max??series.reduce((m,s)=>s.v.reduce((a,b)=>b>a?b:a,m),-Infinity);
+  if(o.min===undefined){lo=Math.min(0,series.reduce((m,s)=>s.v.reduce((a,b)=>b<a?b:a,m),Infinity));}
+  if(hi===lo)hi=lo+1;
+  const tr=o.log?v=>Math.log10(Math.max(1,v)):v=>v,TL=tr(o.log?1:lo),TH=tr(hi);
+  const X=k=>L+(w-L-R)*(n<=1?.5:(o.bars?(k+.5)/n:k/(n-1))),Y=v=>h-B-(h-T-B)*(tr(v)-TL)/(TH-TL);
+  ctx.font='12px Barlow,sans-serif';ctx.fillStyle=COL.mute;ctx.textAlign='right';ctx.textBaseline='middle';ctx.lineWidth=1;
+  const ticks=o.log?Array.from({length:Math.floor(TH/Math.ceil(TH/5))+1},(_,i)=>10**(i*Math.ceil(TH/5))):[lo,hi-lo>20?Math.round((lo+hi)/2):(lo+hi)/2,hi];
+  for(const t of ticks){ctx.strokeStyle=COL.grid;ctx.beginPath();ctx.moveTo(L,Y(t));ctx.lineTo(w-R,Y(t));ctx.stroke();ctx.fillText(short(t),L-6,Y(t));}
+  ctx.textAlign='center';const every=niceEvery(n);for(let k=0;k<n;k+=every)ctx.fillText(fmt(k+x0),X(k),h-B+14);
+  if(o.xlab){ctx.textAlign='right';const tw=ctx.measureText(o.xlab).width;ctx.fillStyle=COL.surf;ctx.fillRect(w-R-tw-4,T-2,tw+6,16);ctx.fillStyle=COL.mute;ctx.fillText(o.xlab,w-R,T+6);}
+  if(o.ylab){ctx.textAlign='left';ctx.fillText(o.ylab,L+4,T+6);}
+  for(const s of series){ctx.strokeStyle=s.color;ctx.fillStyle=s.color;ctx.lineWidth=2;
+    if(o.bars){const bw=Math.max(1,(w-L-R)/n-(n<80?2:0));s.v.forEach((v,k)=>{const y=Y(v),y0=Y(Math.max(lo,0));ctx.fillStyle=s.colors?s.colors[k]:s.color;ctx.fillRect(X(k)-bw/2,Math.min(y,y0),bw,Math.max(1,Math.abs(y0-y)));});}
+    else{ctx.beginPath();s.v.forEach((v,k)=>k?ctx.lineTo(X(k),Y(v)):ctx.moveTo(X(k),Y(v)));ctx.stroke();}}
+  if(o.mark!=null&&o.mark>=0&&o.mark<n){ctx.strokeStyle=COL.ink;ctx.setLineDash([3,3]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(o.mark),T);ctx.lineTo(X(o.mark),h-B);ctx.stroke();ctx.setLineDash([]);
+    if(!o.bars)for(const s of series)if(o.mark<s.v.length){ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(X(o.mark),Y(s.v[o.mark]),4.5,0,7);ctx.fill();ctx.strokeStyle=COL.surf;ctx.lineWidth=2;ctx.stroke();}}
+  return {X,Y,L,R,T,B};
+}
+function niceEvery(n){for(const e of [1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,1e5,2e5,5e5,1e6])if(n/e<=10)return e;return 1e7;}
+function short(v){const a=Math.abs(v);if(a>=1e12)return (v/1e12).toFixed(a>=1e13?0:1)+'T';if(a>=1e9)return (v/1e9).toFixed(a>=1e10?0:1)+'B';if(a>=1e6)return (v/1e6).toFixed(a>=1e7?0:1)+'M';if(a>=1e4)return (v/1e3).toFixed(0)+'k';return fmt(Math.round(v*100)/100);}
+// Which dataset to start with: #example / #input / #anything
+const HASH=location.hash.slice(1);
+// ---- end kit
+
+let D,part=1,pts,twice,border;
+function setup(){const steps=D.plans[part-1];pts=[[0n,0n]];border=0n;for(const [dx,dy] of steps){const [x,y]=pts.at(-1);pts.push([x+BigInt(dx),y+BigInt(dy)]);border+=BigInt(Math.abs(dx)+Math.abs(dy));}
+  twice=[0n];for(let i=1;i<pts.length;i++){const [xa,ya]=pts[i-1],[xb,yb]=pts[i];twice.push(twice.at(-1)+xa*yb-ya*xb);}
+  const A2=twice.at(-1)<0n?-twice.at(-1):twice.at(-1),total=A2/2n+border/2n+1n;console.assert(String(total)===D.answers[part-1],`page ${total}, day18.py ${D.answers[part-1]}`);D.area2=A2;D.total=total;}
+const pf=Fig('pf'.replace('pf','pFig'),(c,w,h)=>{const P2=pts.map(([x,y])=>[Number(x),Number(y)]),xs=P2.map(p=>p[0]),ys=P2.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),pad=24,s=Math.min((w-2*pad)/(x1-x0||1),(h-2*pad)/(y1-y0||1));
+  const X=x=>pad+(x-x0)*s+((w-2*pad)-(x1-x0)*s)/2,Y=y=>pad+(y-y0)*s+((h-2*pad)-(y1-y0)*s)/2,k=P.k,sign=twice.at(-1)>=0n?1:-1;
+  // each edge sweeps a triangle from the origin (first corner): show those swept so far
+  const O=P2[0];for(let i=1;i<=k;i++){const a=P2[i-1],b=P2[i],cr=(a[0]-O[0])*(b[1]-O[1])-(a[1]-O[1])*(b[0]-O[0]);if(!cr)continue;c.fillStyle=cr*sign>0?'rgba(56,179,155,.32)':'rgba(240,96,47,.32)';c.beginPath();c.moveTo(X(O[0]),Y(O[1]));c.lineTo(X(a[0]),Y(a[1]));c.lineTo(X(b[0]),Y(b[1]));c.closePath();c.fill();}
+  c.strokeStyle=COL.ink;c.lineWidth=1.5;c.beginPath();P2.forEach((p,i)=>i?c.lineTo(X(p[0]),Y(p[1])):c.moveTo(X(p[0]),Y(p[1])));c.stroke();
+  c.strokeStyle=COL.orange;c.lineWidth=3;c.beginPath();P2.slice(0,k+1).forEach((p,i)=>i?c.lineTo(X(p[0]),Y(p[1])):c.moveTo(X(p[0]),Y(p[1])));c.stroke();c.lineWidth=1;
+  c.fillStyle=COL.orange;c.beginPath();c.arc(X(P2[k][0]),Y(P2[k][1]),5,0,7);c.fill();c.fillStyle=COL.ink;c.beginPath();c.arc(X(O[0]),Y(O[1]),4,0,7);c.fill();});
+function describe(){const k=P.k,n=pts.length-1,a=twice[k]<0n?-twice[k]:twice[k];
+  $('status').innerHTML=`<h2>Corner ${k} of ${n}</h2><p>Each edge sweeps a triangle from the first corner; adding them with their signs leaves exactly the polygon. Shoelace sum so far: <b>${fmt(Number(twice[k]))}</b>${k===n?', so the area through the square centres is '+fmt(Number(D.area2/2n)):''}.</p>`;
+  $('pick').innerHTML=`<tr><td>area, from the shoelace sum &divide; 2</td><td>${fmt(Number(D.area2/2n))}</td></tr><tr><td>border squares &divide; 2</td><td>${fmt(Number(border/2n))}</td></tr><tr><td>plus one</td><td>1</td></tr><tr><td><b>squares dug</b></td><td><b>${fmt(Number(D.total))}</b></td></tr>`;}
+const P=Player(()=>{pf.redraw();describe();},{delay:()=>pts.length>100?25:300,stride:()=>Math.max(1,Math.ceil(pts.length/300))});
+function setPart(p){part=p;setup();$('h1').textContent=fmt(+D.answers[p-1]);P.reset(pts.length-1,pts.length-1);}
+function pick(k){D=ALL[k];$('a1').textContent=fmt(+D.answers[0]);$('a2').textContent=fmt(+D.answers[1]);setPart(part);}
+part=HASH.endsWith('2')?2:1;const k0=HASH.startsWith('example')?'example':'input';
+seg('dSeg',[['example','Example'],['input','Your input']],k0,pick);
+seg('pSeg',[[1,'Part 1: as written'],[2,'Part 2: from the colours']],part,p=>setPart(+p));
+pick(k0);
+}
+</script>
+</body>
+</html>
