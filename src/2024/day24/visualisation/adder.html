@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Crossed Wires</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--surf:#181412;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--teal:#38b39b;--orange:#f0602f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1440px;margin:0 auto;display:grid;gap:14px}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+h1 b{color:var(--teal);white-space:nowrap}
+.lede{color:var(--mute);margin:0;max-width:100ch}
+.lede b{color:var(--ink);font-weight:600}
+code{font:14px ui-monospace,Consolas,monospace;color:var(--ink)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.top input[type=range]{flex:1 1 260px}
+.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:minmax(92px,auto);border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;padding:0 14px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+.btn{min-height:44px;min-width:84px;padding:0 16px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+.btn:hover{background:#28221f}
+select{min-height:44px;padding:0 10px;border:1px solid var(--edge);border-radius:6px;background:var(--panel)}
+input[type=range]{min-height:44px;margin:0;accent-color:var(--teal)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:16px;align-items:start}
+.col{display:grid;gap:12px}
+.fig{position:relative;border:1px solid var(--edge);border-radius:6px;background:var(--surf);overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.tall{height:clamp(420px,calc(100vh - 330px),760px)}
+.mid{height:300px}.short{height:220px}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:6px}
+.card p b{color:var(--ink);font-weight:600}
+.status{min-height:150px;font-variant-numeric:tabular-nums}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{font:700 28px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:14px}
+.legend span{display:inline-flex;gap:7px;align-items:center}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:2px}
+.legend i.ln{height:2px;width:22px;border-radius:0}
+.tip{position:fixed;pointer-events:none;z-index:9;background:#0d0b0a;border:1px solid var(--edge);border-radius:6px;padding:8px 10px;font-size:14px;line-height:1.4;max-width:340px;display:none;font-variant-numeric:tabular-nums}
+.tip b{font-weight:600}
+table.t{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;width:100%}
+table.t th,table.t td{padding:3px 8px;border-bottom:1px solid #2b2420;text-align:right}
+table.t th{color:var(--mute);font-weight:500}
+table.t td:first-child,table.t th:first-child{text-align:left}
+.scroll{max-height:340px;overflow:auto}
+@media(max-width:1100px){.main{grid-template-columns:minmax(0,1fr)}}
+
+#cFig{height:520px}
+#bFig{height:150px}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1>Swap back <b>dpg, kmb, mmf, tvp, vdk, z10, z15, z25</b></h1>
+  <p class="lede">The gates are meant to be a <b>ripple-carry adder</b>: for each bit, x XOR y and x AND y, then XOR with the carry coming in to give the z bit, AND with the carry, and an OR to make the carry out.
+    Here every gate is placed in its bit's column and its role's row. In a correct adder every gate keeps to the pattern: z wires come from XORs, the second XOR outputs a z, the first XOR feeds an XOR, each AND feeds an OR. The <b>eight wires</b> that break it (orange) were swapped in pairs.
+    Part 1 just evaluates the circuit as given; switch to <b>swapped back</b> and the z bits come out as x + y.</p>
+  <div class="top"><div class="seg" id="vSeg" role="group" aria-label="Circuit"></div></div>
+  <div class="fig" id="cFig"><canvas role="img" aria-label="The adder, one column per bit, one row per gate role"></canvas></div>
+  <div class="legend"><span><i style="background:#38b39b;border-radius:50%"></i>wire is 1</span><span><i style="background:#3a322e;border-radius:50%"></i>wire is 0</span><span><i style="background:none;border:2px solid #f0602f;border-radius:50%"></i>one of the eight swapped wires</span><span>Hover a gate to follow its wires.</span></div>
+  <div class="fig" id="bFig"><canvas role="img" aria-label="The z bits the circuit gives, against the bits of x + y"></canvas></div>
+  <div class="legend"><span><i style="background:#38b39b"></i>1</span><span><i style="background:#3a322e"></i>0</span><span><i style="background:#f0602f"></i>z bit differs from x + y</span></div>
+  <div class="main" style="grid-template-columns:1fr 1fr 1fr">
+    <div class="card status" id="status" aria-live="polite"></div>
+    <div class="card"><h2>The swaps</h2><p id="swaps"></p></div>
+    <div class="answers" style="grid-template-columns:1fr"><div class="card"><p>Part 1: z as given</p><div class="big" id="a1"></div></div><div class="card"><p>Part 2: the eight wires</p><div class="big" id="a2" style="font-size:20px"></div></div></div>
+  </div>
+</div></div>
+<script>
+{
+const D={"gates":{"z31":["XOR","rwb","ntb"],"z11":["XOR","sgt","tgq"],"ptc":["OR","ctd","cnk"],"hwr":["AND","y36","x36"],"vkm":["AND","y31","x31"],"vsm":["OR","tqn","cvv"],"psh":["AND","vsm","bnj"],"mtm":["AND","ccs","bsj"],"jkh":["AND","qts","kvg"],"fmg":["AND","y21","x21"],"z37":["XOR","jht","vgt"],"bnw":["AND","y37","x37"],"ksj":["OR","kvd","twk"],"z40":["XOR","ksj","bhc"],"z43":["XOR","qmd","fnh"],"bdh":["AND","wpw","ppn"],"snt":["AND","x20","y20"],"mbt":["AND","y38","x38"],"z38":["XOR","knh","jfn"],"fvr":["XOR","x13","y13"],"hng":["AND","dwh","tvp"],"prh":["AND","wrd","npf"],"dcr":["AND","y14","x14"],"fmj":["AND","fvn","bks"],"z24":["XOR","mrd","gdn"],"wpw":["XOR","x29","y29"],"fbs":["AND","qjq","psp"],"fnh":["XOR","x43","y43"],"wkc":["XOR","x18","y18"],"mrd":["XOR","y24","x24"],"psp":["XOR","y03","x03"],"fvn":["OR","gqt","dth"],"gcm":["XOR","y12","x12"],"dnw":["AND","y16","x16"],"djw":["AND","x07","y07"],"dvh":["AND","kbc","nkm"],"kmb":["XOR","vrn","dkr"],"pkm":["OR","fbs","wcf"],"vrv":["AND","x12","y12"],"gbs":["AND","x34","y34"],"dgv":["OR","qnc","gbv"],"kvg":["XOR","x15","y15"],"fpw":["AND","y22","x22"],"mgb":["AND","jfm","cst"],"jht":["XOR","y37","x37"],"z13":["XOR","kqm","fvr"],"jmq":["AND","vsd","wrp"],"z28":["XOR","cqq","hqr"],"qrc":["AND","x09","y09"],"z35":["XOR","mmf","tsw"],"vgj":["AND","bqb","vfb"],"tvp":["XOR","kvg","qts"],"gbv":["AND","x24","y24"],"nkm":["OR","hsj","bdh"],"kpp":["XOR","y20","x20"],"z15":["OR","fsh","jkh"],"gvw":["AND","x44","y44"],"z16":["XOR","tvp","dwh"],"pgh":["AND","x04","y04"],"mqf":["AND","bhg","hpj"],"bks":["XOR","y07","x07"],"z27":["XOR","cgv","cmg"],"z21":["XOR","vfb","bqb"],"qhh":["AND","x19","y19"],"vdk":["XOR","y35","x35"],"wrp":["XOR","y33","x33"],"kks":["AND","y10","x10"],"gdn":["OR","trn","vft"],"bsj":["OR","qhw","vdk"],"rwb":["OR","dvh","cfn"],"ppn":["OR","kwc","qwc"],"rrs":["XOR","x06","y06"],"z19":["XOR","tnp","ktg"],"sgt":["XOR","x11","y11"],"pst":["OR","wfw","pgh"],"cvp":["OR","djw","fmj"],"qwc":["AND","hqr","cqq"],"npf":["XOR","y01","x01"],"qmd":["OR","dqw","rvr"],"rrp":["XOR","y17","x17"],"tvb":["AND","y01","x01"],"vft":["AND","qrh","hcq"],"cnk":["AND","x11","y11"],"wfw":["AND","rhk","pkm"],"qnc":["AND","gdn","mrd"],"rjg":["AND","y41","x41"],"brc":["AND","knh","jfn"],"dqr":["XOR","y08","x08"],"jcq":["AND","jht","vgt"],"sjm":["AND","cmd","ttt"],"z17":["XOR","rrp","qqc"],"z32":["XOR","cbq","fqm"],"vkf":["AND","qmd","fnh"],"jfm":["XOR","y22","x22"],"mmf":["AND","x35","y35"],"z34":["XOR","sjd","qjg"],"z36":["XOR","bsj","ccs"],"dss":["AND","tnp","ktg"],"dgk":["XOR","y02","x02"],"sjd":["XOR","x34","y34"],"rhk":["XOR","x04","y04"],"wcf":["AND","x03","y03"],"cvv":["AND","x08","y08"],"z44":["XOR","bhg","hpj"],"cds":["AND","hcv","ckw"],"z01":["XOR","npf","wrd"],"kch":["XOR","x26","y26"],"qjf":["OR","mbt","brc"],"hcq":["OR","fpw","mgb"],"qqp":["AND","cbq","fqm"],"z07":["XOR","fvn","bks"],"jrv":["AND","x26","y26"],"tgq":["OR","kks","kmb"],"cmd":["OR","rhm","cts"],"z30":["XOR","nkm","kbc"],"ccs":["XOR","y36","x36"],"rwt":["AND","x18","y18"],"dwm":["OR","mvm","wvd"],"bhc":["XOR","y40","x40"],"vfb":["XOR","x21","y21"],"nkn":["OR","prh","tvb"],"z25":["AND","y25","x25"],"tsw":["OR","gbs","nvt"],"z04":["XOR","rhk","pkm"],"z03":["XOR","psp","qjq"],"kqm":["OR","cbh","vrv"],"fqm":["XOR","y32","x32"],"tqn":["AND","cvp","dqr"],"z45":["OR","mqf","gvw"],"cgv":["XOR","x27","y27"],"qjq":["OR","qwd","dqj"],"hqr":["XOR","y28","x28"],"bhg":["XOR","x44","y44"],"z29":["XOR","wpw","ppn"],"wsm":["XOR","y39","x39"],"z10":["AND","vrn","dkr"],"dkr":["OR","psh","qrc"],"dth":["AND","rrs","dwm"],"z23":["XOR","hcq","qrh"],"cst":["OR","fmg","vgj"],"z08":["XOR","dqr","cvp"],"z20":["XOR","kpp","ngd"],"z14":["XOR","ttt","cmd"],"nfp":["OR","rjg","cds"],"vrn":["XOR","x10","y10"],"hqk":["AND","cmg","cgv"],"gcj":["AND","dgv","bpw"],"hpj":["OR","njn","vkf"],"cmg":["OR","mvj","jrv"],"bhd":["AND","x40","y40"],"ckw":["XOR","x41","y41"],"z42":["XOR","hvs","nfp"],"qwd":["AND","dgk","nkn"],"hpr":["OR","dpg","gcj"],"ksh":["AND","x33","y33"],"bqb":["OR","nrm","snt"],"ctd":["AND","sgt","tgq"],"gnm":["AND","wkc","njf"],"knh":["XOR","y38","x38"],"bpw":["XOR","y25","x25"],"dqw":["AND","y42","x42"],"qjg":["OR","ksh","jmq"],"z22":["XOR","cst","jfm"],"bhk":["AND","rrp","qqc"],"z33":["XOR","wrp","vsd"],"cbq":["OR","vkm","dcg"],"z00":["XOR","y00","x00"],"fhk":["AND","y17","x17"],"dwh":["XOR","y16","x16"],"dpg":["XOR","bpw","dgv"],"qts":["OR","sjm","dcr"],"jfn":["OR","jcq","bnw"],"cch":["AND","x32","y32"],"mvj":["AND","kch","hpr"],"njf":["OR","bhk","fhk"],"kwc":["AND","x28","y28"],"cqq":["OR","fpr","hqk"],"mvm":["AND","y05","x05"],"z26":["XOR","hpr","kch"],"cbh":["AND","ptc","gcm"],"hcv":["OR","dkm","bhd"],"cfn":["AND","x30","y30"],"tnp":["OR","rwt","gnm"],"qhw":["AND","mmf","tsw"],"nrm":["AND","ngd","kpp"],"fsh":["AND","y15","x15"],"njn":["AND","y43","x43"],"wrd":["AND","y00","x00"],"hsj":["AND","x29","y29"],"dqj":["AND","x02","y02"],"qrh":["XOR","y23","x23"],"rdh":["XOR","y05","x05"],"ktg":["XOR","y19","x19"],"z06":["XOR","dwm","rrs"],"cts":["AND","kqm","fvr"],"z12":["XOR","ptc","gcm"],"fpr":["AND","y27","x27"],"nvt":["AND","sjd","qjg"],"bnj":["XOR","x09","y09"],"vgt":["OR","mtm","hwr"],"vsd":["OR","cch","qqp"],"qqc":["OR","hng","dnw"],"twk":["AND","wsm","qjf"],"trn":["AND","x23","y23"],"kbc":["XOR","x30","y30"],"kvd":["AND","x39","y39"],"dkm":["AND","bhc","ksj"],"z41":["XOR","ckw","hcv"],"wvd":["AND","rdh","pst"],"z02":["XOR","dgk","nkn"],"dcg":["AND","rwb","ntb"],"rhm":["AND","x13","y13"],"hvs":["XOR","y42","x42"],"rvr":["AND","hvs","nfp"],"ttt":["XOR","y14","x14"],"ntb":["XOR","y31","x31"],"z39":["XOR","wsm","qjf"],"z05":["XOR","pst","rdh"],"z18":["XOR","njf","wkc"],"z09":["XOR","bnj","vsm"],"ngd":["OR","dss","qhh"],"gqt":["AND","x06","y06"]},"fixed":{"z31":["XOR","rwb","ntb"],"z11":["XOR","sgt","tgq"],"ptc":["OR","ctd","cnk"],"hwr":["AND","y36","x36"],"vkm":["AND","y31","x31"],"vsm":["OR","tqn","cvv"],"psh":["AND","vsm","bnj"],"mtm":["AND","ccs","bsj"],"jkh":["AND","qts","kvg"],"fmg":["AND","y21","x21"],"z37":["XOR","jht","vgt"],"bnw":["AND","y37","x37"],"ksj":["OR","kvd","twk"],"z40":["XOR","ksj","bhc"],"z43":["XOR","qmd","fnh"],"bdh":["AND","wpw","ppn"],"snt":["AND","x20","y20"],"mbt":["AND","y38","x38"],"z38":["XOR","knh","jfn"],"fvr":["XOR","x13","y13"],"hng":["AND","dwh","tvp"],"prh":["AND","wrd","npf"],"dcr":["AND","y14","x14"],"fmj":["AND","fvn","bks"],"z24":["XOR","mrd","gdn"],"wpw":["XOR","x29","y29"],"fbs":["AND","qjq","psp"],"fnh":["XOR","x43","y43"],"wkc":["XOR","x18","y18"],"mrd":["XOR","y24","x24"],"psp":["XOR","y03","x03"],"fvn":["OR","gqt","dth"],"gcm":["XOR","y12","x12"],"dnw":["AND","y16","x16"],"djw":["AND","x07","y07"],"dvh":["AND","kbc","nkm"],"kmb":["AND","vrn","dkr"],"pkm":["OR","fbs","wcf"],"vrv":["AND","x12","y12"],"gbs":["AND","x34","y34"],"dgv":["OR","qnc","gbv"],"kvg":["XOR","x15","y15"],"fpw":["AND","y22","x22"],"mgb":["AND","jfm","cst"],"jht":["XOR","y37","x37"],"z13":["XOR","kqm","fvr"],"jmq":["AND","vsd","wrp"],"z28":["XOR","cqq","hqr"],"qrc":["AND","x09","y09"],"z35":["XOR","mmf","tsw"],"vgj":["AND","bqb","vfb"],"tvp":["OR","fsh","jkh"],"gbv":["AND","x24","y24"],"nkm":["OR","hsj","bdh"],"kpp":["XOR","y20","x20"],"z15":["XOR","kvg","qts"],"gvw":["AND","x44","y44"],"z16":["XOR","tvp","dwh"],"pgh":["AND","x04","y04"],"mqf":["AND","bhg","hpj"],"bks":["XOR","y07","x07"],"z27":["XOR","cgv","cmg"],"z21":["XOR","vfb","bqb"],"qhh":["AND","x19","y19"],"vdk":["AND","x35","y35"],"wrp":["XOR","y33","x33"],"kks":["AND","y10","x10"],"gdn":["OR","trn","vft"],"bsj":["OR","qhw","vdk"],"rwb":["OR","dvh","cfn"],"ppn":["OR","kwc","qwc"],"rrs":["XOR","x06","y06"],"z19":["XOR","tnp","ktg"],"sgt":["XOR","x11","y11"],"pst":["OR","wfw","pgh"],"cvp":["OR","djw","fmj"],"qwc":["AND","hqr","cqq"],"npf":["XOR","y01","x01"],"qmd":["OR","dqw","rvr"],"rrp":["XOR","y17","x17"],"tvb":["AND","y01","x01"],"vft":["AND","qrh","hcq"],"cnk":["AND","x11","y11"],"wfw":["AND","rhk","pkm"],"qnc":["AND","gdn","mrd"],"rjg":["AND","y41","x41"],"brc":["AND","knh","jfn"],"dqr":["XOR","y08","x08"],"jcq":["AND","jht","vgt"],"sjm":["AND","cmd","ttt"],"z17":["XOR","rrp","qqc"],"z32":["XOR","cbq","fqm"],"vkf":["AND","qmd","fnh"],"jfm":["XOR","y22","x22"],"mmf":["XOR","y35","x35"],"z34":["XOR","sjd","qjg"],"z36":["XOR","bsj","ccs"],"dss":["AND","tnp","ktg"],"dgk":["XOR","y02","x02"],"sjd":["XOR","x34","y34"],"rhk":["XOR","x04","y04"],"wcf":["AND","x03","y03"],"cvv":["AND","x08","y08"],"z44":["XOR","bhg","hpj"],"cds":["AND","hcv","ckw"],"z01":["XOR","npf","wrd"],"kch":["XOR","x26","y26"],"qjf":["OR","mbt","brc"],"hcq":["OR","fpw","mgb"],"qqp":["AND","cbq","fqm"],"z07":["XOR","fvn","bks"],"jrv":["AND","x26","y26"],"tgq":["OR","kks","kmb"],"cmd":["OR","rhm","cts"],"z30":["XOR","nkm","kbc"],"ccs":["XOR","y36","x36"],"rwt":["AND","x18","y18"],"dwm":["OR","mvm","wvd"],"bhc":["XOR","y40","x40"],"vfb":["XOR","x21","y21"],"nkn":["OR","prh","tvb"],"z25":["XOR","bpw","dgv"],"tsw":["OR","gbs","nvt"],"z04":["XOR","rhk","pkm"],"z03":["XOR","psp","qjq"],"kqm":["OR","cbh","vrv"],"fqm":["XOR","y32","x32"],"tqn":["AND","cvp","dqr"],"z45":["OR","mqf","gvw"],"cgv":["XOR","x27","y27"],"qjq":["OR","qwd","dqj"],"hqr":["XOR","y28","x28"],"bhg":["XOR","x44","y44"],"z29":["XOR","wpw","ppn"],"wsm":["XOR","y39","x39"],"z10":["XOR","vrn","dkr"],"dkr":["OR","psh","qrc"],"dth":["AND","rrs","dwm"],"z23":["XOR","hcq","qrh"],"cst":["OR","fmg","vgj"],"z08":["XOR","dqr","cvp"],"z20":["XOR","kpp","ngd"],"z14":["XOR","ttt","cmd"],"nfp":["OR","rjg","cds"],"vrn":["XOR","x10","y10"],"hqk":["AND","cmg","cgv"],"gcj":["AND","dgv","bpw"],"hpj":["OR","njn","vkf"],"cmg":["OR","mvj","jrv"],"bhd":["AND","x40","y40"],"ckw":["XOR","x41","y41"],"z42":["XOR","hvs","nfp"],"qwd":["AND","dgk","nkn"],"hpr":["OR","dpg","gcj"],"ksh":["AND","x33","y33"],"bqb":["OR","nrm","snt"],"ctd":["AND","sgt","tgq"],"gnm":["AND","wkc","njf"],"knh":["XOR","y38","x38"],"bpw":["XOR","y25","x25"],"dqw":["AND","y42","x42"],"qjg":["OR","ksh","jmq"],"z22":["XOR","cst","jfm"],"bhk":["AND","rrp","qqc"],"z33":["XOR","wrp","vsd"],"cbq":["OR","vkm","dcg"],"z00":["XOR","y00","x00"],"fhk":["AND","y17","x17"],"dwh":["XOR","y16","x16"],"dpg":["AND","y25","x25"],"qts":["OR","sjm","dcr"],"jfn":["OR","jcq","bnw"],"cch":["AND","x32","y32"],"mvj":["AND","kch","hpr"],"njf":["OR","bhk","fhk"],"kwc":["AND","x28","y28"],"cqq":["OR","fpr","hqk"],"mvm":["AND","y05","x05"],"z26":["XOR","hpr","kch"],"cbh":["AND","ptc","gcm"],"hcv":["OR","dkm","bhd"],"cfn":["AND","x30","y30"],"tnp":["OR","rwt","gnm"],"qhw":["AND","mmf","tsw"],"nrm":["AND","ngd","kpp"],"fsh":["AND","y15","x15"],"njn":["AND","y43","x43"],"wrd":["AND","y00","x00"],"hsj":["AND","x29","y29"],"dqj":["AND","x02","y02"],"qrh":["XOR","y23","x23"],"rdh":["XOR","y05","x05"],"ktg":["XOR","y19","x19"],"z06":["XOR","dwm","rrs"],"cts":["AND","kqm","fvr"],"z12":["XOR","ptc","gcm"],"fpr":["AND","y27","x27"],"nvt":["AND","sjd","qjg"],"bnj":["XOR","x09","y09"],"vgt":["OR","mtm","hwr"],"vsd":["OR","cch","qqp"],"qqc":["OR","hng","dnw"],"twk":["AND","wsm","qjf"],"trn":["AND","x23","y23"],"kbc":["XOR","x30","y30"],"kvd":["AND","x39","y39"],"dkm":["AND","bhc","ksj"],"z41":["XOR","ckw","hcv"],"wvd":["AND","rdh","pst"],"z02":["XOR","dgk","nkn"],"dcg":["AND","rwb","ntb"],"rhm":["AND","x13","y13"],"hvs":["XOR","y42","x42"],"rvr":["AND","hvs","nfp"],"ttt":["XOR","y14","x14"],"ntb":["XOR","y31","x31"],"z39":["XOR","wsm","qjf"],"z05":["XOR","pst","rdh"],"z18":["XOR","njf","wkc"],"z09":["XOR","bnj","vsm"],"ngd":["OR","dss","qhh"],"gqt":["AND","x06","y06"]},"place":{"z31":[31,2],"z11":[11,2],"ptc":[11,4],"hwr":[36,1],"vkm":[31,1],"vsm":[8,4],"psh":[9,3],"mtm":[36,3],"jkh":[15,3],"fmg":[21,1],"z37":[37,2],"bnw":[37,1],"ksj":[39,4],"z40":[40,2],"z43":[43,2],"bdh":[29,3],"snt":[20,1],"mbt":[38,1],"z38":[38,2],"fvr":[13,0],"hng":[16,3],"prh":[1,3],"dcr":[14,1],"fmj":[7,3],"z24":[24,2],"wpw":[29,0],"fbs":[3,3],"fnh":[43,0],"wkc":[18,0],"mrd":[24,0],"psp":[3,0],"fvn":[6,4],"gcm":[12,0],"dnw":[16,1],"djw":[7,1],"dvh":[30,3],"kmb":[10,2],"pkm":[3,4],"vrv":[12,1],"gbs":[34,1],"dgv":[24,4],"kvg":[15,0],"fpw":[22,1],"mgb":[22,3],"jht":[37,0],"z13":[13,2],"jmq":[33,3],"z28":[28,2],"qrc":[9,1],"z35":[35,2],"vgj":[21,3],"tvp":[15,2],"gbv":[24,1],"nkm":[29,4],"kpp":[20,0],"z15":[15,4],"gvw":[44,1],"z16":[16,2],"pgh":[4,1],"mqf":[44,3],"bks":[7,0],"z27":[27,2],"z21":[21,2],"qhh":[19,1],"vdk":[35,0],"wrp":[33,0],"kks":[10,1],"gdn":[23,4],"bsj":[35,4],"rwb":[30,4],"ppn":[28,4],"rrs":[6,0],"z19":[19,2],"sgt":[11,0],"pst":[4,4],"cvp":[7,4],"qwc":[28,3],"npf":[1,0],"qmd":[42,4],"rrp":[17,0],"tvb":[1,1],"vft":[23,3],"cnk":[11,1],"wfw":[4,3],"qnc":[24,3],"rjg":[41,1],"brc":[38,3],"dqr":[8,0],"jcq":[37,3],"sjm":[14,3],"z17":[17,2],"z32":[32,2],"vkf":[43,3],"jfm":[22,0],"mmf":[35,1],"z34":[34,2],"z36":[36,2],"dss":[19,3],"dgk":[2,0],"sjd":[34,0],"rhk":[4,0],"wcf":[3,1],"cvv":[8,1],"z44":[44,2],"cds":[41,3],"z01":[1,2],"kch":[26,0],"qjf":[38,4],"hcq":[22,4],"qqp":[32,3],"z07":[7,2],"jrv":[26,1],"tgq":[10,4],"cmd":[13,4],"z30":[30,2],"ccs":[36,0],"rwt":[18,1],"dwm":[5,4],"bhc":[40,0],"vfb":[21,0],"nkn":[1,4],"z25":[25,1],"tsw":[34,4],"z04":[4,2],"z03":[3,2],"kqm":[12,4],"fqm":[32,0],"tqn":[8,3],"z45":[44,4],"cgv":[27,0],"qjq":[2,4],"hqr":[28,0],"bhg":[44,0],"z29":[29,2],"wsm":[39,0],"z10":[10,3],"dkr":[9,4],"dth":[6,3],"z23":[23,2],"cst":[21,4],"z08":[8,2],"z20":[20,2],"z14":[14,2],"nfp":[41,4],"vrn":[10,0],"hqk":[27,3],"gcj":[25,3],"hpj":[43,4],"cmg":[26,4],"bhd":[40,1],"ckw":[41,0],"z42":[42,2],"qwd":[2,3],"hpr":[25,4],"ksh":[33,1],"bqb":[20,4],"ctd":[11,3],"gnm":[18,3],"knh":[38,0],"bpw":[25,0],"dqw":[42,1],"qjg":[33,4],"z22":[22,2],"bhk":[17,3],"z33":[33,2],"cbq":[31,4],"z00":[0,0],"fhk":[17,1],"dwh":[16,0],"dpg":[25,2],"qts":[14,4],"jfn":[37,4],"cch":[32,1],"mvj":[26,3],"njf":[17,4],"kwc":[28,1],"cqq":[27,4],"mvm":[5,1],"z26":[26,2],"cbh":[12,3],"hcv":[40,4],"cfn":[30,1],"tnp":[18,4],"qhw":[35,3],"nrm":[20,3],"fsh":[15,1],"njn":[43,1],"wrd":[0,1],"hsj":[29,1],"dqj":[2,1],"qrh":[23,0],"rdh":[5,0],"ktg":[19,0],"z06":[6,2],"cts":[13,3],"z12":[12,2],"fpr":[27,1],"nvt":[34,3],"bnj":[9,0],"vgt":[36,4],"vsd":[32,4],"qqc":[16,4],"twk":[39,3],"trn":[23,1],"kbc":[30,0],"kvd":[39,1],"dkm":[40,3],"z41":[41,2],"wvd":[5,3],"z02":[2,2],"dcg":[31,3],"rhm":[13,1],"hvs":[42,0],"rvr":[42,3],"ttt":[14,0],"ntb":[31,0],"z39":[39,2],"z05":[5,2],"z18":[18,2],"z09":[9,2],"ngd":[19,4],"gqt":[6,1]},"fixedPlace":{"z31":[31,2],"z11":[11,2],"ptc":[11,4],"hwr":[36,1],"vkm":[31,1],"vsm":[8,4],"psh":[9,3],"mtm":[36,3],"jkh":[15,3],"fmg":[21,1],"z37":[37,2],"bnw":[37,1],"ksj":[39,4],"z40":[40,2],"z43":[43,2],"bdh":[29,3],"snt":[20,1],"mbt":[38,1],"z38":[38,2],"fvr":[13,0],"hng":[16,3],"prh":[1,3],"dcr":[14,1],"fmj":[7,3],"z24":[24,2],"wpw":[29,0],"fbs":[3,3],"fnh":[43,0],"wkc":[18,0],"mrd":[24,0],"psp":[3,0],"fvn":[6,4],"gcm":[12,0],"dnw":[16,1],"djw":[7,1],"dvh":[30,3],"kmb":[10,3],"pkm":[3,4],"vrv":[12,1],"gbs":[34,1],"dgv":[24,4],"kvg":[15,0],"fpw":[22,1],"mgb":[22,3],"jht":[37,0],"z13":[13,2],"jmq":[33,3],"z28":[28,2],"qrc":[9,1],"z35":[35,2],"vgj":[21,3],"tvp":[15,4],"gbv":[24,1],"nkm":[29,4],"kpp":[20,0],"z15":[15,2],"gvw":[44,1],"z16":[16,2],"pgh":[4,1],"mqf":[44,3],"bks":[7,0],"z27":[27,2],"z21":[21,2],"qhh":[19,1],"vdk":[35,1],"wrp":[33,0],"kks":[10,1],"gdn":[23,4],"bsj":[35,4],"rwb":[30,4],"ppn":[28,4],"rrs":[6,0],"z19":[19,2],"sgt":[11,0],"pst":[4,4],"cvp":[7,4],"qwc":[28,3],"npf":[1,0],"qmd":[42,4],"rrp":[17,0],"tvb":[1,1],"vft":[23,3],"cnk":[11,1],"wfw":[4,3],"qnc":[24,3],"rjg":[41,1],"brc":[38,3],"dqr":[8,0],"jcq":[37,3],"sjm":[14,3],"z17":[17,2],"z32":[32,2],"vkf":[43,3],"jfm":[22,0],"mmf":[35,0],"z34":[34,2],"z36":[36,2],"dss":[19,3],"dgk":[2,0],"sjd":[34,0],"rhk":[4,0],"wcf":[3,1],"cvv":[8,1],"z44":[44,2],"cds":[41,3],"z01":[1,2],"kch":[26,0],"qjf":[38,4],"hcq":[22,4],"qqp":[32,3],"z07":[7,2],"jrv":[26,1],"tgq":[10,4],"cmd":[13,4],"z30":[30,2],"ccs":[36,0],"rwt":[18,1],"dwm":[5,4],"bhc":[40,0],"vfb":[21,0],"nkn":[1,4],"z25":[25,2],"tsw":[34,4],"z04":[4,2],"z03":[3,2],"kqm":[12,4],"fqm":[32,0],"tqn":[8,3],"z45":[44,4],"cgv":[27,0],"qjq":[2,4],"hqr":[28,0],"bhg":[44,0],"z29":[29,2],"wsm":[39,0],"z10":[10,2],"dkr":[9,4],"dth":[6,3],"z23":[23,2],"cst":[21,4],"z08":[8,2],"z20":[20,2],"z14":[14,2],"nfp":[41,4],"vrn":[10,0],"hqk":[27,3],"gcj":[25,3],"hpj":[43,4],"cmg":[26,4],"bhd":[40,1],"ckw":[41,0],"z42":[42,2],"qwd":[2,3],"hpr":[25,4],"ksh":[33,1],"bqb":[20,4],"ctd":[11,3],"gnm":[18,3],"knh":[38,0],"bpw":[25,0],"dqw":[42,1],"qjg":[33,4],"z22":[22,2],"bhk":[17,3],"z33":[33,2],"cbq":[31,4],"z00":[0,0],"fhk":[17,1],"dwh":[16,0],"dpg":[25,1],"qts":[14,4],"jfn":[37,4],"cch":[32,1],"mvj":[26,3],"njf":[17,4],"kwc":[28,1],"cqq":[27,4],"mvm":[5,1],"z26":[26,2],"cbh":[12,3],"hcv":[40,4],"cfn":[30,1],"tnp":[18,4],"qhw":[35,3],"nrm":[20,3],"fsh":[15,1],"njn":[43,1],"wrd":[0,1],"hsj":[29,1],"dqj":[2,1],"qrh":[23,0],"rdh":[5,0],"ktg":[19,0],"z06":[6,2],"cts":[13,3],"z12":[12,2],"fpr":[27,1],"nvt":[34,3],"bnj":[9,0],"vgt":[36,4],"vsd":[32,4],"qqc":[16,4],"twk":[39,3],"trn":[23,1],"kbc":[30,0],"kvd":[39,1],"dkm":[40,3],"z41":[41,2],"wvd":[5,3],"z02":[2,2],"dcg":[31,3],"rhm":[13,1],"hvs":[42,0],"rvr":[42,3],"ttt":[14,0],"ntb":[31,0],"z39":[39,2],"z05":[5,2],"z18":[18,2],"z09":[9,2],"ngd":[19,4],"gqt":[6,1]},"values":{"z31":1,"z11":0,"ptc":1,"hwr":0,"vkm":0,"vsm":1,"psh":1,"mtm":1,"jkh":0,"fmg":0,"z37":0,"bnw":0,"ksj":1,"z40":1,"z43":1,"bdh":0,"snt":0,"mbt":0,"z38":0,"fvr":1,"hng":0,"prh":1,"dcr":0,"fmj":0,"z24":0,"wpw":0,"fbs":1,"fnh":1,"wkc":1,"mrd":0,"psp":1,"fvn":1,"gcm":0,"dnw":1,"djw":1,"dvh":0,"kmb":0,"pkm":1,"vrv":0,"gbs":1,"dgv":1,"kvg":0,"fpw":0,"mgb":0,"jht":1,"z13":1,"jmq":0,"z28":0,"qrc":0,"z35":1,"vgj":0,"tvp":0,"gbv":1,"nkm":0,"kpp":0,"z15":1,"gvw":1,"z16":0,"pgh":0,"mqf":0,"bks":0,"z27":0,"z21":0,"qhh":0,"vdk":1,"wrp":0,"kks":0,"gdn":0,"bsj":1,"rwb":0,"ppn":1,"rrs":0,"z19":1,"sgt":0,"pst":0,"cvp":1,"qwc":1,"npf":1,"qmd":0,"rrp":0,"tvb":0,"vft":0,"cnk":1,"wfw":0,"qnc":0,"rjg":0,"brc":1,"dqr":1,"jcq":1,"sjm":0,"z17":1,"z32":0,"vkf":0,"jfm":0,"mmf":0,"z34":0,"z36":0,"dss":0,"dgk":1,"sjd":0,"rhk":0,"wcf":0,"cvv":0,"z44":0,"cds":0,"z01":0,"kch":1,"qjf":1,"hcq":0,"qqp":0,"z07":1,"jrv":0,"tgq":0,"cmd":0,"z30":1,"ccs":1,"rwt":0,"dwm":0,"bhc":0,"vfb":0,"nkn":1,"z25":0,"tsw":1,"z04":1,"z03":0,"kqm":0,"fqm":0,"tqn":1,"z45":1,"cgv":1,"qjq":1,"hqr":1,"bhg":0,"z29":1,"wsm":1,"z10":1,"dkr":1,"dth":0,"z23":1,"cst":0,"z08":0,"z20":0,"z14":1,"nfp":0,"vrn":1,"hqk":1,"gcj":0,"hpj":0,"cmg":1,"bhd":1,"ckw":0,"z42":1,"qwd":1,"hpr":1,"ksh":0,"bqb":0,"ctd":0,"gnm":1,"knh":1,"bpw":0,"dqw":0,"qjg":0,"z22":0,"bhk":0,"z33":0,"cbq":0,"z00":0,"fhk":1,"dwh":0,"dpg":1,"qts":0,"jfn":1,"cch":0,"mvj":1,"njf":1,"kwc":0,"cqq":1,"mvm":0,"z26":0,"cbh":0,"hcv":1,"cfn":0,"tnp":1,"qhw":0,"nrm":0,"fsh":1,"njn":0,"wrd":1,"hsj":0,"dqj":0,"qrh":1,"rdh":1,"ktg":0,"z06":0,"cts":0,"z12":1,"fpr":0,"nvt":0,"bnj":1,"vgt":1,"vsd":0,"qqc":1,"twk":1,"trn":0,"kbc":1,"kvd":0,"dkm":0,"z41":1,"wvd":0,"z02":0,"dcg":0,"rhm":0,"hvs":1,"rvr":0,"ttt":1,"ntb":1,"z39":0,"z05":1,"z18":0,"z09":0,"ngd":0,"gqt":1,"x00":1,"x01":0,"x02":0,"x03":0,"x04":0,"x05":1,"x06":1,"x07":1,"x08":1,"x09":1,"x10":1,"x11":1,"x12":0,"x13":0,"x14":1,"x15":1,"x16":1,"x17":1,"x18":1,"x19":0,"x20":0,"x21":0,"x22":0,"x23":1,"x24":1,"x25":0,"x26":0,"x27":1,"x28":0,"x29":0,"x30":0,"x31":1,"x32":0,"x33":0,"x34":1,"x35":0,"x36":1,"x37":1,"x38":0,"x39":0,"x40":1,"x41":0,"x42":1,"x43":0,"x44":1,"y00":1,"y01":1,"y02":1,"y03":1,"y04":0,"y05":0,"y06":1,"y07":1,"y08":0,"y09":0,"y10":0,"y11":1,"y12":0,"y13":1,"y14":0,"y15":1,"y16":1,"y17":1,"y18":0,"y19":0,"y20":0,"y21":0,"y22":0,"y23":0,"y24":1,"y25":0,"y26":1,"y27":0,"y28":1,"y29":0,"y30":1,"y31":0,"y32":0,"y33":0,"y34":1,"y35":1,"y36":0,"y37":0,"y38":1,"y39":1,"y40":1,"y41":0,"y42":0,"y43":1,"y44":1},"fixedValues":{"z31":1,"z11":1,"ptc":1,"hwr":0,"vkm":0,"vsm":1,"psh":1,"mtm":1,"jkh":0,"fmg":0,"z37":0,"bnw":0,"ksj":1,"z40":1,"z43":1,"bdh":0,"snt":0,"mbt":0,"z38":0,"fvr":1,"hng":0,"prh":1,"dcr":0,"fmj":0,"z24":0,"wpw":0,"fbs":1,"fnh":1,"wkc":1,"mrd":0,"psp":1,"fvn":1,"gcm":0,"dnw":1,"djw":1,"dvh":0,"kmb":1,"pkm":1,"vrv":0,"gbs":1,"dgv":1,"kvg":0,"fpw":0,"mgb":0,"jht":1,"z13":1,"jmq":0,"z28":1,"qrc":0,"z35":0,"vgj":0,"tvp":1,"gbv":1,"nkm":0,"kpp":0,"z15":0,"gvw":1,"z16":1,"pgh":0,"mqf":0,"bks":0,"z27":1,"z21":0,"qhh":0,"vdk":0,"wrp":0,"kks":0,"gdn":0,"bsj":1,"rwb":0,"ppn":0,"rrs":0,"z19":1,"sgt":0,"pst":0,"cvp":1,"qwc":0,"npf":1,"qmd":0,"rrp":0,"tvb":0,"vft":0,"cnk":1,"wfw":0,"qnc":0,"rjg":0,"brc":1,"dqr":1,"jcq":1,"sjm":0,"z17":1,"z32":0,"vkf":0,"jfm":0,"mmf":1,"z34":0,"z36":0,"dss":0,"dgk":1,"sjd":0,"rhk":0,"wcf":0,"cvv":0,"z44":0,"cds":0,"z01":0,"kch":1,"qjf":1,"hcq":0,"qqp":0,"z07":1,"jrv":0,"tgq":1,"cmd":0,"z30":1,"ccs":1,"rwt":0,"dwm":0,"bhc":0,"vfb":0,"nkn":1,"z25":1,"tsw":1,"z04":1,"z03":0,"kqm":0,"fqm":0,"tqn":1,"z45":1,"cgv":1,"qjq":1,"hqr":1,"bhg":0,"z29":0,"wsm":1,"z10":0,"dkr":1,"dth":0,"z23":1,"cst":0,"z08":0,"z20":0,"z14":1,"nfp":0,"vrn":1,"hqk":0,"gcj":0,"hpj":0,"cmg":0,"bhd":1,"ckw":0,"z42":1,"qwd":1,"hpr":0,"ksh":0,"bqb":0,"ctd":0,"gnm":1,"knh":1,"bpw":0,"dqw":0,"qjg":0,"z22":0,"bhk":0,"z33":0,"cbq":0,"z00":0,"fhk":1,"dwh":0,"dpg":0,"qts":0,"jfn":1,"cch":0,"mvj":0,"njf":1,"kwc":0,"cqq":0,"mvm":0,"z26":1,"cbh":0,"hcv":1,"cfn":0,"tnp":1,"qhw":1,"nrm":0,"fsh":1,"njn":0,"wrd":1,"hsj":0,"dqj":0,"qrh":1,"rdh":1,"ktg":0,"z06":0,"cts":0,"z12":1,"fpr":0,"nvt":0,"bnj":1,"vgt":1,"vsd":0,"qqc":1,"twk":1,"trn":0,"kbc":1,"kvd":0,"dkm":0,"z41":1,"wvd":0,"z02":0,"dcg":0,"rhm":0,"hvs":1,"rvr":0,"ttt":1,"ntb":1,"z39":0,"z05":1,"z18":0,"z09":0,"ngd":0,"gqt":1},"bits":45,"bad":["dpg","kmb","mmf","tvp","vdk","z10","z15","z25"],"pairs":[["dpg","z25"],["kmb","z10"],["mmf","vdk"],["tvp","z15"]],"x":"23315389861857","y":"28365390325967","z":"51715173446832","answers":["51715173446832","dpg,kmb,mmf,tvp,vdk,z10,z15,z25"]};
+// ---- kit: shared helpers (same in every day's page)
+const $=id=>document.getElementById(id);
+const fmt=n=>typeof n==='number'?n.toLocaleString('en-GB'):String(n);
+const PAL=['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23'];
+const COL={bg:'#141110',surf:'#181412',edge:'#3a322e',ink:'#f0ebe7',mute:'#a89d95',grid:'#2b2420',teal:'#38b39b',orange:'#f0602f'};
+const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>{const A=hex2rgb(a),B=hex2rgb(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+// A canvas filling a .fig element, redrawn when its size changes.
+function Fig(id,draw){
+  const el=$(id),cv=el.querySelector('canvas')||el.appendChild(document.createElement('canvas')),ctx=cv.getContext('2d');
+  const f={el,cv,ctx,w:0,h:0,dpr:1,draw,key:''};
+  f.size=()=>{const k=[el.clientWidth,el.clientHeight,devicePixelRatio].join();if(k===f.key)return false;f.key=k;
+    f.dpr=devicePixelRatio||1;f.w=el.clientWidth;f.h=el.clientHeight;cv.width=Math.round(f.w*f.dpr);cv.height=Math.round(f.h*f.dpr);return true;};
+  f.redraw=()=>{if(!f.w)f.size();ctx.setTransform(f.dpr,0,0,f.dpr,0,0);ctx.fillStyle=COL.surf;ctx.fillRect(0,0,f.w,f.h);f.draw&&f.draw(ctx,f.w,f.h);};
+  new ResizeObserver(()=>requestAnimationFrame(()=>{if(f.size())f.redraw();})).observe(el);
+  f.size();return f;
+}
+// Segmented buttons: seg('dataSeg',[['example','Example'],...],key,onpick)
+function seg(id,opts,initial,onpick){
+  const el=$(id);el.innerHTML='';const bs={};
+  for(const [k,label] of opts){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{pick(k);onpick(k);};el.appendChild(b);bs[k]=b;}
+  const pick=k=>{for(const j in bs)bs[j].setAttribute('aria-pressed',j===String(k));};pick(initial);return pick;
+}
+// Play button + range slider over frames 0..n.
+function Player(onset,{play='play',step='step',delay=()=>60,stride=()=>1}={}){
+  const P={n:0,k:0,on:false,t:0};
+  P.set=k=>{P.k=Math.max(0,Math.min(P.n,k));$(step).value=P.k;onset(P.k);};
+  P.reset=(n,k=0)=>{P.stop();P.n=n;$(step).max=n;P.set(k);};
+  const tick=()=>{if(P.k>=P.n){P.stop();return;}P.set(P.k+stride(P.k));P.t=setTimeout(tick,delay(P.k));};
+  P.start=()=>{if(P.k>=P.n)P.set(0);P.on=true;$(play).textContent='Pause';P.t=setTimeout(tick,200);};
+  P.stop=()=>{P.on=false;clearTimeout(P.t);$(play).textContent='Play';};
+  $(play).onclick=()=>P.on?P.stop():P.start();
+  $(step).oninput=e=>{P.stop();P.set(+e.target.value);};
+  return P;
+}
+// Tooltip.
+const TIP=(()=>{const d=document.createElement('div');d.className='tip';document.body.appendChild(d);
+  return {show(e,html){d.innerHTML=html;d.style.display='block';const r=d.getBoundingClientRect();
+    let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;d.style.left=x+'px';d.style.top=y+'px';},
+    hide(){d.style.display='none';}};})();
+// Fit a W x H grid of cells into a w x h box; returns {cell,x0,y0}.
+function fitGrid(w,h,W,H,pad=8,dpr=1){const cell=Math.max(.2,Math.min((w-2*pad)/W,(h-2*pad)/H));const c=cell>=2?Math.floor(cell*dpr)/dpr:cell;
+  return {cell:c,x0:Math.floor((w-W*c)/2),y0:Math.floor((h-H*c)/2)};}
+// Paint a W x H grid with rgb(i) -> [r,g,b] (or null for background), crisp.
+const _off=document.createElement('canvas');
+function paintGrid(ctx,W,H,rgb,g){const o=_off;o.width=W;o.height=H;const ox=o.getContext('2d'),img=ox.createImageData(W,H),bg=hex2rgb(COL.surf);
+  for(let i=0;i<W*H;i++){const c=rgb(i)||bg;img.data[i*4]=c[0];img.data[i*4+1]=c[1];img.data[i*4+2]=c[2];img.data[i*4+3]=255;}
+  ox.putImageData(img,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(o,g.x0,g.y0,W*(g.cw||g.cell),H*(g.ch||g.cell));}
+// Line chart. series: [{v:[...],color,label}] ; opts {x0:1, mark:k, ylab, xlab, log, bars}
+function chart(ctx,w,h,series,o={}){
+  const L=o.L||56,R=12,T=12,B=28,n=Math.max(...series.map(s=>s.v.length)),x0=o.x0??0;
+  let lo=o.min??0,hi=o.max??series.reduce((m,s)=>s.v.reduce((a,b)=>b>a?b:a,m),-Infinity);
+  if(o.min===undefined){lo=Math.min(0,series.reduce((m,s)=>s.v.reduce((a,b)=>b<a?b:a,m),Infinity));}
+  if(hi===lo)hi=lo+1;
+  const tr=o.log?v=>Math.log10(Math.max(1,v)):v=>v,TL=tr(o.log?1:lo),TH=tr(hi);
+  const X=k=>L+(w-L-R)*(n<=1?.5:(o.bars?(k+.5)/n:k/(n-1))),Y=v=>h-B-(h-T-B)*(tr(v)-TL)/(TH-TL);
+  ctx.font='12px Barlow,sans-serif';ctx.fillStyle=COL.mute;ctx.textAlign='right';ctx.textBaseline='middle';ctx.lineWidth=1;
+  const ticks=o.log?Array.from({length:Math.floor(TH/Math.ceil(TH/5))+1},(_,i)=>10**(i*Math.ceil(TH/5))):[lo,hi-lo>20?Math.round((lo+hi)/2):(lo+hi)/2,hi];
+  for(const t of ticks){ctx.strokeStyle=COL.grid;ctx.beginPath();ctx.moveTo(L,Y(t));ctx.lineTo(w-R,Y(t));ctx.stroke();ctx.fillText(short(t),L-6,Y(t));}
+  ctx.textAlign='center';const every=niceEvery(n);for(let k=0;k<n;k+=every)ctx.fillText(fmt(k+x0),X(k),h-B+14);
+  if(o.xlab){ctx.textAlign='right';const tw=ctx.measureText(o.xlab).width;ctx.fillStyle=COL.surf;ctx.fillRect(w-R-tw-4,T-2,tw+6,16);ctx.fillStyle=COL.mute;ctx.fillText(o.xlab,w-R,T+6);}
+  if(o.ylab){ctx.textAlign='left';ctx.fillText(o.ylab,L+4,T+6);}
+  for(const s of series){ctx.strokeStyle=s.color;ctx.fillStyle=s.color;ctx.lineWidth=2;
+    if(o.bars){const bw=Math.max(1,(w-L-R)/n-(n<80?2:0));s.v.forEach((v,k)=>{const y=Y(v),y0=Y(Math.max(lo,0));ctx.fillStyle=s.colors?s.colors[k]:s.color;ctx.fillRect(X(k)-bw/2,Math.min(y,y0),bw,Math.max(1,Math.abs(y0-y)));});}
+    else{ctx.beginPath();s.v.forEach((v,k)=>k?ctx.lineTo(X(k),Y(v)):ctx.moveTo(X(k),Y(v)));ctx.stroke();}}
+  if(o.mark!=null&&o.mark>=0&&o.mark<n){ctx.strokeStyle=COL.ink;ctx.setLineDash([3,3]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(o.mark),T);ctx.lineTo(X(o.mark),h-B);ctx.stroke();ctx.setLineDash([]);
+    if(!o.bars)for(const s of series)if(o.mark<s.v.length){ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(X(o.mark),Y(s.v[o.mark]),4.5,0,7);ctx.fill();ctx.strokeStyle=COL.surf;ctx.lineWidth=2;ctx.stroke();}}
+  return {X,Y,L,R,T,B};
+}
+function niceEvery(n){for(const e of [1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,1e5,2e5,5e5,1e6])if(n/e<=10)return e;return 1e7;}
+function short(v){const a=Math.abs(v);if(a>=1e12)return (v/1e12).toFixed(a>=1e13?0:1)+'T';if(a>=1e9)return (v/1e9).toFixed(a>=1e10?0:1)+'B';if(a>=1e6)return (v/1e6).toFixed(a>=1e7?0:1)+'M';if(a>=1e4)return (v/1e3).toFixed(0)+'k';return fmt(Math.round(v*100)/100);}
+// Which dataset to start with: #example / #input / #anything
+const HASH=location.hash.slice(1);
+// ---- end kit
+
+let fixed=false,hover=null,pos={};
+const G=()=>fixed?D.fixed:D.gates,PL=()=>fixed?D.fixedPlace:D.place,V=()=>fixed?D.fixedValues:D.values;
+const ROLE=['x XOR y','x AND y','XOR carry → z','AND carry','OR → carry out'];
+const val=w=>w[0]==='x'||w[0]==='y'?(w[0]==='x'?BigInt(D.x):BigInt(D.y))>>BigInt(+w.slice(1))&1n?1:0:V()[w];
+const cf=Fig('cFig',(c,w,h)=>{const n=D.bits+1,L=86,R=14,T=26,B=30,cw=(w-L-R)/n,rh=(h-T-B)/6,X=b=>L+(b+.5)*cw,Y=r=>T+(r+.5)*rh;pos={};
+  // stack gates sharing a cell side by side
+  const cell={};for(const [wn,[b,r]] of Object.entries(PL())){const k=b+','+r;(cell[k]=cell[k]||[]).push(wn);}
+  for(const [k,ws] of Object.entries(cell)){const [b,r]=k.split(',').map(Number);ws.sort().forEach((wn,i)=>pos[wn]=[X(b)+(i-(ws.length-1)/2)*cw*.45,Y(r+1)]);}
+  for(let b=0;b<D.bits;b++){const s=String(b).padStart(2,'0');pos['x'+s]=[X(b)-cw*.18,Y(0)];pos['y'+s]=[X(b)+cw*.18,Y(0)];}
+  c.font='12px Barlow,sans-serif';c.fillStyle=COL.mute;c.textAlign='right';c.textBaseline='middle';
+  ['x, y inputs',...ROLE].forEach((t,r)=>{c.fillText(t.length>14?t.slice(0,14):t,L-8,Y(r));c.strokeStyle=COL.grid;c.beginPath();c.moveTo(L,Y(r));c.lineTo(w-R,Y(r));c.stroke();});
+  c.textAlign='center';for(let b=0;b<n;b+=5)c.fillText(b,X(b),h-B+16);c.textAlign='right';c.fillText('bit',L-8,h-B+16);
+  const near=hover?new Set([hover,...G()[hover]?.slice(1)||[]]):null;
+  for(const [out,[op,a,b]] of Object.entries(G()))for(const inp of [a,b]){if(!pos[inp])continue;const on=near&&(out===hover||(inp===hover));
+    c.strokeStyle=on?COL.ink:'rgba(168,157,149,.22)';c.lineWidth=on?2:1;c.beginPath();c.moveTo(...pos[inp]);c.lineTo(...pos[out]);c.stroke();}
+  if(hover)for(const [out,g] of Object.entries(G()))if(g[1]===hover||g[2]===hover){c.strokeStyle=COL.ink;c.lineWidth=2;c.beginPath();c.moveTo(...pos[hover]);c.lineTo(...pos[out]);c.stroke();}
+  const r=Math.max(3,Math.min(7,cw*.22));
+  for(const [wn,[x,y]] of Object.entries(pos)){c.fillStyle=val(wn)?COL.teal:'#3a322e';c.beginPath();c.arc(x,y,r,0,7);c.fill();
+    if(D.bad.includes(wn)){c.strokeStyle=COL.orange;c.lineWidth=2.5;c.beginPath();c.arc(x,y,r+3,0,7);c.stroke();}
+    if(wn[0]==='z'&&+wn.slice(1)%5===0||D.bad.includes(wn)){c.fillStyle=D.bad.includes(wn)?COL.orange:COL.mute;c.fillText(wn,x,y-r-9);}}
+});
+cf.el.onmousemove=e=>{const r=cf.el.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;let best=null,bd=144;
+  for(const [wn,[x,y]] of Object.entries(pos)){const d=(x-mx)**2+(y-my)**2;if(d<bd){bd=d;best=wn;}}
+  if(best!==hover){hover=best;cf.redraw();}if(best){const g=G()[best];TIP.show(e,g?`<b>${g[1]} ${g[0]} ${g[2]} → ${best}</b><br>value ${val(best)}${D.bad.includes(best)?'<br>one of the swapped wires':''}`:`input <b>${best}</b> = ${val(best)}`);}else TIP.hide();};
+cf.el.onmouseleave=()=>{hover=null;TIP.hide();cf.redraw();};
+const bf=Fig('bFig',(c,w,h)=>{const n=D.bits+1,L=86,R=14,cw=(w-L-R)/n,sum=BigInt(D.x)+BigInt(D.y);let z=0n;
+  for(let b=0;b<n;b++)if(V()['z'+String(b).padStart(2,'0')])z|=1n<<BigInt(b);
+  const rows=[['x',BigInt(D.x)],['y',BigInt(D.y)],['x + y',sum],['z',z]];
+  c.font='12px Barlow,sans-serif';c.textAlign='right';c.textBaseline='middle';
+  rows.forEach(([t,v],i)=>{const y=12+i*(h-24)/4,hh=(h-24)/4-4;c.fillStyle=COL.mute;c.fillText(t,L-8,y+hh/2);
+    for(let b=0;b<n;b++){const bit=(v>>BigInt(b))&1n,diff=i===3&&bit!==((sum>>BigInt(b))&1n);c.fillStyle=diff?COL.orange:bit?COL.teal:'#3a322e';c.fillRect(L+b*cw+1,y,cw-2,hh);}});
+  describe(z,sum);});
+function describe(z,sum){const wrong=[];for(let b=0;b<=D.bits;b++)if(((z^sum)>>BigInt(b))&1n)wrong.push(b);
+  $('status').innerHTML=`<h2>${fixed?'Swapped back':'As given'}</h2><p>x = ${fmt(Number(D.x))}, y = ${fmt(Number(D.y))}, so x + y = <b>${fmt(Number(sum))}</b>.</p><p>The z wires read <b>${fmt(Number(z))}</b>${wrong.length?`: wrong in bit${wrong.length>1?'s':''} ${wrong.slice(0,12).join(', ')}${wrong.length>12?'…':''}.`:', exactly x + y.'}</p>`+
+   (!fixed?'<p>Part 1 asks only for this number, mistakes and all.</p>':'');}
+$('swaps').innerHTML=D.pairs.map(([a,b])=>`<b>${a}</b> &harr; <b>${b}</b>`).join('<br>')+'<br><span style="font-size:14px">Trying each of the 105 ways to pair the eight wires, this is the one that adds 50 random pairs of numbers correctly.</span>';
+$('a1').textContent=fmt(Number(D.answers[0]));$('a2').textContent=D.answers[1];
+seg('vSeg',[[0,'As given'],[1,'Swapped back']],HASH==='fixed'?1:0,k=>{fixed=k==='1';cf.redraw();bf.redraw();});fixed=HASH==='fixed';
+cf.redraw();bf.redraw();
+}
+</script>
+</body>
+</html>

@@ -1,71 +1,63 @@
-from collections import deque
+import fileinput
+from functools import cache
 
-# Define the numeric keypad layout
-numeric_keypad = [
-    ['7', '8', '9'],
-    ['4', '5', '6'],
-    ['1', '2', '3'],
-    [' ', '0', 'A']
-]
+codes = [line.strip() for line in fileinput.input("input.txt") if line.strip()]
 
-# Define the directional keypad layout
-directional_keypad = [
-    [' ', '^', 'A'],
-    ['<', 'v', '>']
-]
+NUMERIC = {ch: (r, c) for r, row in enumerate(["789", "456", "123", " 0A"]) for c, ch in enumerate(row)}
+ARROWS = {ch: (r, c) for r, row in enumerate([" ^A", "<v>"]) for c, ch in enumerate(row)}
 
-# Define movements for the numeric keypad
-numeric_moves = {
-    '7': (0, 0), '8': (0, 1), '9': (0, 2),
-    '4': (1, 0), '5': (1, 1), '6': (1, 2),
-    '1': (2, 0), '2': (2, 1), '3': (2, 2),
-    '0': (3, 1), 'A': (3, 2)
-}
+# Part 1: a chain of keypads. You type on an arrow keypad that steers a robot
+# at an arrow keypad, that steers a robot at another arrow keypad, that
+# steers the robot at the door's numeric keypad. Each robot arm starts on A.
+# Find the fewest presses for each code; add up presses x the code's number.
+#
+# 1. To press key b after key a on some keypad, the robot one level up has
+#    to tap out the moves from a to b and then A. Going straight, the moves
+#    are some ups/downs and some lefts/rights; mixing them up only adds
+#    presses above (switching direction costs a trip on the keypad above),
+#    so only two orders are worth trying: all horizontal moves first, or all
+#    vertical first.
+# 2. Neither order may pass over the keypad's gap; if one does, only the
+#    other is allowed.
+# 3. cost(a, b, depth) = the fewest presses of YOUR keypad that make the
+#    robot `depth` levels down press b, starting with its arm on a. At
+#    depth 0 that is you pressing b directly: 1. Otherwise it is the cheaper
+#    order from step 1, where each move sequence (ending in A) is typed one
+#    level up, starting from A: the sum of cost(x, y, depth - 1) over its
+#    consecutive keys.
+# 4. Every level's arm is back on A after each press it makes, which is why
+#    the levels can be costed independently and the costs cached.
+#
+# Part 2: 25 robots with arrow keypads instead of 2. The cache makes this
+# the same amount of work per level.
 
-# Define movements for the directional keypad
-directional_moves = {
-    '^': (-1, 0), 'v': (1, 0), '<': (0, -1), '>': (0, 1)
-}
 
-# Function to find the shortest path on the numeric keypad
-def bfs(start, target):
-    queue = deque([(start, '')])
-    visited = set()
-    visited.add(start)
+def orders(pad, a, b):
+    """The move strings (each ending in A) worth trying to go from a to b on pad."""
+    (r1, c1), (r2, c2) = pad[a], pad[b]
+    vert = ("v" if r2 > r1 else "^") * abs(r2 - r1)
+    horiz = (">" if c2 > c1 else "<") * abs(c2 - c1)
+    gap = pad[" "]
+    out = []
+    if (r1, c2) != gap:  # horizontal first passes through the corner (r1, c2)
+        out.append(horiz + vert + "A")
+    if (r2, c1) != gap:  # vertical first passes through (r2, c1)
+        out.append(vert + horiz + "A")
+    return out
 
-    while queue:
-        (x, y), path = queue.popleft()
 
-        if (x, y) == target:
-            return path
+@cache
+def cost(a, b, depth, numeric=False):
+    if depth == 0:
+        return 1
+    pad = NUMERIC if numeric else ARROWS
+    return min(sum(cost(x, y, depth - 1) for x, y in zip("A" + moves, moves)) for moves in orders(pad, a, b))
 
-def convert_to_heights(schematic):
-    heights = []
-    for col in zip(*schematic):
-        height = sum(1 for cell in col if cell == '#')
-        heights.append(height)
-    return heights
 
-def check_fit(lock_heights, key_heights):
-    for lh, kh in zip(lock_heights, key_heights):
-        if lh + kh > 5:
-            return False
-    return True
+def presses(code, robots):
+    # the numeric keypad is driven through `robots` arrow keypads, plus yours
+    return sum(cost(a, b, robots + 1, numeric=True) for a, b in zip("A" + code, code))
 
-def count_valid_pairs(locks, keys):
-    lock_heights = [convert_to_heights(lock) for lock in locks]
-    key_heights = [convert_to_heights(key) for key in keys]
-    valid_pairs = 0
-    for lock in lock_heights:
-        for key in key_heights:
-            if check_fit(lock, key):
-                valid_pairs += 1
-    return valid_pairs
 
-# Read the schematics from the input file
-locks, keys = parse_schematics('input.txt')
-
-# Count the number of valid lock/key pairs
-valid_pairs = count_valid_pairs(locks, keys)
-
-print(f"Number of valid lock/key pairs: {valid_pairs}")
+print("Part 1:", sum(presses(code, 2) * int(code[:-1]) for code in codes))
+print("Part 2:", sum(presses(code, 25) * int(code[:-1]) for code in codes))

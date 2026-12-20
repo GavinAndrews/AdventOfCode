@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Hoof It</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--surf:#181412;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--teal:#38b39b;--orange:#f0602f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1440px;margin:0 auto;display:grid;gap:14px}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+h1 b{color:var(--teal);white-space:nowrap}
+.lede{color:var(--mute);margin:0;max-width:100ch}
+.lede b{color:var(--ink);font-weight:600}
+code{font:14px ui-monospace,Consolas,monospace;color:var(--ink)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.top input[type=range]{flex:1 1 260px}
+.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:minmax(92px,auto);border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;padding:0 14px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+.btn{min-height:44px;min-width:84px;padding:0 16px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+.btn:hover{background:#28221f}
+select{min-height:44px;padding:0 10px;border:1px solid var(--edge);border-radius:6px;background:var(--panel)}
+input[type=range]{min-height:44px;margin:0;accent-color:var(--teal)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:16px;align-items:start}
+.col{display:grid;gap:12px}
+.fig{position:relative;border:1px solid var(--edge);border-radius:6px;background:var(--surf);overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.tall{height:clamp(420px,calc(100vh - 330px),760px)}
+.mid{height:300px}.short{height:220px}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:6px}
+.card p b{color:var(--ink);font-weight:600}
+.status{min-height:150px;font-variant-numeric:tabular-nums}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{font:700 28px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:14px}
+.legend span{display:inline-flex;gap:7px;align-items:center}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:2px}
+.legend i.ln{height:2px;width:22px;border-radius:0}
+.tip{position:fixed;pointer-events:none;z-index:9;background:#0d0b0a;border:1px solid var(--edge);border-radius:6px;padding:8px 10px;font-size:14px;line-height:1.4;max-width:340px;display:none;font-variant-numeric:tabular-nums}
+.tip b{font-weight:600}
+table.t{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;width:100%}
+table.t th,table.t td{padding:3px 8px;border-bottom:1px solid #2b2420;text-align:right}
+table.t th{color:var(--mute);font-weight:500}
+table.t td:first-child,table.t th:first-child{text-align:left}
+.scroll{max-height:340px;overflow:auto}
+@media(max-width:1100px){.main{grid-template-columns:minmax(0,1fr)}}
+
+#mFig{cursor:crosshair}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1>The trailheads score <b id="h1"></b> and rate <b id="h1b"></b></h1>
+  <p class="lede">A hiking trail starts at height 0 and climbs exactly 1 at every step (up, down, left or right) until it reaches a 9. A trailhead's <b>score</b> is how many different 9s it can reach; its <b>rating</b> is how many different trails start there.
+    Ratings come from one pass from the top down: a 9 has one trail (itself), and every other square has the sum of the trails from its neighbours one higher.
+    The map shades each square by its trail count. Hover a trailhead to draw every square its trails pass through.</p>
+  <div class="top"><div class="seg" id="dSeg" role="group" aria-label="Puzzle input"></div></div>
+  <div class="main">
+    <div class="col">
+      <div class="fig tall" id="mFig"><canvas role="img" aria-label="The height map, shaded by trails to the top from each square"></canvas></div>
+      <div class="legend"><span><i style="background:#1d1917;border:1px solid #3a322e"></i>no trail to a 9</span><span><i style="background:#1f4d73"></i>few trails</span><span><i style="background:#cfe6fb"></i>many trails from here (log)</span><span><i style="background:#38b39b"></i>on the hovered trailhead's trails</span><span><i style="background:#f0602f"></i>a 9 it reaches</span></div>
+    </div>
+    <div class="col">
+      <div class="card status" id="status" aria-live="polite"></div>
+      <div class="fig short" id="sFig"><canvas role="img" aria-label="Trailheads by score"></canvas></div>
+      <div class="legend"><span><i style="background:#338ced"></i>trailheads by score</span></div>
+      <div class="fig short" id="rFig"><canvas role="img" aria-label="Trailheads by rating"></canvas></div>
+      <div class="legend"><span><i style="background:#e76624"></i>trailheads by rating</span></div>
+      <div class="answers"><div class="card"><p>Part 1: scores</p><div class="big" id="a1"></div></div><div class="card"><p>Part 2: ratings</p><div class="big" id="a2"></div></div></div>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const ALL={"example":{"name":"example","rows":["89010123","78121874","87430965","96549874","45678903","32019012","01329801","10456732"],"answers":[36,81]},"input":{"name":"input","rows":["6543298761232134567654321234365430109789210765","7630165450545023698743430143278121218654307876","8781074305656712587412945056189054327610128965","9692181212789803654307876567098769016501201234","8543290325654908743216521098778978039432343210","1012107812343219210127432101065432128765464569","8703456901432101021858921098123498012346678978","9698767876545832210961012567898567109656541066","0543678989836943367878983456547010478765432127","1234569834787894450123672561032123567345345698","8705450125690765645674501870129854438936216787","9612325678501234734983465985438763520127303456","0549814789456789821567874376579654011298012367","1236703210321098980432989210189503567885410198","0145610123010123671301065123679012456956328765","2125898016134564547219874034578654320167019954","1034567667821078998765723410165743210298907823","2101215454910899789054010567234894109347876910","3432109323856789670123120198654301078456585410","4569218012541008765434103296785212562345694321","5678107873432210894120254589698943421034783210","6760256976501345703091345678899874014345115432","5801345488989856912782987010710762321236006781","4912352397430767824653456123601051430347112390","3983401256521956543241089234512340554398203454","2876510342107867852130176541329429663294345965","1089459656236238901021287430458218776187654874","2012368789845121652012396521567309889076567876","3001871656903030743189465432456456776985678945","2100980347812349876676576321078944567034569432","3231291210101656734589689234561323498123253211","4945387667892109825678710105430212234510104500","5876456108743276710265431016521001107601067601","6700123219654985610176721037815410098432188932","5217634508989414323789872348906321016501098543","4398549607678501234567961059817892107890107676","3210498714565430104498854367876765226981238985","4782107123645621223421343458987014312876543214","5693898034564789014530012121898123103987454103","8764796543673298987645430010987035654036567812","9855687234982187656786521027876546789145658901","8544590127651012565497890038985589690237849878","1234210098545671434387912147104676521056932569","0110367653234780301275403456203465432345691410","3223458910125691215676323569312394341210780323","4334389871210101234981019878456787430101671410"],"answers":[587,1340]}};
+// ---- kit: shared helpers (same in every day's page)
+const $=id=>document.getElementById(id);
+const fmt=n=>typeof n==='number'?n.toLocaleString('en-GB'):String(n);
+const PAL=['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23'];
+const COL={bg:'#141110',surf:'#181412',edge:'#3a322e',ink:'#f0ebe7',mute:'#a89d95',grid:'#2b2420',teal:'#38b39b',orange:'#f0602f'};
+const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>{const A=hex2rgb(a),B=hex2rgb(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+// A canvas filling a .fig element, redrawn when its size changes.
+function Fig(id,draw){
+  const el=$(id),cv=el.querySelector('canvas')||el.appendChild(document.createElement('canvas')),ctx=cv.getContext('2d');
+  const f={el,cv,ctx,w:0,h:0,dpr:1,draw,key:''};
+  f.size=()=>{const k=[el.clientWidth,el.clientHeight,devicePixelRatio].join();if(k===f.key)return false;f.key=k;
+    f.dpr=devicePixelRatio||1;f.w=el.clientWidth;f.h=el.clientHeight;cv.width=Math.round(f.w*f.dpr);cv.height=Math.round(f.h*f.dpr);return true;};
+  f.redraw=()=>{if(!f.w)f.size();ctx.setTransform(f.dpr,0,0,f.dpr,0,0);ctx.fillStyle=COL.surf;ctx.fillRect(0,0,f.w,f.h);f.draw&&f.draw(ctx,f.w,f.h);};
+  new ResizeObserver(()=>requestAnimationFrame(()=>{if(f.size())f.redraw();})).observe(el);
+  f.size();return f;
+}
+// Segmented buttons: seg('dataSeg',[['example','Example'],...],key,onpick)
+function seg(id,opts,initial,onpick){
+  const el=$(id);el.innerHTML='';const bs={};
+  for(const [k,label] of opts){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{pick(k);onpick(k);};el.appendChild(b);bs[k]=b;}
+  const pick=k=>{for(const j in bs)bs[j].setAttribute('aria-pressed',j===String(k));};pick(initial);return pick;
+}
+// Play button + range slider over frames 0..n.
+function Player(onset,{play='play',step='step',delay=()=>60,stride=()=>1}={}){
+  const P={n:0,k:0,on:false,t:0};
+  P.set=k=>{P.k=Math.max(0,Math.min(P.n,k));$(step).value=P.k;onset(P.k);};
+  P.reset=(n,k=0)=>{P.stop();P.n=n;$(step).max=n;P.set(k);};
+  const tick=()=>{if(P.k>=P.n){P.stop();return;}P.set(P.k+stride(P.k));P.t=setTimeout(tick,delay(P.k));};
+  P.start=()=>{if(P.k>=P.n)P.set(0);P.on=true;$(play).textContent='Pause';P.t=setTimeout(tick,200);};
+  P.stop=()=>{P.on=false;clearTimeout(P.t);$(play).textContent='Play';};
+  $(play).onclick=()=>P.on?P.stop():P.start();
+  $(step).oninput=e=>{P.stop();P.set(+e.target.value);};
+  return P;
+}
+// Tooltip.
+const TIP=(()=>{const d=document.createElement('div');d.className='tip';document.body.appendChild(d);
+  return {show(e,html){d.innerHTML=html;d.style.display='block';const r=d.getBoundingClientRect();
+    let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;d.style.left=x+'px';d.style.top=y+'px';},
+    hide(){d.style.display='none';}};})();
+// Fit a W x H grid of cells into a w x h box; returns {cell,x0,y0}.
+function fitGrid(w,h,W,H,pad=8,dpr=1){const cell=Math.max(.2,Math.min((w-2*pad)/W,(h-2*pad)/H));const c=cell>=2?Math.floor(cell*dpr)/dpr:cell;
+  return {cell:c,x0:Math.floor((w-W*c)/2),y0:Math.floor((h-H*c)/2)};}
+// Paint a W x H grid with rgb(i) -> [r,g,b] (or null for background), crisp.
+const _off=document.createElement('canvas');
+function paintGrid(ctx,W,H,rgb,g){const o=_off;o.width=W;o.height=H;const ox=o.getContext('2d'),img=ox.createImageData(W,H),bg=hex2rgb(COL.surf);
+  for(let i=0;i<W*H;i++){const c=rgb(i)||bg;img.data[i*4]=c[0];img.data[i*4+1]=c[1];img.data[i*4+2]=c[2];img.data[i*4+3]=255;}
+  ox.putImageData(img,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(o,g.x0,g.y0,W*(g.cw||g.cell),H*(g.ch||g.cell));}
+// Line chart. series: [{v:[...],color,label}] ; opts {x0:1, mark:k, ylab, xlab, log, bars}
+function chart(ctx,w,h,series,o={}){
+  const L=o.L||56,R=12,T=12,B=28,n=Math.max(...series.map(s=>s.v.length)),x0=o.x0??0;
+  let lo=o.min??0,hi=o.max??series.reduce((m,s)=>s.v.reduce((a,b)=>b>a?b:a,m),-Infinity);
+  if(o.min===undefined){lo=Math.min(0,series.reduce((m,s)=>s.v.reduce((a,b)=>b<a?b:a,m),Infinity));}
+  if(hi===lo)hi=lo+1;
+  const tr=o.log?v=>Math.log10(Math.max(1,v)):v=>v,TL=tr(o.log?1:lo),TH=tr(hi);
+  const X=k=>L+(w-L-R)*(n<=1?.5:(o.bars?(k+.5)/n:k/(n-1))),Y=v=>h-B-(h-T-B)*(tr(v)-TL)/(TH-TL);
+  ctx.font='12px Barlow,sans-serif';ctx.fillStyle=COL.mute;ctx.textAlign='right';ctx.textBaseline='middle';ctx.lineWidth=1;
+  const ticks=o.log?Array.from({length:Math.floor(TH/Math.ceil(TH/5))+1},(_,i)=>10**(i*Math.ceil(TH/5))):[lo,hi-lo>20?Math.round((lo+hi)/2):(lo+hi)/2,hi];
+  for(const t of ticks){ctx.strokeStyle=COL.grid;ctx.beginPath();ctx.moveTo(L,Y(t));ctx.lineTo(w-R,Y(t));ctx.stroke();ctx.fillText(short(t),L-6,Y(t));}
+  ctx.textAlign='center';const every=niceEvery(n);for(let k=0;k<n;k+=every)ctx.fillText(fmt(k+x0),X(k),h-B+14);
+  if(o.xlab){ctx.textAlign='right';const tw=ctx.measureText(o.xlab).width;ctx.fillStyle=COL.surf;ctx.fillRect(w-R-tw-4,T-2,tw+6,16);ctx.fillStyle=COL.mute;ctx.fillText(o.xlab,w-R,T+6);}
+  if(o.ylab){ctx.textAlign='left';ctx.fillText(o.ylab,L+4,T+6);}
+  for(const s of series){ctx.strokeStyle=s.color;ctx.fillStyle=s.color;ctx.lineWidth=2;
+    if(o.bars){const bw=Math.max(1,(w-L-R)/n-(n<80?2:0));s.v.forEach((v,k)=>{const y=Y(v),y0=Y(Math.max(lo,0));ctx.fillStyle=s.colors?s.colors[k]:s.color;ctx.fillRect(X(k)-bw/2,Math.min(y,y0),bw,Math.max(1,Math.abs(y0-y)));});}
+    else{ctx.beginPath();s.v.forEach((v,k)=>k?ctx.lineTo(X(k),Y(v)):ctx.moveTo(X(k),Y(v)));ctx.stroke();}}
+  if(o.mark!=null&&o.mark>=0&&o.mark<n){ctx.strokeStyle=COL.ink;ctx.setLineDash([3,3]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(o.mark),T);ctx.lineTo(X(o.mark),h-B);ctx.stroke();ctx.setLineDash([]);
+    if(!o.bars)for(const s of series)if(o.mark<s.v.length){ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(X(o.mark),Y(s.v[o.mark]),4.5,0,7);ctx.fill();ctx.strokeStyle=COL.surf;ctx.lineWidth=2;ctx.stroke();}}
+  return {X,Y,L,R,T,B};
+}
+function niceEvery(n){for(const e of [1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,1e5,2e5,5e5,1e6])if(n/e<=10)return e;return 1e7;}
+function short(v){const a=Math.abs(v);if(a>=1e12)return (v/1e12).toFixed(a>=1e13?0:1)+'T';if(a>=1e9)return (v/1e9).toFixed(a>=1e10?0:1)+'B';if(a>=1e6)return (v/1e6).toFixed(a>=1e7?0:1)+'M';if(a>=1e4)return (v/1e3).toFixed(0)+'k';return fmt(Math.round(v*100)/100);}
+// Which dataset to start with: #example / #input / #anything
+const HASH=location.hash.slice(1);
+// ---- end kit
+
+let D,W,H,h,paths,heads,score,hover=-1,reach,tops,maxP;
+const nb=v=>{const r=Math.floor(v/W),c=v%W,o=[];if(r)o.push(v-W);if(r<H-1)o.push(v+W);if(c)o.push(v-1);if(c<W-1)o.push(v+1);return o;};
+const up=v=>nb(v).filter(u=>h[u]===h[v]+1);
+function analyse(){W=D.rows[0].length;H=D.rows.length;h=Int8Array.from(D.rows.join(''),c=>+c);paths=new Float64Array(W*H);
+  const order=[...h.keys()].sort((a,b)=>h[b]-h[a]);for(const v of order)paths[v]=h[v]===9?1:up(v).reduce((s,u)=>s+paths[u],0);
+  heads=[...h.keys()].filter(v=>h[v]===0);score=new Map(heads.map(v=>[v,climb(v).tops.size]));maxP=Math.max(...paths);
+  const s1=[...score.values()].reduce((a,b)=>a+b,0),s2=heads.reduce((s,v)=>s+paths[v],0);console.assert(s1===D.answers[0]&&s2===D.answers[1],`page ${s1}/${s2}, day10.py ${D.answers}`);}
+function climb(v){const seen=new Set([v]),q=[v],tops=new Set();for(let i=0;i<q.length;i++){const x=q[i];if(h[x]===9)tops.add(x);for(const u of up(x))if(!seen.has(u)){seen.add(u);q.push(u);}}
+  // keep only squares from which a 9 is reachable
+  return {seen:new Set([...seen].filter(x=>paths[x]>0)),tops};}
+let geo;
+const mf=Fig('mFig',(c,w,hh)=>{geo=fitGrid(w,hh,W,H,10,mf.dpr);
+  paintGrid(c,W,H,i=>{if(reach){if(reach.tops.has(i))return [240,96,47];if(reach.seen.has(i))return [56,179,155];return [29+h[i]*3,25+h[i]*3,23+h[i]*3];}
+    const p=paths[i];return p?hex2rgb(mix('#1f4d73','#cfe6fb',Math.log(p+1)/Math.log(maxP+1))):[29+h[i]*3,25+h[i]*3,23+h[i]*3];},geo);
+  if(geo.cell>=22){c.font=`${Math.round(geo.cell*.5)}px ui-monospace,Consolas,monospace`;c.textAlign='center';c.textBaseline='middle';c.fillStyle='rgba(13,11,10,.75)';
+    for(let i=0;i<W*H;i++)c.fillText(h[i],geo.x0+(i%W+.5)*geo.cell,geo.y0+(Math.floor(i/W)+.5)*geo.cell+1);}});
+mf.el.onmousemove=e=>{const r=mf.el.getBoundingClientRect(),q=Math.floor((e.clientX-r.left-geo.x0)/geo.cell),y=Math.floor((e.clientY-r.top-geo.y0)/geo.cell);if(q<0||y<0||q>=W||y>=H){TIP.hide();return;}
+  let v=y*W+q;if(h[v]!==0){// snap to the nearest trailhead within 2 squares
+    let b=-1,bd=9;for(const t of heads){const d=Math.abs(t%W-q)+Math.abs(Math.floor(t/W)-y);if(d<bd){bd=d;b=t;}}if(bd<=2)v=b;}
+  if(h[v]===0){if(v!==hover){hover=v;reach=climb(v);mf.redraw();describe();}TIP.show(e,`Trailhead (${v%W}, ${Math.floor(v/W)})<br>score <b>${score.get(v)}</b>, rating <b>${fmt(paths[v])}</b>`);}
+  else{TIP.show(e,`height ${h[v]}<br>${fmt(paths[v])} trail${paths[v]===1?'':'s'} to the top from here`);}};
+mf.el.onmouseleave=()=>{TIP.hide();hover=-1;reach=null;mf.redraw();describe();};
+const hist=(vals)=>{const mx=Math.max(...vals),v=new Array(mx+1).fill(0);for(const x of vals)v[x]++;return v;};
+const sf=Fig('sFig',(c,w,hh)=>chart(c,w,hh,[{v:hist([...score.values()]),color:PAL[0]}],{bars:true,xlab:'score'}));
+const rf=Fig('rFig',(c,w,hh)=>chart(c,w,hh,[{v:hist(heads.map(v=>paths[v])),color:PAL[1]}],{bars:true,xlab:'rating'}));
+function describe(){if(hover<0){$('status').innerHTML=`<h2>${fmt(heads.length)} trailheads</h2><p>${fmt(heads.filter(v=>paths[v]>0).length)} of them reach at least one 9. Hover a 0 (or near one) to follow its trails.</p>`;return;}
+  $('status').innerHTML=`<h2>Trailhead at (${hover%W}, ${Math.floor(hover/W)})</h2><p>It reaches <b>${score.get(hover)}</b> different 9s (its score) by <b>${fmt(paths[hover])}</b> different trails (its rating), passing through ${reach.seen.size} squares.</p>`;}
+function pick(k){D=ALL[k];analyse();hover=heads.reduce((b,v)=>paths[v]>paths[b]?v:b,heads[0]);reach=climb(hover);mf.redraw();sf.redraw();rf.redraw();describe();
+  $('a1').textContent=fmt(D.answers[0]);$('a2').textContent=fmt(D.answers[1]);$('h1').textContent=fmt(D.answers[0]);$('h1b').textContent=fmt(D.answers[1]);}
+const k0=HASH.startsWith('example')?'example':'input';
+seg('dSeg',[['example','Example'],['input','Your input']],k0,pick);
+pick(k0);
+}
+</script>
+</body>
+</html>
