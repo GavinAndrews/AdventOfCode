@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Wizard Simulator 20XX</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--surf:#181412;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--teal:#38b39b;--orange:#f0602f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1440px;margin:0 auto;display:grid;gap:14px}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+h1 b{color:var(--teal);white-space:nowrap}
+.lede{color:var(--mute);margin:0;max-width:100ch}
+.lede b{color:var(--ink);font-weight:600}
+code{font:14px ui-monospace,Consolas,monospace;color:var(--ink)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.top input[type=range]{flex:1 1 260px}
+.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:minmax(92px,auto);border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;padding:0 14px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+.btn{min-height:44px;min-width:84px;padding:0 16px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+.btn:hover{background:#28221f}
+select{min-height:44px;padding:0 10px;border:1px solid var(--edge);border-radius:6px;background:var(--panel)}
+input[type=range]{min-height:44px;margin:0;accent-color:var(--teal)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:16px;align-items:start}
+.col{display:grid;gap:12px}
+.fig{position:relative;border:1px solid var(--edge);border-radius:6px;background:var(--surf);overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.tall{height:clamp(420px,calc(100vh - 330px),760px)}
+.mid{height:300px}.short{height:220px}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:6px}
+.card p b{color:var(--ink);font-weight:600}
+.status{min-height:150px;font-variant-numeric:tabular-nums}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{font:700 28px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:14px}
+.legend span{display:inline-flex;gap:7px;align-items:center}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:2px}
+.legend i.ln{height:2px;width:22px;border-radius:0}
+.tip{position:fixed;pointer-events:none;z-index:9;background:#0d0b0a;border:1px solid var(--edge);border-radius:6px;padding:8px 10px;font-size:14px;line-height:1.4;max-width:340px;display:none;font-variant-numeric:tabular-nums}
+.tip b{font-weight:600}
+table.t{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;width:100%}
+table.t th,table.t td{padding:3px 8px;border-bottom:1px solid #2b2420;text-align:right}
+table.t th{color:var(--mute);font-weight:500}
+table.t td:first-child,table.t th:first-child{text-align:left}
+.scroll{max-height:340px;overflow:auto}
+@media(max-width:1100px){.main{grid-template-columns:minmax(0,1fr)}}
+
+#hFig{height:clamp(220px,calc(100vh - 640px),300px)}
+#mFig{height:170px}
+#eFig{height:150px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.chips span{padding:2px 7px;border-radius:10px;font-size:.78rem;color:#fff}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1 id="title"></h1>
+  <p class="lede">A wizard duel, taking turns. Each of your turns you cast one spell: Magic Missile (53 mana, 4 damage), Drain (73: 2 damage and heal 2), or start an effect: Shield (113: +7 armour for 6 turns), Poison (173: 3 damage a turn for 6) or Recharge (229: +101 mana a turn for 5). Effects tick at the start of every turn, yours and the boss's. <b>Part 1</b> wants the least mana that still wins. <b>Part 2</b> is hard mode: you lose 1 hit point at the start of each of your turns. Your solution is Python: Dijkstra's search over fight states, ordered by mana spent.</p>
+  <div class="top"><div class="seg" id="dSeg" role="group" aria-label="Fight"></div><button type="button" class="btn" id="play">Play</button><input type="range" id="step" min="0" max="5" value="0" aria-label="Half-turn"></div>
+  <div class="main">
+    <div class="col">
+      <div class="fig" id="hFig"><canvas role="img" aria-label="Your hit points and the boss's through the fight"></canvas></div>
+      <div class="fig" id="mFig"><canvas role="img" aria-label="Your mana and the mana spent"></canvas></div>
+      <div class="fig" id="eFig"><canvas role="img" aria-label="Which effects are running"></canvas></div>
+    </div>
+    <div class="col">
+      <div class="card status" id="status" aria-live="polite"></div>
+      <div class="card"><p style="margin:0">The spells, in order</p><div class="chips" id="chips"></div></div>
+      <div class="answers"><div class="card"><p>Least mana to win</p><div class="big" id="a1"></div></div></div>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const ALL={"example":{"label":"Example 1","hard":false,"start":[10,250,13,8],"spells":["poison","missile"],"log":[{"who":"start","note":"the fight begins","cast":null,"hp":10,"mana":250,"boss":13,"spent":0,"timers":{"shield":0,"poison":0,"recharge":0}},{"who":"you","note":"you cast poison","cast":"poison","hp":10,"mana":77,"boss":13,"spent":173,"timers":{"shield":0,"poison":6,"recharge":0}},{"who":"boss","note":"the boss hits for 8","cast":null,"hp":2,"mana":77,"boss":10,"spent":173,"timers":{"shield":0,"poison":5,"recharge":0}},{"who":"you","note":"you cast missile","cast":"missile","hp":2,"mana":24,"boss":3,"spent":226,"timers":{"shield":0,"poison":4,"recharge":0}},{"who":"boss","note":"poison finishes the boss","cast":null,"hp":2,"mana":24,"boss":0,"spent":226,"timers":{"shield":0,"poison":3,"recharge":0}}],"answer":226},"example2":{"label":"Example 2","hard":false,"start":[10,250,14,8],"spells":["recharge","shield","drain","poison","missile"],"log":[{"who":"start","note":"the fight begins","cast":null,"hp":10,"mana":250,"boss":14,"spent":0,"timers":{"shield":0,"poison":0,"recharge":0}},{"who":"you","note":"you cast recharge","cast":"recharge","hp":10,"mana":21,"boss":14,"spent":229,"timers":{"shield":0,"poison":0,"recharge":5}},{"who":"boss","note":"the boss hits for 8","cast":null,"hp":2,"mana":122,"boss":14,"spent":229,"timers":{"shield":0,"poison":0,"recharge":4}},{"who":"you","note":"you cast shield","cast":"shield","hp":2,"mana":110,"boss":14,"spent":342,"timers":{"shield":6,"poison":0,"recharge":3}},{"who":"boss","note":"the boss hits for 1 (7 blocked by the shield)","cast":null,"hp":1,"mana":211,"boss":14,"spent":342,"timers":{"shield":5,"poison":0,"recharge":2}},{"who":"you","note":"you cast drain","cast":"drain","hp":3,"mana":239,"boss":12,"spent":415,"timers":{"shield":4,"poison":0,"recharge":1}},{"who":"boss","note":"the boss hits for 1 (7 blocked by the shield)","cast":null,"hp":2,"mana":340,"boss":12,"spent":415,"timers":{"shield":3,"poison":0,"recharge":0}},{"who":"you","note":"you cast poison","cast":"poison","hp":2,"mana":167,"boss":12,"spent":588,"timers":{"shield":2,"poison":6,"recharge":0}},{"who":"boss","note":"the boss hits for 1 (7 blocked by the shield)","cast":null,"hp":1,"mana":167,"boss":9,"spent":588,"timers":{"shield":1,"poison":5,"recharge":0}},{"who":"you","note":"you cast missile","cast":"missile","hp":1,"mana":114,"boss":2,"spent":641,"timers":{"shield":0,"poison":4,"recharge":0}},{"who":"boss","note":"poison finishes the boss","cast":null,"hp":1,"mana":114,"boss":-1,"spent":641,"timers":{"shield":0,"poison":3,"recharge":0}}],"answer":641},"input":{"label":"Part 1","hard":false,"start":[50,500,58,9],"spells":["poison","drain","recharge","poison","shield","recharge","poison","missile","missile"],"log":[{"who":"start","note":"the fight begins","cast":null,"hp":50,"mana":500,"boss":58,"spent":0,"timers":{"shield":0,"poison":0,"recharge":0}},{"who":"you","note":"you cast poison","cast":"poison","hp":50,"mana":327,"boss":58,"spent":173,"timers":{"shield":0,"poison":6,"recharge":0}},{"who":"boss","note":"the boss hits for 9","cast":null,"hp":41,"mana":327,"boss":55,"spent":173,"timers":{"shield":0,"poison":5,"recharge":0}},{"who":"you","note":"you cast drain","cast":"drain","hp":43,"mana":254,"boss":50,"spent":246,"timers":{"shield":0,"poison":4,"recharge":0}},{"who":"boss","note":"the boss hits for 9","cast":null,"hp":34,"mana":254,"boss":47,"spent":246,"timers":{"shield":0,"poison":3,"recharge":0}},{"who":"you","note":"you cast recharge","cast":"recharge","hp":34,"mana":25,"boss":44,"spent":475,"timers":{"shield":0,"poison":2,"recharge":5}},{"who":"boss","note":"the boss hits for 9","cast":null,"hp":25,"mana":126,"boss":41,"spent":475,"timers":{"shield":0,"poison":1,"recharge":4}},{"who":"you","note":"you cast poison","cast":"poison","hp":25,"mana":54,"boss":38,"spent":648,"timers":{"shield":0,"poison":6,"recharge":3}},{"who":"boss","note":"the boss hits for 9","cast":null,"hp":16,"mana":155,"boss":35,"spent":648,"timers":{"shield":0,"poison":5,"recharge":2}},{"who":"you","note":"you cast shield","cast":"shield","hp":16,"mana":143,"boss":32,"spent":761,"timers":{"shield":6,"poison":4,"recharge":1}},{"who":"boss","note":"the boss hits for 2 (7 blocked by the shield)","cast":null,"hp":14,"mana":244,"boss":29,"spent":761,"timers":{"shield":5,"poison":3,"recharge":0}},{"who":"you","note":"you cast recharge","cast":"recharge","hp":14,"mana":15,"boss":26,"spent":990,"timers":{"shield":4,"poison":2,"recharge":5}},{"who":"boss","note":"the boss hits for 2 (7 blocked by the shield)","cast":null,"hp":12,"mana":116,"boss":23,"spent":990,"timers":{"shield":3,"poison":1,"recharge":4}},{"who":"you","note":"you cast poison","cast":"poison","hp":12,"mana":44,"boss":20,"spent":1163,"timers":{"shield":2,"poison":6,"recharge":3}},{"who":"boss","note":"the boss hits for 2 (7 blocked by the shield)","cast":null,"hp":10,"mana":145,"boss":17,"spent":1163,"timers":{"shield":1,"poison":5,"recharge":2}},{"who":"you","note":"you cast missile","cast":"missile","hp":10,"mana":193,"boss":10,"spent":1216,"timers":{"shield":0,"poison":4,"recharge":1}},{"who":"boss","note":"the boss hits for 9","cast":null,"hp":1,"mana":294,"boss":7,"spent":1216,"timers":{"shield":0,"poison":3,"recharge":0}},{"who":"you","note":"you cast missile","cast":"missile","hp":1,"mana":241,"boss":0,"spent":1269,"timers":{"shield":0,"poison":2,"recharge":0}}],"answer":1269},"input2":{"label":"Part 2: hard","hard":true,"start":[50,500,58,9],"spells":["poison","recharge","shield","poison","recharge","shield","poison","missile","missile"],"log":[{"who":"start","note":"the fight begins","cast":null,"hp":50,"mana":500,"boss":58,"spent":0,"timers":{"shield":0,"poison":0,"recharge":0}},{"who":"you","note":"you cast poison","cast":"poison","hp":49,"mana":327,"boss":58,"spent":173,"timers":{"shield":0,"poison":6,"recharge":0}},{"who":"boss","note":"the boss hits for 9","cast":null,"hp":40,"mana":327,"boss":55,"spent":173,"timers":{"shield":0,"poison":5,"recharge":0}},{"who":"you","note":"you cast recharge","cast":"recharge","hp":39,"mana":98,"boss":52,"spent":402,"timers":{"shield":0,"poison":4,"recharge":5}},{"who":"boss","note":"the boss hits for 9","cast":null,"hp":30,"mana":199,"boss":49,"spent":402,"timers":{"shield":0,"poison":3,"recharge":4}},{"who":"you","note":"you cast shield","cast":"shield","hp":29,"mana":187,"boss":46,"spent":515,"timers":{"shield":6,"poison":2,"recharge":3}},{"who":"boss","note":"the boss hits for 2 (7 blocked by the shield)","cast":null,"hp":27,"mana":288,"boss":43,"spent":515,"timers":{"shield":5,"poison":1,"recharge":2}},{"who":"you","note":"you cast poison","cast":"poison","hp":26,"mana":216,"boss":40,"spent":688,"timers":{"shield":4,"poison":6,"recharge":1}},{"who":"boss","note":"the boss hits for 2 (7 blocked by the shield)","cast":null,"hp":24,"mana":317,"boss":37,"spent":688,"timers":{"shield":3,"poison":5,"recharge":0}},{"who":"you","note":"you cast recharge","cast":"recharge","hp":23,"mana":88,"boss":34,"spent":917,"timers":{"shield":2,"poison":4,"recharge":5}},{"who":"boss","note":"the boss hits for 2 (7 blocked by the shield)","cast":null,"hp":21,"mana":189,"boss":31,"spent":917,"timers":{"shield":1,"poison":3,"recharge":4}},{"who":"you","note":"you cast shield","cast":"shield","hp":20,"mana":177,"boss":28,"spent":1030,"timers":{"shield":6,"poison":2,"recharge":3}},{"who":"boss","note":"the boss hits for 2 (7 blocked by the shield)","cast":null,"hp":18,"mana":278,"boss":25,"spent":1030,"timers":{"shield":5,"poison":1,"recharge":2}},{"who":"you","note":"you cast poison","cast":"poison","hp":17,"mana":206,"boss":22,"spent":1203,"timers":{"shield":4,"poison":6,"recharge":1}},{"who":"boss","note":"the boss hits for 2 (7 blocked by the shield)","cast":null,"hp":15,"mana":307,"boss":19,"spent":1203,"timers":{"shield":3,"poison":5,"recharge":0}},{"who":"you","note":"you cast missile","cast":"missile","hp":14,"mana":254,"boss":12,"spent":1256,"timers":{"shield":2,"poison":4,"recharge":0}},{"who":"boss","note":"the boss hits for 2 (7 blocked by the shield)","cast":null,"hp":12,"mana":254,"boss":9,"spent":1256,"timers":{"shield":1,"poison":3,"recharge":0}},{"who":"you","note":"you cast missile","cast":"missile","hp":11,"mana":201,"boss":2,"spent":1309,"timers":{"shield":0,"poison":2,"recharge":0}},{"who":"boss","note":"poison finishes the boss","cast":null,"hp":11,"mana":201,"boss":-1,"spent":1309,"timers":{"shield":0,"poison":1,"recharge":0}}],"answer":1309}};
+// ---- kit: shared helpers (same in every day's page)
+const $=id=>document.getElementById(id);
+const fmt=n=>typeof n==='number'?n.toLocaleString('en-GB'):String(n);
+const PAL=['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23'];
+const COL={bg:'#141110',surf:'#181412',edge:'#3a322e',ink:'#f0ebe7',mute:'#a89d95',grid:'#2b2420',teal:'#38b39b',orange:'#f0602f'};
+const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>{const A=hex2rgb(a),B=hex2rgb(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+// A canvas filling a .fig element, redrawn when its size changes.
+function Fig(id,draw){
+  const el=$(id),cv=el.querySelector('canvas')||el.appendChild(document.createElement('canvas')),ctx=cv.getContext('2d');
+  const f={el,cv,ctx,w:0,h:0,dpr:1,draw,key:''};
+  f.size=()=>{const k=[el.clientWidth,el.clientHeight,devicePixelRatio].join();if(k===f.key)return false;f.key=k;
+    f.dpr=devicePixelRatio||1;f.w=el.clientWidth;f.h=el.clientHeight;cv.width=Math.round(f.w*f.dpr);cv.height=Math.round(f.h*f.dpr);return true;};
+  f.redraw=()=>{if(!f.w)f.size();ctx.setTransform(f.dpr,0,0,f.dpr,0,0);ctx.fillStyle=COL.surf;ctx.fillRect(0,0,f.w,f.h);f.draw&&f.draw(ctx,f.w,f.h);};
+  new ResizeObserver(()=>requestAnimationFrame(()=>{if(f.size())f.redraw();})).observe(el);
+  f.size();return f;
+}
+// Segmented buttons: seg('dataSeg',[['example','Example'],...],key,onpick)
+function seg(id,opts,initial,onpick){
+  const el=$(id);el.innerHTML='';const bs={};
+  for(const [k,label] of opts){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{pick(k);onpick(k);};el.appendChild(b);bs[k]=b;}
+  const pick=k=>{for(const j in bs)bs[j].setAttribute('aria-pressed',j===String(k));};pick(initial);return pick;
+}
+// Play button + range slider over frames 0..n.
+function Player(onset,{play='play',step='step',delay=()=>60,stride=()=>1}={}){
+  const P={n:0,k:0,on:false,t:0};
+  P.set=k=>{P.k=Math.max(0,Math.min(P.n,k));$(step).value=P.k;onset(P.k);};
+  P.reset=(n,k=0)=>{P.stop();P.n=n;$(step).max=n;P.set(k);};
+  const tick=()=>{if(P.k>=P.n){P.stop();return;}P.set(P.k+stride(P.k));P.t=setTimeout(tick,delay(P.k));};
+  P.start=()=>{if(P.k>=P.n)P.set(0);P.on=true;$(play).textContent='Pause';P.t=setTimeout(tick,200);};
+  P.stop=()=>{P.on=false;clearTimeout(P.t);$(play).textContent='Play';};
+  $(play).onclick=()=>P.on?P.stop():P.start();
+  $(step).oninput=e=>{P.stop();P.set(+e.target.value);};
+  return P;
+}
+// Tooltip.
+const TIP=(()=>{const d=document.createElement('div');d.className='tip';document.body.appendChild(d);
+  return {show(e,html){d.innerHTML=html;d.style.display='block';const r=d.getBoundingClientRect();
+    let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;d.style.left=x+'px';d.style.top=y+'px';},
+    hide(){d.style.display='none';}};})();
+// Fit a W x H grid of cells into a w x h box; returns {cell,x0,y0}.
+function fitGrid(w,h,W,H,pad=8,dpr=1){const cell=Math.max(.2,Math.min((w-2*pad)/W,(h-2*pad)/H));const c=cell>=2?Math.floor(cell*dpr)/dpr:cell;
+  return {cell:c,x0:Math.floor((w-W*c)/2),y0:Math.floor((h-H*c)/2)};}
+// Paint a W x H grid with rgb(i) -> [r,g,b] (or null for background), crisp.
+const _off=document.createElement('canvas');
+function paintGrid(ctx,W,H,rgb,g){const o=_off;o.width=W;o.height=H;const ox=o.getContext('2d'),img=ox.createImageData(W,H),bg=hex2rgb(COL.surf);
+  for(let i=0;i<W*H;i++){const c=rgb(i)||bg;img.data[i*4]=c[0];img.data[i*4+1]=c[1];img.data[i*4+2]=c[2];img.data[i*4+3]=255;}
+  ox.putImageData(img,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(o,g.x0,g.y0,W*(g.cw||g.cell),H*(g.ch||g.cell));}
+// Line chart. series: [{v:[...],color,label}] ; opts {x0:1, mark:k, ylab, xlab, log, bars}
+function chart(ctx,w,h,series,o={}){
+  const L=o.L||56,R=12,T=12,B=28,n=Math.max(...series.map(s=>s.v.length)),x0=o.x0??0;
+  let lo=o.min??0,hi=o.max??series.reduce((m,s)=>s.v.reduce((a,b)=>b>a?b:a,m),-Infinity);
+  if(o.min===undefined){lo=Math.min(0,series.reduce((m,s)=>s.v.reduce((a,b)=>b<a?b:a,m),Infinity));}
+  if(hi===lo)hi=lo+1;
+  const tr=o.log?v=>Math.log10(Math.max(1,v)):v=>v,TL=tr(o.log?1:lo),TH=tr(hi);
+  const X=k=>L+(w-L-R)*(n<=1?.5:(o.bars?(k+.5)/n:k/(n-1))),Y=v=>h-B-(h-T-B)*(tr(v)-TL)/(TH-TL);
+  ctx.font='12px Barlow,sans-serif';ctx.fillStyle=COL.mute;ctx.textAlign='right';ctx.textBaseline='middle';ctx.lineWidth=1;
+  const ticks=o.log?Array.from({length:Math.floor(TH/Math.ceil(TH/5))+1},(_,i)=>10**(i*Math.ceil(TH/5))):[lo,hi-lo>20?Math.round((lo+hi)/2):(lo+hi)/2,hi];
+  for(const t of ticks){ctx.strokeStyle=COL.grid;ctx.beginPath();ctx.moveTo(L,Y(t));ctx.lineTo(w-R,Y(t));ctx.stroke();ctx.fillText(short(t),L-6,Y(t));}
+  ctx.textAlign='center';const every=niceEvery(n);for(let k=0;k<n;k+=every)ctx.fillText(fmt(k+x0),X(k),h-B+14);
+  if(o.xlab){ctx.textAlign='right';const tw=ctx.measureText(o.xlab).width;ctx.fillStyle=COL.surf;ctx.fillRect(w-R-tw-4,T-2,tw+6,16);ctx.fillStyle=COL.mute;ctx.fillText(o.xlab,w-R,T+6);}
+  if(o.ylab){ctx.textAlign='left';ctx.fillText(o.ylab,L+4,T+6);}
+  for(const s of series){ctx.strokeStyle=s.color;ctx.fillStyle=s.color;ctx.lineWidth=2;
+    if(o.bars){const bw=Math.max(1,(w-L-R)/n-(n<80?2:0));s.v.forEach((v,k)=>{const y=Y(v),y0=Y(Math.max(lo,0));ctx.fillStyle=s.colors?s.colors[k]:s.color;ctx.fillRect(X(k)-bw/2,Math.min(y,y0),bw,Math.max(1,Math.abs(y0-y)));});}
+    else{ctx.beginPath();s.v.forEach((v,k)=>k?ctx.lineTo(X(k),Y(v)):ctx.moveTo(X(k),Y(v)));ctx.stroke();}}
+  if(o.mark!=null&&o.mark>=0&&o.mark<n){ctx.strokeStyle=COL.ink;ctx.setLineDash([3,3]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(o.mark),T);ctx.lineTo(X(o.mark),h-B);ctx.stroke();ctx.setLineDash([]);
+    if(!o.bars)for(const s of series)if(o.mark<s.v.length){ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(X(o.mark),Y(s.v[o.mark]),4.5,0,7);ctx.fill();ctx.strokeStyle=COL.surf;ctx.lineWidth=2;ctx.stroke();}}
+  return {X,Y,L,R,T,B};
+}
+function niceEvery(n){for(const e of [1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,1e5,2e5,5e5,1e6])if(n/e<=10)return e;return 1e7;}
+function short(v){const a=Math.abs(v);if(a>=1e12)return (v/1e12).toFixed(a>=1e13?0:1)+'T';if(a>=1e9)return (v/1e9).toFixed(a>=1e10?0:1)+'B';if(a>=1e6)return (v/1e6).toFixed(a>=1e7?0:1)+'M';if(a>=1e4)return (v/1e3).toFixed(0)+'k';return fmt(Math.round(v*100)/100);}
+// Which dataset to start with: #example / #input / #anything
+const HASH=location.hash.slice(1);
+// ---- end kit
+
+let D;
+const SC={missile:PAL[0],drain:PAL[1],shield:PAL[2],poison:PAL[4],recharge:PAL[3]};
+const hf=Fig('hFig',(c,w,h)=>{if(!D)return;chart(c,w,h,[{v:D.log.map(e=>e.hp),color:PAL[0]},{v:D.log.map(e=>Math.max(0,e.boss)),color:PAL[1]}],{mark:P.k,x0:0,min:0,ylab:'hit points: yours (blue), the boss\'s (orange)'});});
+const mf=Fig('mFig',(c,w,h)=>{if(!D)return;chart(c,w,h,[{v:D.log.map(e=>e.mana),color:PAL[3]},{v:D.log.map(e=>e.spent),color:mix(COL.surf,COL.ink,.5)}],{mark:P.k,x0:0,min:0,ylab:'mana: in hand (amber), spent so far (grey)'});});
+const ef=Fig('eFig',(c,w,h)=>{if(!D)return;const n=D.log.length,L=70,R=w-12,X=i=>L+(R-L)*i/Math.max(1,n-1),ks=['shield','poison','recharge'],rh=(h-30)/3;
+  ks.forEach((k2,j)=>{const y=20+j*rh;c.fillStyle=COL.mute;c.font='11px Barlow,sans-serif';c.textAlign='right';c.fillText(k2,L-8,y+rh/2+4);D.log.forEach((e,i)=>{if(e.timers[k2]){c.fillStyle=i<=P.k?SC[k2]:mix(COL.surf,SC[k2],.3);const cw=(R-L)/(n-1),x0=Math.max(L,X(i)-cw/2),x1=Math.min(R,X(i)+cw/2);c.fillRect(x0,y+3,x1-x0-1,rh-6);}});});
+  const xm=X(P.k);c.strokeStyle=COL.ink;c.setLineDash([3,3]);c.beginPath();c.moveTo(xm,16);c.lineTo(xm,h-6);c.stroke();c.setLineDash([]);
+  c.fillStyle=COL.mute;c.textAlign='left';c.fillText('effects still running after each half-turn',8,12);});
+function show(){hf.redraw();mf.redraw();ef.redraw();if(!D)return;const k=P.k,e=D.log[k];
+  $('status').innerHTML=`<h2>${k?`${e.who==='you'?'Your':"The boss's"} turn`:'The start'} (${k} of ${D.log.length-1})</h2><p>${esc(e.note[0].toUpperCase()+e.note.slice(1))}.</p><p>You: <b>${e.hp}</b> hit points, ${fmt(e.mana)} mana. Boss: <b>${Math.max(0,e.boss)}</b> hit points.</p>`+(k===D.log.length-1?`<p>The boss is dead, for <b>${fmt(D.answer)}</b> mana. No cheaper sequence of spells wins.</p>`:'');
+  let ci=0;$('chips').innerHTML=D.spells.map(s=>{const done=D.log.slice(0,k+1).filter(x=>x.cast).length>ci++;return `<span style="background:${done?SC[s]:mix(COL.surf,SC[s],.35)}">${s}</span>`;}).join('');}
+const P=Player(show,{delay:()=>700});
+function pick(k){D=ALL[k];const cost={missile:53,drain:73,shield:113,poison:173,recharge:229};console.assert(D.spells.reduce((a,s)=>a+cost[s],0)===D.answer&&D.log.at(-1).spent===D.answer,'mana');console.assert(D.log.at(-1).boss<=0&&D.log.every(e=>e.hp>0),'win');
+  $('title').innerHTML=`${D.hard?'Hard mode: the':'The'} boss falls for <b>${fmt(D.answer)}</b> mana`;$('a1').textContent=fmt(D.answer);P.reset(D.log.length-1,D.log.length-1);}
+const opts=[['example','Example 1'],['example2','Example 2']];if(ALL.input)opts.push(['input','Part 1'],['input2','Part 2: hard']);
+const k0=ALL[HASH]?HASH:ALL.input?'input':'example';
+seg('dSeg',opts,k0,pick);
+pick(k0);
+}
+</script>
+</body>
+</html>

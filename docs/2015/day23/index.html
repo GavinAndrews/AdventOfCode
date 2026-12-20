@@ -15,13 +15,19 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2015</a> / Day 23</p>
 <h1><span class="mute">2015 Day 23:</span> Opening the Turing Lock</h1>
 <p><a href="https://adventofcode.com/2015/day/23">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#virtual-machine">Virtual machine</a><a class="chip" href="../../algorithms.html#reverse-engineering">Reverse engineering</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">170</div></div><div class="card"><p>Part 2</p><div class="big">247</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+<section class="notes"><h2>Approach</h2><p>Written in Python: an interpreter for the six instructions. <code>jio</code> means jump if one, not jump if odd, which is the puzzle's trap.</p>
+<ul><li><b>Part 1:</b> b = 170.</li><li><b>Part 2:</b> starting with a = 1, b = 247.</li></ul>
+<p>The program's first line, <code>jio a, +16</code>, picks one of two blocks of <code>inc</code> and <code>tpl</code> lines, which build a starting number in a: 4,591 for part 1, 113,383 for part 2. The rest is a loop that applies the Collatz rule (halve if even, else 3a + 1) until a is 1, counting the steps in b. The interpreter needs none of this: the loop runs only a few hundred times.</p>
+<p>The puzzle's example (a ends at 2) is now in <code>test.txt</code>, and <code>day23.py</code> checks it.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="opening-the-turing-lock.html">Open it full size</a>.</p><iframe class="viz" src="opening-the-turing-lock.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day23.py <span>Python, 47 lines</span></summary><pre><code class="language-python">import fileinput
 
-<section><h2>Solution</h2><details class="code" open><summary>day23.py <span>Python, 34 lines</span></summary><pre><code class="language-python">import fileinput
 
-program = [line.replace(&quot;,&quot;, &quot;&quot;).split() for line in fileinput.input(&quot;input.txt&quot;) if line.strip()]
+
+def read_program(name):
+    return [line.replace(&quot;,&quot;, &quot;&quot;).split() for line in fileinput.input(name) if line.strip()]
 
 # Part 1: the value in register b when the program finishes.
 #
@@ -31,12 +37,19 @@ program = [line.replace(&quot;,&quot;, &quot;&quot;).split() for line in fileinp
 #    counter leaves the program.
 #
 # Part 2: the same with a starting at 1.
+#
+# 2. What the program does: the first part builds a number in a (a different
+#    one when a starts at 1), then the loop runs the Collatz rule on it,
+#    halving when even and taking 3a + 1 when odd, counting the steps in b
+#    until a reaches 1.
 
 
-def run(a):
+def run(program, a, trace=None):
     reg, pc = {&quot;a&quot;: a, &quot;b&quot;: 0}, 0
     while 0 &lt;= pc &lt; len(program):
         op, *args = program[pc]
+        if trace is not None:
+            trace(pc, reg)
         if op == &quot;hlf&quot;:
             reg[args[0]] //= 2
         elif op == &quot;tpl&quot;:
@@ -47,11 +60,14 @@ def run(a):
             pc += int(args[-1])
             continue
         pc += 1
-    return reg[&quot;b&quot;]
+    return reg
 
 
-print(&quot;Part 1:&quot;, run(0))
-print(&quot;Part 2:&quot;, run(1))
+if __name__ == &#x27;__main__&#x27;:
+    assert run(read_program(&quot;test.txt&quot;), 0)[&quot;a&quot;] == 2
+    program = read_program(&quot;input.txt&quot;)
+    print(&quot;Part 1:&quot;, run(program, 0)[&quot;b&quot;])
+    print(&quot;Part 2:&quot;, run(program, 1)[&quot;b&quot;])
 </code></pre></details></section>
 <nav class="pager"><a href="../day22/index.html">&larr; Day 22</a><a href="../day24/index.html">Day 24 &rarr;</a></nav>
 </main>

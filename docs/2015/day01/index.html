@@ -15,10 +15,12 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2015</a> / Day 1</p>
 <h1><span class="mute">2015 Day 1:</span> Not Quite Lisp</h1>
 <p><a href="https://adventofcode.com/2015/day/1">The puzzle on adventofcode.com</a> &middot; Kotlin</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a><a class="chip" href="../../algorithms.html#parsing">Parsing</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">138</div></div><div class="card"><p>Part 2</p><div class="big">1771</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
+<section class="notes"><h2>Approach</h2><p>Written in Kotlin: one pass over the brackets, going up a floor for <code>(</code> and down for <code>)</code>, and remembering the first position where the floor is −1.</p>
+<ul><li><b>Part 1:</b> Santa ends on floor 138.</li><li><b>Part 2:</b> bracket 1,771 first takes him into the basement.</li></ul>
+<p><code>Day1Test.kt</code> checks the puzzle's nine part 1 examples and both answers. There is no Kotlin compiler on the machine that builds the page, so the page's build repeats the walk in Python, and checks the same examples, the part 2 examples and both answers.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="not-quite-lisp.html">Open it full size</a>.</p><iframe class="viz" src="not-quite-lisp.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>Day1.kt <span>Kotlin, 33 lines</span></summary><pre><code class="language-kotlin">package aoc2015.day01
 
 import java.io.File

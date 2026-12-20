@@ -3,12 +3,16 @@ import itertools
 
 import networkx as nx
 
-graph = nx.Graph()
-for line in fileinput.input("input.txt"):
-    if line.strip():
-        places, distance = line.split(" = ")
-        a, b = places.split(" to ")
-        graph.add_edge(a, b, weight=int(distance))
+
+
+def read_graph(name):
+    graph = nx.Graph()
+    for line in fileinput.input(name):
+        if line.strip():
+            places, distance = line.split(" = ")
+            a, b = places.split(" to ")
+            graph.add_edge(a, b, weight=int(distance))
+    return graph
 
 # Part 1: the shortest route that visits every location exactly once (start
 # and end anywhere).
@@ -19,14 +23,20 @@ for line in fileinput.input("input.txt"):
 # 2. A route and its reverse are the same length, so only orders whose first
 #    place sorts before their last are tried.
 
-def length(route):
+def length(graph, route):
     return sum(graph[a][b]["weight"] for a, b in itertools.pairwise(route))
 
 
-routes = [r for r in itertools.permutations(graph.nodes) if r[0] < r[-1]]  # step 2
-lengths = [length(r) for r in routes]
-print("Part 1:", min(lengths))
+def routes(graph):
+    """Every route, one direction only, with its length."""
+    return [(length(graph, r), r) for r in itertools.permutations(graph.nodes) if r[0] < r[-1]]  # step 2
+
 
 # Part 2: the longest such route. Same search, the other end.
 
-print("Part 2:", max(lengths))
+if __name__ == '__main__':
+    example = routes(read_graph("test.txt"))
+    assert min(example)[0] == 605 and max(example)[0] == 982
+    all_routes = routes(read_graph("input.txt"))
+    print("Part 1:", min(all_routes)[0])
+    print("Part 2:", max(all_routes)[0])

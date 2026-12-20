@@ -15,18 +15,25 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2015</a> / Day 7</p>
 <h1><span class="mute">2015 Day 7:</span> Some Assembly Required</h1>
 <p><a href="https://adventofcode.com/2015/day/7">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#recursion">Recursion</a><a class="chip" href="../../algorithms.html#memoisation">Memoisation</a><a class="chip" href="../../algorithms.html#topological-sort">Topological sort</a><a class="chip" href="../../algorithms.html#bit-manipulation">Bit manipulation</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">3176</div></div><div class="card"><p>Part 2</p><div class="big">14710</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
-<section><h2>Solution</h2><details class="code" open><summary>day07.py <span>Python, 51 lines</span></summary><pre><code class="language-python">import fileinput
+<section class="notes"><h2>Approach</h2><p>Written in Python. Each line defines one wire as a number, another wire, or a 16-bit gate on wires: AND, OR, NOT, LSHIFT and RSHIFT.</p>
+<ol><li>Store each wire's tokens by name.</li><li>Work out a wire by working out what it depends on first, recursively, with <code>functools.cache</code> remembering every wire's value. Shared parts of the circuit would make the work blow up without the cache.</li><li>Signals are 16-bit, so NOT and LSHIFT are masked with 0xFFFF.</li><li>Part 2 replaces b's definition with part 1's signal on a and starts a fresh cache. <code>day07.py</code> now builds the cached function inside <code>circuit(wires)</code>, so each part gets its own.</li></ol>
+<ul><li><b>Part 1:</b> wire a carries 3,176.</li><li><b>Part 2:</b> with b overridden, 14,710. 317 of the 339 wires change.</li></ul>
+<p>The circuit is 209 gates deep but never more than 5 wide: nearly a single chain. The puzzle's example circuit is now in <code>test.txt</code>, and <code>day07.py</code> checks all eight of its signals. The example has no wire a, so the page adds one wire, <code>out</code>, to join it up.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="some-assembly-required.html">Open it full size</a>.</p><iframe class="viz" src="some-assembly-required.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day07.py <span>Python, 65 lines</span></summary><pre><code class="language-python">import fileinput
 from functools import cache
 
-wires = {}
-for line in fileinput.input(&quot;input.txt&quot;):
-    if line.strip():
-        expr, target = line.strip().split(&quot; -&gt; &quot;)
-        wires[target] = expr.split()
+
+
+def read_wires(name):
+    wires = {}
+    for line in fileinput.input(name):
+        if line.strip():
+            expr, target = line.strip().split(&quot; -&gt; &quot;)
+            wires[target] = expr.split()
+    return wires
 
 # Part 1: the signal on wire a.
 #
@@ -38,37 +45,47 @@ for line in fileinput.input(&quot;input.txt&quot;):
 # 3. Signals are 16-bit, so NOT and LSHIFT are masked with 0xFFFF.
 
 
-@cache
-def signal(name):
-    if name.isdigit():
-        return int(name)
-    tokens = wires[name]
-    if len(tokens) == 1:
-        return signal(tokens[0])
-    if tokens[0] == &quot;NOT&quot;:
-        return ~signal(tokens[1]) &amp; 0xFFFF  # step 3
-    a, op, b = tokens
-    x, y = signal(a), signal(b)
-    if op == &quot;AND&quot;:
-        return x &amp; y
-    if op == &quot;OR&quot;:
-        return x | y
-    if op == &quot;LSHIFT&quot;:
-        return (x &lt;&lt; y) &amp; 0xFFFF
-    return x &gt;&gt; y  # RSHIFT
+def circuit(wires):
+    &quot;&quot;&quot;A cached signal(name) function for this circuit.&quot;&quot;&quot;
+    @cache
+    def signal(name):
+        if name.isdigit():
+            return int(name)
+        tokens = wires[name]
+        if len(tokens) == 1:
+            return signal(tokens[0])
+        if tokens[0] == &quot;NOT&quot;:
+            return ~signal(tokens[1]) &amp; 0xFFFF  # step 3
+        a, op, b = tokens
+        x, y = signal(a), signal(b)
+        if op == &quot;AND&quot;:
+            return x &amp; y
+        if op == &quot;OR&quot;:
+            return x | y
+        if op == &quot;LSHIFT&quot;:
+            return (x &lt;&lt; y) &amp; 0xFFFF
+        return x &gt;&gt; y  # RSHIFT
+    return signal
 
-
-a = signal(&quot;a&quot;)
-print(&quot;Part 1:&quot;, a)
 
 # Part 2: override wire b with part 1&#x27;s signal on a, reset the others, and
 # read a again.
 #
-# 4. Replace b&#x27;s definition with that number and clear the cache.
+# 4. Replace b&#x27;s definition with that number and start a fresh cache.
 
-wires[&quot;b&quot;] = [str(a)]
-signal.cache_clear()
-print(&quot;Part 2:&quot;, signal(&quot;a&quot;))
+
+def part2(wires):
+    a = circuit(wires)(&quot;a&quot;)
+    return circuit({**wires, &quot;b&quot;: [str(a)]})(&quot;a&quot;)
+
+
+if __name__ == &#x27;__main__&#x27;:
+    signal = circuit(read_wires(&quot;test.txt&quot;))
+    want = {&quot;d&quot;: 72, &quot;e&quot;: 507, &quot;f&quot;: 492, &quot;g&quot;: 114, &quot;h&quot;: 65412, &quot;i&quot;: 65079, &quot;x&quot;: 123, &quot;y&quot;: 456}
+    assert all(signal(w) == v for w, v in want.items())
+    wires = read_wires(&quot;input.txt&quot;)
+    print(&quot;Part 1:&quot;, circuit(wires)(&quot;a&quot;))
+    print(&quot;Part 2:&quot;, part2(wires))
 </code></pre></details></section>
 <nav class="pager"><a href="../day06/index.html">&larr; Day 6</a><a href="../day08/index.html">Day 8 &rarr;</a></nav>
 </main>

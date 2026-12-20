@@ -15,13 +15,14 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2015</a> / Day 11</p>
 <h1><span class="mute">2015 Day 11:</span> Corporate Policy</h1>
 <p><a href="https://adventofcode.com/2015/day/11">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#brute-force">Brute force</a><a class="chip" href="../../algorithms.html#parsing">Parsing</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">cqjxxyzz</div></div><div class="card"><p>Part 2</p><div class="big">cqkaabcc</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
-<section><h2>Solution</h2><details class="code" open><summary>day11.py <span>Python, 53 lines</span></summary><pre><code class="language-python">import fileinput
-
-start = next(line.strip() for line in fileinput.input(&quot;input.txt&quot;) if line.strip())
+<section class="notes"><h2>Approach</h2><p>Written in Python. Incrementing a password counts in base 26, a to z, carrying from the right.</p>
+<ol><li>A valid password has a straight of three letters, two different pairs, and none of i, o and l.</li><li>Count upwards until one is valid.</li><li>A speed-up: once a password has i, o or l, every password until that letter changes is invalid too. So bump that letter and set everything after it to a.</li></ol>
+<ul><li><b>Part 1:</b> after cqjxjnds comes cqjxxyzz, 172,429 candidates later.</li><li><b>Part 2:</b> after that comes cqkaabcc, another 664,911 candidates on.</li></ul>
+<p><code>day11.py</code> now checks the puzzle's examples: the three passwords that break a rule, and the next passwords after abcdefgh and ghijklmn.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="corporate-policy.html">Open it full size</a>.</p><iframe class="viz" src="corporate-policy.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day11.py <span>Python, 56 lines</span></summary><pre><code class="language-python">import fileinput
 
 # Part 1: Santa&#x27;s next password after his current one.
 #
@@ -53,9 +54,11 @@ def valid(p):  # step 2
     return straight and len(pairs) &gt;= 2 and not set(p) &amp; set(&quot;iol&quot;)
 
 
-def next_password(p):
+def next_password(p, trace=None):
     p = increment(p)
     while not valid(p):
+        if trace is not None:
+            trace(p)
         for i, ch in enumerate(p):  # step 3
             if ch in &quot;iol&quot;:
                 p = p[:i] + chr(ord(ch) + 1) + &quot;a&quot; * (len(p) - i - 1)
@@ -65,12 +68,15 @@ def next_password(p):
     return p
 
 
-first = next_password(start)
-print(&quot;Part 1:&quot;, first)
-
 # Part 2: the one after that. Same search again from part 1&#x27;s answer.
 
-print(&quot;Part 2:&quot;, next_password(first))
+if __name__ == &#x27;__main__&#x27;:
+    assert not valid(&quot;hijklmmn&quot;) and not valid(&quot;abbceffg&quot;) and not valid(&quot;abbcegjk&quot;)
+    assert next_password(&quot;abcdefgh&quot;) == &quot;abcdffaa&quot; and next_password(&quot;ghijklmn&quot;) == &quot;ghjaabcc&quot;
+    start = next(line.strip() for line in fileinput.input(&quot;input.txt&quot;) if line.strip())
+    first = next_password(start)
+    print(&quot;Part 1:&quot;, first)
+    print(&quot;Part 2:&quot;, next_password(first))
 </code></pre></details></section>
 <nav class="pager"><a href="../day10/index.html">&larr; Day 10</a><a href="../day12/index.html">Day 12 &rarr;</a></nav>
 </main>

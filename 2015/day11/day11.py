@@ -1,7 +1,5 @@
 import fileinput
 
-start = next(line.strip() for line in fileinput.input("input.txt") if line.strip())
-
 # Part 1: Santa's next password after his current one.
 #
 # 1. A password is 8 lower-case letters; "incrementing" it is counting in
@@ -32,9 +30,11 @@ def valid(p):  # step 2
     return straight and len(pairs) >= 2 and not set(p) & set("iol")
 
 
-def next_password(p):
+def next_password(p, trace=None):
     p = increment(p)
     while not valid(p):
+        if trace is not None:
+            trace(p)
         for i, ch in enumerate(p):  # step 3
             if ch in "iol":
                 p = p[:i] + chr(ord(ch) + 1) + "a" * (len(p) - i - 1)
@@ -44,9 +44,12 @@ def next_password(p):
     return p
 
 
-first = next_password(start)
-print("Part 1:", first)
-
 # Part 2: the one after that. Same search again from part 1's answer.
 
-print("Part 2:", next_password(first))
+if __name__ == '__main__':
+    assert not valid("hijklmmn") and not valid("abbceffg") and not valid("abbcegjk")
+    assert next_password("abcdefgh") == "abcdffaa" and next_password("ghijklmn") == "ghjaabcc"
+    start = next(line.strip() for line in fileinput.input("input.txt") if line.strip())
+    first = next_password(start)
+    print("Part 1:", first)
+    print("Part 2:", next_password(first))

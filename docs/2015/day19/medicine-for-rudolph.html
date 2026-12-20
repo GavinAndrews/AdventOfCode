@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Medicine for Rudolph</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--surf:#181412;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--teal:#38b39b;--orange:#f0602f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1440px;margin:0 auto;display:grid;gap:14px}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+h1 b{color:var(--teal);white-space:nowrap}
+.lede{color:var(--mute);margin:0;max-width:100ch}
+.lede b{color:var(--ink);font-weight:600}
+code{font:14px ui-monospace,Consolas,monospace;color:var(--ink)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.top input[type=range]{flex:1 1 260px}
+.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:minmax(92px,auto);border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;padding:0 14px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+.btn{min-height:44px;min-width:84px;padding:0 16px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+.btn:hover{background:#28221f}
+select{min-height:44px;padding:0 10px;border:1px solid var(--edge);border-radius:6px;background:var(--panel)}
+input[type=range]{min-height:44px;margin:0;accent-color:var(--teal)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:16px;align-items:start}
+.col{display:grid;gap:12px}
+.fig{position:relative;border:1px solid var(--edge);border-radius:6px;background:var(--surf);overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.tall{height:clamp(420px,calc(100vh - 330px),760px)}
+.mid{height:300px}.short{height:220px}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:6px}
+.card p b{color:var(--ink);font-weight:600}
+.status{min-height:150px;font-variant-numeric:tabular-nums}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{font:700 28px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:14px}
+.legend span{display:inline-flex;gap:7px;align-items:center}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:2px}
+.legend i.ln{height:2px;width:22px;border-radius:0}
+.tip{position:fixed;pointer-events:none;z-index:9;background:#0d0b0a;border:1px solid var(--edge);border-radius:6px;padding:8px 10px;font-size:14px;line-height:1.4;max-width:340px;display:none;font-variant-numeric:tabular-nums}
+.tip b{font-weight:600}
+table.t{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;width:100%}
+table.t th,table.t td{padding:3px 8px;border-bottom:1px solid #2b2420;text-align:right}
+table.t th{color:var(--mute);font-weight:500}
+table.t td:first-child,table.t th:first-child{text-align:left}
+.scroll{max-height:340px;overflow:auto}
+@media(max-width:1100px){.main{grid-template-columns:minmax(0,1fr)}}
+
+#mFig{height:clamp(420px,calc(100vh - 330px),640px)}
+.ex code{font-size:.95rem}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1 id="title"></h1>
+  <p class="lede">A machine builds molecules by replacements such as <code>H => HO</code>, each swapping one element for several. <b>Part 1</b> wants how many different molecules one replacement can make from the medicine. <b>Part 2</b> wants the fewest steps to make the medicine from a single electron, <code>e</code>. Your solution is Python: part 1 tries every replacement at every place, and part 2 counts tokens, because the rules have a special shape.</p>
+  <div class="top"><div class="seg" id="dSeg" role="group" aria-label="Molecule"></div><button type="button" class="btn" id="play">Play</button><input type="range" id="step" min="0" max="5" value="0" aria-label="Token"></div>
+  <div class="main">
+    <div class="col">
+      <div class="fig" id="mFig"><canvas role="img" aria-label="The medicine molecule, token by token"></canvas></div>
+      <div class="legend" id="leg"></div>
+    </div>
+    <div class="col">
+      <div class="card status" id="status" aria-live="polite"></div>
+      <div class="answers"><div class="card"><p>Part 1: molecules</p><div class="big" id="a1"></div></div><div class="card"><p>Part 2: fewest steps</p><div class="big" id="a2"></div></div></div>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const ALL={"input":{"rules":[["Al","ThF"],["Al","ThRnFAr"],["B","BCa"],["B","TiB"],["B","TiRnFAr"],["Ca","CaCa"],["Ca","PB"],["Ca","PRnFAr"],["Ca","SiRnFYFAr"],["Ca","SiRnMgAr"],["Ca","SiTh"],["F","CaF"],["F","PMg"],["F","SiAl"],["H","CRnAlAr"],["H","CRnFYFYFAr"],["H","CRnFYMgAr"],["H","CRnMgYFAr"],["H","HCa"],["H","NRnFYFAr"],["H","NRnMgAr"],["H","NTh"],["H","OB"],["H","ORnFAr"],["Mg","BF"],["Mg","TiMg"],["N","CRnFAr"],["N","HSi"],["O","CRnFYFAr"],["O","CRnMgAr"],["O","HP"],["O","NRnFAr"],["O","OTi"],["P","CaP"],["P","PTi"],["P","SiRnFAr"],["Si","CaSi"],["Th","ThCa"],["Ti","BP"],["Ti","TiTi"],["e","HF"],["e","NAl"],["e","OMg"]],"molecule":"CRnCaCaCaSiRnBPTiMgArSiRnSiRnMgArSiRnCaFArTiTiBSiThFYCaFArCaCaSiThCaPBSiThSiThCaCaPTiRnPBSiThRnFArArCaCaSiThCaSiThSiRnMgArCaPTiBPRnFArSiThCaSiRnFArBCaSiRnCaPRnFArPMgYCaFArCaPTiTiTiBPBSiThCaPTiBPBSiRnFArBPBSiRnCaFArBPRnSiRnFArRnSiRnBFArCaFArCaCaCaSiThSiThCaCaPBPTiTiRnFArCaPTiBSiAlArPBCaCaCaCaCaSiRnMgArCaSiThFArThCaSiThCaSiRnCaFYCaSiRnFYFArFArCaSiRnFYFArCaSiRnBPMgArSiThPRnFArCaSiRnFArTiRnSiRnFYFArCaSiRnBFArCaSiRnTiMgArSiThCaSiThCaFArPRnFArSiRnFArTiTiTiTiBCaCaSiRnCaCaFYFArSiThCaPTiBPTiBCaSiThSiRnMgArCaF","tokens":[["C",0],["Rn",0],["Ca",1],["Ca",1],["Ca",1],["Si",1],["Rn",1],["B",2],["P",2],["Ti",2],["Mg",2],["Ar",1],["Si",1],["Rn",1],["Si",2],["Rn",2],["Mg",3],["Ar",2],["Si",2],["Rn",2],["Ca",3],["F",3],["Ar",2],["Ti",2],["Ti",2],["B",2],["Si",2],["Th",2],["F",2],["Y",2],["Ca",2],["F",2],["Ar",1],["Ca",1],["Ca",1],["Si",1],["Th",1],["Ca",1],["P",1],["B",1],["Si",1],["Th",1],["Si",1],["Th",1],["Ca",1],["Ca",1],["P",1],["Ti",1],["Rn",1],["P",2],["B",2],["Si",2],["Th",2],["Rn",2],["F",3],["Ar",2],["Ar",1],["Ca",1],["Ca",1],["Si",1],["Th",1],["Ca",1],["Si",1],["Th",1],["Si",1],["Rn",1],["Mg",2],["Ar",1],["Ca",1],["P",1],["Ti",1],["B",1],["P",1],["Rn",1],["F",2],["Ar",1],["Si",1],["Th",1],["Ca",1],["Si",1],["Rn",1],["F",2],["Ar",1],["B",1],["Ca",1],["Si",1],["Rn",1],["Ca",2],["P",2],["Rn",2],["F",3],["Ar",2],["P",2],["Mg",2],["Y",2],["Ca",2],["F",2],["Ar",1],["Ca",1],["P",1],["Ti",1],["Ti",1],["Ti",1],["B",1],["P",1],["B",1],["Si",1],["Th",1],["Ca",1],["P",1],["Ti",1],["B",1],["P",1],["B",1],["Si",1],["Rn",1],["F",2],["Ar",1],["B",1],["P",1],["B",1],["Si",1],["Rn",1],["Ca",2],["F",2],["Ar",1],["B",1],["P",1],["Rn",1],["Si",2],["Rn",2],["F",3],["Ar",2],["Rn",2],["Si",3],["Rn",3],["B",4],["F",4],["Ar",3],["Ca",3],["F",3],["Ar",2],["Ca",2],["Ca",2],["Ca",2],["Si",2],["Th",2],["Si",2],["Th",2],["Ca",2],["Ca",2],["P",2],["B",2],["P",2],["Ti",2],["Ti",2],["Rn",2],["F",3],["Ar",2],["Ca",2],["P",2],["Ti",2],["B",2],["Si",2],["Al",2],["Ar",1],["P",1],["B",1],["Ca",1],["Ca",1],["Ca",1],["Ca",1],["Ca",1],["Si",1],["Rn",1],["Mg",2],["Ar",1],["Ca",1],["Si",1],["Th",1],["F",1],["Ar",0],["Th",0],["Ca",0],["Si",0],["Th",0],["Ca",0],["Si",0],["Rn",0],["Ca",1],["F",1],["Y",1],["Ca",1],["Si",1],["Rn",1],["F",2],["Y",2],["F",2],["Ar",1],["F",1],["Ar",0],["Ca",0],["Si",0],["Rn",0],["F",1],["Y",1],["F",1],["Ar",0],["Ca",0],["Si",0],["Rn",0],["B",1],["P",1],["Mg",1],["Ar",0],["Si",0],["Th",0],["P",0],["Rn",0],["F",1],["Ar",0],["Ca",0],["Si",0],["Rn",0],["F",1],["Ar",0],["Ti",0],["Rn",0],["Si",1],["Rn",1],["F",2],["Y",2],["F",2],["Ar",1],["Ca",1],["Si",1],["Rn",1],["B",2],["F",2],["Ar",1],["Ca",1],["Si",1],["Rn",1],["Ti",2],["Mg",2],["Ar",1],["Si",1],["Th",1],["Ca",1],["Si",1],["Th",1],["Ca",1],["F",1],["Ar",0],["P",0],["Rn",0],["F",1],["Ar",0],["Si",0],["Rn",0],["F",1],["Ar",0],["Ti",0],["Ti",0],["Ti",0],["Ti",0],["B",0],["Ca",0],["Ca",0],["Si",0],["Rn",0],["Ca",1],["Ca",1],["F",1],["Y",1],["F",1],["Ar",0],["Si",0],["Th",0],["Ca",0],["P",0],["Ti",0],["B",0],["P",0],["Ti",0],["B",0],["Ca",0],["Si",0],["Th",0],["Si",0],["Rn",0],["Mg",1],["Ar",0],["Ca",0],["F",0]],"per_rule":[["Al","ThF",1],["Al","ThRnFAr",1],["B","BCa",22],["B","TiB",22],["B","TiRnFAr",22],["Ca","CaCa",52],["Ca","PB",52],["Ca","PRnFAr",52],["Ca","SiRnFYFAr",52],["Ca","SiRnMgAr",52],["Ca","SiTh",52],["F","CaF",32],["F","PMg",32],["F","SiAl",32],["H","CRnAlAr",0],["H","CRnFYFYFAr",0],["H","CRnFYMgAr",0],["H","CRnMgYFAr",0],["H","HCa",0],["H","NRnFYFAr",0],["H","NRnMgAr",0],["H","NTh",0],["H","OB",0],["H","ORnFAr",0],["Mg","BF",8],["Mg","TiMg",8],["N","CRnFAr",0],["N","HSi",0],["O","CRnFYFAr",0],["O","CRnMgAr",0],["O","HP",0],["O","NRnFAr",0],["O","OTi",0],["P","CaP",23],["P","PTi",23],["P","SiRnFAr",23],["Si","CaSi",42],["Th","ThCa",19],["Ti","BP",20],["Ti","TiTi",20],["e","HF",0],["e","NAl",0],["e","OMg",0]],"answers":[535,212]},"example":{"rules":[["e","H"],["e","O"],["H","HO"],["H","OH"],["O","HH"]],"cases":[{"molecule":"HOH","made":["HHHH","HOHO","HOOH","OHOH"],"steps":3},{"molecule":"HOHOHO","made":["HHHHOHO","HOHHHHO","HOHOHHH","HOHOHOO","HOHOOHO","HOOHOHO","OHOHOHO"],"steps":6}]}};
+// ---- kit: shared helpers (same in every day's page)
+const $=id=>document.getElementById(id);
+const fmt=n=>typeof n==='number'?n.toLocaleString('en-GB'):String(n);
+const PAL=['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23'];
+const COL={bg:'#141110',surf:'#181412',edge:'#3a322e',ink:'#f0ebe7',mute:'#a89d95',grid:'#2b2420',teal:'#38b39b',orange:'#f0602f'};
+const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>{const A=hex2rgb(a),B=hex2rgb(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+// A canvas filling a .fig element, redrawn when its size changes.
+function Fig(id,draw){
+  const el=$(id),cv=el.querySelector('canvas')||el.appendChild(document.createElement('canvas')),ctx=cv.getContext('2d');
+  const f={el,cv,ctx,w:0,h:0,dpr:1,draw,key:''};
+  f.size=()=>{const k=[el.clientWidth,el.clientHeight,devicePixelRatio].join();if(k===f.key)return false;f.key=k;
+    f.dpr=devicePixelRatio||1;f.w=el.clientWidth;f.h=el.clientHeight;cv.width=Math.round(f.w*f.dpr);cv.height=Math.round(f.h*f.dpr);return true;};
+  f.redraw=()=>{if(!f.w)f.size();ctx.setTransform(f.dpr,0,0,f.dpr,0,0);ctx.fillStyle=COL.surf;ctx.fillRect(0,0,f.w,f.h);f.draw&&f.draw(ctx,f.w,f.h);};
+  new ResizeObserver(()=>requestAnimationFrame(()=>{if(f.size())f.redraw();})).observe(el);
+  f.size();return f;
+}
+// Segmented buttons: seg('dataSeg',[['example','Example'],...],key,onpick)
+function seg(id,opts,initial,onpick){
+  const el=$(id);el.innerHTML='';const bs={};
+  for(const [k,label] of opts){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{pick(k);onpick(k);};el.appendChild(b);bs[k]=b;}
+  const pick=k=>{for(const j in bs)bs[j].setAttribute('aria-pressed',j===String(k));};pick(initial);return pick;
+}
+// Play button + range slider over frames 0..n.
+function Player(onset,{play='play',step='step',delay=()=>60,stride=()=>1}={}){
+  const P={n:0,k:0,on:false,t:0};
+  P.set=k=>{P.k=Math.max(0,Math.min(P.n,k));$(step).value=P.k;onset(P.k);};
+  P.reset=(n,k=0)=>{P.stop();P.n=n;$(step).max=n;P.set(k);};
+  const tick=()=>{if(P.k>=P.n){P.stop();return;}P.set(P.k+stride(P.k));P.t=setTimeout(tick,delay(P.k));};
+  P.start=()=>{if(P.k>=P.n)P.set(0);P.on=true;$(play).textContent='Pause';P.t=setTimeout(tick,200);};
+  P.stop=()=>{P.on=false;clearTimeout(P.t);$(play).textContent='Play';};
+  $(play).onclick=()=>P.on?P.stop():P.start();
+  $(step).oninput=e=>{P.stop();P.set(+e.target.value);};
+  return P;
+}
+// Tooltip.
+const TIP=(()=>{const d=document.createElement('div');d.className='tip';document.body.appendChild(d);
+  return {show(e,html){d.innerHTML=html;d.style.display='block';const r=d.getBoundingClientRect();
+    let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;d.style.left=x+'px';d.style.top=y+'px';},
+    hide(){d.style.display='none';}};})();
+// Fit a W x H grid of cells into a w x h box; returns {cell,x0,y0}.
+function fitGrid(w,h,W,H,pad=8,dpr=1){const cell=Math.max(.2,Math.min((w-2*pad)/W,(h-2*pad)/H));const c=cell>=2?Math.floor(cell*dpr)/dpr:cell;
+  return {cell:c,x0:Math.floor((w-W*c)/2),y0:Math.floor((h-H*c)/2)};}
+// Paint a W x H grid with rgb(i) -> [r,g,b] (or null for background), crisp.
+const _off=document.createElement('canvas');
+function paintGrid(ctx,W,H,rgb,g){const o=_off;o.width=W;o.height=H;const ox=o.getContext('2d'),img=ox.createImageData(W,H),bg=hex2rgb(COL.surf);
+  for(let i=0;i<W*H;i++){const c=rgb(i)||bg;img.data[i*4]=c[0];img.data[i*4+1]=c[1];img.data[i*4+2]=c[2];img.data[i*4+3]=255;}
+  ox.putImageData(img,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(o,g.x0,g.y0,W*(g.cw||g.cell),H*(g.ch||g.cell));}
+// Line chart. series: [{v:[...],color,label}] ; opts {x0:1, mark:k, ylab, xlab, log, bars}
+function chart(ctx,w,h,series,o={}){
+  const L=o.L||56,R=12,T=12,B=28,n=Math.max(...series.map(s=>s.v.length)),x0=o.x0??0;
+  let lo=o.min??0,hi=o.max??series.reduce((m,s)=>s.v.reduce((a,b)=>b>a?b:a,m),-Infinity);
+  if(o.min===undefined){lo=Math.min(0,series.reduce((m,s)=>s.v.reduce((a,b)=>b<a?b:a,m),Infinity));}
+  if(hi===lo)hi=lo+1;
+  const tr=o.log?v=>Math.log10(Math.max(1,v)):v=>v,TL=tr(o.log?1:lo),TH=tr(hi);
+  const X=k=>L+(w-L-R)*(n<=1?.5:(o.bars?(k+.5)/n:k/(n-1))),Y=v=>h-B-(h-T-B)*(tr(v)-TL)/(TH-TL);
+  ctx.font='12px Barlow,sans-serif';ctx.fillStyle=COL.mute;ctx.textAlign='right';ctx.textBaseline='middle';ctx.lineWidth=1;
+  const ticks=o.log?Array.from({length:Math.floor(TH/Math.ceil(TH/5))+1},(_,i)=>10**(i*Math.ceil(TH/5))):[lo,hi-lo>20?Math.round((lo+hi)/2):(lo+hi)/2,hi];
+  for(const t of ticks){ctx.strokeStyle=COL.grid;ctx.beginPath();ctx.moveTo(L,Y(t));ctx.lineTo(w-R,Y(t));ctx.stroke();ctx.fillText(short(t),L-6,Y(t));}
+  ctx.textAlign='center';const every=niceEvery(n);for(let k=0;k<n;k+=every)ctx.fillText(fmt(k+x0),X(k),h-B+14);
+  if(o.xlab){ctx.textAlign='right';const tw=ctx.measureText(o.xlab).width;ctx.fillStyle=COL.surf;ctx.fillRect(w-R-tw-4,T-2,tw+6,16);ctx.fillStyle=COL.mute;ctx.fillText(o.xlab,w-R,T+6);}
+  if(o.ylab){ctx.textAlign='left';ctx.fillText(o.ylab,L+4,T+6);}
+  for(const s of series){ctx.strokeStyle=s.color;ctx.fillStyle=s.color;ctx.lineWidth=2;
+    if(o.bars){const bw=Math.max(1,(w-L-R)/n-(n<80?2:0));s.v.forEach((v,k)=>{const y=Y(v),y0=Y(Math.max(lo,0));ctx.fillStyle=s.colors?s.colors[k]:s.color;ctx.fillRect(X(k)-bw/2,Math.min(y,y0),bw,Math.max(1,Math.abs(y0-y)));});}
+    else{ctx.beginPath();s.v.forEach((v,k)=>k?ctx.lineTo(X(k),Y(v)):ctx.moveTo(X(k),Y(v)));ctx.stroke();}}
+  if(o.mark!=null&&o.mark>=0&&o.mark<n){ctx.strokeStyle=COL.ink;ctx.setLineDash([3,3]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(o.mark),T);ctx.lineTo(X(o.mark),h-B);ctx.stroke();ctx.setLineDash([]);
+    if(!o.bars)for(const s of series)if(o.mark<s.v.length){ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(X(o.mark),Y(s.v[o.mark]),4.5,0,7);ctx.fill();ctx.strokeStyle=COL.surf;ctx.lineWidth=2;ctx.stroke();}}
+  return {X,Y,L,R,T,B};
+}
+function niceEvery(n){for(const e of [1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,1e5,2e5,5e5,1e6])if(n/e<=10)return e;return 1e7;}
+function short(v){const a=Math.abs(v);if(a>=1e12)return (v/1e12).toFixed(a>=1e13?0:1)+'T';if(a>=1e9)return (v/1e9).toFixed(a>=1e10?0:1)+'B';if(a>=1e6)return (v/1e6).toFixed(a>=1e7?0:1)+'M';if(a>=1e4)return (v/1e3).toFixed(0)+'k';return fmt(Math.round(v*100)/100);}
+// Which dataset to start with: #example / #input / #anything
+const HASH=location.hash.slice(1);
+// ---- end kit
+
+let D,mode;
+const kind=t=>t==='Rn'||t==='Ar'?1:t==='Y'?2:0,KC=[PAL[0],PAL[1],PAL[3]];
+const mf=Fig('mFig',(c,w,h)=>{if(mode==='example'){const E=ALL.example;c.fillStyle=COL.ink;c.font='14px ui-monospace,Consolas,monospace';c.textAlign='left';let y=30;c.fillStyle=COL.mute;c.font='11px Barlow,sans-serif';c.fillText('the example rules',16,y);y+=20;c.font='14px ui-monospace,Consolas,monospace';c.fillStyle=COL.ink;E.rules.forEach(([a,b])=>{c.fillText(`${a} => ${b}`,16,y);y+=20;});
+    E.cases.forEach((cs,i)=>{const x=260+i*260;let yy=30;c.fillStyle=COL.mute;c.font='11px Barlow,sans-serif';c.fillText(`one replacement on ${cs.molecule} makes ${cs.made.length}:`,x,yy);yy+=20;c.font='14px ui-monospace,Consolas,monospace';c.fillStyle=COL.ink;cs.made.forEach(m=>{c.fillText(m,x,yy);yy+=20;});yy+=10;c.fillStyle=COL.mute;c.font='11px Barlow,sans-serif';c.fillText(`from e, ${cs.molecule} takes ${cs.steps} steps`,x,yy);});return;}
+  if(!D)return;const k=P.k,T=D.tokens,per=Math.max(10,Math.floor((w-20)/38)),cw=(w-20)/per,rows=Math.ceil(T.length/per),rh=Math.min(60,(h-30)/rows),ox=10,oy=24;
+  T.forEach(([t,d],i)=>{const x=ox+(i%per)*cw,y=oy+Math.floor(i/per)*rh,kd=kind(t),on=i<=k;c.fillStyle=on?KC[kd]:mix(COL.surf,KC[kd],.25);c.beginPath();c.roundRect(x+1.5,y+rh*.32,cw-3,rh*.6,4);c.fill();
+    c.fillStyle=on?'#fff':COL.mute;c.font=`600 ${Math.min(13,cw/2.6)}px Barlow,sans-serif`;c.textAlign='center';c.fillText(t,x+cw/2,y+rh*.32+rh*.38);
+    for(let j=0;j<d;j++){c.fillStyle=mix(COL.surf,PAL[1],.35+.15*j);c.fillRect(x+1.5,y+rh*.26-j*4,cw-3,3);}
+    if(i===k){c.strokeStyle=COL.ink;c.lineWidth=2;c.strokeRect(x+.5,y+rh*.3,cw-1,rh*.64);c.lineWidth=1;}});
+  c.fillStyle=COL.mute;c.font='11px Barlow,sans-serif';c.textAlign='left';c.fillText(`the medicine, ${T.length} tokens (a capital letter and any lower-case letter after it); the bars above show how deep inside Rn … Ar each token is`,8,12);});
+function show(){mf.redraw();if(mode==='example'){$('status').innerHTML=`<h2>The examples</h2><p>From HOH, one replacement makes 4 different molecules, and from HOHOHO, 7. Here e becomes a single element, so the counting trick of part 2 doesn't apply; a small breadth-first search gives 3 and 6 steps.</p>`;return;}
+  if(!D)return;const k=P.k,s=D.tokens.slice(0,k+1).map(t=>t[0]),n=s.length,rn=s.filter(t=>t==='Rn').length,ar=s.filter(t=>t==='Ar').length,y=s.filter(t=>t==='Y').length;
+  $('status').innerHTML=`<h2>Token ${k+1} of ${D.tokens.length}: ${D.tokens[k][0]}</h2><p>Every rule turns one token into two, or into a pattern like X Rn Y Ar or X Rn Y Y Ar, with Y separating the parts. Rn, Y and Ar never get replaced: they work like brackets and commas. So each step adds one token, plus 2 for each Rn … Ar pair and 2 for each Y.</p><p>So far: ${n} tokens − ${rn} Rn − ${ar} Ar − 2 × ${y} Y − 1 = <b>${n-rn-ar-2*y-1}</b> steps.</p>`+(k===D.tokens.length-1?`<p>The whole medicine takes <b>${D.answers[1]}</b> steps from e, whatever order the rules are used in.</p>`:'');}
+const P=Player(show,{delay:()=>60});
+function pick(k){mode=k;D=ALL.input;$('leg').innerHTML=mode==='example'?'':`<span><i style="background:${PAL[0]}"></i>an element rules can replace</span><span><i style="background:${PAL[1]}"></i>Rn and Ar: the brackets</span><span><i style="background:${PAL[3]}"></i>Y: the comma</span>`;
+  if(mode==='example'){$('title').innerHTML='HOH: <b>4</b> molecules in one step; <b>3</b> steps from e';$('a1').textContent=D?D.answers[0]:'—';$('a2').textContent=D?D.answers[1]:'—';P.reset(0,0);return;}
+  const T=D.tokens.map(t=>t[0]);console.assert(T.join('')===D.molecule,'tokens');console.assert(T.length-T.filter(t=>t==='Rn').length-T.filter(t=>t==='Ar').length-2*T.filter(t=>t==='Y').length-1===D.answers[1],'formula');console.assert(!D.rules.some(([a])=>['Rn','Ar','Y'].includes(a)),'never replaced');
+  $('title').innerHTML=`<b>${D.answers[0]}</b> molecules in one step; <b>${D.answers[1]}</b> steps from e`;$('a1').textContent=D.answers[0];$('a2').textContent=D.answers[1];P.reset(D.tokens.length-1,D.tokens.length-1);}
+const opts=[['example','Examples']];if(ALL.input)opts.push(['input','Your medicine']);
+const k0=ALL[HASH]?HASH:ALL.input?'input':'example';
+seg('dSeg',opts,k0,pick);
+pick(k0);
+}
+</script>
+</body>
+</html>

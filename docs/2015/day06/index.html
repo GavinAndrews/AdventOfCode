@@ -15,18 +15,24 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2015</a> / Day 6</p>
 <h1><span class="mute">2015 Day 6:</span> Probably a Fire Hazard</h1>
 <p><a href="https://adventofcode.com/2015/day/6">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#grid">Grid walking</a><a class="chip" href="../../algorithms.html#bit-manipulation">Bit manipulation</a><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">377891</div></div><div class="card"><p>Part 2</p><div class="big">14110788</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
-<section><h2>Solution</h2><details class="code" open><summary>day06.py <span>Python, 46 lines</span></summary><pre><code class="language-python">import fileinput
+<section class="notes"><h2>Approach</h2><p>Written in Python, replaying 300 rectangle instructions on a 1000 × 1000 grid.</p>
+<ol><li><b>Part 1:</b> each row of lights is one Python integer used as a bit set, bit x for light x. A rectangle's columns are then one mask, and turn on, turn off and toggle are <code>|=</code>, <code>&amp;= ~</code> and <code>^=</code> on each of its rows, with no loop over single lights. Counting set bits gives 377,891 lights on.</li><li><b>Part 2:</b> bits can't hold a brightness, so each row is a list of numbers, and each rectangle's slice of a row is rewritten with a list comprehension: total brightness 14,110,788. It takes a couple of seconds.</li></ol>
+<p><code>day06.py</code> now checks the puzzle's examples for both parts.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="probably-a-fire-hazard.html">Open it full size</a>.</p><iframe class="viz" src="probably-a-fire-hazard.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day06.py <span>Python, 72 lines</span></summary><pre><code class="language-python">import fileinput
 import re
 
-steps = []
-for line in fileinput.input(&quot;input.txt&quot;):
-    m = re.match(r&quot;(turn on|turn off|toggle) (\d+),(\d+) through (\d+),(\d+)&quot;, line)
-    if m:
-        steps.append((m[1], *map(int, m.groups()[1:])))
+
+
+def parse(lines):
+    steps = []
+    for line in lines:
+        m = re.match(r&quot;(turn on|turn off|toggle) (\d+),(\d+) through (\d+),(\d+)&quot;, line)
+        if m:
+            steps.append((m[1], *map(int, m.groups()[1:])))
+    return steps
 
 # Part 1: how many of the 1000 x 1000 lights are lit after the instructions.
 #
@@ -36,17 +42,22 @@ for line in fileinput.input(&quot;input.txt&quot;):
 #    rows: no loop over individual lights.
 # 2. Count the lit lights by counting the set bits of every row.
 
-rows = [0] * 1000
-for action, x1, y1, x2, y2 in steps:
-    mask = ((1 &lt;&lt; (x2 - x1 + 1)) - 1) &lt;&lt; x1  # step 1
-    for y in range(y1, y2 + 1):
-        if action == &quot;turn on&quot;:
-            rows[y] |= mask
-        elif action == &quot;turn off&quot;:
-            rows[y] &amp;= ~mask
-        else:
-            rows[y] ^= mask
-print(&quot;Part 1:&quot;, sum(row.bit_count() for row in rows))  # step 2
+def lit(steps):
+    rows = [0] * 1000
+    for action, x1, y1, x2, y2 in steps:
+        mask = ((1 &lt;&lt; (x2 - x1 + 1)) - 1) &lt;&lt; x1  # step 1
+        for y in range(y1, y2 + 1):
+            if action == &quot;turn on&quot;:
+                rows[y] |= mask
+            elif action == &quot;turn off&quot;:
+                rows[y] &amp;= ~mask
+            else:
+                rows[y] ^= mask
+    return rows
+
+
+def part1(steps):
+    return sum(row.bit_count() for row in lit(steps))  # step 2
 
 # Part 2: the lights have brightness instead: on adds 1, off takes 1 away
 # (never below 0), toggle adds 2. What is the total brightness?
@@ -57,13 +68,30 @@ print(&quot;Part 1:&quot;, sum(row.bit_count() for row in rows))  # step 2
 #    enough here: a few seconds.)
 
 CHANGE = {&quot;turn on&quot;: 1, &quot;turn off&quot;: -1, &quot;toggle&quot;: 2}
-grid = [[0] * 1000 for _ in range(1000)]
-for action, x1, y1, x2, y2 in steps:
-    change = CHANGE[action]
-    for y in range(y1, y2 + 1):
-        row = grid[y]
-        row[x1:x2 + 1] = [max(0, v + change) for v in row[x1:x2 + 1]]  # step 3
-print(&quot;Part 2:&quot;, sum(map(sum, grid)))
+
+
+def brightness(steps):
+    grid = [[0] * 1000 for _ in range(1000)]
+    for action, x1, y1, x2, y2 in steps:
+        change = CHANGE[action]
+        for y in range(y1, y2 + 1):
+            row = grid[y]
+            row[x1:x2 + 1] = [max(0, v + change) for v in row[x1:x2 + 1]]  # step 3
+    return grid
+
+
+def part2(steps):
+    return sum(map(sum, brightness(steps)))
+
+
+if __name__ == &#x27;__main__&#x27;:
+    assert part1(parse([&quot;turn on 0,0 through 999,999&quot;])) == 1_000_000
+    assert part1(parse([&quot;turn on 0,0 through 999,999&quot;, &quot;toggle 0,0 through 999,0&quot;])) == 999_000
+    assert part1(parse([&quot;turn on 0,0 through 999,999&quot;, &quot;turn off 499,499 through 500,500&quot;])) == 999_996
+    assert part2(parse([&quot;turn on 0,0 through 0,0&quot;])) == 1 and part2(parse([&quot;toggle 0,0 through 999,999&quot;])) == 2_000_000
+    steps = parse(fileinput.input(&quot;input.txt&quot;))
+    print(&quot;Part 1:&quot;, part1(steps))
+    print(&quot;Part 2:&quot;, part2(steps))
 </code></pre></details></section>
 <nav class="pager"><a href="../day05/index.html">&larr; Day 5</a><a href="../day07/index.html">Day 7 &rarr;</a></nav>
 </main>

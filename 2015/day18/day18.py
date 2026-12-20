@@ -2,7 +2,10 @@ import fileinput
 
 import numpy as np
 
-grid = np.array([[ch == "#" for ch in line.strip()] for line in fileinput.input("input.txt") if line.strip()], dtype=np.uint8)
+
+
+def read_grid(name):
+    return np.array([[ch == "#" for ch in line.strip()] for line in fileinput.input(name) if line.strip()], dtype=np.uint8)
 
 # Part 1: how many lights are on after 100 steps of a Game of Life?
 #
@@ -29,12 +32,20 @@ def corners_on(g):  # step 3
     return g
 
 
-g = grid
-for _ in range(100):
-    g = step(g)
-print("Part 1:", int(g.sum()))
+def run(grid, steps, stuck=False, trace=None):
+    g = corners_on(grid) if stuck else grid
+    for _ in range(steps):
+        g = step(g)
+        if stuck:
+            g = corners_on(g)
+        if trace is not None:
+            trace(g)
+    return int(g.sum())
 
-g = corners_on(grid)
-for _ in range(100):
-    g = corners_on(step(g))
-print("Part 2:", int(g.sum()))
+
+if __name__ == '__main__':
+    example = read_grid("test.txt")
+    assert run(example, 4) == 4 and run(example, 5, stuck=True) == 17
+    grid = read_grid("input.txt")
+    print("Part 1:", run(grid, 100))
+    print("Part 2:", run(grid, 100, stuck=True))

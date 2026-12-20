@@ -2,7 +2,6 @@ import fileinput
 import itertools
 import re
 
-boss_hp, boss_damage, boss_armor = map(int, re.findall(r"\d+", "".join(fileinput.input("input.txt"))))
 PLAYER_HP = 100
 
 # The shop: (cost, damage, armor).
@@ -22,16 +21,40 @@ NOTHING = (0, 0, 0)
 # Part 2: the most gold that still loses. Same loadouts, other side.
 
 
+def read_boss(name):
+    boss_hp, boss_damage, boss_armor = map(int, re.findall(r"\d+", "".join(fileinput.input(name))))
+    return boss_hp, boss_damage, boss_armor
+
+
 def turns_to_kill(hp, hit):
     return -(-hp // max(1, hit))
 
 
-wins, losses = [], []
-for weapon in WEAPONS:
-    for armor in [NOTHING] + ARMOR:
-        for rings in [()] + [(r,) for r in RINGS] + list(itertools.combinations(RINGS, 2)):
-            cost, damage, defence = map(sum, zip(weapon, armor, *rings))
-            won = turns_to_kill(boss_hp, damage - boss_armor) <= turns_to_kill(PLAYER_HP, boss_damage - defence)  # step 2
-            (wins if won else losses).append(cost)
-print("Part 1:", min(wins))
-print("Part 2:", max(losses))
+def player_wins(hp, damage, defence, boss):
+    boss_hp, boss_damage, boss_armor = boss
+    return turns_to_kill(boss_hp, damage - boss_armor) <= turns_to_kill(hp, boss_damage - defence)  # step 2
+
+
+def loadouts():
+    """Every legal set of items (step 1), as (cost, damage, armor, items)."""
+    for weapon in WEAPONS:
+        for armor in [NOTHING] + ARMOR:
+            for rings in [()] + [(r,) for r in RINGS] + list(itertools.combinations(RINGS, 2)):
+                cost, damage, defence = map(sum, zip(weapon, armor, *rings))
+                yield cost, damage, defence, (weapon, armor) + rings
+
+
+def solve(boss):
+    wins, losses = [], []
+    for cost, damage, defence, _ in loadouts():
+        (wins if player_wins(PLAYER_HP, damage, defence, boss) else losses).append(cost)
+    return min(wins), max(losses)
+
+
+if __name__ == '__main__':
+    # The puzzle's example: 8 hit points, 5 damage, 5 armor beats a boss of 12, 7, 2.
+    assert player_wins(8, 5, 5, (12, 7, 2))
+    assert sum(1 for _ in loadouts()) == 660
+    part1, part2 = solve(read_boss("input.txt"))
+    print("Part 1:", part1)
+    print("Part 2:", part2)

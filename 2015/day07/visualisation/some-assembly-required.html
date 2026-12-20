@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Some Assembly Required</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--surf:#181412;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--teal:#38b39b;--orange:#f0602f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1440px;margin:0 auto;display:grid;gap:14px}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+h1 b{color:var(--teal);white-space:nowrap}
+.lede{color:var(--mute);margin:0;max-width:100ch}
+.lede b{color:var(--ink);font-weight:600}
+code{font:14px ui-monospace,Consolas,monospace;color:var(--ink)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.top input[type=range]{flex:1 1 260px}
+.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:minmax(92px,auto);border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;padding:0 14px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+.btn{min-height:44px;min-width:84px;padding:0 16px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+.btn:hover{background:#28221f}
+select{min-height:44px;padding:0 10px;border:1px solid var(--edge);border-radius:6px;background:var(--panel)}
+input[type=range]{min-height:44px;margin:0;accent-color:var(--teal)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:16px;align-items:start}
+.col{display:grid;gap:12px}
+.fig{position:relative;border:1px solid var(--edge);border-radius:6px;background:var(--surf);overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.tall{height:clamp(420px,calc(100vh - 330px),760px)}
+.mid{height:300px}.short{height:220px}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:6px}
+.card p b{color:var(--ink);font-weight:600}
+.status{min-height:150px;font-variant-numeric:tabular-nums}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{font:700 28px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:14px}
+.legend span{display:inline-flex;gap:7px;align-items:center}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:2px}
+.legend i.ln{height:2px;width:22px;border-radius:0}
+.tip{position:fixed;pointer-events:none;z-index:9;background:#0d0b0a;border:1px solid var(--edge);border-radius:6px;padding:8px 10px;font-size:14px;line-height:1.4;max-width:340px;display:none;font-variant-numeric:tabular-nums}
+.tip b{font-weight:600}
+table.t{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;width:100%}
+table.t th,table.t td{padding:3px 8px;border-bottom:1px solid #2b2420;text-align:right}
+table.t th{color:var(--mute);font-weight:500}
+table.t td:first-child,table.t th:first-child{text-align:left}
+.scroll{max-height:340px;overflow:auto}
+@media(max-width:1100px){.main{grid-template-columns:minmax(0,1fr)}}
+
+#cFig{height:clamp(420px,calc(100vh - 330px),640px)}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1 id="title"></h1>
+  <p class="lede">Bobby's kit is a circuit of wires and 16-bit logic gates: AND, OR, NOT, LSHIFT and RSHIFT. Each line gives one wire's signal as a number, another wire, or a gate on wires. <b>Part 1</b> wants the signal on wire a. <b>Part 2</b> overrides wire b with that signal, resets everything else, and wants a again. Your solution is Python: it works out a wire by first working out what it depends on, recursively, caching every wire's value.</p>
+  <div class="top"><div class="seg" id="dSeg" role="group" aria-label="Circuit"></div><div class="seg" id="pSeg" role="group" aria-label="Part"></div><button type="button" class="btn" id="play">Play</button><input type="range" id="step" min="0" max="5" value="0" aria-label="Wire worked out"></div>
+  <div class="main">
+    <div class="col">
+      <div class="fig" id="cFig"><canvas role="img" aria-label="The circuit, layer by layer"></canvas></div>
+      <div class="legend" id="leg"></div>
+    </div>
+    <div class="col">
+      <div class="card status" id="status" aria-live="polite"></div>
+      <div class="answers"><div class="card"><p>Part 1: wire a</p><div class="big" id="a1"></div></div><div class="card"><p>Part 2: a again</p><div class="big" id="a2"></div></div></div>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const ALL={"example":{"label":"Example","names":["d","e","f","g","h","i","out","x","y"],"ops":["x AND y","x OR y","x LSHIFT 2","y RSHIFT 2","NOT x","NOT y","d OR h","123","456"],"deps":[[7,8],[7,8],[7],[8],[7],[8],[0,4],[],[]],"depth":[1,1,1,1,1,1,2,0,0],"order":[7,8,0,4,6,1,2,3,5],"v1":[72,507,492,114,65412,65079,65484,123,456],"target":6},"input":{"label":"Your circuit","names":["a","aa","ab","ac","ad","ae","af","ag","ah","ai","aj","ak","al","am","an","ao","ap","aq","ar","as","at","au","av","aw","ax","ay","az","b","ba","bb","bc","bd","be","bf","bg","bh","bi","bj","bk","bl","bm","bn","bo","bp","bq","br","bs","bt","bu","bv","bw","bx","by","bz","c","ca","cb","cc","cd","ce","cf","cg","ch","ci","cj","ck","cl","cm","cn","co","cp","cq","cr","cs","ct","cu","cv","cw","cx","cy","cz","d","da","db","dc","dd","de","df","dg","dh","di","dj","dk","dl","dm","dn","do","dp","dq","dr","ds","dt","du","dv","dw","dx","dy","dz","e","ea","eb","ec","ed","ee","ef","eg","eh","ei","ej","ek","el","em","en","eo","ep","eq","er","es","et","eu","ev","ew","ex","ey","ez","f","fa","fb","fc","fd","fe","ff","fg","fh","fi","fj","fk","fl","fm","fn","fo","fp","fq","fr","fs","ft","fu","fv","fw","fx","fy","fz","g","ga","gb","gc","gd","ge","gf","gg","gh","gi","gj","gk","gl","gm","gn","go","gp","gq","gr","gs","gt","gu","gv","gw","gx","gy","gz","h","ha","hb","hc","hd","he","hf","hg","hh","hi","hj","hk","hl","hm","hn","ho","hp","hq","hr","hs","ht","hu","hv","hw","hx","hy","hz","i","ia","ib","ic","id","ie","if","ig","ih","ii","ij","ik","il","im","in","io","ip","iq","ir","is","it","iu","iv","iw","ix","iy","iz","j","ja","jb","jc","jd","je","jf","jg","jh","ji","jj","jk","jl","jm","jn","jo","jp","jq","jr","js","jt","ju","jv","jw","jx","jy","jz","k","ka","kb","kc","kd","ke","kf","kg","kh","ki","kj","kk","kl","km","kn","ko","kp","kq","kr","ks","kt","ku","kv","kw","kx","ky","kz","l","la","lb","lc","ld","le","lf","lg","lh","li","lj","lk","ll","lm","ln","lo","lp","lq","lr","ls","lt","lu","lv","lw","lx","ly","lz","m","ma","n","o","p","q","r","s","t","u","v","w","x","y","z"],"ops":["lx","x RSHIFT 5","z OR aa","z AND aa","NOT ac","ab AND ad","y OR ae","y AND ae","NOT ag","af AND ah","x OR ai","x AND ai","NOT ak","aj AND al","1 AND am","u LSHIFT 1","ao OR an","x RSHIFT 1","an LSHIFT 15","aq OR ar","as RSHIFT 2","as RSHIFT 3","as RSHIFT 5","au OR av","au AND av","NOT ax","aw AND ay","44430","at OR az","at AND az","NOT bb","ba AND bc","as OR bd","as AND bd","NOT bf","be AND bg","1 AND bh","ap LSHIFT 1","bj OR bi","as RSHIFT 1","bi LSHIFT 15","bl OR bm","bn RSHIFT 2","bn RSHIFT 3","bn RSHIFT 5","bp OR bq","bp AND bq","NOT bs","br AND bt","bo OR bu","bo AND bu","NOT bw","bv AND bx","bn OR by","0","bn AND by","NOT ca","bz AND cb","1 AND cc","bk LSHIFT 1","ce OR cd","bn RSHIFT 1","cd LSHIFT 15","cg OR ch","ci RSHIFT 2","ci RSHIFT 3","ci RSHIFT 5","ck OR cl","ck AND cl","NOT cn","cm AND co","cj OR cp","cj AND cp","NOT cr","cq AND cs","ci OR ct","ci AND ct","NOT cv","cu AND cw","1 AND cx","cf LSHIFT 1","b RSHIFT 2","cz OR cy","ci RSHIFT 1","cy LSHIFT 15","db OR dc","dd RSHIFT 2","dd RSHIFT 3","dd RSHIFT 5","df OR dg","df AND dg","NOT di","dh AND dj","de OR dk","de AND dk","NOT dm","dl AND dn","dd OR do","dd AND do","NOT dq","dp AND dr","1 AND ds","da LSHIFT 1","du OR dt","dd RSHIFT 1","dt LSHIFT 15","dw OR dx","dy RSHIFT 2","b RSHIFT 3","dy RSHIFT 3","dy RSHIFT 5","ea OR eb","ea AND eb","NOT ed","ec AND ee","dz OR ef","dz AND ef","NOT eh","eg AND ei","dy OR ej","dy AND ej","NOT el","ek AND em","1 AND en","dv LSHIFT 1","ep OR eo","dy RSHIFT 1","eo LSHIFT 15","er OR es","et RSHIFT 2","et RSHIFT 3","et RSHIFT 5","ev OR ew","ev AND ew","NOT ey","b RSHIFT 5","ex AND ez","eu OR fa","eu AND fa","NOT fc","fb AND fd","et OR fe","et AND fe","NOT fg","ff AND fh","1 AND fi","eq LSHIFT 1","fk OR fj","et RSHIFT 1","fj LSHIFT 15","fm OR fn","fo RSHIFT 2","fo RSHIFT 3","fo RSHIFT 5","fq OR fr","fq AND fr","NOT ft","fs AND fu","fp OR fv","fp AND fv","NOT fx","fw AND fy","e OR f","fo OR fz","fo AND fz","NOT gb","ga AND gc","1 AND gd","fl LSHIFT 1","gf OR ge","fo RSHIFT 1","ge LSHIFT 15","gh OR gi","gj RSHIFT 2","gj RSHIFT 3","gj RSHIFT 5","gl OR gm","gl AND gm","NOT go","gn AND gp","gk OR gq","gk AND gq","NOT gs","gr AND gt","gj OR gu","gj AND gu","NOT gw","gv AND gx","1 AND gy","e AND f","gg LSHIFT 1","ha OR gz","gj RSHIFT 1","gz LSHIFT 15","hc OR hd","he RSHIFT 2","he RSHIFT 3","he RSHIFT 5","hg OR hh","hg AND hh","NOT hj","hi AND hk","hf OR hl","hf AND hl","NOT hn","hm AND ho","he OR hp","he AND hp","NOT hr","hq AND hs","1 AND ht","hb LSHIFT 1","hv OR hu","he RSHIFT 1","hu LSHIFT 15","hx OR hy","NOT h","hz RSHIFT 2","hz RSHIFT 3","hz RSHIFT 5","ib OR ic","ib AND ic","NOT ie","id AND if","ia OR ig","ia AND ig","NOT ii","ih AND ij","hz OR ik","hz AND ik","NOT im","il AND in","1 AND io","hw LSHIFT 1","iq OR ip","hz RSHIFT 1","ip LSHIFT 15","is OR it","iu RSHIFT 2","iu RSHIFT 3","iu RSHIFT 5","iw OR ix","iw AND ix","g AND i","NOT iz","iy AND ja","iv OR jb","iv AND jb","NOT jd","jc AND je","iu OR jf","iu AND jf","NOT jh","jg AND ji","1 AND jj","ir LSHIFT 1","jl OR jk","iu RSHIFT 1","jk LSHIFT 15","jn OR jo","jp RSHIFT 2","jp RSHIFT 3","jp RSHIFT 5","jr OR js","jr AND js","NOT ju","jt AND jv","jq OR jw","jq AND jw","NOT jy","d OR j","jx AND jz","jp OR ka","jp AND ka","NOT kc","kb AND kd","1 AND ke","jm LSHIFT 1","kg OR kf","jp RSHIFT 1","kf LSHIFT 15","ki OR kj","kk RSHIFT 2","kk RSHIFT 3","kk RSHIFT 5","km OR kn","km AND kn","NOT kp","ko AND kq","kl OR kr","kl AND kr","NOT kt","ks AND ku","kk OR kv","kk AND kv","NOT kx","kw AND ky","d AND j","1 AND kz","kh LSHIFT 1","lb OR la","kk RSHIFT 1","la LSHIFT 15","ld OR le","lf RSHIFT 2","lf RSHIFT 3","lf RSHIFT 5","lh OR li","lh AND li","NOT lk","lj AND ll","lg OR lm","lg AND lm","NOT lo","ln AND lp","lf OR lq","lf AND lq","NOT ls","lr AND lt","1 AND lu","lc LSHIFT 1","lw OR lv","lf RSHIFT 1","lv LSHIFT 15","NOT l","ly OR lz","k AND m","b OR n","b AND n","NOT p","o AND q","1 AND r","c LSHIFT 1","t OR s","b RSHIFT 1","s LSHIFT 15","v OR w","x RSHIFT 2","x RSHIFT 3"],"deps":[[321],[336],[338,1],[338,1],[3],[2,4],[337,5],[337,5],[7],[6,8],[336,9],[336,9],[11],[10,12],[13],[333],[15,14],[336],[14],[17,18],[19],[19],[19],[21,22],[21,22],[24],[23,25],[],[20,26],[20,26],[29],[28,30],[19,31],[19,31],[33],[32,34],[35],[16],[37,36],[19],[36],[39,40],[41],[41],[41],[43,44],[43,44],[46],[45,47],[42,48],[42,48],[50],[49,51],[41,52],[],[41,52],[55],[53,56],[57],[38],[59,58],[41],[58],[61,62],[63],[63],[63],[65,66],[65,66],[68],[67,69],[64,70],[64,70],[72],[71,73],[63,74],[63,74],[76],[75,77],[78],[60],[27],[80,79],[63],[79],[83,84],[85],[85],[85],[87,88],[87,88],[90],[89,91],[86,92],[86,92],[94],[93,95],[85,96],[85,96],[98],[97,99],[100],[82],[102,101],[85],[101],[104,105],[106],[27],[106],[106],[109,110],[109,110],[112],[111,113],[107,114],[107,114],[116],[115,117],[106,118],[106,118],[120],[119,121],[122],[103],[124,123],[106],[123],[126,127],[128],[128],[128],[130,131],[130,131],[133],[27],[132,134],[129,136],[129,136],[138],[137,139],[128,140],[128,140],[142],[141,143],[144],[125],[146,145],[128],[145],[148,149],[150],[150],[150],[152,153],[152,153],[155],[154,156],[151,157],[151,157],[159],[158,160],[108,135],[150,161],[150,161],[164],[163,165],[166],[147],[168,167],[150],[167],[170,171],[172],[172],[172],[174,175],[174,175],[177],[176,178],[173,179],[173,179],[181],[180,182],[172,183],[172,183],[185],[184,186],[187],[108,135],[169],[190,188],[172],[188],[192,193],[194],[194],[194],[196,197],[196,197],[199],[198,200],[195,201],[195,201],[203],[202,204],[194,205],[194,205],[207],[206,208],[209],[191],[211,210],[194],[210],[213,214],[189],[215],[215],[215],[218,219],[218,219],[221],[220,222],[217,223],[217,223],[225],[224,226],[215,227],[215,227],[229],[228,230],[231],[212],[233,232],[215],[232],[235,236],[237],[237],[237],[239,240],[239,240],[162,216],[242],[241,244],[238,245],[238,245],[247],[246,248],[237,249],[237,249],[251],[250,252],[253],[234],[255,254],[237],[254],[257,258],[259],[259],[259],[261,262],[261,262],[264],[263,265],[260,266],[260,266],[268],[81,243],[267,269],[259,271],[259,271],[273],[272,274],[275],[256],[277,276],[259],[276],[279,280],[281],[281],[281],[283,284],[283,284],[286],[285,287],[282,288],[282,288],[290],[289,291],[281,292],[281,292],[294],[293,295],[81,243],[296],[278],[299,298],[281],[298],[301,302],[303],[303],[303],[305,306],[305,306],[308],[307,309],[304,310],[304,310],[312],[311,313],[303,314],[303,314],[316],[315,317],[318],[300],[320,319],[303],[319],[297],[322,323],[270,324],[27,326],[27,326],[328],[327,329],[330],[54],[332,331],[27],[331],[334,335],[336],[336]],"depth":[208,14,15,15,16,17,18,18,19,20,21,21,22,23,24,13,25,14,25,26,27,27,27,28,28,29,30,0,31,31,32,33,34,34,35,36,37,26,38,27,38,39,40,40,40,41,41,42,43,44,44,45,46,47,0,47,48,49,50,39,51,40,51,52,53,53,53,54,54,55,56,57,57,58,59,60,60,61,62,63,52,1,64,53,64,65,66,66,66,67,67,68,69,70,70,71,72,73,73,74,75,76,65,77,66,77,78,79,1,79,79,80,80,81,82,83,83,84,85,86,86,87,88,89,78,90,79,90,91,92,92,92,93,93,94,1,95,96,96,97,98,99,99,100,101,102,91,103,92,103,104,105,105,105,106,106,107,108,109,109,110,111,2,112,112,113,114,115,104,116,105,116,117,118,118,118,119,119,120,121,122,122,123,124,125,125,126,127,128,2,117,129,118,129,130,131,131,131,132,132,133,134,135,135,136,137,138,138,139,140,141,130,142,131,142,143,3,144,144,144,145,145,146,147,148,148,149,150,151,151,152,153,154,143,155,144,155,156,157,157,157,158,158,4,159,160,161,161,162,163,164,164,165,166,167,156,168,157,168,169,170,170,170,171,171,172,173,174,174,175,5,176,177,177,178,179,180,169,181,170,181,182,183,183,183,184,184,185,186,187,187,188,189,190,190,191,192,5,193,182,194,183,194,195,196,196,196,197,197,198,199,200,200,201,202,203,203,204,205,206,195,207,196,207,6,208,7,8,8,9,10,11,1,12,1,12,13,14,14],"order":[54,332,27,81,108,135,162,189,216,243,270,297,324,326,327,328,329,330,331,333,15,334,335,336,337,338,1,2,3,4,5,6,7,8,9,10,11,12,13,14,16,37,17,18,19,20,21,22,23,24,25,26,28,29,30,31,32,33,34,35,36,38,59,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,55,56,57,58,60,80,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,82,102,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,103,124,104,105,106,107,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,125,146,126,127,128,129,130,131,132,133,134,136,137,138,139,140,141,142,143,144,145,147,168,148,149,150,151,152,153,154,155,156,157,158,159,160,161,163,164,165,166,167,169,190,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,191,211,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210,212,233,213,214,215,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,234,255,235,236,237,238,239,240,241,242,244,245,246,247,248,249,250,251,252,253,254,256,277,257,258,259,260,261,262,263,264,265,266,267,268,269,271,272,273,274,275,276,278,299,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,298,300,320,301,302,303,304,305,306,307,308,309,310,311,312,313,314,315,316,317,318,319,321,0],"v1":[3176,694,2814,656,64879,2158,7679,32,65503,7647,24543,5319,60216,19224,0,0,0,11107,0,11107,2776,1388,347,1407,328,65207,1079,44430,3839,16,65519,3823,12271,2659,62876,9612,0,0,0,5553,0,5553,1388,694,173,703,164,65371,539,1919,8,65527,1911,6135,0,1329,64206,4806,0,0,0,2776,0,2776,694,347,86,351,82,65453,269,959,4,65531,955,3067,664,64871,2403,1,0,11107,1,1388,32768,34156,8539,4269,1067,5295,41,65494,5254,13791,2,65533,13789,46589,1356,64179,45233,1,2,3,17078,32768,49846,12461,5553,6230,1557,7767,20,65515,7747,16111,4097,61438,12014,61182,678,64857,60504,0,6,6,24923,0,24923,6230,3115,778,3883,10,65525,1388,3873,8055,2048,63487,6007,30591,339,65196,30252,0,12,12,12461,0,12461,3115,1557,389,1941,5,65530,1936,4027,1024,64511,3003,5629,15295,169,65366,15126,0,24,24,6230,0,6230,1557,778,194,970,2,65533,968,2013,512,65023,1501,7647,84,65451,7563,1,1312,48,49,3115,32768,35883,8970,4485,1121,5605,1,65534,5604,14318,256,65279,14062,48879,1066,64469,47813,1,98,99,17941,32768,50709,64223,12677,6338,1584,7922,0,65535,7922,16375,4224,61311,12151,61303,1557,63978,59746,0,198,198,25354,0,25354,6338,3169,792,3961,0,4317,65535,3961,8187,2112,63423,6075,30651,778,64757,29873,1,396,397,12677,32768,45445,11361,5680,1420,6076,1024,64511,5052,16381,32,65503,15359,16349,49117,12677,52858,36440,0,794,794,22722,0,22722,5680,2840,710,3038,512,65023,2526,8190,16,65519,8174,24558,6338,59197,18220,65,0,1588,1588,11361,0,11361,2840,1420,355,1519,256,65279,1263,4095,8,65527,4087,12279,3169,62366,9110,0,3176,3176,5680,0,65470,5680,15294,49086,10638,54897,38448,0,0,0,22215,0,22215,5553,2776],"target":0,"v2":[14710,49,247,0,65535,247,511,133,65402,378,1918,48,65487,1870,0,0,0,794,0,794,198,99,24,123,0,65535,123,3176,255,66,65469,189,959,24,65511,935,1,0,1,397,32768,33165,8291,4145,1036,5181,0,65535,5181,13439,33,65502,13406,46559,0,12,65523,46547,1,2,3,16582,32768,49350,12337,6168,1542,7710,0,65535,7710,15935,4112,61423,11823,61167,6,65529,61161,1,6,794,7,24675,32768,57443,14360,7180,1795,7951,1024,64511,6927,15135,6152,59383,8983,58231,8195,57340,50036,0,14,14,28721,0,28721,7180,397,3590,897,3975,512,65023,3463,7567,3076,62459,4491,29115,4097,61438,25018,0,28,28,14360,0,14360,3590,1795,448,1987,256,65279,99,1731,3783,1538,63997,2245,14557,2048,63487,12509,1,56,57,7180,32768,39948,9987,4993,1248,6113,128,65407,5985,14179,1793,63742,12386,495,48238,4096,61439,44142,0,114,114,19974,0,19974,4993,2496,624,3056,64,65471,2992,7089,896,64639,6193,24119,2048,63487,22071,1,1,228,229,9987,32768,42755,10688,5344,1336,5624,1056,64479,4568,14808,448,65087,14360,48923,8192,57343,40731,1,458,459,21377,32768,54145,65534,13536,6768,1692,7932,528,65007,7404,15596,5344,60191,10252,64397,0,65535,64397,1,918,919,27072,32768,59840,14960,7480,1870,8062,1288,494,64247,6774,14966,6768,58767,8198,59846,8192,57343,51654,0,1838,1838,29920,0,29920,7480,3740,935,4031,644,64891,3387,7483,3384,62151,1022,4099,29923,4096,61439,25827,1,3676,3677,14960,32768,47728,11932,5966,1491,6111,1346,64189,4765,16029,668,64867,15361,48753,14336,51199,34417,266,1,7354,7355,23864,32768,56632,14158,7079,1769,8175,673,64862,7502,16206,5454,60081,10752,65336,2048,63487,63288,0,14710,14710,28316,0,65269,28316,756,3836,96,65439,3740,0,0,0,1588,0,1588,397,198],"override":27}};
+// ---- kit: shared helpers (same in every day's page)
+const $=id=>document.getElementById(id);
+const fmt=n=>typeof n==='number'?n.toLocaleString('en-GB'):String(n);
+const PAL=['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23'];
+const COL={bg:'#141110',surf:'#181412',edge:'#3a322e',ink:'#f0ebe7',mute:'#a89d95',grid:'#2b2420',teal:'#38b39b',orange:'#f0602f'};
+const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>{const A=hex2rgb(a),B=hex2rgb(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+// A canvas filling a .fig element, redrawn when its size changes.
+function Fig(id,draw){
+  const el=$(id),cv=el.querySelector('canvas')||el.appendChild(document.createElement('canvas')),ctx=cv.getContext('2d');
+  const f={el,cv,ctx,w:0,h:0,dpr:1,draw,key:''};
+  f.size=()=>{const k=[el.clientWidth,el.clientHeight,devicePixelRatio].join();if(k===f.key)return false;f.key=k;
+    f.dpr=devicePixelRatio||1;f.w=el.clientWidth;f.h=el.clientHeight;cv.width=Math.round(f.w*f.dpr);cv.height=Math.round(f.h*f.dpr);return true;};
+  f.redraw=()=>{if(!f.w)f.size();ctx.setTransform(f.dpr,0,0,f.dpr,0,0);ctx.fillStyle=COL.surf;ctx.fillRect(0,0,f.w,f.h);f.draw&&f.draw(ctx,f.w,f.h);};
+  new ResizeObserver(()=>requestAnimationFrame(()=>{if(f.size())f.redraw();})).observe(el);
+  f.size();return f;
+}
+// Segmented buttons: seg('dataSeg',[['example','Example'],...],key,onpick)
+function seg(id,opts,initial,onpick){
+  const el=$(id);el.innerHTML='';const bs={};
+  for(const [k,label] of opts){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{pick(k);onpick(k);};el.appendChild(b);bs[k]=b;}
+  const pick=k=>{for(const j in bs)bs[j].setAttribute('aria-pressed',j===String(k));};pick(initial);return pick;
+}
+// Play button + range slider over frames 0..n.
+function Player(onset,{play='play',step='step',delay=()=>60,stride=()=>1}={}){
+  const P={n:0,k:0,on:false,t:0};
+  P.set=k=>{P.k=Math.max(0,Math.min(P.n,k));$(step).value=P.k;onset(P.k);};
+  P.reset=(n,k=0)=>{P.stop();P.n=n;$(step).max=n;P.set(k);};
+  const tick=()=>{if(P.k>=P.n){P.stop();return;}P.set(P.k+stride(P.k));P.t=setTimeout(tick,delay(P.k));};
+  P.start=()=>{if(P.k>=P.n)P.set(0);P.on=true;$(play).textContent='Pause';P.t=setTimeout(tick,200);};
+  P.stop=()=>{P.on=false;clearTimeout(P.t);$(play).textContent='Play';};
+  $(play).onclick=()=>P.on?P.stop():P.start();
+  $(step).oninput=e=>{P.stop();P.set(+e.target.value);};
+  return P;
+}
+// Tooltip.
+const TIP=(()=>{const d=document.createElement('div');d.className='tip';document.body.appendChild(d);
+  return {show(e,html){d.innerHTML=html;d.style.display='block';const r=d.getBoundingClientRect();
+    let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;d.style.left=x+'px';d.style.top=y+'px';},
+    hide(){d.style.display='none';}};})();
+// Fit a W x H grid of cells into a w x h box; returns {cell,x0,y0}.
+function fitGrid(w,h,W,H,pad=8,dpr=1){const cell=Math.max(.2,Math.min((w-2*pad)/W,(h-2*pad)/H));const c=cell>=2?Math.floor(cell*dpr)/dpr:cell;
+  return {cell:c,x0:Math.floor((w-W*c)/2),y0:Math.floor((h-H*c)/2)};}
+// Paint a W x H grid with rgb(i) -> [r,g,b] (or null for background), crisp.
+const _off=document.createElement('canvas');
+function paintGrid(ctx,W,H,rgb,g){const o=_off;o.width=W;o.height=H;const ox=o.getContext('2d'),img=ox.createImageData(W,H),bg=hex2rgb(COL.surf);
+  for(let i=0;i<W*H;i++){const c=rgb(i)||bg;img.data[i*4]=c[0];img.data[i*4+1]=c[1];img.data[i*4+2]=c[2];img.data[i*4+3]=255;}
+  ox.putImageData(img,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(o,g.x0,g.y0,W*(g.cw||g.cell),H*(g.ch||g.cell));}
+// Line chart. series: [{v:[...],color,label}] ; opts {x0:1, mark:k, ylab, xlab, log, bars}
+function chart(ctx,w,h,series,o={}){
+  const L=o.L||56,R=12,T=12,B=28,n=Math.max(...series.map(s=>s.v.length)),x0=o.x0??0;
+  let lo=o.min??0,hi=o.max??series.reduce((m,s)=>s.v.reduce((a,b)=>b>a?b:a,m),-Infinity);
+  if(o.min===undefined){lo=Math.min(0,series.reduce((m,s)=>s.v.reduce((a,b)=>b<a?b:a,m),Infinity));}
+  if(hi===lo)hi=lo+1;
+  const tr=o.log?v=>Math.log10(Math.max(1,v)):v=>v,TL=tr(o.log?1:lo),TH=tr(hi);
+  const X=k=>L+(w-L-R)*(n<=1?.5:(o.bars?(k+.5)/n:k/(n-1))),Y=v=>h-B-(h-T-B)*(tr(v)-TL)/(TH-TL);
+  ctx.font='12px Barlow,sans-serif';ctx.fillStyle=COL.mute;ctx.textAlign='right';ctx.textBaseline='middle';ctx.lineWidth=1;
+  const ticks=o.log?Array.from({length:Math.floor(TH/Math.ceil(TH/5))+1},(_,i)=>10**(i*Math.ceil(TH/5))):[lo,hi-lo>20?Math.round((lo+hi)/2):(lo+hi)/2,hi];
+  for(const t of ticks){ctx.strokeStyle=COL.grid;ctx.beginPath();ctx.moveTo(L,Y(t));ctx.lineTo(w-R,Y(t));ctx.stroke();ctx.fillText(short(t),L-6,Y(t));}
+  ctx.textAlign='center';const every=niceEvery(n);for(let k=0;k<n;k+=every)ctx.fillText(fmt(k+x0),X(k),h-B+14);
+  if(o.xlab){ctx.textAlign='right';const tw=ctx.measureText(o.xlab).width;ctx.fillStyle=COL.surf;ctx.fillRect(w-R-tw-4,T-2,tw+6,16);ctx.fillStyle=COL.mute;ctx.fillText(o.xlab,w-R,T+6);}
+  if(o.ylab){ctx.textAlign='left';ctx.fillText(o.ylab,L+4,T+6);}
+  for(const s of series){ctx.strokeStyle=s.color;ctx.fillStyle=s.color;ctx.lineWidth=2;
+    if(o.bars){const bw=Math.max(1,(w-L-R)/n-(n<80?2:0));s.v.forEach((v,k)=>{const y=Y(v),y0=Y(Math.max(lo,0));ctx.fillStyle=s.colors?s.colors[k]:s.color;ctx.fillRect(X(k)-bw/2,Math.min(y,y0),bw,Math.max(1,Math.abs(y0-y)));});}
+    else{ctx.beginPath();s.v.forEach((v,k)=>k?ctx.lineTo(X(k),Y(v)):ctx.moveTo(X(k),Y(v)));ctx.stroke();}}
+  if(o.mark!=null&&o.mark>=0&&o.mark<n){ctx.strokeStyle=COL.ink;ctx.setLineDash([3,3]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(o.mark),T);ctx.lineTo(X(o.mark),h-B);ctx.stroke();ctx.setLineDash([]);
+    if(!o.bars)for(const s of series)if(o.mark<s.v.length){ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(X(o.mark),Y(s.v[o.mark]),4.5,0,7);ctx.fill();ctx.strokeStyle=COL.surf;ctx.lineWidth=2;ctx.stroke();}}
+  return {X,Y,L,R,T,B};
+}
+function niceEvery(n){for(const e of [1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,1e5,2e5,5e5,1e6])if(n/e<=10)return e;return 1e7;}
+function short(v){const a=Math.abs(v);if(a>=1e12)return (v/1e12).toFixed(a>=1e13?0:1)+'T';if(a>=1e9)return (v/1e9).toFixed(a>=1e10?0:1)+'B';if(a>=1e6)return (v/1e6).toFixed(a>=1e7?0:1)+'M';if(a>=1e4)return (v/1e3).toFixed(0)+'k';return fmt(Math.round(v*100)/100);}
+// Which dataset to start with: #example / #input / #anything
+const HASH=location.hash.slice(1);
+// ---- end kit
+
+let D,part='p1',cur,POS,DONE;
+function layout(w,h){const md=Math.max(...D.depth)+1,cols=Math.min(md,Math.max(8,Math.ceil(Math.sqrt(md*w/h*1.6)))),rows=Math.ceil(md/cols),cw=(w-40)/cols,rh=(h-40)/rows,per={},P2=[];
+  D.names.forEach((_,i)=>{const d=D.depth[i];per[d]=(per[d]||0)+1;});const seen={};
+  D.names.forEach((_,i)=>{const d=D.depth[i],r=Math.floor(d/cols),c0=d%cols,cc=r%2?cols-1-c0:c0,j=seen[d]=(seen[d]||0)+1,n=per[d];P2[i]=[20+cc*cw+cw/2,24+r*rh+rh*(j-.5)/n*.8+rh*.1];});return {P:P2,cw,rh,cols,rows};}
+const cf=Fig('cFig',(c,w,h)=>{if(!D)return;const L=layout(w,h),P0=L.P,k=P.k,ord=D.order,doneSet=new Set(ord.slice(0,k+1)),now=ord[k],V=part==='p2'&&D.v2?D.v2:D.v1;
+  c.lineWidth=1;D.deps.forEach((ds,i)=>ds.forEach(j=>{const on=doneSet.has(i);c.strokeStyle=on?mix(COL.surf,PAL[0],.5):mix(COL.surf,COL.ink,.12);c.beginPath();c.moveTo(...P0[j]);c.lineTo(...P0[i]);c.stroke();}));
+  const r=Math.max(2.5,Math.min(9,L.cw*.28,L.rh/12));
+  D.names.forEach((n,i)=>{const [x,y]=P0[i],chg=part==='p2'&&D.v2&&D.v1[i]!==D.v2[i];c.fillStyle=i===D.target?PAL[2]:D.override===i&&part==='p2'?PAL[3]:doneSet.has(i)?(chg?PAL[1]:PAL[0]):mix(COL.surf,COL.ink,.25);c.beginPath();c.arc(x,y,i===D.target||i===now?r*1.6:r,0,7);c.fill();
+    if(i===now){c.strokeStyle=COL.ink;c.lineWidth=2;c.stroke();c.lineWidth=1;}if(r>=6||i===D.target){c.fillStyle=COL.ink;c.font='11px Barlow,sans-serif';c.textAlign='center';c.fillText(n,x,y-r*1.6-4);}});
+  c.fillStyle=COL.mute;c.font='11px Barlow,sans-serif';c.textAlign='left';c.fillText(`every wire, by how deep it sits: inputs first, then a snake through ${Math.max(...D.depth)+1} layers to wire ${D.names[D.target]}`,8,12);});
+function show(){cf.redraw();if(!D)return;const k=P.k,i=D.order[k],V=part==='p2'&&D.v2?D.v2:D.v1,n=D.names[i],op=part==='p2'&&D.override===i?String(D.v1[D.target]):D.ops[i];
+  $('status').innerHTML=`<h2>Wire ${n}: ${fmt(V[i])}</h2><p><code>${esc(op)} -> ${n}</code></p><p>Worked out ${k+1} of ${D.order.length} wires so far; each is computed once and then read from the cache.</p>`+(part==='p2'&&D.v2?`<p>With b set to ${fmt(D.v1[D.target])}, ${D.v1.filter((v,j)=>v!==D.v2[j]).length} of ${D.names.length} wires carry a different signal.</p>`:'');}
+const P=Player(show,{delay:()=>D&&D.order.length<20?700:30});
+function sim(w){const memo={};const g=t=>/^\d+$/.test(t)?+t:val(t);const val=n=>{if(n in memo)return memo[n];const t=w[n].split(' ');let r;if(t.length===1)r=g(t[0]);else if(t[0]==='NOT')r=~g(t[1])&0xFFFF;else{const x=g(t[0]),y=g(t[2]);r=t[1]==='AND'?x&y:t[1]==='OR'?x|y:t[1]==='LSHIFT'?(x<<y)&0xFFFF:x>>y;}return memo[n]=r;};return val;}
+function pick(k){D=ALL[k];const w={};D.names.forEach((n,i)=>w[n]=D.ops[i]);const s1=sim(w);console.assert(D.names.every((n,i)=>s1(n)===D.v1[i]),'part 1 signals');
+  if(D.v2){const w2={...w,[D.names[D.override]]:String(D.v1[D.target])},s2=sim(w2);console.assert(D.names.every((n,i)=>s2(n)===D.v2[i]),'part 2 signals');}
+  console.assert(D.order.every((i,j)=>D.deps[i].every(d=>D.order.indexOf(d)<j)),'each wire after what it needs');
+  const t=D.target;$('title').innerHTML=D.v2?`Wire a carries <b>${fmt(D.v1[t])}</b>; with b overridden, <b>${fmt(D.v2[t])}</b>`:`The example's wires: d = 72, e = 507 … i = 65,079`;
+  $('a1').textContent=D.v2?fmt(D.v1[t]):'—';$('a2').textContent=D.v2?fmt(D.v2[t]):'—';
+  $('leg').innerHTML=`<span><i style="background:${mix(COL.surf,COL.ink,.25)}"></i>not worked out yet</span><span><i style="background:${PAL[0]}"></i>worked out</span>${D.v2&&part==='p2'?`<span><i style="background:${PAL[1]}"></i>a different signal from part 1</span><span><i style="background:${PAL[3]}"></i>wire b, overridden</span>`:''}<span><i style="background:${PAL[2]}"></i>wire ${D.names[t]}</span>`;
+  P.reset(D.order.length-1,D.order.length-1);}
+const opts=[['example','Example']];if(ALL.input)opts.push(['input','Your circuit']);
+let k0=HASH.replace(/-p2$/,'');k0=ALL[k0]?k0:ALL.input?'input':'example';part=HASH.endsWith('p2')?'p2':'p1';cur=k0;
+seg('pSeg',[['p1','Part 1'],['p2','Part 2: b overridden']],part,v=>{part=v;pick(cur);});
+seg('dSeg',opts,k0,v=>{cur=v;pick(v);});
+pick(k0);
+}
+</script>
+</body>
+</html>

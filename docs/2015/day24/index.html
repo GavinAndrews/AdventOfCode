@@ -15,15 +15,21 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2015</a> / Day 24</p>
 <h1><span class="mute">2015 Day 24:</span> It Hangs in the Balance</h1>
 <p><a href="https://adventofcode.com/2015/day/24">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#brute-force">Brute force</a><a class="chip" href="../../algorithms.html#recursion">Recursion</a><a class="chip" href="../../algorithms.html#backtracking">Backtracking</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">11846773891</div></div><div class="card"><p>Part 2</p><div class="big">80393059</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
-<section><h2>Solution</h2><details class="code" open><summary>day24.py <span>Python, 47 lines</span></summary><pre><code class="language-python">import fileinput
+<section class="notes"><h2>Approach</h2><p>Written in Python. Every group must weigh a third of the total (a quarter in part 2), so the target is known before searching.</p>
+<ol><li>Try front groups by size, smallest first. For the first size with any group of exactly the target weight, sort those groups by quantum entanglement, the product of their weights.</li><li>Take the first that leaves packages which can still be split into the other equal groups. <code>split</code> checks that recursively, and returns the split it found so the page can draw it.</li></ol>
+<ul><li><b>Part 1:</b> 3 groups of 520: 6 packages in front, entanglement 11,846,773,891.</li><li><b>Part 2:</b> 4 groups of 390: 4 packages in front, entanglement 80,393,059.</li></ul>
+<p>The weights are all different (1, 2, 3, then primes up to 113), so a group can be removed by value. In both parts the best front group's leftovers split evenly at once. The puzzle's example (packages 1–5 and 7–11: 99 and 44) is now in <code>test.txt</code>, and <code>day24.py</code> checks it.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="it-hangs-in-the-balance.html">Open it full size</a>.</p><iframe class="viz" src="it-hangs-in-the-balance.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day24.py <span>Python, 59 lines</span></summary><pre><code class="language-python">import fileinput
 import itertools
 import math
 
-weights = [int(line) for line in fileinput.input(&quot;input.txt&quot;) if line.strip()]
+
+def read_weights(name):
+    return [int(line) for line in fileinput.input(name) if line.strip()]
+
 
 # Part 1: split the packages into 3 groups of equal weight; of the ways that
 # give the first group the fewest packages, the smallest product of its
@@ -37,34 +43,43 @@ weights = [int(line) for line in fileinput.input(&quot;input.txt&quot;) if line.
 # Part 2: four groups (the trunk), so each weighs total / 4.
 
 
-def can_split(items, groups, target):
-    &quot;&quot;&quot;Can items be split into `groups` groups each weighing target?&quot;&quot;&quot;
+def split(items, groups, target):
+    &quot;&quot;&quot;A way to split items into `groups` groups each weighing target, or None.&quot;&quot;&quot;
     if groups == 1:
-        return sum(items) == target
+        return [list(items)] if sum(items) == target else None
     for k in range(1, len(items) + 1):
         for combo in itertools.combinations(items, k):
             if sum(combo) == target:
                 rest = list(items)
                 for w in combo:
                     rest.remove(w)
-                if can_split(rest, groups - 1, target):
-                    return True
-    return False
+                others = split(rest, groups - 1, target)
+                if others:
+                    return [list(combo)] + others
+    return None
 
 
-def best(groups):
+def best(weights, groups, trace=None):
+    &quot;&quot;&quot;The least quantum entanglement, and the whole split that gives it.&quot;&quot;&quot;
     target = sum(weights) // groups
     for k in range(1, len(weights) + 1):  # step 1
         firsts = sorted((math.prod(c), c) for c in itertools.combinations(weights, k) if sum(c) == target)
+        if trace is not None:
+            trace.append([k, len(firsts)])
         for qe, combo in firsts:
             rest = [w for w in weights if w not in combo]  # the weights are all different
-            if can_split(rest, groups - 1, target):  # step 2
-                return qe
+            others = split(rest, groups - 1, target)  # step 2
+            if others:
+                return qe, [list(combo)] + others
 
 
-assert len(set(weights)) == len(weights)
-print(&quot;Part 1:&quot;, best(3))
-print(&quot;Part 2:&quot;, best(4))
+if __name__ == &#x27;__main__&#x27;:
+    example = read_weights(&quot;test.txt&quot;)
+    assert best(example, 3)[0] == 99 and best(example, 4)[0] == 44
+    weights = read_weights(&quot;input.txt&quot;)
+    assert len(set(weights)) == len(weights)
+    print(&quot;Part 1:&quot;, best(weights, 3)[0])
+    print(&quot;Part 2:&quot;, best(weights, 4)[0])
 </code></pre></details></section>
 <nav class="pager"><a href="../day23/index.html">&larr; Day 23</a><a href="../day25/index.html">Day 25 &rarr;</a></nav>
 </main>

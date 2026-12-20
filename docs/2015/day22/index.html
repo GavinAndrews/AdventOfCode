@@ -15,15 +15,22 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2015</a> / Day 22</p>
 <h1><span class="mute">2015 Day 22:</span> Wizard Simulator 20XX</h1>
 <p><a href="https://adventofcode.com/2015/day/22">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#dijkstra">Dijkstra&#x27;s algorithm</a><a class="chip" href="../../algorithms.html#state-space-search">State-space search</a><a class="chip" href="../../algorithms.html#priority-queue">Priority queue</a><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">1269</div></div><div class="card"><p>Part 2</p><div class="big">1309</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
-<section><h2>Solution</h2><details class="code" open><summary>day22.py <span>Python, 88 lines</span></summary><pre><code class="language-python">import fileinput
+<section class="notes"><h2>Approach</h2><p>Written in Python: Dijkstra's search over fight states, ordered by mana spent.</p>
+<ol><li>A state is (your hit points, your mana, the boss's hit points, turns left on Shield, Poison and Recharge). Mana spent only goes up, so the first winning state popped from the queue is the cheapest win.</li><li>Each step plays a whole round: your effects tick, you cast a spell you can afford whose effect isn't running, then the boss's effects tick and it attacks, with 7 armour while Shield runs.</li><li>A win goes back into the queue rather than being returned at once: a cheaper win might still be waiting there.</li></ol>
+<ul><li><b>Part 1:</b> 1,269 mana: poison, drain, recharge, poison, shield, recharge, poison, missile, missile.</li><li><b>Part 2:</b> in hard mode you lose 1 hit point at the start of each of your turns: 1,309 mana.</li></ul>
+<p>The search now takes the fight's numbers as arguments and keeps the spells cast, so it can check the puzzle's two example fights (10 hit points and 250 mana against a boss of 13 or 14: 226 and 641 mana, with exactly the puzzle's spells). The page's build replays the winning fights turn by turn.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="wizard-simulator-20xx.html">Open it full size</a>.</p><iframe class="viz" src="wizard-simulator-20xx.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day22.py <span>Python, 98 lines</span></summary><pre><code class="language-python">import fileinput
 import heapq
 import re
 
-boss_hp, boss_damage = map(int, re.findall(r&quot;\d+&quot;, &quot;&quot;.join(fileinput.input(&quot;input.txt&quot;))))
+
+
+def read_boss(name):
+    boss_hp, boss_damage = map(int, re.findall(r&quot;\d+&quot;, &quot;&quot;.join(fileinput.input(name))))
+    return boss_hp, boss_damage
 
 # Spells: name -&gt; (mana cost, effect turns or 0 for instant).
 SPELLS = {&quot;missile&quot;: (53, 0), &quot;drain&quot;: (73, 0), &quot;shield&quot;: (113, 6), &quot;poison&quot;: (173, 6), &quot;recharge&quot;: (229, 5)}
@@ -47,17 +54,18 @@ SPELLS = {&quot;missile&quot;: (53, 0), &quot;drain&quot;: (73, 0), &quot;shield
 # the effects, and die if that takes you to 0.
 
 
-def least_mana(hard):
-    start = (50, 500, boss_hp, 0, 0, 0)
-    heap, seen = [(0, start)], set()
+def least_mana(boss_hp, boss_damage, hard, hp=50, mana=500):
+    &quot;&quot;&quot;The least mana that wins, and the spells cast, in order.&quot;&quot;&quot;
+    start = (hp, mana, boss_hp, 0, 0, 0)
+    heap, seen = [(0, start, ())], set()
     while heap:
-        spent, state = heapq.heappop(heap)
+        spent, state, spells = heapq.heappop(heap)
         if state in seen:
             continue
         seen.add(state)
         hp, mana, boss, shield, poison, recharge = state
         if boss &lt;= 0:  # step 3: a win only counts once it is the cheapest thing left in the queue
-            return spent
+            return spent, list(spells)
         if hard:
             hp -= 1
             if hp &lt;= 0:
@@ -69,7 +77,7 @@ def least_mana(hard):
             mana += 101
         shield, poison, recharge = max(0, shield - 1), max(0, poison - 1), max(0, recharge - 1)
         if boss &lt;= 0:
-            heapq.heappush(heap, (spent, (hp, mana, 0, shield, poison, recharge)))
+            heapq.heappush(heap, (spent, (hp, mana, 0, shield, poison, recharge), spells))
             continue
         for name, (cost, turns) in SPELLS.items():
             if cost &gt; mana or (name == &quot;shield&quot; and shield) or (name == &quot;poison&quot; and poison) or (name == &quot;recharge&quot; and recharge):
@@ -87,7 +95,7 @@ def least_mana(hard):
             else:
                 r = turns
             if b &lt;= 0:  # step 3
-                heapq.heappush(heap, (spent + cost, (h, m, 0, s, p, r)))
+                heapq.heappush(heap, (spent + cost, (h, m, 0, s, p, r), spells + (name,)))
                 continue
             # the boss&#x27;s turn: effects tick, then it attacks
             armor = 7 if s else 0
@@ -97,15 +105,20 @@ def least_mana(hard):
                 m += 101
             s, p, r = max(0, s - 1), max(0, p - 1), max(0, r - 1)
             if b &lt;= 0:
-                heapq.heappush(heap, (spent + cost, (h, m, 0, s, p, r)))
+                heapq.heappush(heap, (spent + cost, (h, m, 0, s, p, r), spells + (name,)))
                 continue
             h -= max(1, boss_damage - armor)
             if h &gt; 0:
-                heapq.heappush(heap, (spent + cost, (h, m, b, s, p, r)))
+                heapq.heappush(heap, (spent + cost, (h, m, b, s, p, r), spells + (name,)))
 
 
-print(&quot;Part 1:&quot;, least_mana(False))
-print(&quot;Part 2:&quot;, least_mana(True))
+if __name__ == &#x27;__main__&#x27;:
+    # The puzzle&#x27;s two example fights: you have 10 hp and 250 mana, the boss does 8 damage.
+    assert least_mana(13, 8, False, 10, 250) == (226, [&quot;poison&quot;, &quot;missile&quot;])
+    assert least_mana(14, 8, False, 10, 250) == (641, [&quot;recharge&quot;, &quot;shield&quot;, &quot;drain&quot;, &quot;poison&quot;, &quot;missile&quot;])
+    boss_hp, boss_damage = read_boss(&quot;input.txt&quot;)
+    print(&quot;Part 1:&quot;, least_mana(boss_hp, boss_damage, False)[0])
+    print(&quot;Part 2:&quot;, least_mana(boss_hp, boss_damage, True)[0])
 </code></pre></details></section>
 <nav class="pager"><a href="../day21/index.html">&larr; Day 21</a><a href="../day23/index.html">Day 23 &rarr;</a></nav>
 </main>

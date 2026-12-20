@@ -15,21 +15,28 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2015</a> / Day 9</p>
 <h1><span class="mute">2015 Day 9:</span> All in a Single Night</h1>
 <p><a href="https://adventofcode.com/2015/day/9">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#travelling-salesman">Travelling salesman</a><a class="chip" href="../../algorithms.html#permutations">Permutations and combinations</a><a class="chip" href="../../algorithms.html#brute-force">Brute force</a><a class="chip" href="../../algorithms.html#networkx">networkx library</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">207</div></div><div class="card"><p>Part 2</p><div class="big">804</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
-<section><h2>Solution</h2><details class="code" open><summary>day09.py <span>Python, 33 lines</span></summary><pre><code class="language-python">import fileinput
+<section class="notes"><h2>Approach</h2><p>Written in Python, with networkx holding the distances. This is a travelling salesman path (start and finish anywhere), but there are only 8 places.</p>
+<ol><li>The input gives a distance for every pair, so every order of the places is a possible route: 8! = 40,320 of them.</li><li>A route and its reverse are the same length, so only orders whose first place sorts before their last are tried: 20,160.</li><li>Both parts come from the same list: its minimum and its maximum.</li></ol>
+<ul><li><b>Part 1:</b> the shortest route is 207, from Norrath to Tristram.</li><li><b>Part 2:</b> the longest is 804, from Straylight to Tambi.</li></ul>
+<p>The puzzle's three-city example (605 and 982) is now in <code>test.txt</code>, and <code>day09.py</code> checks it.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="all-in-a-single-night.html">Open it full size</a>.</p><iframe class="viz" src="all-in-a-single-night.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day09.py <span>Python, 43 lines</span></summary><pre><code class="language-python">import fileinput
 import itertools
 
 import networkx as nx
 
-graph = nx.Graph()
-for line in fileinput.input(&quot;input.txt&quot;):
-    if line.strip():
-        places, distance = line.split(&quot; = &quot;)
-        a, b = places.split(&quot; to &quot;)
-        graph.add_edge(a, b, weight=int(distance))
+
+
+def read_graph(name):
+    graph = nx.Graph()
+    for line in fileinput.input(name):
+        if line.strip():
+            places, distance = line.split(&quot; = &quot;)
+            a, b = places.split(&quot; to &quot;)
+            graph.add_edge(a, b, weight=int(distance))
+    return graph
 
 # Part 1: the shortest route that visits every location exactly once (start
 # and end anywhere).
@@ -40,17 +47,23 @@ for line in fileinput.input(&quot;input.txt&quot;):
 # 2. A route and its reverse are the same length, so only orders whose first
 #    place sorts before their last are tried.
 
-def length(route):
+def length(graph, route):
     return sum(graph[a][b][&quot;weight&quot;] for a, b in itertools.pairwise(route))
 
 
-routes = [r for r in itertools.permutations(graph.nodes) if r[0] &lt; r[-1]]  # step 2
-lengths = [length(r) for r in routes]
-print(&quot;Part 1:&quot;, min(lengths))
+def routes(graph):
+    &quot;&quot;&quot;Every route, one direction only, with its length.&quot;&quot;&quot;
+    return [(length(graph, r), r) for r in itertools.permutations(graph.nodes) if r[0] &lt; r[-1]]  # step 2
+
 
 # Part 2: the longest such route. Same search, the other end.
 
-print(&quot;Part 2:&quot;, max(lengths))
+if __name__ == &#x27;__main__&#x27;:
+    example = routes(read_graph(&quot;test.txt&quot;))
+    assert min(example)[0] == 605 and max(example)[0] == 982
+    all_routes = routes(read_graph(&quot;input.txt&quot;))
+    print(&quot;Part 1:&quot;, min(all_routes)[0])
+    print(&quot;Part 2:&quot;, max(all_routes)[0])
 </code></pre></details></section>
 <nav class="pager"><a href="../day08/index.html">&larr; Day 8</a><a href="../day10/index.html">Day 10 &rarr;</a></nav>
 </main>

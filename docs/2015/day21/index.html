@@ -15,15 +15,17 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2015</a> / Day 21</p>
 <h1><span class="mute">2015 Day 21:</span> RPG Simulator 20XX</h1>
 <p><a href="https://adventofcode.com/2015/day/21">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#brute-force">Brute force</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">121</div></div><div class="card"><p>Part 2</p><div class="big">201</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
-<section><h2>Solution</h2><details class="code" open><summary>day21.py <span>Python, 38 lines</span></summary><pre><code class="language-python">import fileinput
+<section class="notes"><h2>Approach</h2><p>Written in Python. One weapon, at most one suit of armour and up to two different rings give 5 × 6 × 22 = 660 loadouts, few enough to try them all.</p>
+<ol><li>A loadout's items add up to a cost, a damage and an armour score.</li><li>A fight needs no playing out. Each hit does max(1, damage − armour), so you need ⌈boss hp ÷ your hit⌉ hits and the boss needs ⌈100 ÷ its hit⌉. You strike first, so you win if you need no more hits than the boss does.</li></ol>
+<ul><li><b>Part 1:</b> the cheapest win costs 121 gold (Longsword, Chainmail and Damage +2).</li><li><b>Part 2:</b> the dearest loss costs 201 gold.</li></ul>
+<p>Only damage and armour matter, so the page draws every loadout on a damage × armour grid. The winning squares form a staircase. <code>day21.py</code> now checks the puzzle's example fight and the loadout count.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="rpg-simulator-20xx.html">Open it full size</a>.</p><iframe class="viz" src="rpg-simulator-20xx.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day21.py <span>Python, 61 lines</span></summary><pre><code class="language-python">import fileinput
 import itertools
 import re
 
-boss_hp, boss_damage, boss_armor = map(int, re.findall(r&quot;\d+&quot;, &quot;&quot;.join(fileinput.input(&quot;input.txt&quot;))))
 PLAYER_HP = 100
 
 # The shop: (cost, damage, armor).
@@ -43,19 +45,43 @@ NOTHING = (0, 0, 0)
 # Part 2: the most gold that still loses. Same loadouts, other side.
 
 
+def read_boss(name):
+    boss_hp, boss_damage, boss_armor = map(int, re.findall(r&quot;\d+&quot;, &quot;&quot;.join(fileinput.input(name))))
+    return boss_hp, boss_damage, boss_armor
+
+
 def turns_to_kill(hp, hit):
     return -(-hp // max(1, hit))
 
 
-wins, losses = [], []
-for weapon in WEAPONS:
-    for armor in [NOTHING] + ARMOR:
-        for rings in [()] + [(r,) for r in RINGS] + list(itertools.combinations(RINGS, 2)):
-            cost, damage, defence = map(sum, zip(weapon, armor, *rings))
-            won = turns_to_kill(boss_hp, damage - boss_armor) &lt;= turns_to_kill(PLAYER_HP, boss_damage - defence)  # step 2
-            (wins if won else losses).append(cost)
-print(&quot;Part 1:&quot;, min(wins))
-print(&quot;Part 2:&quot;, max(losses))
+def player_wins(hp, damage, defence, boss):
+    boss_hp, boss_damage, boss_armor = boss
+    return turns_to_kill(boss_hp, damage - boss_armor) &lt;= turns_to_kill(hp, boss_damage - defence)  # step 2
+
+
+def loadouts():
+    &quot;&quot;&quot;Every legal set of items (step 1), as (cost, damage, armor, items).&quot;&quot;&quot;
+    for weapon in WEAPONS:
+        for armor in [NOTHING] + ARMOR:
+            for rings in [()] + [(r,) for r in RINGS] + list(itertools.combinations(RINGS, 2)):
+                cost, damage, defence = map(sum, zip(weapon, armor, *rings))
+                yield cost, damage, defence, (weapon, armor) + rings
+
+
+def solve(boss):
+    wins, losses = [], []
+    for cost, damage, defence, _ in loadouts():
+        (wins if player_wins(PLAYER_HP, damage, defence, boss) else losses).append(cost)
+    return min(wins), max(losses)
+
+
+if __name__ == &#x27;__main__&#x27;:
+    # The puzzle&#x27;s example: 8 hit points, 5 damage, 5 armor beats a boss of 12, 7, 2.
+    assert player_wins(8, 5, 5, (12, 7, 2))
+    assert sum(1 for _ in loadouts()) == 660
+    part1, part2 = solve(read_boss(&quot;input.txt&quot;))
+    print(&quot;Part 1:&quot;, part1)
+    print(&quot;Part 2:&quot;, part2)
 </code></pre></details></section>
 <nav class="pager"><a href="../day20/index.html">&larr; Day 20</a><a href="../day22/index.html">Day 22 &rarr;</a></nav>
 </main>

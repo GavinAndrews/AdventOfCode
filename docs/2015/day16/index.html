@@ -15,18 +15,24 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2015</a> / Day 16</p>
 <h1><span class="mute">2015 Day 16:</span> Aunt Sue</h1>
 <p><a href="https://adventofcode.com/2015/day/16">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#parsing">Parsing</a><a class="chip" href="../../algorithms.html#brute-force">Brute force</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">213</div></div><div class="card"><p>Part 2</p><div class="big">323</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
-<section><h2>Solution</h2><details class="code" open><summary>day16.py <span>Python, 36 lines</span></summary><pre><code class="language-python">import fileinput
+<section class="notes"><h2>Approach</h2><p>Written in Python. Each of the 500 Sues lists only 3 of the 10 compounds; the other 7 are unknown, so they can't rule her out.</p>
+<ul><li><b>Part 1:</b> a Sue matches if every compound she lists equals the ticker tape's reading. Only Sue 213 does.</li><li><b>Part 2:</b> cats and trees are really "more than" readings, and pomeranians and goldfish "fewer than". Only Sue 323 matches then.</li></ul>
+<p>Both parts assert that exactly one Sue is left. The puzzle has no example, so <code>day16.py</code> checks the matching rule on a few made-up Sues instead. The page crosses the Sues off one reading at a time.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="aunt-sue.html">Open it full size</a>.</p><iframe class="viz" src="aunt-sue.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day16.py <span>Python, 49 lines</span></summary><pre><code class="language-python">import fileinput
 import re
 
-sues = {}
-for line in fileinput.input(&quot;input.txt&quot;):
-    m = re.match(r&quot;Sue (\d+): (.*)&quot;, line.strip())
-    if m:
-        sues[int(m[1])] = {k: int(v) for k, v in re.findall(r&quot;(\w+): (\d+)&quot;, m[2])}
+
+
+def read_sues(name):
+    sues = {}
+    for line in fileinput.input(name):
+        m = re.match(r&quot;Sue (\d+): (.*)&quot;, line.strip())
+        if m:
+            sues[int(m[1])] = {k: int(v) for k, v in re.findall(r&quot;(\w+): (\d+)&quot;, m[2])}
+    return sues
 
 # What the MFCSAM read off the gift wrapping.
 TICKER = {&quot;children&quot;: 3, &quot;cats&quot;: 7, &quot;samoyeds&quot;: 2, &quot;pomeranians&quot;: 3, &quot;akitas&quot;: 0,
@@ -50,10 +56,19 @@ def matches(things, ranges=False):
     return all((COMPARE.get(k, int.__eq__) if ranges else int.__eq__)(v, TICKER[k]) for k, v in things.items())
 
 
-for ranges in (False, True):
+def find(sues, ranges=False):
     found = [n for n, things in sues.items() if matches(things, ranges)]
     assert len(found) == 1, found  # step 3
-    print(f&quot;Part {1 + ranges}:&quot;, found[0])
+    return found[0]
+
+
+if __name__ == &#x27;__main__&#x27;:
+    # The puzzle has no example; check the matching rule on made-up Sues instead.
+    assert matches({&quot;cats&quot;: 7, &quot;trees&quot;: 3}) and not matches({&quot;cats&quot;: 7, &quot;trees&quot;: 3}, ranges=True)
+    assert matches({&quot;cats&quot;: 8, &quot;goldfish&quot;: 4}, ranges=True) and not matches({&quot;cats&quot;: 8})
+    sues = read_sues(&quot;input.txt&quot;)
+    print(&quot;Part 1:&quot;, find(sues))
+    print(&quot;Part 2:&quot;, find(sues, ranges=True))
 </code></pre></details></section>
 <nav class="pager"><a href="../day15/index.html">&larr; Day 15</a><a href="../day17/index.html">Day 17 &rarr;</a></nav>
 </main>

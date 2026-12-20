@@ -1,13 +1,15 @@
 import fileinput
 import re
 
-reindeer = []
-for line in fileinput.input("input.txt"):
-    m = re.match(r"(\w+) can fly (\d+) km/s for (\d+) seconds, but then must rest for (\d+) seconds\.", line)
-    if m:
-        reindeer.append((m[1], int(m[2]), int(m[3]), int(m[4])))
 
-RACE = 2503
+
+def read_reindeer(name):
+    reindeer = []
+    for line in fileinput.input(name):
+        m = re.match(r"(\w+) can fly (\d+) km/s for (\d+) seconds, but then must rest for (\d+) seconds\.", line)
+        if m:
+            reindeer.append((m[1], int(m[2]), int(m[3]), int(m[4])))
+    return reindeer
 
 # Part 1: after 2503 seconds, how far has the winning reindeer gone?
 #
@@ -27,12 +29,23 @@ def distance(speed, fly, rest, t):  # step 1
     return speed * (cycles * fly + min(partial, fly))
 
 
-print("Part 1:", max(distance(*r[1:], RACE) for r in reindeer))
+def part1(reindeer, race):
+    return max(distance(*r[1:], race) for r in reindeer)
 
-points = [0] * len(reindeer)
-for t in range(1, RACE + 1):  # step 2
-    dists = [distance(*r[1:], t) for r in reindeer]
-    lead = max(dists)
-    for i, d in enumerate(dists):
-        points[i] += d == lead
-print("Part 2:", max(points))
+
+def points_after(reindeer, race):
+    points = [0] * len(reindeer)
+    for t in range(1, race + 1):  # step 2
+        dists = [distance(*r[1:], t) for r in reindeer]
+        lead = max(dists)
+        for i, d in enumerate(dists):
+            points[i] += d == lead
+    return points
+
+
+if __name__ == '__main__':
+    example = read_reindeer("test.txt")
+    assert part1(example, 1000) == 1120 and points_after(example, 1000) == [312, 689]
+    reindeer = read_reindeer("input.txt")
+    print("Part 1:", part1(reindeer, 2503))
+    print("Part 2:", max(points_after(reindeer, 2503)))

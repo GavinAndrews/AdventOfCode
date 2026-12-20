@@ -1,8 +1,6 @@
 import fileinput
 import itertools
 
-start = next(line.strip() for line in fileinput.input("input.txt") if line.strip())
-
 # Part 1: apply look-and-say 40 times; how long is the result?
 #
 # 1. One round reads the digits as runs of equal digits and writes each run
@@ -16,13 +14,23 @@ def look_and_say(s):
     return "".join(f"{len(list(run))}{digit}" for digit, run in itertools.groupby(s))
 
 
-s = start
-for _ in range(40):
-    s = look_and_say(s)
-print("Part 1:", len(s))
+def lengths(start, rounds):
+    """The length after each round, 0 to rounds."""
+    s, out = start, [len(start)]
+    for _ in range(rounds):
+        s = look_and_say(s)
+        out.append(len(s))
+    return out
+
 
 # Part 2: the same, 50 times. Carry on 10 more rounds.
 
-for _ in range(10):
-    s = look_and_say(s)
-print("Part 2:", len(s))
+if __name__ == '__main__':
+    s = "1"
+    for want in ["11", "21", "1211", "111221", "312211"]:
+        s = look_and_say(s)
+        assert s == want
+    start = next(line.strip() for line in fileinput.input("input.txt") if line.strip())
+    n = lengths(start, 50)
+    print("Part 1:", n[40])
+    print("Part 2:", n[50])

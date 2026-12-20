@@ -15,20 +15,27 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2015</a> / Day 13</p>
 <h1><span class="mute">2015 Day 13:</span> Knights of the Dinner Table</h1>
 <p><a href="https://adventofcode.com/2015/day/13">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#permutations">Permutations and combinations</a><a class="chip" href="../../algorithms.html#travelling-salesman">Travelling salesman</a><a class="chip" href="../../algorithms.html#brute-force">Brute force</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">618</div></div><div class="card"><p>Part 2</p><div class="big">601</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
-<section><h2>Solution</h2><details class="code" open><summary>day13.py <span>Python, 38 lines</span></summary><pre><code class="language-python">import fileinput
+<section class="notes"><h2>Approach</h2><p>Written in Python. A round-table version of the travelling salesman problem, small enough to try every order.</p>
+<ol><li>A pair of neighbours a, b is worth happiness[a, b] + happiness[b, a].</li><li>Turning a round table changes nothing, so fix the first person and try every order of the other 7: 5,040 tables, wrapping round from the last seat to the first.</li><li>For part 2, add "me": the <code>defaultdict</code> gives 0 for every pair that includes me, so nothing else changes.</li></ol>
+<ul><li><b>Part 1:</b> the best seating changes happiness by 618.</li><li><b>Part 2:</b> with me at the table, 601. I break one pair, and the best order puts me between Bob and Eric, whose pair was the least worth keeping (+17).</li></ul>
+<p>The puzzle's four-person example (330) is now in <code>test.txt</code>, and <code>day13.py</code> checks it.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="knights-of-the-dinner-table.html">Open it full size</a>.</p><iframe class="viz" src="knights-of-the-dinner-table.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day13.py <span>Python, 48 lines</span></summary><pre><code class="language-python">import fileinput
 import itertools
 import re
 from collections import defaultdict
 
-happiness = defaultdict(int)
-for line in fileinput.input(&quot;input.txt&quot;):
-    m = re.match(r&quot;(\w+) would (gain|lose) (\d+) happiness units by sitting next to (\w+)\.&quot;, line)
-    if m:
-        happiness[m[1], m[4]] = int(m[3]) * (1 if m[2] == &quot;gain&quot; else -1)
+
+
+def read_happiness(name):
+    happiness = defaultdict(int)
+    for line in fileinput.input(name):
+        m = re.match(r&quot;(\w+) would (gain|lose) (\d+) happiness units by sitting next to (\w+)\.&quot;, line)
+        if m:
+            happiness[m[1], m[4]] = int(m[3]) * (1 if m[2] == &quot;gain&quot; else -1)
+    return happiness
 
 # Part 1: the best total change in happiness for seating everyone at one
 # round table.
@@ -44,18 +51,24 @@ for line in fileinput.input(&quot;input.txt&quot;):
 #    name to the list.
 
 
-def best(people):
+def table_score(happiness, table):
+    return sum(happiness[a, b] + happiness[b, a] for a, b in zip(table, table[1:] + table[:1]))
+
+
+def best(happiness, people):
+    &quot;&quot;&quot;The best score and a table that gets it.&quot;&quot;&quot;
     first, *rest = people
-    scores = []
-    for order in itertools.permutations(rest):  # step 2
-        table = (first, *order)
-        scores.append(sum(happiness[a, b] + happiness[b, a] for a, b in zip(table, table[1:] + table[:1])))
-    return max(scores)
+    return max((table_score(happiness, (first, *order)), (first, *order))
+               for order in itertools.permutations(rest))  # step 2
 
 
-people = sorted({a for a, _ in happiness})
-print(&quot;Part 1:&quot;, best(people))
-print(&quot;Part 2:&quot;, best(people + [&quot;me&quot;]))  # step 3
+if __name__ == &#x27;__main__&#x27;:
+    example = read_happiness(&quot;test.txt&quot;)
+    assert best(example, sorted({a for a, _ in example}))[0] == 330
+    happiness = read_happiness(&quot;input.txt&quot;)
+    people = sorted({a for a, _ in happiness})
+    print(&quot;Part 1:&quot;, best(happiness, people)[0])
+    print(&quot;Part 2:&quot;, best(happiness, people + [&quot;me&quot;])[0])  # step 3
 </code></pre></details></section>
 <nav class="pager"><a href="../day12/index.html">&larr; Day 12</a><a href="../day14/index.html">Day 14 &rarr;</a></nav>
 </main>

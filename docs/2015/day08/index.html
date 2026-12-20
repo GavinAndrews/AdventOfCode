@@ -15,14 +15,20 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2015</a> / Day 8</p>
 <h1><span class="mute">2015 Day 8:</span> Matchsticks</h1>
 <p><a href="https://adventofcode.com/2015/day/8">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#parsing">Parsing</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">1350</div></div><div class="card"><p>Part 2</p><div class="big">2085</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
-<section><h2>Solution</h2><details class="code" open><summary>day08.py <span>Python, 20 lines</span></summary><pre><code class="language-python">import ast
+<section class="notes"><h2>Approach</h2><p>Written in Python. Each line is a double-quoted string literal using <code>\\</code>, <code>\"</code> and <code>\x</code> with two hex digits.</p>
+<ol><li>Those are Python's own escapes, so <code>ast.literal_eval</code> decodes each literal exactly. A <code>\xHH</code> becomes one character, which is all that matters for a count.</li><li>Re-encoding wraps the string in two new quotes and puts a backslash before every <code>"</code> and <code>\</code>, so it grows by 2 plus their count. No encoding is actually done.</li></ol>
+<ul><li><b>Part 1:</b> characters of code minus characters in memory: 1,350.</li><li><b>Part 2:</b> re-encoding adds 2,085 characters.</li></ul>
+<p>The puzzle's four example strings (12 and 19) are now in <code>test.txt</code>, and <code>day08.py</code> checks them.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="matchsticks.html">Open it full size</a>.</p><iframe class="viz" src="matchsticks.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day08.py <span>Python, 33 lines</span></summary><pre><code class="language-python">import ast
 import fileinput
 
-strings = [line.strip() for line in fileinput.input(&quot;input.txt&quot;) if line.strip()]
+
+
+def read_strings(name):
+    return [line.strip() for line in fileinput.input(name) if line.strip()]
 
 # Part 1: characters of code minus characters in memory, over all strings.
 #
@@ -30,14 +36,24 @@ strings = [line.strip() for line in fileinput.input(&quot;input.txt&quot;) if li
 #    same escapes Python uses, so ast.literal_eval decodes it exactly.
 #    (\xHH becomes one character, which is all that matters for a count.)
 
-print(&quot;Part 1:&quot;, sum(len(s) - len(ast.literal_eval(s)) for s in strings))
+def part1(strings):
+    return sum(len(s) - len(ast.literal_eval(s)) for s in strings)
 
 # Part 2: encode each string again; how many characters does that add?
 #
 # 2. Encoding wraps the string in two new quotes and puts a backslash in
 #    front of every &quot; and \ in it, so the growth is 2 + their count.
 
-print(&quot;Part 2:&quot;, sum(2 + s.count(&#x27;&quot;&#x27;) + s.count(&quot;\\&quot;) for s in strings))
+def part2(strings):
+    return sum(2 + s.count(&#x27;&quot;&#x27;) + s.count(&quot;\\&quot;) for s in strings)
+
+
+if __name__ == &#x27;__main__&#x27;:
+    example = read_strings(&quot;test.txt&quot;)
+    assert part1(example) == 12 and part2(example) == 19
+    strings = read_strings(&quot;input.txt&quot;)
+    print(&quot;Part 1:&quot;, part1(strings))
+    print(&quot;Part 2:&quot;, part2(strings))
 </code></pre></details></section>
 <nav class="pager"><a href="../day07/index.html">&larr; Day 7</a><a href="../day09/index.html">Day 9 &rarr;</a></nav>
 </main>

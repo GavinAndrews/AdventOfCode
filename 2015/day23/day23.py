@@ -1,6 +1,9 @@
 import fileinput
 
-program = [line.replace(",", "").split() for line in fileinput.input("input.txt") if line.strip()]
+
+
+def read_program(name):
+    return [line.replace(",", "").split() for line in fileinput.input(name) if line.strip()]
 
 # Part 1: the value in register b when the program finishes.
 #
@@ -10,12 +13,19 @@ program = [line.replace(",", "").split() for line in fileinput.input("input.txt"
 #    counter leaves the program.
 #
 # Part 2: the same with a starting at 1.
+#
+# 2. What the program does: the first part builds a number in a (a different
+#    one when a starts at 1), then the loop runs the Collatz rule on it,
+#    halving when even and taking 3a + 1 when odd, counting the steps in b
+#    until a reaches 1.
 
 
-def run(a):
+def run(program, a, trace=None):
     reg, pc = {"a": a, "b": 0}, 0
     while 0 <= pc < len(program):
         op, *args = program[pc]
+        if trace is not None:
+            trace(pc, reg)
         if op == "hlf":
             reg[args[0]] //= 2
         elif op == "tpl":
@@ -26,8 +36,11 @@ def run(a):
             pc += int(args[-1])
             continue
         pc += 1
-    return reg["b"]
+    return reg
 
 
-print("Part 1:", run(0))
-print("Part 2:", run(1))
+if __name__ == '__main__':
+    assert run(read_program("test.txt"), 0)["a"] == 2
+    program = read_program("input.txt")
+    print("Part 1:", run(program, 0)["b"])
+    print("Part 2:", run(program, 1)["b"])

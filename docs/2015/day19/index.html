@@ -15,16 +15,22 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2015</a> / Day 19</p>
 <h1><span class="mute">2015 Day 19:</span> Medicine for Rudolph</h1>
 <p><a href="https://adventofcode.com/2015/day/19">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#grammar">Grammars and rewriting</a><a class="chip" href="../../algorithms.html#parsing">Parsing</a><a class="chip" href="../../algorithms.html#input-structure">Exploiting the input&#x27;s structure</a><a class="chip" href="../../algorithms.html#bfs">Breadth-first search</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">535</div></div><div class="card"><p>Part 2</p><div class="big">212</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
-<section><h2>Solution</h2><details class="code" open><summary>day19.py <span>Python, 37 lines</span></summary><pre><code class="language-python">import fileinput
+<section class="notes"><h2>Approach</h2><p>Written in Python.</p>
+<ul><li><b>Part 1:</b> try every rule at every place it matches the medicine, and count the different results: 535.</li><li><b>Part 2:</b> the fewest steps from <code>e</code> to the medicine: 212. A search is hopeless at this size, but the rules have a shape that fixes the answer whatever order they're used in.</li></ul>
+<ol><li>Read the molecule as tokens: a capital letter and any lower-case letter after it.</li><li>Every rule turns one token into two, or into X Rn Y Ar, X Rn Y Y Ar or X Rn Y Y Y Ar. Rn, Y and Ar never appear on the left of a rule: they behave like brackets and commas.</li><li>So each step adds one token, plus 2 for an Rn … Ar pair and 2 for each Y. The steps are tokens − Rn − Ar − 2 × Y − 1 = 295 − 34 − 34 − 14 − 1 = 212.</li><li>The asserts check that shape before using the formula.</li></ol>
+<p>The puzzle's small examples don't have that shape, because there <code>e</code> becomes a single element. They are now in <code>test.txt</code> and <code>test2.txt</code>, and <code>day19.py</code> checks them with a plain breadth-first search (3 and 6 steps).</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="medicine-for-rudolph.html">Open it full size</a>.</p><iframe class="viz" src="medicine-for-rudolph.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day19.py <span>Python, 72 lines</span></summary><pre><code class="language-python">import fileinput
 import re
 
-lines = [line.strip() for line in fileinput.input(&quot;input.txt&quot;) if line.strip()]
-rules = [tuple(line.split(&quot; =&gt; &quot;)) for line in lines[:-1]]
-molecule = lines[-1]
+from collections import deque
+
+
+def read_machine(name):
+    lines = [line.strip() for line in fileinput.input(name) if line.strip()]
+    return [tuple(line.split(&quot; =&gt; &quot;)) for line in lines[:-1]], lines[-1]
 
 # Part 1: how many distinct molecules can one replacement make?
 #
@@ -43,18 +49,50 @@ molecule = lines[-1]
 #    each Y. Starting from one token (e), the number of steps is therefore
 #        tokens - #Rn - #Ar - 2 * #Y - 1
 #    whatever order the rules are used in.
-# 4. The asserts check the shape that argument relies on.
+# 4. The asserts check the shape that argument relies on. The puzzle&#x27;s
+#    small examples don&#x27;t have it (there e becomes a single token), so
+#    they are checked by a plain breadth-first search instead.
 
-made = set()
-for a, b in rules:  # step 1
-    for m in re.finditer(a, molecule):
-        made.add(molecule[:m.start()] + b + molecule[m.end():])
-print(&quot;Part 1:&quot;, len(made))
+def one_step(rules, molecule):
+    made = set()
+    for a, b in rules:  # step 1
+        for m in re.finditer(a, molecule):
+            made.add(molecule[:m.start()] + b + molecule[m.end():])
+    return made
 
-tokens = re.findall(r&quot;[A-Z][a-z]?&quot;, molecule)
-assert not any(a in (&quot;Rn&quot;, &quot;Y&quot;, &quot;Ar&quot;) for a, _ in rules)  # step 4
-assert all(len(re.findall(r&quot;[A-Z][a-z]?&quot;, b)) - b.count(&quot;Rn&quot;) - b.count(&quot;Ar&quot;) - 2 * b.count(&quot;Y&quot;) == 2 for a, b in rules if a != &quot;e&quot;)
-print(&quot;Part 2:&quot;, len(tokens) - tokens.count(&quot;Rn&quot;) - tokens.count(&quot;Ar&quot;) - 2 * tokens.count(&quot;Y&quot;) - 1)  # step 3
+
+def part1(rules, molecule):
+    return len(one_step(rules, molecule))
+
+
+def part2(rules, molecule):
+    tokens = re.findall(r&quot;[A-Z][a-z]?&quot;, molecule)
+    assert not any(a in (&quot;Rn&quot;, &quot;Y&quot;, &quot;Ar&quot;) for a, _ in rules)  # step 4
+    assert all(len(re.findall(r&quot;[A-Z][a-z]?&quot;, b)) - b.count(&quot;Rn&quot;) - b.count(&quot;Ar&quot;) - 2 * b.count(&quot;Y&quot;) == 2 for a, b in rules)
+    return len(tokens) - tokens.count(&quot;Rn&quot;) - tokens.count(&quot;Ar&quot;) - 2 * tokens.count(&quot;Y&quot;) - 1  # step 3
+
+
+def fewest_steps(rules, molecule):
+    &quot;&quot;&quot;Breadth-first from &quot;e&quot;, for the small examples only.&quot;&quot;&quot;
+    q, seen = deque([(&quot;e&quot;, 0)]), {&quot;e&quot;}
+    while q:
+        m, d = q.popleft()
+        if m == molecule:
+            return d
+        for n in one_step(rules, m):
+            if n not in seen and len(n) &lt;= len(molecule):
+                seen.add(n)
+                q.append((n, d + 1))
+
+
+if __name__ == &#x27;__main__&#x27;:
+    rules, molecule = read_machine(&quot;test.txt&quot;)
+    assert part1(rules, &quot;HOH&quot;) == 4 and part1(rules, &quot;HOHOHO&quot;) == 7
+    rules, molecule = read_machine(&quot;test2.txt&quot;)
+    assert fewest_steps(rules, &quot;HOH&quot;) == 3 and fewest_steps(rules, &quot;HOHOHO&quot;) == 6
+    rules, molecule = read_machine(&quot;input.txt&quot;)
+    print(&quot;Part 1:&quot;, part1(rules, molecule))
+    print(&quot;Part 2:&quot;, part2(rules, molecule))
 </code></pre></details></section>
 <nav class="pager"><a href="../day18/index.html">&larr; Day 18</a><a href="../day20/index.html">Day 20 &rarr;</a></nav>
 </main>

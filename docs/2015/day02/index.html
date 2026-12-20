@@ -15,10 +15,12 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2015</a> / Day 2</p>
 <h1><span class="mute">2015 Day 2:</span> I Was Told There Would Be No Math</h1>
 <p><a href="https://adventofcode.com/2015/day/2">The puzzle on adventofcode.com</a> &middot; Kotlin</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#parsing">Parsing</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">1606483</div></div><div class="card"><p>Part 2</p><div class="big">3842356</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
+<section class="notes"><h2>Approach</h2><p>Written in Kotlin. Each present is a <code>Prism</code>, and sorting its three sides puts the two smallest first.</p>
+<ul><li><b>Part 1:</b> paper is the surface, 2lw + 2wh + 2hl, plus the smallest side: 1,606,483 square feet in all.</li><li><b>Part 2:</b> ribbon is the smallest perimeter, twice the two smallest sides, plus a bow as long as the volume: 3,842,356 feet.</li></ul>
+<p><code>Day2Test.kt</code> checks the puzzle's two examples together (<code>test.txt</code>: 101 and 48) and both answers. There is no Kotlin compiler on the machine that builds the page, so the page's build repeats the sums in Python, and checks each example on its own as well as the same totals.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="i-was-told-there-would-be-no-math.html">Open it full size</a>.</p><iframe class="viz" src="i-was-told-there-would-be-no-math.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>Day2.kt <span>Kotlin, 45 lines</span></summary><pre><code class="language-kotlin">package aoc2015.day02
 
 import java.io.File

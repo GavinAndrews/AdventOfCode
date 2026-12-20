@@ -1,11 +1,15 @@
 import fileinput
 import re
 
-steps = []
-for line in fileinput.input("input.txt"):
-    m = re.match(r"(turn on|turn off|toggle) (\d+),(\d+) through (\d+),(\d+)", line)
-    if m:
-        steps.append((m[1], *map(int, m.groups()[1:])))
+
+
+def parse(lines):
+    steps = []
+    for line in lines:
+        m = re.match(r"(turn on|turn off|toggle) (\d+),(\d+) through (\d+),(\d+)", line)
+        if m:
+            steps.append((m[1], *map(int, m.groups()[1:])))
+    return steps
 
 # Part 1: how many of the 1000 x 1000 lights are lit after the instructions.
 #
@@ -15,17 +19,22 @@ for line in fileinput.input("input.txt"):
 #    rows: no loop over individual lights.
 # 2. Count the lit lights by counting the set bits of every row.
 
-rows = [0] * 1000
-for action, x1, y1, x2, y2 in steps:
-    mask = ((1 << (x2 - x1 + 1)) - 1) << x1  # step 1
-    for y in range(y1, y2 + 1):
-        if action == "turn on":
-            rows[y] |= mask
-        elif action == "turn off":
-            rows[y] &= ~mask
-        else:
-            rows[y] ^= mask
-print("Part 1:", sum(row.bit_count() for row in rows))  # step 2
+def lit(steps):
+    rows = [0] * 1000
+    for action, x1, y1, x2, y2 in steps:
+        mask = ((1 << (x2 - x1 + 1)) - 1) << x1  # step 1
+        for y in range(y1, y2 + 1):
+            if action == "turn on":
+                rows[y] |= mask
+            elif action == "turn off":
+                rows[y] &= ~mask
+            else:
+                rows[y] ^= mask
+    return rows
+
+
+def part1(steps):
+    return sum(row.bit_count() for row in lit(steps))  # step 2
 
 # Part 2: the lights have brightness instead: on adds 1, off takes 1 away
 # (never below 0), toggle adds 2. What is the total brightness?
@@ -36,10 +45,27 @@ print("Part 1:", sum(row.bit_count() for row in rows))  # step 2
 #    enough here: a few seconds.)
 
 CHANGE = {"turn on": 1, "turn off": -1, "toggle": 2}
-grid = [[0] * 1000 for _ in range(1000)]
-for action, x1, y1, x2, y2 in steps:
-    change = CHANGE[action]
-    for y in range(y1, y2 + 1):
-        row = grid[y]
-        row[x1:x2 + 1] = [max(0, v + change) for v in row[x1:x2 + 1]]  # step 3
-print("Part 2:", sum(map(sum, grid)))
+
+
+def brightness(steps):
+    grid = [[0] * 1000 for _ in range(1000)]
+    for action, x1, y1, x2, y2 in steps:
+        change = CHANGE[action]
+        for y in range(y1, y2 + 1):
+            row = grid[y]
+            row[x1:x2 + 1] = [max(0, v + change) for v in row[x1:x2 + 1]]  # step 3
+    return grid
+
+
+def part2(steps):
+    return sum(map(sum, brightness(steps)))
+
+
+if __name__ == '__main__':
+    assert part1(parse(["turn on 0,0 through 999,999"])) == 1_000_000
+    assert part1(parse(["turn on 0,0 through 999,999", "toggle 0,0 through 999,0"])) == 999_000
+    assert part1(parse(["turn on 0,0 through 999,999", "turn off 499,499 through 500,500"])) == 999_996
+    assert part2(parse(["turn on 0,0 through 0,0"])) == 1 and part2(parse(["toggle 0,0 through 999,999"])) == 2_000_000
+    steps = parse(fileinput.input("input.txt"))
+    print("Part 1:", part1(steps))
+    print("Part 2:", part2(steps))

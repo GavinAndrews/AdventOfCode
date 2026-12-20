@@ -1,8 +1,10 @@
 import fileinput
 import itertools
 
-containers = [int(line) for line in fileinput.input("input.txt") if line.strip()]
-EGGNOG = 150
+
+
+def read_containers(name):
+    return [int(line) for line in fileinput.input(name) if line.strip()]
 
 # Part 1: how many combinations of containers hold exactly 150 litres?
 #
@@ -15,7 +17,18 @@ EGGNOG = 150
 # 2. Count the fitting combinations per size; the answer is the count for
 #    the smallest size that has any.
 
-fits = {k: sum(sum(c) == EGGNOG for c in itertools.combinations(containers, k))
-        for k in range(1, len(containers) + 1)}
-print("Part 1:", sum(fits.values()))
-print("Part 2:", fits[min(k for k, n in fits.items() if n)])  # step 2
+def fits_by_size(containers, litres):
+    return {k: sum(sum(c) == litres for c in itertools.combinations(containers, k))
+            for k in range(1, len(containers) + 1)}
+
+
+def solve(containers, litres):
+    fits = fits_by_size(containers, litres)
+    return sum(fits.values()), fits[min(k for k, n in fits.items() if n)]  # step 2
+
+
+if __name__ == '__main__':
+    assert solve(read_containers("test.txt"), 25) == (4, 3)
+    part1, part2 = solve(read_containers("input.txt"), 150)
+    print("Part 1:", part1)
+    print("Part 2:", part2)

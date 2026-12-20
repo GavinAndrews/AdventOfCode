@@ -3,11 +3,15 @@ import itertools
 import re
 from collections import defaultdict
 
-happiness = defaultdict(int)
-for line in fileinput.input("input.txt"):
-    m = re.match(r"(\w+) would (gain|lose) (\d+) happiness units by sitting next to (\w+)\.", line)
-    if m:
-        happiness[m[1], m[4]] = int(m[3]) * (1 if m[2] == "gain" else -1)
+
+
+def read_happiness(name):
+    happiness = defaultdict(int)
+    for line in fileinput.input(name):
+        m = re.match(r"(\w+) would (gain|lose) (\d+) happiness units by sitting next to (\w+)\.", line)
+        if m:
+            happiness[m[1], m[4]] = int(m[3]) * (1 if m[2] == "gain" else -1)
+    return happiness
 
 # Part 1: the best total change in happiness for seating everyone at one
 # round table.
@@ -23,15 +27,21 @@ for line in fileinput.input("input.txt"):
 #    name to the list.
 
 
-def best(people):
+def table_score(happiness, table):
+    return sum(happiness[a, b] + happiness[b, a] for a, b in zip(table, table[1:] + table[:1]))
+
+
+def best(happiness, people):
+    """The best score and a table that gets it."""
     first, *rest = people
-    scores = []
-    for order in itertools.permutations(rest):  # step 2
-        table = (first, *order)
-        scores.append(sum(happiness[a, b] + happiness[b, a] for a, b in zip(table, table[1:] + table[:1])))
-    return max(scores)
+    return max((table_score(happiness, (first, *order)), (first, *order))
+               for order in itertools.permutations(rest))  # step 2
 
 
-people = sorted({a for a, _ in happiness})
-print("Part 1:", best(people))
-print("Part 2:", best(people + ["me"]))  # step 3
+if __name__ == '__main__':
+    example = read_happiness("test.txt")
+    assert best(example, sorted({a for a, _ in example}))[0] == 330
+    happiness = read_happiness("input.txt")
+    people = sorted({a for a, _ in happiness})
+    print("Part 1:", best(happiness, people)[0])
+    print("Part 2:", best(happiness, people + ["me"])[0])  # step 3

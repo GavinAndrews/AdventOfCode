@@ -15,14 +15,16 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2015</a> / Day 12</p>
 <h1><span class="mute">2015 Day 12:</span> JSAbacusFramework.io</h1>
 <p><a href="https://adventofcode.com/2015/day/12">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#parsing">Parsing</a><a class="chip" href="../../algorithms.html#recursion">Recursion</a><a class="chip" href="../../algorithms.html#trees">Trees</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">191164</div></div><div class="card"><p>Part 2</p><div class="big">87842</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
-<section><h2>Solution</h2><details class="code" open><summary>day12.py <span>Python, 33 lines</span></summary><pre><code class="language-python">import fileinput
+<section class="notes"><h2>Approach</h2><p>Written in Python with the <code>json</code> module.</p>
+<ol><li>Walk the parsed document recursively: a number counts itself, lists and objects add up what they hold (for objects, the values, since keys are strings), and strings count 0.</li><li>Part 2 has one flag: when it's set, an object with "red" among its values adds 0. A list holding "red" still counts.</li></ol>
+<ul><li><b>Part 1:</b> every number adds up to 191,164.</li><li><b>Part 2:</b> without red objects, 87,842. 92 red objects sit outside any other (77 more are nested inside those), and between them they hold 103,322.</li></ul>
+<p>The puzzle's small examples for both parts are now checked by <code>day12.py</code>. The page draws the whole document as an icicle chart.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="jsabacusframework-io.html">Open it full size</a>.</p><iframe class="viz" src="jsabacusframework-io.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day12.py <span>Python, 40 lines</span></summary><pre><code class="language-python">import fileinput
 import json
 
-document = json.loads(&quot;&quot;.join(fileinput.input(&quot;input.txt&quot;)))
 
 # Part 1: the sum of every number in the JSON document.
 #
@@ -49,8 +51,16 @@ def total(node, skip_red=False):
     return 0
 
 
-print(&quot;Part 1:&quot;, total(document))
-print(&quot;Part 2:&quot;, total(document, skip_red=True))
+if __name__ == &#x27;__main__&#x27;:
+    for text, want in [(&#x27;[1,2,3]&#x27;, 6), (&#x27;{&quot;a&quot;:2,&quot;b&quot;:4}&#x27;, 6), (&#x27;[[[3]]]&#x27;, 3), (&#x27;{&quot;a&quot;:{&quot;b&quot;:4},&quot;c&quot;:-1}&#x27;, 3),
+                       (&#x27;{&quot;a&quot;:[-1,1]}&#x27;, 0), (&#x27;[-1,{&quot;a&quot;:1}]&#x27;, 0), (&#x27;[]&#x27;, 0), (&#x27;{}&#x27;, 0)]:
+        assert total(json.loads(text)) == want
+    for text, want in [(&#x27;[1,2,3]&#x27;, 6), (&#x27;[1,{&quot;c&quot;:&quot;red&quot;,&quot;b&quot;:2},3]&#x27;, 4), (&#x27;{&quot;d&quot;:&quot;red&quot;,&quot;e&quot;:[1,2,3,4],&quot;f&quot;:5}&#x27;, 0),
+                       (&#x27;[1,&quot;red&quot;,5]&#x27;, 6)]:
+        assert total(json.loads(text), skip_red=True) == want
+    document = json.loads(&quot;&quot;.join(fileinput.input(&quot;input.txt&quot;)))
+    print(&quot;Part 1:&quot;, total(document))
+    print(&quot;Part 2:&quot;, total(document, skip_red=True))
 </code></pre></details></section>
 <nav class="pager"><a href="../day11/index.html">&larr; Day 11</a><a href="../day13/index.html">Day 13 &rarr;</a></nav>
 </main>

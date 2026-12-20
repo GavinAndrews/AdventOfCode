@@ -15,14 +15,17 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2015</a> / Day 25</p>
 <h1><span class="mute">2015 Day 25:</span> Let It Snow</h1>
 <p><a href="https://adventofcode.com/2015/day/25">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#modular-arithmetic">Modular arithmetic</a><a class="chip" href="../../algorithms.html#closed-form">Closed-form formula</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">2650453</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
-<section><h2>Solution</h2><details class="code" open><summary>day25.py <span>Python, 18 lines</span></summary><pre><code class="language-python">import fileinput
+<section class="notes"><h2>Approach</h2><p>Written in Python. Rather than fill the grid code by code, it works out where the target sits and jumps straight there.</p>
+<ol><li>The grid fills along diagonals, and diagonal d holds d codes. So (row, column) is on diagonal d = row + column − 1, and is code number (d − 1)d / 2 + column. For row 2,978, column 3,083 that is code 18,361,853.</li><li>Each code is the last times 252533 mod 33554393, so code n is 20151125 × 252533^(n − 1) mod 33554393. Python's three-argument <code>pow</code> computes that by repeated squaring, in 25 steps rather than 18 million multiplications.</li></ol>
+<p><b>Answer:</b> 2,650,453. The puzzle's corner of the grid (6 × 6 codes) is now in <code>test.txt</code>, and <code>day25.py</code> checks all 36 of them and the two fill-order examples.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="let-it-snow.html">Open it full size</a>.</p><iframe class="viz" src="let-it-snow.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day25.py <span>Python, 41 lines</span></summary><pre><code class="language-python">import fileinput
 import re
 
-row, column = map(int, re.findall(r&quot;\d+&quot;, &quot;&quot;.join(fileinput.input(&quot;input.txt&quot;))))
+FIRST, FACTOR, MOD = 20151125, 252533, 33554393
+
 
 # Part 1 (the only part): the code at (row, column) of the manual&#x27;s grid.
 #
@@ -31,11 +34,33 @@ row, column = map(int, re.findall(r&quot;\d+&quot;, &quot;&quot;.join(fileinput.
 #    code number (d - 1) d / 2 + column, with d = row + column - 1.
 # 2. Each code is the previous one times 252533, mod 33554393, so the n-th
 #    code is 20151125 * 252533^(n - 1) mod 33554393: Python&#x27;s three-argument
-#    pow does that power quickly.
+#    pow does that power quickly, by repeated squaring.
 
-d = row + column - 1
-n = (d - 1) * d // 2 + column  # step 1
-print(&quot;Part 1:&quot;, 20151125 * pow(252533, n - 1, 33554393) % 33554393)  # step 2
+def read_target(name):
+    row, column = map(int, re.findall(r&quot;\d+&quot;, &quot;&quot;.join(fileinput.input(name))))
+    return row, column
+
+
+def index_of(row, column):
+    d = row + column - 1
+    return (d - 1) * d // 2 + column  # step 1
+
+
+def code_at(row, column):
+    return FIRST * pow(FACTOR, index_of(row, column) - 1, MOD) % MOD  # step 2
+
+
+def read_table(name):
+    # The puzzle&#x27;s corner of the grid: a header line, a rule, then &quot;r | codes...&quot; rows.
+    rows = [l for l in open(name) if &quot;|&quot; in l and l.split(&quot;|&quot;)[0].strip().isdigit()]
+    return {(int(l.split(&quot;|&quot;)[0]), c + 1): int(v) for l in rows for c, v in enumerate(l.split(&quot;|&quot;)[1].split())}
+
+
+if __name__ == &#x27;__main__&#x27;:
+    assert index_of(4, 2) == 12 and index_of(1, 5) == 15
+    table = read_table(&quot;test.txt&quot;)
+    assert len(table) == 36 and all(code_at(r, c) == v for (r, c), v in table.items())
+    print(&quot;Part 1:&quot;, code_at(*read_target(&quot;input.txt&quot;)))
 </code></pre></details></section>
 <nav class="pager"><a href="../day24/index.html">&larr; Day 24</a><span></span></nav>
 </main>

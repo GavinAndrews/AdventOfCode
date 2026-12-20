@@ -1,7 +1,6 @@
 import fileinput
 import json
 
-document = json.loads("".join(fileinput.input("input.txt")))
 
 # Part 1: the sum of every number in the JSON document.
 #
@@ -28,5 +27,13 @@ def total(node, skip_red=False):
     return 0
 
 
-print("Part 1:", total(document))
-print("Part 2:", total(document, skip_red=True))
+if __name__ == '__main__':
+    for text, want in [('[1,2,3]', 6), ('{"a":2,"b":4}', 6), ('[[[3]]]', 3), ('{"a":{"b":4},"c":-1}', 3),
+                       ('{"a":[-1,1]}', 0), ('[-1,{"a":1}]', 0), ('[]', 0), ('{}', 0)]:
+        assert total(json.loads(text)) == want
+    for text, want in [('[1,2,3]', 6), ('[1,{"c":"red","b":2},3]', 4), ('{"d":"red","e":[1,2,3,4],"f":5}', 0),
+                       ('[1,"red",5]', 6)]:
+        assert total(json.loads(text), skip_red=True) == want
+    document = json.loads("".join(fileinput.input("input.txt")))
+    print("Part 1:", total(document))
+    print("Part 2:", total(document, skip_red=True))
