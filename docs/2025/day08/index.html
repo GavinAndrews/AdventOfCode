@@ -20,7 +20,7 @@
 <section class="notes"><h2>Approach</h2><p>Every pair of junction boxes is a candidate connection, about 500,000 pairs, sorted by squared distance (exact integers, so there are no ties from rounding).</p>
 <p>Part 1 joins the 1000 closest pairs and multiplies the three largest connected components.</p>
 <p>Part 2 keeps joining, closest first, until everything is one circuit. That is Kruskal's algorithm, and the answer comes from the last pair that merged two circuits.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="circuits.html">Open it full size</a>.</p><iframe class="viz" src="circuits.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="circuits.html">Open it full size</a>.</p><iframe class="viz" src="circuits.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day08.py <span>Python, 73 lines</span></summary><pre><code class="language-python">import fileinput
 from heapq import nsmallest
 from itertools import combinations
@@ -97,6 +97,6 @@ print(&quot;Part 2:&quot;, a[0] * b[0])
 <nav class="pager"><a href="../day07/index.html">&larr; Day 7</a><a href="../day09/index.html">Day 9 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

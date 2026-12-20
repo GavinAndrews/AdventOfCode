@@ -20,7 +20,7 @@
 <section class="notes"><h2>Approach</h2><p>Find the two entries, then three, that add up to 2020, and multiply them. The solution tries every combination in turn with <code>itertools.combinations</code> and stops at the first that fits: 17,439 pairs and about a million triples for 200 entries, which is instant.</p>
 <p>With the entries sorted, a two-pointer walk (smallest plus largest, moving one end inwards) finds the pair in one pass. Fixing each third number and walking the rest finds the triple in <code>n²</code>. The visualisation's grid shows why that works: the pairs below and above 2020 meet along a staircase.</p>
 <p><code>test.txt</code> holds the puzzle's six-number example.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="report-repair.html">Open it full size</a>.</p><iframe class="viz" src="report-repair.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="report-repair.html">Open it full size</a>.</p><iframe class="viz" src="report-repair.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day01.py <span>Python, 17 lines</span></summary><pre><code class="language-python">import fileinput
 import itertools
 
@@ -41,6 +41,6 @@ for (x,y,z) in itertools.combinations(numbers, 3):
 <nav class="pager"><span></span><a href="../day02/index.html">Day 2 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

@@ -19,7 +19,7 @@
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">5976</div></div><div class="card"><p>Part 2</p><div class="big">xretqmmonskvzupalfiwhcfdb</div></div></div>
 <section class="notes"><h2>Approach</h2><ul><li><b>Part 1:</b> count each ID's letters. The checksum is the number of IDs with some letter exactly twice, times the number with some letter exactly three times. An ID can count towards both.</li><li><b>Part 2:</b> the two IDs that differ at exactly one position, and the letters they share. With 250 IDs there are about 31,000 pairs, so the solution compares every one. Most pairs differ at 5 or 6 of the 26 positions; just one pair differs at a single position.</li></ul>
 <p>The solution used to run at module level. It now has <code>read_ids</code>, <code>part1</code> and <code>part2</code> functions, and the main checks the puzzle's two examples (<code>test.txt</code>: 12; <code>test2.txt</code>: fgij) first.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="inventory-management-system.html">Open it full size</a>.</p><iframe class="viz" src="inventory-management-system.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="inventory-management-system.html">Open it full size</a>.</p><iframe class="viz" src="inventory-management-system.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day02.py <span>Python, 34 lines</span></summary><pre><code class="language-python">import fileinput
 import itertools
 from collections import Counter
@@ -57,6 +57,6 @@ if __name__ == &#x27;__main__&#x27;:
 <nav class="pager"><a href="../day01/index.html">&larr; Day 1</a><a href="../day03/index.html">Day 3 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

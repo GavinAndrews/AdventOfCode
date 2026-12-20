@@ -18,7 +18,7 @@
 <div class="chips"><a class="chip" href="../../algorithms.html#sliding-window">Sliding window</a><a class="chip" href="../../algorithms.html#sets">Sets and set algebra</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">1140</div></div><div class="card"><p>Part 2</p><div class="big">3495</div></div></div>
 <section class="notes"><h2>Approach</h2><p>Slide a window along the stream and stop at the first position where the last 4 characters (14 in part 2) are all different, which is when the window's set has full size.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="tuning-trouble.html">Open it full size</a>.</p><iframe class="viz" src="tuning-trouble.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="tuning-trouble.html">Open it full size</a>.</p><iframe class="viz" src="tuning-trouble.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day06.py <span>Python, 40 lines</span></summary><pre><code class="language-python">import fileinput
 
 lines = list(fileinput.input(files=&quot;input.txt&quot;))
@@ -62,6 +62,6 @@ print(part_2())
 <nav class="pager"><a href="../day05/index.html">&larr; Day 5</a><a href="../day07/index.html">Day 7 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

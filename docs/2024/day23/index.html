@@ -18,7 +18,7 @@
 <div class="chips"><a class="chip" href="../../algorithms.html#networkx">networkx library</a><a class="chip" href="../../algorithms.html#max-clique">Maximum clique</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">1437</div></div><div class="card"><p>Part 2</p><div class="big">da,do,gx,ly,mb,ns,nt,pz,sc,si,tp,ul,vl</div></div></div>
 <section class="notes"><h2>Approach</h2><p>Three computers all connected to each other form a clique of size 3, and networkx's <code>enumerate_all_cliques</code> lists them. Part 1 counts those with a <code>t...</code> member. The LAN party in part 2 is the maximum clique, from <code>find_cliques</code>.</p></section>
-<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input (the input itself is not published). <a href="lan-party.html">Open it full size</a>.</p><iframe class="viz" src="lan-party.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="lan-party.html">Open it full size</a>.</p><iframe class="viz" src="lan-party.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day23.py <span>Python, 25 lines</span></summary><pre><code class="language-python">import fileinput
 
 import networkx as nx
@@ -47,6 +47,6 @@ print(&quot;Part 2:&quot;, &quot;,&quot;.join(sorted(max(nx.find_cliques(lan), k
 <nav class="pager"><a href="../day22/index.html">&larr; Day 22</a><a href="../day24/index.html">Day 24 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

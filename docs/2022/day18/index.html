@@ -19,7 +19,7 @@
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">3542</div></div><div class="card"><p>Part 2</p><div class="big">2080</div></div></div>
 <section class="notes"><h2>Approach</h2><p>Make a networkx 3D grid graph one cube larger than the droplet on each side.</p>
 <ul><li>Part 1, the surface area, is the number of edges between lava and everything else (<code>edge_boundary</code>).</li><li>Part 2 removes the lava, takes the connected component of a corner (the steam that can reach the outside), and counts the edges between lava and steam.</li></ul></section>
-<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input (the input itself is not published). <a href="lava-droplet.html">Open it full size</a>.</p><iframe class="viz" src="lava-droplet.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="lava-droplet.html">Open it full size</a>.</p><iframe class="viz" src="lava-droplet.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day18.py <span>Python, 15 lines</span></summary><pre><code class="language-python">import networkx as nx
 
 with open(&quot;input.txt&quot;, &quot;r&quot;) as f:
@@ -38,6 +38,6 @@ print(part2)
 <nav class="pager"><a href="../day17/index.html">&larr; Day 17</a><a href="../day19/index.html">Day 19 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

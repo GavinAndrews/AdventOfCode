@@ -18,7 +18,7 @@
 <div class="chips"><a class="chip" href="../../algorithms.html#parsing">Parsing</a><a class="chip" href="../../algorithms.html#brute-force">Brute force</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">3690</div></div></div>
 <section class="notes"><h2>Approach</h2><p>Turn each lock and key into its column heights, then try every lock with every key. A pair fits when no column's heights add up to more than the space.</p></section>
-<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input (the input itself is not published). <a href="locks-and-keys.html">Open it full size</a>.</p><iframe class="viz" src="locks-and-keys.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="locks-and-keys.html">Open it full size</a>.</p><iframe class="viz" src="locks-and-keys.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day25.py <span>Python, 50 lines</span></summary><pre><code class="language-python">def parse_schematics(file_path):
     with open(file_path) as file:
         blocks = file.read().strip().split(&#x27;\n\n&#x27;)
@@ -72,6 +72,6 @@ print(f&quot;Number of valid lock/key pairs: {valid_pairs}&quot;)</code></pre></
 <nav class="pager"><a href="../day24/index.html">&larr; Day 24</a><span></span></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

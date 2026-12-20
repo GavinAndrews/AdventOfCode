@@ -19,7 +19,7 @@
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">5404</div></div><div class="card"><p>Part 2</p><div class="big">1984</div></div></div>
 <section class="notes"><h2>Approach</h2><p>Walk the guard: step forward, or turn right when blocked, until she leaves the map. The squares she visits are part 1.</p>
 <p>A new obstacle can only matter on a square she visits, so part 2 tries just those. With the obstacle in place, walk her again: it is a loop if she is ever on the same square facing the same way twice.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="guard-patrol.html">Open it full size</a>.</p><iframe class="viz" src="guard-patrol.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="guard-patrol.html">Open it full size</a>.</p><iframe class="viz" src="guard-patrol.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day06.py <span>Python, 71 lines</span></summary><pre><code class="language-python">from setuptools.package_index import local_open
 
 with open(&#x27;input.txt&#x27;) as file:
@@ -94,6 +94,6 @@ print(loop_count)
 <nav class="pager"><a href="../day05/index.html">&larr; Day 5</a><a href="../day07/index.html">Day 7 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

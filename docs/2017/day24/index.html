@@ -22,7 +22,7 @@
 <ul><li><b>Part 1:</b> the highest strength, here 2,006 from a bridge of 33 components.</li><li><b>Part 2:</b> the highest (length, strength), strength 1,994 from one of the bridges of 34 components.</li></ul>
 <p>The input's 57 components make 568,546 bridges, built in about 4 seconds. The path is a linked pair (last component, rest of the path), so extending it costs nothing; <code>unwind</code> turns it into a list for the page. Carrying a tuple instead made the search 2.5 times slower.</p>
 <p>The solution used to run at module level. It now has <code>read_parts</code>, <code>bridges</code>, <code>unwind</code> and <code>solve</code> functions, and the main checks the puzzle's example (<code>test.txt</code>: 31 and 19) first.</p></section>
-<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input (the input itself is not published). <a href="electromagnetic-moat.html">Open it full size</a>.</p><iframe class="viz" src="electromagnetic-moat.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="electromagnetic-moat.html">Open it full size</a>.</p><iframe class="viz" src="electromagnetic-moat.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day24.py <span>Python, 49 lines</span></summary><pre><code class="language-python">import fileinput
 
 # Part 1: the strength of the strongest bridge.
@@ -75,6 +75,6 @@ if __name__ == &#x27;__main__&#x27;:
 <nav class="pager"><a href="../day23/index.html">&larr; Day 23</a><a href="../day25/index.html">Day 25 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

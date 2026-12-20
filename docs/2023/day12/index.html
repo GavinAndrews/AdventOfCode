@@ -20,7 +20,7 @@
 <section class="notes"><h2>Approach</h2><p><code>arrangements(springs, groups)</code> looks at the first spring:</p>
 <ul><li><code>.</code> skips it.</li><li><code>#</code> must start the next group: the next <code>n</code> springs must not include a <code>.</code>, and the one after must not be <code>#</code>.</li><li><code>?</code> tries both.</li></ul>
 <p>With <code>lru_cache</code>, part 2's five-fold unfolded records are quick.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="springs.html">Open it full size</a>.</p><iframe class="viz" src="springs.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="springs.html">Open it full size</a>.</p><iframe class="viz" src="springs.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day12.py <span>Python, 59 lines</span></summary><pre><code class="language-python">import fileinput
 import re
 from functools import lru_cache
@@ -83,6 +83,6 @@ for part in [1, 2]:
 <nav class="pager"><a href="../day11/index.html">&larr; Day 11</a><a href="../day13/index.html">Day 13 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

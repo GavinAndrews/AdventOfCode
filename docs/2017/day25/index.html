@@ -20,7 +20,7 @@
 <section class="notes"><h2>Approach</h2><p>The blueprint is a Turing machine: a start state, a step count, and for every state and value under the cursor, what to write, which way to move and which state comes next. Regular expressions read it into a dict keyed by (state, value).</p>
 <p>The run keeps the tape as a set of the positions holding 1, since the tape is unbounded in both directions and starts all 0. 12,481,997 steps take about 4 seconds. The machine drifts left over a patch of about 5,650 slots, and the number of 1s swings between roughly 3,400 and 4,500 as it sweeps back and forth. It ends at <b>3,362</b>.</p>
 <p>The solution used to run at module level. It now has <code>read_blueprint</code> and <code>run</code> functions (with a trace hook for the page), and the main checks the puzzle's example (<code>test.txt</code>: 3) first.</p></section>
-<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input (the input itself is not published). <a href="the-halting-problem.html">Open it full size</a>.</p><iframe class="viz" src="the-halting-problem.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="the-halting-problem.html">Open it full size</a>.</p><iframe class="viz" src="the-halting-problem.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day25.py <span>Python, 41 lines</span></summary><pre><code class="language-python">import fileinput
 import re
 
@@ -65,6 +65,6 @@ if __name__ == &#x27;__main__&#x27;:
 <nav class="pager"><a href="../day24/index.html">&larr; Day 24</a><span></span></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

@@ -19,7 +19,7 @@
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">105003</div></div><div class="card"><p>Part 2</p><div class="big">93742</div></div></div>
 <section class="notes"><h2>Approach</h2><p>Tilting rolls every round rock as far as it goes: between square rocks, a column just sorts its round rocks to one end. A spin cycle tilts north, west, south and east, done as tilt-and-rotate four times.</p>
 <p>A billion cycles is too many, but the platform soon repeats. Remember each state's first cycle, find the period, and skip ahead to the equivalent cycle.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="tilting-platform.html">Open it full size</a>.</p><iframe class="viz" src="tilting-platform.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="tilting-platform.html">Open it full size</a>.</p><iframe class="viz" src="tilting-platform.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day14.py <span>Python, 1 lines</span></summary><pre><code class="language-python"># TODO</code></pre></details><details class="code" open><summary>day14b.py <span>Python, 48 lines</span></summary><pre><code class="language-python">def cycle(platform):
     for _ in range(4):
         platform = rotate(tilt(platform))
@@ -71,6 +71,6 @@ print(load(states[(target - transient) % period + transient]))
 <nav class="pager"><a href="../day13/index.html">&larr; Day 13</a><a href="../day15/index.html">Day 15 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

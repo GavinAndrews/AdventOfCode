@@ -21,7 +21,7 @@
 <p>The programs were worked out by hand:</p>
 <ul><li><b>Part 1 (WALK, sensors A to D):</b> <code>NOT C J, AND D J, NOT A T, OR T J</code>. This is (no ground at C and ground at D) or no ground at A. In <code>day21.py</code> it is a comment; <code>part1()</code> sends the RUN program.</li><li><b>Part 2 (RUN, sensors A to I):</b> jump if there is a hole in A, B or C and ground at D, and also either E (step on after landing) or H (jump again from D) is ground. The 15 instructions are in <code>part1()</code>.</li></ul>
 <p>The real hulls are inside the Intcode, so the visualisation makes up hulls for the example. It keeps ones where the WALK program falls in and the RUN program gets across, and steps the droid along them, evaluating the springscript at each tile. Its build also runs both programs on the real Intcode and checks the two answers.</p></section>
-<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input (the input itself is not published). <a href="springdroid.html">Open it full size</a>.</p><iframe class="viz" src="springdroid.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="springdroid.html">Open it full size</a>.</p><iframe class="viz" src="springdroid.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>__init__.py <span>Python, 1 lines</span></summary><pre><code class="language-python"></code></pre></details><details class="code" open><summary>day21.py <span>Python, 306 lines</span></summary><pre><code class="language-python">INPUT_FILE = &#x27;input.txt&#x27;
 
 UP, DOWN, LEFT, RIGHT, SCAFFOLD, SPACE = ord(&#x27;^&#x27;), ord(&#x27;v&#x27;), ord(&#x27;&lt;&#x27;), ord(&#x27;&gt;&#x27;), ord(&#x27;#&#x27;), ord(&#x27;.&#x27;)
@@ -430,6 +430,6 @@ disassem(m)</code></pre></details></section>
 <nav class="pager"><a href="../day20/index.html">&larr; Day 20</a><a href="../day22/index.html">Day 22 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

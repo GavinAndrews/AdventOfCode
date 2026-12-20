@@ -20,7 +20,7 @@
 <section class="notes"><h2>Approach</h2><p>The program is a straight list of <code>acc = acc + X</code> or <code>acc = X - acc</code> lines, some guarded by <code>if acc &lt; Y</code>. Part 1 just runs it.</p>
 <p>Part 2 counts every starting value that ends at 2026, and the constants are about 10^14. Running the number line forwards splits it into pieces that double at every guarded fold.</p>
 <p>Running backwards works instead. Keep the set of values that will end at 2026 as merged intervals. Undo each line: shift for <code>+ X</code>, flip for <code>X - acc</code>. For a guarded line, the set before it is <code>(undo(T) &amp; guard) | (T - guard)</code>. Touching intervals merge, so the set stays small (at most about 100k intervals), and the answer is its total size.</p></section>
-<section><h2>Visualisation</h2><p class="mute">This day&#x27;s visualisation draws the puzzle input itself, which is not published here.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="intervals.html">Open it full size</a>.</p><iframe class="viz" src="intervals.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day11.py <span>Python, 135 lines</span></summary><pre><code class="language-python">import fileinput
 import re
 
@@ -159,6 +159,6 @@ print(&quot;Part 2:&quot;, sum(b - a + 1 for a, b in targets))
 <nav class="pager"><a href="../day10/index.html">&larr; Day 10</a><a href="../day12/index.html">Day 12 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

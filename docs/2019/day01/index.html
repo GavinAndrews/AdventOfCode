@@ -20,7 +20,7 @@
 <section class="notes"><h2>Approach</h2><p>Each module's fuel is its mass divided by three, rounded down, minus two.</p>
 <ul><li><b>Part 1:</b> add that up over the hundred modules.</li><li><b>Part 2:</b> the fuel has mass too, so it needs fuel, which needs fuel of its own. <code>calculateFuelPart2</code> recurses until the formula gives zero or less, and adds up the chain. Each step is about a third of the one before, so the total is close to 1 + ⅓ + ⅑ + … = 1½ times part 1. Here it is 1.499 times.</li></ul>
 <p>The main now checks the puzzle's example masses (also in <code>test.txt</code>) before the input. The page draws each module's chain as one stacked bar: the first step blue, the fuel for the fuel in green. Click a bar to see its chain worked out.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="tyranny-of-the-rocket-equation.html">Open it full size</a>.</p><iframe class="viz" src="tyranny-of-the-rocket-equation.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="tyranny-of-the-rocket-equation.html">Open it full size</a>.</p><iframe class="viz" src="tyranny-of-the-rocket-equation.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day01.py <span>Python, 52 lines</span></summary><pre><code class="language-python">INPUT_FILE = &#x27;input.txt&#x27;
 
 def calculateFuelPart1(mass):
@@ -102,6 +102,6 @@ if __name__ == &#x27;__main__&#x27;:
 <nav class="pager"><span></span><a href="../day02/index.html">Day 2 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

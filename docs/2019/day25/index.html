@@ -21,7 +21,7 @@
 <p>With the whole ship mapped, it stands at the Security Checkpoint. For every subset of the 8 items, smallest first (<code>itertools.combinations</code>), it drops the rest, steps south onto the pressure-sensitive floor, and picks them back up if it is thrown back. The first subset the floor accepts makes the game print the password. There are only 2⁸ = 256 subsets; here the 155th works.</p>
 <p>There is no part 2: the last star comes from having all the others.</p>
 <p>The rooms don't sit on a true grid, so the visualisation's map pushes a room further along its door's direction when another already sits there. The page uses only the real input, so it stays in the repo and is left off the site.</p></section>
-<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input (the input itself is not published). <a href="cryostasis.html">Open it full size</a>.</p><iframe class="viz" src="cryostasis.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="cryostasis.html">Open it full size</a>.</p><iframe class="viz" src="cryostasis.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>__init__.py <span>Python, 1 lines</span></summary><pre><code class="language-python"></code></pre></details><details class="code" open><summary>day25.py <span>Python, 387 lines</span></summary><pre><code class="language-python">import itertools
 
 import networkx as nx
@@ -412,6 +412,6 @@ if __name__ == &#x27;__main__&#x27;:
 <nav class="pager"><a href="../day24/index.html">&larr; Day 24</a><span></span></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

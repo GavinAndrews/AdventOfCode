@@ -19,7 +19,7 @@
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">662197086</div></div><div class="card"><p>Part 2</p><div class="big">52510809</div></div></div>
 <section class="notes"><h2>Approach</h2><p>Each map moves the numbers in a source range by a fixed offset, and leaves the rest alone. Part 1 pushes each seed through the maps in order.</p>
 <p>Part 2's seeds are ranges of billions, so push whole ranges through instead. A map line cuts a range into the part it covers, which moves, and up to two leftover pieces, which go on to the map's other lines. The answer is the lowest start of the final ranges.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="almanac.html">Open it full size</a>.</p><iframe class="viz" src="almanac.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="almanac.html">Open it full size</a>.</p><iframe class="viz" src="almanac.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day05.py <span>Python, 50 lines</span></summary><pre><code class="language-python">import fileinput
 
 blocks = &quot;&quot;.join(fileinput.input(&quot;input.txt&quot;)).strip().split(&quot;\n\n&quot;)
@@ -73,6 +73,6 @@ print(&quot;Part 2:&quot;, lowest([(s, s + n) for s, n in zip(seeds[::2], seeds[
 <nav class="pager"><a href="../day04/index.html">&larr; Day 4</a><a href="../day06/index.html">Day 6 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

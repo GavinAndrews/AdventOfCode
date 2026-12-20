@@ -20,7 +20,7 @@
 <section class="notes"><h2>Approach</h2><p>Each point moves in a straight line: at time <i>t</i> it is at position + <i>t</i> × velocity. The message appears when the points are packed tightest. The solution measures that as the smallest height (top row to bottom row). The height falls steadily until the message and rises after it, so it steps <i>t</i> forward until the next second would be taller.</p>
 <ul><li><b>Part 1:</b> the message. The solution prints the picture and reads it with a table of letter shapes (6 wide, 10 tall), holding the letters this input uses. Here it reads AJZNXHKE.</li><li><b>Part 2:</b> the number of seconds, 10,905.</li></ul>
 <p>The solution used to run at module level. It now has <code>read_points</code>, <code>settle</code>, <code>picture</code> and <code>read_letters</code> functions. The main checks the puzzle's example (<code>test.txt</code>: it settles after 3 seconds, 8 rows tall). The example spells HI in a smaller font that the letter table doesn't cover.</p></section>
-<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input (the input itself is not published). <a href="the-stars-align.html">Open it full size</a>.</p><iframe class="viz" src="the-stars-align.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="the-stars-align.html">Open it full size</a>.</p><iframe class="viz" src="the-stars-align.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day10.py <span>Python, 70 lines</span></summary><pre><code class="language-python">import fileinput
 import re
 
@@ -94,6 +94,6 @@ if __name__ == &#x27;__main__&#x27;:
 <nav class="pager"><a href="../day09/index.html">&larr; Day 9</a><a href="../day11/index.html">Day 11 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

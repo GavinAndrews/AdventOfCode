@@ -19,7 +19,7 @@
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">3740</div></div><div class="card"><p>Part 2</p><div class="big">620962518745459</div></div></div>
 <section class="notes"><h2>Approach</h2><p>Part 1: BFS from <code>S</code>. A plot is reachable in exactly 64 steps when its distance is at most 64 and even.</p>
 <p>Part 2 tiles the map infinitely over 26,501,365 steps. That is <code>65 + 202300 * 131</code>, and the input has clear lines through <code>S</code> and round the edges, so the count grows quadratically in the number of whole map widths. Count after 65, 196 and 327 steps on a repeating BFS, then fit and extrapolate the quadratic. The original fitted it with numpy's floating-point solver. The visualisation's build redoes the fit exactly.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="step-counter.html">Open it full size</a>.</p><iframe class="viz" src="step-counter.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="step-counter.html">Open it full size</a>.</p><iframe class="viz" src="step-counter.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day21.py <span>Python, 48 lines</span></summary><pre><code class="language-python">from collections import deque
 
 def count_reachable_plots(grid, steps):
@@ -146,6 +146,6 @@ print(extrapolate_reachable_plots(grid, target_steps))</code></pre></details></s
 <nav class="pager"><a href="../day20/index.html">&larr; Day 20</a><a href="../day22/index.html">Day 22 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

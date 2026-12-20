@@ -20,7 +20,7 @@
 <section class="notes"><h2>Approach</h2><p>The scoreboard starts with 3 and 7, and two elves stand on recipes 0 and 1. Each step adds their two scores and appends the digits of the sum to the board, one recipe or two. Then each elf moves forward 1 plus its current recipe's score, wrapping round the board.</p>
 <ul><li><b>Part 1:</b> grow the board to <i>n</i> + 10 recipes and read the ten after the first <i>n</i>.</li><li><b>Part 2:</b> grow the board until the input's digits appear, checking the last digits after every step. A step can add two recipes, so the check looks at the window ending at the last recipe and the one ending a recipe earlier. Here the input turns up after 20,181,148 recipes.</li></ul>
 <p>The solution used to run at module level. It now has <code>part1(n)</code> and <code>part2(pattern)</code> functions, and the main checks the puzzle's eight examples. <code>part2</code> now takes the pattern as a string, because read as a number the example <code>01245</code> loses its leading zero.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="chocolate-charts.html">Open it full size</a>.</p><iframe class="viz" src="chocolate-charts.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="chocolate-charts.html">Open it full size</a>.</p><iframe class="viz" src="chocolate-charts.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day14.py <span>Python, 46 lines</span></summary><pre><code class="language-python">def step(scores, i, j):
     # sum the current scores
     s = scores[i] + scores[j]
@@ -70,6 +70,6 @@ if __name__ == &#x27;__main__&#x27;:
 <nav class="pager"><a href="../day13/index.html">&larr; Day 13</a><a href="../day15/index.html">Day 15 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

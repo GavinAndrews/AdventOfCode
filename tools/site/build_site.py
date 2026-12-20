@@ -5,15 +5,14 @@
 What goes in, for every YYYY/dayNN folder:
   * notes.md            the approach, written by hand (see notes_format below)
   * the solution files  .py, .kt, .ipynb next to it, shown as code
-  * the visualisation   visualisation/<page>.html, copied whole, with the views
-                        computed from the real input, unless its data holds the
-                        input itself; then only its test datasets (see
+  * the visualisation   visualisation/<page>.html, copied whole: its example
+                        views and the view of the real input (see
                         public_visualisation)
   * the title           the "--- Day N: Title ---" line of dayNN.txt
   * the answers         the "Your puzzle answer was" lines of dayNN.txt
 
-What never goes in: input.txt (or its text inside a page or a code file),
-dayNN.txt or any other puzzle text. Advent of Code's author asks that inputs
+What never goes in: input.txt itself, dayNN.txt or any other puzzle text, or a
+code file with the input written into it. Advent of Code's author asks that inputs
 and puzzle text are not republished, so they stay in the repository only and
 the site links to adventofcode.com instead.
 
@@ -142,13 +141,17 @@ def discover():
 
 # ---------------------------------------------------------------- visualisations
 
+EXAMPLES_ONLY = set()  # "YYYY/DD" pages to publish with their examples only
+
+
 def public_visualisation(info):
     """(page, None, mode) for the visualisation's public copy, or (None, reason, None).
 
-    The whole page goes in (mode "full"), "Your input" views and all, when none of
-    the real input's text survives in it: the views show what was computed from
-    the input, not the input. Otherwise the page falls back to its test data
-    (mode "examples"), as below.
+    The user's choice (2026-12-20): every page goes in whole (mode "full"), its
+    input view included, since the full problem is often the only interesting
+    view; only input.txt as a file stays out. The example-only copy below (mode
+    "examples") is kept for a page that should be published without its input view:
+    list it in EXAMPLES_ONLY.
 
     Every page is template.html with /*DATA*/null replaced by a JSON object of
     datasets (example, input, ...). The public copy keeps every test dataset
@@ -161,7 +164,7 @@ def public_visualisation(info):
         return None, "no template"
     tpl = open(tpl_path, encoding="utf-8").read()
     page = open(info["viz"], encoding="utf-8").read()
-    if not input_leak(page, os.path.join(info["dir"], "input.txt")):
+    if f"{info['year']}/{info['day']:02d}" not in EXAMPLES_ONLY:
         return page, None, "full"
     if tpl.count("/*DATA*/null") != 1:
         return None, "template has no single data slot", None
@@ -296,7 +299,7 @@ def page(title, body, depth, extra_head=""):
 {body}
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>
 """
@@ -332,8 +335,7 @@ def day_page(info, prev, nxt, viz_name, viz_note, viz_mode=None):
     ans = "".join(f'<div class="card"><p>Part {k + 1}</p><div class="big">{esc(a)}</div></div>' for k, a in enumerate(info["answers"]))
     notes = markdown(info["notes"]) if info["notes"] else '<p class="mute">No write-up yet.</p>'
     if viz_name:
-        runs = ("On the puzzle's example and on my own input (the input itself is not published)."
-                if viz_mode == "full" else "Running on the puzzle's example; the view of my own input would show the input itself.")
+        runs = ("On the puzzle's example and on my own input." if viz_mode == "full" else "Running on the puzzle's example.")
         viz = (f'<section><h2>Visualisation</h2><p class="mute">{runs} '
                f'<a href="{viz_name}">Open it full size</a>.</p>'
                f'<iframe class="viz" src="{viz_name}" loading="lazy" title="Visualisation"></iframe></section>')
@@ -384,7 +386,7 @@ def home_page(years):
     total = sum(len(d) for d in years.values())
     body = f"""<h1>Advent of Code, {min(years)} to {max(years)}</h1>
 <p class="lede">Every puzzle from {len(years)} years of <a href="https://adventofcode.com/">Advent of Code</a>, {total} days in all: how each was approached,
-the algorithms behind it, the code, and an interactive visualisation running on the puzzle's example and, where it doesn't give the input away, on my own input. The first three years were written in Kotlin,
+the algorithms behind it, the code, and an interactive visualisation running on the puzzle's example and on my own input. The first three years were written in Kotlin,
 the rest in Python. The <a href="algorithms.html">algorithms page</a> collects every technique across all the years.</p>
 <div class="years">{''.join(cards)}</div>"""
     return page("Advent of Code: a journey", body, 0)
@@ -435,7 +437,7 @@ def main():
                     open(os.path.join(out_dir, viz_name), "w", encoding="utf-8", newline="\n").write(content)
                     d["public_viz"] = mode
                     if mode == "examples":
-                        skipped.append(f"{y}/{d['day']:02d}: examples only (the input view shows the input)")
+                        skipped.append(f"{y}/{d['day']:02d}: examples only (listed in EXAMPLES_ONLY)")
                 else:
                     skipped.append(f"{y}/{d['day']:02d}: {why}")
                     note = "This day's visualisation draws the puzzle input itself, which is not published here."

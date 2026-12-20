@@ -19,7 +19,7 @@
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">381</div></div><div class="card"><p>Part 2</p><div class="big">1023686</div></div></div>
 <section class="notes"><h2>Approach</h2><p>Part 1 only counts the digits with unique segment counts: 1, 4, 7 and 8.</p>
 <p>Part 2 tries all 5,040 wirings of the seven segments. Each wiring is keyed by the ten patterns it would produce, so every display's patterns look up their wiring directly, and decoding the output is then a table lookup.</p></section>
-<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input (the input itself is not published). <a href="seven-segment.html">Open it full size</a>.</p><iframe class="viz" src="seven-segment.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="seven-segment.html">Open it full size</a>.</p><iframe class="viz" src="seven-segment.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day08.py <span>Python, 68 lines</span></summary><pre><code class="language-python">import fileinput
 import itertools
 
@@ -91,6 +91,6 @@ print(f&quot;Part2: Total: {total}&quot;)
 <nav class="pager"><a href="../day07/index.html">&larr; Day 7</a><a href="../day09/index.html">Day 9 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

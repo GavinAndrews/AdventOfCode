@@ -20,7 +20,7 @@
 <section class="notes"><h2>Approach</h2><p>Every step appends a reversed copy of an earlier stretch of the string. Part 2 asks about position about 10^14, so the string can't be built. Instead, trace a position back to the letter it was copied from.</p>
 <ol><li>Before step N, the string has <code>L + N(N-1)/2</code> letters.</li><li>The step that wrote position <code>p</code> comes straight from <code>isqrt</code>. It is exact, so there is no floating-point error at 10^14.</li><li>Step N copies positions <code>N .. 2N-1</code> in reverse, so the <code>i</code>-th new letter came from position <code>2N-1-i</code>.</li></ol>
 <p>Each move takes <code>p</code> down to about <code>2*sqrt(2p)</code>, so only a handful are needed to land in the seed.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="password-trail.html">Open it full size</a>.</p><iframe class="viz" src="password-trail.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="password-trail.html">Open it full size</a>.</p><iframe class="viz" src="password-trail.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day08.py <span>Python, 74 lines</span></summary><pre><code class="language-python">import fileinput
 import sys
 from math import isqrt
@@ -98,6 +98,6 @@ print(&quot;Part 2:&quot;, password(start + 100000000000000))
 <nav class="pager"><a href="../day07/index.html">&larr; Day 7</a><a href="../day09/index.html">Day 9 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

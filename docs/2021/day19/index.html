@@ -20,7 +20,7 @@
 <section class="notes"><h2>Approach</h2><p>Each scanner sees its beacons in its own unknown orientation.</p>
 <ol><li>A fingerprint for each scanner is the multiset of squared distances between its beacons, which no rotation changes. Scanners that share many distances probably overlap.</li><li>To match two scanners, try the 24 rotations. For each, vote with a <code>Counter</code> on the offset between every pair of beacons. 12 votes for one offset place the scanner.</li><li>A BFS from scanner 0 places them all.</li></ol>
 <p>Part 2 is the largest Manhattan distance between two scanners.</p></section>
-<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input (the input itself is not published). <a href="beacons.html">Open it full size</a>.</p><iframe class="viz" src="beacons.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="beacons.html">Open it full size</a>.</p><iframe class="viz" src="beacons.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day19.py <span>Python, 109 lines</span></summary><pre><code class="language-python">import fileinput
 from collections import Counter
 from itertools import combinations, permutations, product
@@ -133,6 +133,6 @@ print(&quot;Part 2:&quot;, max(sum(abs(a - b) for a, b in zip(u, v)) for u, v in
 <nav class="pager"><a href="../day18/index.html">&larr; Day 18</a><a href="../day20/index.html">Day 20 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

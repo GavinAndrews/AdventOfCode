@@ -20,7 +20,7 @@
 <section class="notes"><h2>Approach</h2><p>Five amplifiers, A to E, each run a copy of the same Intcode program. Each reads its phase setting, then an input signal, and outputs a signal.</p>
 <ul><li><b>Part 1:</b> chain them in a row: A gets 0, and E's output goes to the thrusters. Try all 120 orders of the phases 0–4 and keep the biggest signal.</li><li><b>Part 2:</b> E's output loops back to A, and the phases are 5–9. Each <code>Machine</code> keeps its memory and pauses when it needs input (<code>run_to_halt_or_io</code>, suspending on input). So the five run like coroutines, passing the signal round, until E halts. For this input the best order goes round 10 times.</li></ul>
 <p><code>amplifiers()</code> and <code>feedback()</code> are the two parts. The main now checks the puzzle's five example programs first: <code>test.txt</code> to <code>test5.txt</code>, three for part 1 and two for part 2. All 11 tests in <code>day07Test.py</code> pass.</p></section>
-<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input (the input itself is not published). <a href="amplification-circuit.html">Open it full size</a>.</p><iframe class="viz" src="amplification-circuit.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="amplification-circuit.html">Open it full size</a>.</p><iframe class="viz" src="amplification-circuit.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day07.py <span>Python, 308 lines</span></summary><pre><code class="language-python">INPUT_FILE = &#x27;input.txt&#x27;
 
 
@@ -505,6 +505,6 @@ if __name__ == &#x27;__main__&#x27;:
 <nav class="pager"><a href="../day06/index.html">&larr; Day 6</a><a href="../day08/index.html">Day 8 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

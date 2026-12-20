@@ -21,7 +21,7 @@
 <p><b>Part 1:</b> the farthest point either way round is half the loop's length.</p>
 <p><b>Part 2:</b> counts the tiles inside the loop. The loop's tile centres are the corners of a simple polygon. The shoelace formula gives its area <code>A</code>, and Pick's theorem, <code>A = I + B/2 - 1</code> with <code>B</code> the loop's tiles, gives the inside count <code>I = A - B/2 + 1</code>. Squeezing between pipes needs no special handling.</p>
 <p>The puzzle's three part 2 examples are now <code>test4.txt</code> to <code>test6.txt</code> (4, 8 and 10 tiles). <code>test3.txt</code> holds Day 8's example. The visualisation finds the inside tiles a second way, by crossing the loop along each row.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="pipe-maze.html">Open it full size</a>.</p><iframe class="viz" src="pipe-maze.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="pipe-maze.html">Open it full size</a>.</p><iframe class="viz" src="pipe-maze.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day10.py <span>Python, 82 lines</span></summary><pre><code class="language-python">INPUT_FILE = &#x27;input.txt&#x27;
 #INPUT_FILE = &#x27;test.txt&#x27;
 
@@ -107,6 +107,6 @@ if __name__ == &#x27;__main__&#x27;:
 <nav class="pager"><a href="../day09/index.html">&larr; Day 9</a><a href="../day11/index.html">Day 11 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

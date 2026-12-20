@@ -21,7 +21,7 @@
 <ul><li><b>Relative mode:</b> a third parameter mode, where the address is the parameter plus a <i>relative base</i>. Opcode 9 adjusts the base.</li><li><b>Memory:</b> it grows past the end of the program on demand; <code>safe_read</code> and <code>safe_write</code> extend it with zeros.</li><li><b>Numbers:</b> they can be very large, which Python's integers handle for free.</li></ul>
 <p>The BOOST program checks every instruction in test mode (input 1) and outputs a keycode: part 1. In sensor boost mode (input 2) it computes the coordinates: part 2, after 371,206 instructions. The trace in the visualisation shows how: the relative base moves up and down just past the program, as a stack pointer for a deeply recursive calculation. Only 35 addresses are ever executed.</p>
 <p>The puzzle's three test programs (a quine, a 16-digit multiply, a large number) are in <code>day09Test.py</code> and on the page. The trace wraps each instruction's <code>execute()</code> and the machine's <code>safe_read</code>/<code>safe_write</code>, so the solution itself is unchanged. The BOOST runs appear only on the local page, because their trace gives away which opcode sits at which address of the program.</p></section>
-<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input (the input itself is not published). <a href="sensor-boost.html">Open it full size</a>.</p><iframe class="viz" src="sensor-boost.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="sensor-boost.html">Open it full size</a>.</p><iframe class="viz" src="sensor-boost.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>__init__.py <span>Python, 1 lines</span></summary><pre><code class="language-python"></code></pre></details><details class="code" open><summary>day09.py <span>Python, 293 lines</span></summary><pre><code class="language-python">INPUT_FILE = &#x27;input.txt&#x27;
 
 
@@ -363,6 +363,6 @@ if __name__ == &#x27;__main__&#x27;:
 <nav class="pager"><a href="../day08/index.html">&larr; Day 8</a><a href="../day10/index.html">Day 10 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

@@ -20,7 +20,7 @@
 <section class="notes"><h2>Approach</h2><p>The dial has 100 positions, so a position is a number mod 100. Python's <code>%</code> always gives 0..99, even for negative numbers, so left and right turns are handled the same way.</p>
 <p>Part 1 counts the rotations that end on 0.</p>
 <p>Part 2 also counts every pass through 0 during a turn. To do that, stop wrapping and track an unbounded position. The zeros crossed by a move are then the multiples of 100 between its start and end, a difference of two floor divisions. The start is never counted (it was counted as the end of the last move), and the end is.</p></section>
-<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input (the input itself is not published). <a href="dial.html">Open it full size</a>.</p><iframe class="viz" src="dial.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="dial.html">Open it full size</a>.</p><iframe class="viz" src="dial.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day01.py <span>Python, 53 lines</span></summary><pre><code class="language-python">import fileinput
 
 lines = [line.strip() for line in fileinput.input(files=&quot;input.txt&quot;) if line.strip()]
@@ -77,6 +77,6 @@ print(&quot;Part 2:&quot;, clicks)
 <nav class="pager"><span></span><a href="../day02/index.html">Day 2 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

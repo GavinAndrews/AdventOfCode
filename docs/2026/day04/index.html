@@ -18,7 +18,7 @@
 <div class="chips"><a class="chip" href="../../algorithms.html#brute-force">Brute force</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">8135</div></div><div class="card"><p>Part 2</p><div class="big">1782</div></div></div>
 <section class="notes"><h2>Approach</h2><p>For each candidate period <code>p</code>, check that every <code>p</code>-th character, from each offset, is one colour, with <code>?</code> matching anything. The first period that works is the shortest pattern. Part 2 runs the same test on all the lines joined into one string.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="barcodes.html">Open it full size</a>.</p><iframe class="viz" src="barcodes.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="barcodes.html">Open it full size</a>.</p><iframe class="viz" src="barcodes.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day04.py <span>Python, 35 lines</span></summary><pre><code class="language-python">import fileinput
 
 lines = [line.strip() for line in fileinput.input(files=&quot;input.txt&quot;)]
@@ -57,6 +57,6 @@ print(len(pattern))
 <nav class="pager"><a href="../day03/index.html">&larr; Day 3</a><a href="../day05/index.html">Day 5 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

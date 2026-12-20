@@ -20,7 +20,7 @@
 <section class="notes"><h2>Approach</h2><p>Two wires run from the central port, each a list of moves like <code>R75</code> or <code>D30</code>.</p>
 <ul><li><b>Both parts:</b> walk each wire one square at a time, counting steps. Record every square in a dictionary with each wire's visits and step counts. Squares that both wires visit are the crossings.</li><li><b>Part 1:</b> the crossing nearest the port by Manhattan distance, |x| + |y|.</li><li><b>Part 2:</b> the crossing the wires reach in the fewest combined steps. For each wire, <code>compute()</code> takes its fewest steps to the square, so a wire that loops back over a square counts its first visit.</li></ul>
 <p>The input's wires are about 155,000 squares long each, and cross 56 times. The main now checks the puzzle's three examples (<code>test.txt</code> to <code>test3.txt</code>) before the input; the debug print of the winning point is commented out.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="crossed-wires.html">Open it full size</a>.</p><iframe class="viz" src="crossed-wires.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="crossed-wires.html">Open it full size</a>.</p><iframe class="viz" src="crossed-wires.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day03.py <span>Python, 121 lines</span></summary><pre><code class="language-python">class Point:
     def __init__(self, x, y):
         self.x = x
@@ -173,6 +173,6 @@ if __name__ == &#x27;__main__&#x27;:
 <nav class="pager"><a href="../day02/index.html">&larr; Day 2</a><a href="../day04/index.html">Day 4 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

@@ -20,7 +20,7 @@
 <section class="notes"><h2>Approach</h2><p>Each region's geologic index is built from its neighbours, row by row: x × 16807 on the top edge, y × 48271 on the left edge, and elsewhere the product of the erosion levels to the left and above. Erosion is (index + depth) mod 20183, and erosion mod 3 is the type: rocky, wet or narrow.</p>
 <ul><li><b>Part 1:</b> add up the types (0, 1, 2) over the rectangle from the mouth to the target.</li><li><b>Part 2:</b> each type allows two of the three tools: torch, climbing gear, or neither. A state is (x, y, tool). Moving to a neighbour with a tool both regions allow costs 1 minute, and switching tools in place costs 7. <code>networkx</code>'s Dijkstra finds the fastest route from (0, 0, torch) to (target, torch). The map extends 100 squares past the target, because the best route can wander beyond it.</li></ul>
 <p>The solution runs at module level on <code>input.txt</code>. The page's build executes its functions on the puzzle's example cave (<code>test.txt</code>: depth 510, target 10,10) as well, and records the route by standing in for <code>networkx</code>'s <code>dijkstra_path_length</code>. The input's route takes 1,015 steps and 10 tool changes. The page folds that long, narrow cave into bands.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="mode-maze.html">Open it full size</a>.</p><iframe class="viz" src="mode-maze.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="mode-maze.html">Open it full size</a>.</p><iframe class="viz" src="mode-maze.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day22.py <span>Python, 60 lines</span></summary><pre><code class="language-python">import networkx as nx
 
 rocky, wet, narrow = 0, 1, 2
@@ -84,6 +84,6 @@ print(&quot;Answer 2:&quot;, dijkstra(grid, corner, target))</code></pre></detai
 <nav class="pager"><a href="../day21/index.html">&larr; Day 21</a><a href="../day23/index.html">Day 23 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

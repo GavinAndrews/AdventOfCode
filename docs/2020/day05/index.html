@@ -20,7 +20,7 @@
 <section class="notes"><h2>Approach</h2><p>Each boarding pass is a binary space partition. Seven F/B letters halve the 128 rows and three L/R letters halve the 8 seats, so the pass is a 10-bit binary number with B and R as 1. The seat ID, <code>row × 8 + column</code>, is that number itself. The solution swaps the letters for digits and calls <code>int(..., base=2)</code>.</p>
 <ul><li><b>Part 1:</b> the largest ID.</li><li><b>Part 2:</b> your seat is the one ID missing between the smallest and the largest. The solution sums the series from smallest to largest with <code>n(n+1)/2</code> twice and takes away the sum of the IDs.</li></ul>
 <p><code>test.txt</code> holds the four example passes from the puzzle. They have no gap, so they only check part 1.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="binary-boarding.html">Open it full size</a>.</p><iframe class="viz" src="binary-boarding.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="binary-boarding.html">Open it full size</a>.</p><iframe class="viz" src="binary-boarding.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day05.py <span>Python, 25 lines</span></summary><pre><code class="language-python">import fileinput
 
 lines = list(fileinput.input(files=&quot;input.txt&quot;))
@@ -49,6 +49,6 @@ print(f&quot;Missing Number is {sum3 - sum}&quot;)
 <nav class="pager"><a href="../day04/index.html">&larr; Day 4</a><a href="../day06/index.html">Day 6 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

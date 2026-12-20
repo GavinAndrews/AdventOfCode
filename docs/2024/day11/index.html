@@ -19,7 +19,7 @@
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">186424</div></div><div class="card"><p>Part 2</p><div class="big">219838428124832</div></div></div>
 <section class="notes"><h2>Approach</h2><p>Each blink, every stone follows the first rule that applies: 0 becomes 1, an even-length number splits in two, and anything else is multiplied by 2024.</p>
 <p>The order of the stones never matters and the same numbers keep coming up, so keep a count per number instead of a list. 75 blinks then take a few thousand distinct numbers, not 10^14 stones.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="stones.html">Open it full size</a>.</p><iframe class="viz" src="stones.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="stones.html">Open it full size</a>.</p><iframe class="viz" src="stones.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day11.py <span>Python, 39 lines</span></summary><pre><code class="language-python">import fileinput
 from collections import Counter
 
@@ -62,6 +62,6 @@ print(&quot;Part 2:&quot;, blink(stones, 75))
 <nav class="pager"><a href="../day10/index.html">&larr; Day 10</a><a href="../day12/index.html">Day 12 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

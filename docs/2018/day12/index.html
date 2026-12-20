@@ -21,7 +21,7 @@
 <ul><li>The row is kept as a set of pot numbers with plants, so it can grow in either direction.</li><li>Only the rules that produce a plant are kept, each as a 5-bit number. A window slides along the row, shifting in one pot at a time.</li></ul>
 <ul><li><b>Part 1:</b> run 20 generations and sum the pot numbers holding plants.</li><li><b>Part 2:</b> fifty billion generations is far too many to run. But the plants soon settle into a fixed shape that just slides along, here one pot per generation, from generation 159. Once the shape (the pot numbers less the first) is unchanged from the previous generation, every later generation adds step × plants to the sum. So the answer is the current sum plus (50,000,000,000 − generation) × step × plants.</li></ul>
 <p>The main now checks the puzzle's example (<code>test.txt</code>: 325) before printing the answers.</p></section>
-<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input (the input itself is not published). <a href="subterranean-sustainability.html">Open it full size</a>.</p><iframe class="viz" src="subterranean-sustainability.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="subterranean-sustainability.html">Open it full size</a>.</p><iframe class="viz" src="subterranean-sustainability.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day12.py <span>Python, 70 lines</span></summary><pre><code class="language-python"># 1. Reading the notes.
 #    The row of pots is kept as the set of pot numbers holding a plant, so it
 #    can grow in both directions without bounds. Only the rules that give a
@@ -95,6 +95,6 @@ if __name__ == &#x27;__main__&#x27;:
 <nav class="pager"><a href="../day11/index.html">&larr; Day 11</a><a href="../day13/index.html">Day 13 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

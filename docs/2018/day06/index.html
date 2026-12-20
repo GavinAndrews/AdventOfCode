@@ -20,7 +20,7 @@
 <section class="notes"><h2>Approach</h2><p>Each cell belongs to the coordinate nearest to it by Manhattan distance; a cell tied between two belongs to neither. The solution checks every cell of the coordinates' bounding box.</p>
 <ul><li><b>Part 1:</b> the largest finite area. An area that reaches the box's edge carries on for ever. Beyond the box, the nearest coordinate along any outward line never changes, so those areas don't count. Here 20 of the 50 areas are infinite, and the largest of the rest has 3,401 cells.</li><li><b>Part 2:</b> the cells whose total distance to every coordinate is under 10,000. Only the box needs checking, because stepping outwards from its edge moves away from every coordinate. An assert confirms that no qualifying cell touches the edge.</li></ul>
 <p>The solution used to run at module level. It now has <code>read_points</code> and <code>solve(points, limit)</code> functions, and the main checks the puzzle's example (<code>test.txt</code>: 17, and 16 with a limit of 32).</p></section>
-<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input (the input itself is not published). <a href="chronal-coordinates.html">Open it full size</a>.</p><iframe class="viz" src="chronal-coordinates.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="chronal-coordinates.html">Open it full size</a>.</p><iframe class="viz" src="chronal-coordinates.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day06.py <span>Python, 50 lines</span></summary><pre><code class="language-python">import fileinput
 from collections import Counter
 
@@ -74,6 +74,6 @@ if __name__ == &#x27;__main__&#x27;:
 <nav class="pager"><a href="../day05/index.html">&larr; Day 5</a><a href="../day07/index.html">Day 7 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

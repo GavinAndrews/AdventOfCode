@@ -21,7 +21,7 @@
 <ul><li><b>Part 1:</b> the 25 tiles fit in one integer, tile <i>i</i> as bit <i>i</i>, so the integer is already the biodiversity rating. Step and keep every layout in a set until one comes round again.</li><li><b>Part 2:</b> the middle tile of each grid is a whole grid one level down. The bugs are a set of (level, row, column). A tile's neighbours come from up to three places:</li><li><b>Off the edge:</b> the tile next to the middle, one level out.</li><li><b>Onto the middle:</b> the 5 tiles along the facing edge, one level in.</li><li><b>Otherwise:</b> the plain neighbour on the same level.</li></ul>
 <p>Each minute every bug adds one to each of its neighbours' counts, and only tiles with a count can change. After 200 minutes, count the bugs.</p>
 <p><code>test.txt</code> holds the puzzle's example, which the solution checks (2129920, and 99 bugs after 10 minutes). The visualisation runs both parts in the page.</p></section>
-<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input (the input itself is not published). <a href="planet-of-discord.html">Open it full size</a>.</p><iframe class="viz" src="planet-of-discord.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="planet-of-discord.html">Open it full size</a>.</p><iframe class="viz" src="planet-of-discord.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>__init__.py <span>Python, 1 lines</span></summary><pre><code class="language-python"></code></pre></details><details class="code" open><summary>day24.py <span>Python, 91 lines</span></summary><pre><code class="language-python">INPUT_FILE = &#x27;input.txt&#x27;
 
 # The rule, both parts: a bug dies unless exactly one neighbour has a bug, and
@@ -116,6 +116,6 @@ if __name__ == &#x27;__main__&#x27;:
 <nav class="pager"><a href="../day23/index.html">&larr; Day 23</a><a href="../day25/index.html">Day 25 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

@@ -19,7 +19,7 @@
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">18827</div></div><div class="card"><p>Part 2</p><div class="big">40752998</div></div></div>
 <section class="notes"><h2>Approach</h2><p>Each button is a small class with a <code>press(value)</code> method: append digits, multiply, divide, replace digits, convert to octal, backspace. The reachable displays are found by breadth-first search over values: press every button on every value from the last round, and keep only values not seen before.</p>
 <p>Part 1 caps the number of presses. Part 2 allows any number but caps the display at four digits, so the search ends once no new value appears. A self-test checks the worked example's table of numbers and button sequences.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="microwave.html">Open it full size</a>.</p><iframe class="viz" src="microwave.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="microwave.html">Open it full size</a>.</p><iframe class="viz" src="microwave.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day05.py <span>Python, 189 lines</span></summary><pre><code class="language-python">import fileinput
 import re
 from abc import ABC, abstractmethod
@@ -212,6 +212,6 @@ print(sum(reachable_any(buttons)))
 <nav class="pager"><a href="../day04/index.html">&larr; Day 4</a><a href="../day06/index.html">Day 6 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

@@ -18,11 +18,9 @@
 <div class="chips"></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">3423</div></div><div class="card"><p>Part 2</p><div class="big">7493</div></div></div>
 <section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
-<section><h2>Solution</h2><details class="code" open><summary>day18.py <span>Python, 74 lines</span></summary><pre><code class="language-python">import fileinput
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="duet.html">Open it full size</a>.</p><iframe class="viz" src="duet.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day18.py <span>Python, 90 lines</span></summary><pre><code class="language-python">import fileinput
 from collections import deque
-
-program = [line.split() for line in fileinput.input(&quot;input.txt&quot;) if line.strip()]
 
 # Part 1: the first frequency recovered (rcv with a non-zero register gives
 # back the last sound played).
@@ -38,8 +36,13 @@ program = [line.split() for line in fileinput.input(&quot;input.txt&quot;) if li
 #    between them; when both are waiting (or finished), it&#x27;s deadlock.
 
 
+def read_program(path):
+    return [line.split() for line in fileinput.input(path) if line.strip()]
+
+
 class Machine:
-    def __init__(self, pid):
+    def __init__(self, program, pid):
+        self.program = program
         self.reg = {&quot;p&quot;: pid}
         self.pc, self.inbox, self.sent, self.waiting = 0, deque(), 0, False
 
@@ -49,6 +52,7 @@ class Machine:
     def run(self, other=None):
         &quot;&quot;&quot;Run until blocked on rcv or finished. With other=None, part 1 rules: return the recovered sound.&quot;&quot;&quot;
         last_sound = None
+        program = self.program
         while 0 &lt;= self.pc &lt; len(program):
             op, x, *rest = program[self.pc]
             y = self.val(rest[0]) if rest else None
@@ -83,19 +87,31 @@ class Machine:
         return None
 
 
-print(&quot;Part 1:&quot;, Machine(0).run())
+def part1(program):
+    return Machine(program, 0).run()
 
-a, b = Machine(0), Machine(1)  # step 2
-while True:
-    a.run(b)
-    b.run(a)
-    if not a.inbox and not b.inbox:
-        break
-print(&quot;Part 2:&quot;, b.sent)
+
+def part2(program, trace=None):
+    a, b = Machine(program, 0), Machine(program, 1)  # step 2
+    while True:
+        a.run(b)
+        b.run(a)
+        if trace is not None:
+            trace(a, b)
+        if not a.inbox and not b.inbox:
+            break
+    return b.sent
+
+
+if __name__ == &#x27;__main__&#x27;:
+    assert part1(read_program(&quot;test.txt&quot;)) == 4 and part2(read_program(&quot;test2.txt&quot;)) == 3
+    program = read_program(&quot;input.txt&quot;)
+    print(&quot;Part 1:&quot;, part1(program))
+    print(&quot;Part 2:&quot;, part2(program))
 </code></pre></details></section>
 <nav class="pager"><a href="../day17/index.html">&larr; Day 17</a><a href="../day19/index.html">Day 19 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

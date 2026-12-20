@@ -22,7 +22,7 @@
 <p>Composing two such maps gives another of the same form, so the whole shuffle folds into one pair (a, b).</p>
 <ul><li><b>Part 1:</b> apply (a, b) to card 2019 in a deck of 10,007.</li><li><b>Part 2:</b> a deck of 119,315,717,514,047 cards, shuffled 101,741,582,076,661 times. The repeated shuffle is the map composed with itself, done by repeated squaring (47 squarings). Then it is run backwards to find which card ends at 2020: p = (2020 − B)·A⁻¹. n is prime, so the inverse is <code>pow(A, -1, n)</code>.</li></ul>
 <p><code>test.txt</code> to <code>test4.txt</code> are the puzzle's four ten-card examples, which the solution checks deck by deck. The visualisation shows each one row by row as the techniques are applied. For the real input it plots where every card sits as the map builds up, and shows part 2's squaring bits.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="slam-shuffle.html">Open it full size</a>.</p><iframe class="viz" src="slam-shuffle.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="slam-shuffle.html">Open it full size</a>.</p><iframe class="viz" src="slam-shuffle.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>__init__.py <span>Python, 1 lines</span></summary><pre><code class="language-python"></code></pre></details><details class="code" open><summary>day22.py <span>Python, 83 lines</span></summary><pre><code class="language-python">INPUT_FILE = &#x27;input.txt&#x27;
 
 # 1. Each technique moves the card at position p to a new position, and every
@@ -109,6 +109,6 @@ if __name__ == &#x27;__main__&#x27;:
 <nav class="pager"><a href="../day21/index.html">&larr; Day 21</a><a href="../day23/index.html">Day 23 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

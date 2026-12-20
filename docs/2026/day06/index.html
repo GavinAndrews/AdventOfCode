@@ -19,7 +19,7 @@
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">680</div></div><div class="card"><p>Part 2</p><div class="big">31,49</div></div></div>
 <section class="notes"><h2>Approach</h2><p>The wiring is a square grid of lights, with the labels scrambled. With networkx:</p>
 <ol><li>The middle light is the graph's centre, the node with the smallest eccentricity.</li><li>To unfold the grid, take a corner (a light with two wires) as <code>(0, 0)</code> and a neighbouring corner as <code>(side - 1, 0)</code>. Path lengths along the wires are Manhattan distances, so a light's distances to those two corners give its <code>x</code> and <code>y</code>.</li><li>The unfolded grid is right up to one of the 8 flips and rotations. Try each one, and keep the one that puts the anchor lights given in the puzzle where they belong.</li></ol></section>
-<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input (the input itself is not published). <a href="grid.html">Open it full size</a>.</p><iframe class="viz" src="grid.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="grid.html">Open it full size</a>.</p><iframe class="viz" src="grid.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day06.py <span>Python, 102 lines</span></summary><pre><code class="language-python">import fileinput
 
 import networkx as nx
@@ -125,6 +125,6 @@ print(f&quot;{x},{y}&quot;)
 <nav class="pager"><a href="../day05/index.html">&larr; Day 5</a><a href="../day07/index.html">Day 7 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

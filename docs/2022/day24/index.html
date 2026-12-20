@@ -20,7 +20,7 @@
 <section class="notes"><h2>Approach</h2><p>A blizzard's position at minute <code>t</code> is its start plus <code>t</code> steps, mod the valley's width or height, so whether a square is clear at minute <code>t</code> is a lookup.</p>
 <p>The original builds a networkx graph over <code>(minute, square)</code> for 1000 minutes and takes shortest paths. The lighter way keeps the set of squares the expedition could be on after <code>t</code> minutes, and expands it minute by minute.</p>
 <p>Part 2 makes the trip there, back, and there again.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="blizzard-basin.html">Open it full size</a>.</p><iframe class="viz" src="blizzard-basin.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="blizzard-basin.html">Open it full size</a>.</p><iframe class="viz" src="blizzard-basin.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day24.py <span>Python, 96 lines</span></summary><pre><code class="language-python">from collections import defaultdict
 from math import lcm
 
@@ -120,6 +120,6 @@ print(time1+time2+time3)
 <nav class="pager"><a href="../day23/index.html">&larr; Day 23</a><a href="../day25/index.html">Day 25 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

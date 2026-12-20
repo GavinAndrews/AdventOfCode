@@ -21,7 +21,7 @@
 <ul><li>two integers compare as numbers;</li><li>two lists compare item by item, and the first item that decides wins; if one list runs out first, the shorter comes first;</li><li>an integer against a list is first wrapped as <code>[n]</code>.</li></ul>
 <p><b>Part 1:</b> adds the 1-based numbers of the pairs already in order.</p>
 <p><b>Part 2:</b> needs the dividers' positions once everything is sorted, but nothing is sorted. A divider's position is one plus the number of packets that order before it, and <code>[[6]]</code> also has <code>[[2]]</code> before it. So the answer is <code>(before([[2]]) + 1) × (before([[6]]) + 2)</code>.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="distress-signal.html">Open it full size</a>.</p><iframe class="viz" src="distress-signal.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="distress-signal.html">Open it full size</a>.</p><iframe class="viz" src="distress-signal.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day13.py <span>Python, 84 lines</span></summary><pre><code class="language-python">INPUT_FILE = &#x27;input.txt&#x27;
 #INPUT_FILE = &#x27;test.txt&#x27;
 
@@ -109,6 +109,6 @@ if __name__ == &#x27;__main__&#x27;:
 <nav class="pager"><a href="../day12/index.html">&larr; Day 12</a><a href="../day14/index.html">Day 14 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

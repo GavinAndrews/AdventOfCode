@@ -18,7 +18,7 @@
 <div class="chips"><a class="chip" href="../../algorithms.html#sets">Sets and set algebra</a><a class="chip" href="../../algorithms.html#grid">Grid walking</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">731</div></div><div class="card"><p>Part 2</p><div class="big">ZKAUCFUC</div></div></div>
 <section class="notes"><h2>Approach</h2><p>The dots go in a set. A fold along <code>x = k</code> maps <code>x</code> to <code>2k - x</code> for every dot beyond the line, and the set merges the dots that land together. After all the folds, the dots spell eight capital letters.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="origami.html">Open it full size</a>.</p><iframe class="viz" src="origami.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="origami.html">Open it full size</a>.</p><iframe class="viz" src="origami.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day13.py <span>Python, 47 lines</span></summary><pre><code class="language-python">import fileinput
 
 # Dots &quot;x,y&quot;, a blank line, then instructions &quot;fold along y=7&quot;.
@@ -69,6 +69,6 @@ for y in range(height):
 <nav class="pager"><a href="../day12/index.html">&larr; Day 12</a><a href="../day14/index.html">Day 14 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

@@ -19,7 +19,7 @@
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">73346</div></div><div class="card"><p>Part 2</p><div class="big">106392</div></div></div>
 <section class="notes"><h2>Approach</h2><p>Part 1 walks the map, wrapping round to the other side of each row or column.</p>
 <p>Part 2 folds the map into a cube. The solution gives each face a 3D position and orientation using a small <code>V3</code> vector class, so leaving one face's edge maps to the right edge and direction on the face next to it on the cube. This works for any net, not just a hand-coded one.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="monkey-map.html">Open it full size</a>.</p><iframe class="viz" src="monkey-map.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="monkey-map.html">Open it full size</a>.</p><iframe class="viz" src="monkey-map.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day22.py <span>Python, 95 lines</span></summary><pre><code class="language-python">from __future__ import annotations
 from collections import defaultdict
 import re
@@ -118,6 +118,6 @@ print(run(2))</code></pre></details></section>
 <nav class="pager"><a href="../day21/index.html">&larr; Day 21</a><a href="../day23/index.html">Day 23 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

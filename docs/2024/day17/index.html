@@ -20,7 +20,7 @@
 <section class="notes"><h2>Approach</h2><p>Part 1 is a small 3-bit computer: 8 opcodes, with combo operands that may name registers.</p>
 <p>Part 2 needs the starting <code>A</code> that makes the program print itself. The program is one loop: it prints a digit worked out from the low bits of <code>A</code>, shifts <code>A</code> right by 3, and repeats. So the last digit printed depends only on <code>A</code>'s top 3 bits, the one before on the top 6, and so on.</p>
 <p>Build <code>A</code> three bits at a time from the top. Keep every candidate that prints the last <code>k</code> digits, extend each by 0 to 7, and keep those that print <code>k + 1</code>. The smallest survivor is the answer.</p></section>
-<section><h2>Visualisation</h2><p class="mute">This day&#x27;s visualisation draws the puzzle input itself, which is not published here.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="three-bit.html">Open it full size</a>.</p><iframe class="viz" src="three-bit.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day17.py <span>Python, 58 lines</span></summary><pre><code class="language-python">import fileinput
 import re
 
@@ -82,6 +82,6 @@ print(&quot;Part 2:&quot;, min(candidates))
 <nav class="pager"><a href="../day16/index.html">&larr; Day 16</a><a href="../day18/index.html">Day 18 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

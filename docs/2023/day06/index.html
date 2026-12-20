@@ -19,7 +19,7 @@
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">1083852</div></div><div class="card"><p>Part 2</p><div class="big">23501589</div></div></div>
 <section class="notes"><h2>Approach</h2><p>Holding the button for <code>p</code> of <code>t</code> milliseconds travels <code>p * (t - p)</code>. The original solution simply tries every <code>p</code>. Even part 2's single long race is only tens of millions of tries, entered as a hand-joined second input file.</p>
 <p>The quick way: <code>p(t - p) &gt; d</code> holds strictly between the roots of a quadratic, so <code>isqrt</code> counts the whole numbers between them exactly.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="boat-races.html">Open it full size</a>.</p><iframe class="viz" src="boat-races.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="boat-races.html">Open it full size</a>.</p><iframe class="viz" src="boat-races.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day06.py <span>Python, 38 lines</span></summary><pre><code class="language-python">import fileinput
 import re
 
@@ -61,6 +61,6 @@ print(f&quot;Product {product}&quot;)
 <nav class="pager"><a href="../day05/index.html">&larr; Day 5</a><a href="../day07/index.html">Day 7 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

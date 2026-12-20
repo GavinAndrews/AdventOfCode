@@ -21,7 +21,7 @@
 <p>Part 2 needs counters to reach exact joltages, with presses counted. Two methods, which agree:</p>
 <ol><li>Parity halving. Any solution is <code>x = p + 2y</code>, where <code>p</code>, the 0/1 presses, fixes the parity of each counter. Try every parity pattern <code>p</code> that matches, halve the remainder, and recurse with memoisation.</li><li>Gaussian elimination. Reduce the button matrix to row echelon form and search the few free buttons. The rest follow.</li></ol>
 <p>The second method was added as an independent check.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="factory.html">Open it full size</a>.</p><iframe class="viz" src="factory.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="factory.html">Open it full size</a>.</p><iframe class="viz" src="factory.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day10.py <span>Python, 212 lines</span></summary><pre><code class="language-python">import fileinput
 from functools import lru_cache
 from fractions import Fraction
@@ -237,6 +237,6 @@ print(&quot;Part 2:&quot;, sum(halving))
 <nav class="pager"><a href="../day09/index.html">&larr; Day 9</a><a href="../day11/index.html">Day 11 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

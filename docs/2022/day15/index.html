@@ -20,7 +20,7 @@
 <section class="notes"><h2>Approach</h2><p>Each sensor rules out a diamond: every point within its Manhattan distance of its beacon.</p>
 <p>Part 1 cuts each diamond with the row into an interval, merges the intervals, and counts the points covered, less any beacons on the row.</p>
 <p>Part 2 wants the one uncovered point in the square. The original solution unions the diamonds as shapely polygons and takes the hole. Without shapely: the gap must sit just outside two diamonds' edges, so intersect the diagonal lines one step beyond each diamond and test those few candidates.</p></section>
-<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input (the input itself is not published). <a href="beacon-exclusion.html">Open it full size</a>.</p><iframe class="viz" src="beacon-exclusion.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="beacon-exclusion.html">Open it full size</a>.</p><iframe class="viz" src="beacon-exclusion.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day15.py <span>Python, 49 lines</span></summary><pre><code class="language-python">import shapely.ops as so
 from shapely import Polygon, LineString
 
@@ -73,6 +73,6 @@ print(&#x27;Problem 2:&#x27;, part2)
 <nav class="pager"><a href="../day14/index.html">&larr; Day 14</a><a href="../day16/index.html">Day 16 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

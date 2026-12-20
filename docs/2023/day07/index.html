@@ -19,7 +19,7 @@
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">250957639</div></div><div class="card"><p>Part 2</p><div class="big">251515496</div></div></div>
 <section class="notes"><h2>Approach</h2><p>A hand's type comes from its card counts sorted largest first: <code>[5]</code>, <code>[4,1]</code>, <code>[3,2]</code> and so on. Comparing those lists orders the types, and ties are broken card by card, so each hand gets a sort key.</p>
 <p>In part 2, <code>J</code> is a joker. It joins whichever other card is most common, and it is the weakest card when breaking ties.</p></section>
-<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input (the input itself is not published). <a href="camel-cards.html">Open it full size</a>.</p><iframe class="viz" src="camel-cards.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="camel-cards.html">Open it full size</a>.</p><iframe class="viz" src="camel-cards.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day07.py <span>Python, 118 lines</span></summary><pre><code class="language-python">import fileinput
 import functools
 from collections import Counter
@@ -141,6 +141,6 @@ print(total)
 <nav class="pager"><a href="../day06/index.html">&larr; Day 6</a><a href="../day08/index.html">Day 8 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

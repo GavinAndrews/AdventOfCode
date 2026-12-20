@@ -18,7 +18,7 @@
 <div class="chips"><a class="chip" href="../../algorithms.html#brute-force">Brute force</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">332</div></div><div class="card"><p>Part 2</p><div class="big">398</div></div></div>
 <section class="notes"><h2>Approach</h2><p>A report is safe when every step goes the same way by 1 to 3. For the Problem Dampener, try removing each level in turn: the reports are short, so that is cheap.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="reports.html">Open it full size</a>.</p><iframe class="viz" src="reports.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="reports.html">Open it full size</a>.</p><iframe class="viz" src="reports.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day02.py <span>Python, 20 lines</span></summary><pre><code class="language-python">import fileinput
 
 reports = [list(map(int, line.split())) for line in fileinput.input(&quot;input.txt&quot;) if line.strip()]
@@ -42,6 +42,6 @@ print(&quot;Part 2:&quot;, sum(any(safe(r[:i] + r[i + 1:]) for i in range(len(r)
 <nav class="pager"><a href="../day01/index.html">&larr; Day 1</a><a href="../day03/index.html">Day 3 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

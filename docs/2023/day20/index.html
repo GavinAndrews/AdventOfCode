@@ -19,7 +19,7 @@
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">898557000</div></div><div class="card"><p>Part 2</p><div class="big">238420328103151</div></div></div>
 <section class="notes"><h2>Approach</h2><p>Simulate the pulses with a queue, in the order they are sent. Flip-flops toggle on a low pulse, and a conjunction sends low only when all its inputs last sent high. Part 1 counts the pulses over 1000 presses.</p>
 <p>Part 2 waits for a low pulse to reach <code>rx</code>, which never happens in reasonable time. <code>rx</code> is fed by one conjunction whose inputs each fire on their own cycle. In fact the network is four 12-bit binary counters. Time each input's first firing, and the answer is the LCM of the four times.</p></section>
-<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input (the input itself is not published). <a href="pulse-counters.html">Open it full size</a>.</p><iframe class="viz" src="pulse-counters.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="pulse-counters.html">Open it full size</a>.</p><iframe class="viz" src="pulse-counters.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day20.py <span>Python, 102 lines</span></summary><pre><code class="language-python"># 1. part - What do you get if you multiply the total number of low pulses sent by the total number of high pulses sent?
 from collections import defaultdict
 import queue
@@ -125,6 +125,6 @@ with open(&#x27;input.txt&#x27;) as f:
 <nav class="pager"><a href="../day19/index.html">&larr; Day 19</a><a href="../day21/index.html">Day 21 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

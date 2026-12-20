@@ -18,7 +18,7 @@
 <div class="chips"><a class="chip" href="../../algorithms.html#cellular-automaton">Cellular automaton</a><a class="chip" href="../../algorithms.html#sets">Sets and set algebra</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">492</div></div></div>
 <section class="notes"><h2>Approach</h2><p>Two herds move in turn: first all the east-facing sea cucumbers that have room, then all the south-facing ones, wrapping at the edges. Each herd's moves are decided from the map before any of them move. Count the steps until no sea cucumber moves.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="sea-cucumbers.html">Open it full size</a>.</p><iframe class="viz" src="sea-cucumbers.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="sea-cucumbers.html">Open it full size</a>.</p><iframe class="viz" src="sea-cucumbers.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day25.py <span>Python, 50 lines</span></summary><pre><code class="language-python">import fileinput
 
 rows = [line.strip() for line in fileinput.input(&quot;input.txt&quot;) if line.strip()]
@@ -72,6 +72,6 @@ print(&quot;Part 1:&quot;, n)
 <nav class="pager"><a href="../day24/index.html">&larr; Day 24</a><span></span></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

@@ -20,7 +20,7 @@
 <section class="notes"><h2>Approach</h2><p>The image is one long run of digits: layer after layer of 25 × 6 pixels.</p>
 <ul><li><b>Part 1:</b> slice the digits into layers. On the layer with the fewest 0s, multiply the count of 1s by the count of 2s.</li><li><b>Part 2:</b> stack the layers with the first in front. Each pixel takes the first digit along its column of layers that isn't 2 (transparent): 0 black, 1 white. The letters are 4 pixels wide and 5 columns apart. The solution reads them from a small table of their shapes; the table holds only the letters this input uses.</li></ul>
 <p>The page shows the picture filling in layer by layer: 150 pixels, all decided well before the hundredth layer. Below it are the layers themselves, and a chart of how many 0s each has. It also runs the puzzle's two small examples.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="space-image-format.html">Open it full size</a>.</p><iframe class="viz" src="space-image-format.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="space-image-format.html">Open it full size</a>.</p><iframe class="viz" src="space-image-format.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day08.py <span>Python, 36 lines</span></summary><pre><code class="language-python">import fileinput
 
 digits = &quot;&quot;.join(fileinput.input(&quot;input.txt&quot;)).strip()
@@ -141,6 +141,6 @@ if __name__ == &#x27;__main__&#x27;:
 <nav class="pager"><a href="../day07/index.html">&larr; Day 7</a><a href="../day09/index.html">Day 9 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

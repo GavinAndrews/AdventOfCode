@@ -20,7 +20,7 @@
 <section class="notes"><h2>Approach</h2><p>Expand the hex into bits and parse packets recursively.</p>
 <ul><li>Every packet starts with a version and a type.</li><li>Type 4 is a literal, read in 5-bit groups.</li><li>Any other type is an operator, whose sub-packets are given by a total length in bits or by a count.</li></ul>
 <p>Part 1 adds the versions. Part 2 evaluates the tree: sum, product, min, max, and the comparisons.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="packets.html">Open it full size</a>.</p><iframe class="viz" src="packets.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="packets.html">Open it full size</a>.</p><iframe class="viz" src="packets.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day16.py <span>Python, 98 lines</span></summary><pre><code class="language-python">import fileinput
 from math import prod
 
@@ -122,6 +122,6 @@ print(&quot;Part 2:&quot;, evaluate(packet))
 <nav class="pager"><a href="../day15/index.html">&larr; Day 15</a><a href="../day17/index.html">Day 17 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

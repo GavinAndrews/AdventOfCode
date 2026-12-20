@@ -21,7 +21,7 @@
 <ul><li>A connection has to be matched by the neighbour.</li><li>So shapes that point at a wall, or at a neighbour that can't point back, are dropped.</li><li>Shapes that don't point at a neighbour that must point back are dropped too.</li><li>A queue repeats this until nothing changes.</li></ul>
 <p>The deduction is deliberately local: a full search would deduce more than the puzzle counts.</p>
 <p>Part 2 needs a single closed loop through every tile. Following only the certain connections gives chains of tiles. When two ends of the same chain are neighbours, joining them would close a loop too small to hold the other tiles, so that connection is ruled out. The deduction and the loop rule feed each other until neither changes anything, and on the real input that solves the whole board. Backtracking over the tile with the fewest shapes left is there only as a fallback, and the search goes on after the first solution to make sure the answer is unique.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="board.html">Open it full size</a>.</p><iframe class="viz" src="board.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="board.html">Open it full size</a>.</p><iframe class="viz" src="board.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day09.py <span>Python, 250 lines</span></summary><pre><code class="language-python">import fileinput
 import sys
 from collections import deque
@@ -275,6 +275,6 @@ print(&quot;Part 2:&quot;, print_time(solutions[0]))
 <nav class="pager"><a href="../day08/index.html">&larr; Day 8</a><a href="../day10/index.html">Day 10 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

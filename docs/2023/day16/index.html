@@ -18,7 +18,7 @@
 <div class="chips"><a class="chip" href="../../algorithms.html#bfs">Breadth-first search</a><a class="chip" href="../../algorithms.html#grid">Grid walking</a><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">8551</div></div><div class="card"><p>Part 2</p><div class="big">8754</div></div></div>
 <section class="notes"><h2>Approach</h2><p>Trace the beam with a queue of <code>(position, direction)</code> states. Mirrors turn it, and splitters fork it into two. A set of seen states stops loops. Part 2 tries every edge cell as the entry point and keeps the most energised.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="light-beams.html">Open it full size</a>.</p><iframe class="viz" src="light-beams.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="light-beams.html">Open it full size</a>.</p><iframe class="viz" src="light-beams.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day16.py <span>Python, 90 lines</span></summary><pre><code class="language-python"># https://adventofcode.com/2023/day/16
 
 from collections import deque
@@ -112,6 +112,6 @@ print(max_tiles)</code></pre></details></section>
 <nav class="pager"><a href="../day15/index.html">&larr; Day 15</a><a href="../day17/index.html">Day 17 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

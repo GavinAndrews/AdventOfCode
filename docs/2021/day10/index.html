@@ -19,7 +19,7 @@
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">265527</div></div><div class="card"><p>Part 2</p><div class="big">3969823589</div></div></div>
 <section class="notes"><h2>Approach</h2><p>Push each opening bracket and pop on a closing one.</p>
 <ul><li>A closing bracket that doesn't match the top of the stack makes the line corrupted, and part 1 scores that character.</li><li>In part 2, an incomplete line's leftover stack, reversed, is exactly the completion string, scored in base 5.</li></ul></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="syntax-scoring.html">Open it full size</a>.</p><iframe class="viz" src="syntax-scoring.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="syntax-scoring.html">Open it full size</a>.</p><iframe class="viz" src="syntax-scoring.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day10.py <span>Python, 57 lines</span></summary><pre><code class="language-python">import fileinput
 
 lines = [line.strip() for line in fileinput.input(&quot;input.txt&quot;) if line.strip()]
@@ -80,6 +80,6 @@ print(&quot;Part 2:&quot;, scores[len(scores) // 2])  # step 7
 <nav class="pager"><a href="../day09/index.html">&larr; Day 9</a><a href="../day11/index.html">Day 11 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>

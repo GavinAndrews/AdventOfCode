@@ -20,7 +20,7 @@
 <section class="notes"><h2>Approach</h2><p>The rules are a grammar, and the solution compiles it into one regular expression: recursively substitute each rule into rule 0, turning alternatives into <code>|</code> groups.</p>
 <p>In part 2, rules 8 and 11 loop (<code>8: 42 | 42 8</code>, <code>11: 42 31 | 42 11 31</code>), which no regular expression can express exactly. The solution unrolls them to a fixed depth of 20, which is enough because the messages are finite. On the real input that makes a pattern of about 60,000 characters, and Python's <code>re</code> copes.</p>
 <p>The structure underneath: rule 0 is <code>8 11</code>, and rules 42 and 31 each match 128 fixed strings of length 8. So a valid part 2 message is <code>m</code> chunks of 42 then <code>n</code> chunks of 31, with <code>m &gt; n &gt;= 1</code>. The visualisation checks every message that way.</p></section>
-<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example; the view of my own input would show the input itself. <a href="monster-messages.html">Open it full size</a>.</p><iframe class="viz" src="monster-messages.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="monster-messages.html">Open it full size</a>.</p><iframe class="viz" src="monster-messages.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day19.py <span>Python, 45 lines</span></summary><pre><code class="language-python">import re
 
 lines = (x.strip() for x in open(&#x27;input.txt&#x27;))
@@ -69,6 +69,6 @@ print(len([*filter(r.fullmatch, ms.split())]))
 <nav class="pager"><a href="../day18/index.html">&larr; Day 18</a><a href="../day20/index.html">Day 20 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
-every day links to the original. Visualisations show the puzzles' examples and, where that doesn't give the input away, what was computed from my own input.</p></footer>
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
 </body>
 </html>
