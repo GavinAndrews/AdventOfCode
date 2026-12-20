@@ -16,6 +16,12 @@ class Machine:
             self.opCodes[i.opCode()] = i
         self.last_output = None
         self.suspended = False
+        self.outputs = []
+
+    def append_to_outputs(self, value):
+        # keep every output, and the latest one, which the run methods return when return_memory is False
+        self.outputs.append(value)
+        self.last_output = value
 
     def is_halted(self):
         return self.suspended
@@ -258,7 +264,34 @@ def part2(filename):
     return solve(memory, 19690720)
 
 
+def read_program(filename):
+    with open(filename) as fp:
+        return [int(x) for x in fp.read().split(",")]
+
+
+def amplifiers(memory, phases):
+    """Part 1: each amplifier runs once, taking its phase and the previous amplifier's output."""
+    gain = 0
+    for p in phases:
+        gain = run_program(list(memory), input_values=[p, gain], return_memory=False)
+    return gain
+
+
+def feedback(memory, phases):
+    """Part 2: the five amplifiers in a loop, each pausing for input, until the last one halts."""
+    machines = [Machine(list(memory), return_memory=False, name="M%d" % (k + 1)) for k in range(5)]
+    for m, p in zip(machines, phases):
+        m.run_to_halt_or_io(input_values=[p])
+    value = 0
+    while True:
+        for m in machines:
+            value = m.run_to_halt_or_io(input_values=[value])
+        if machines[-1].is_halted():
+            return value
+
+
 if __name__ == '__main__':
-#    print(part1(INPUT_FILE))
-    print(part(INPUT_FILE, 1))
-    print(part(INPUT_FILE, 5))
+    import itertools
+    program = read_program(INPUT_FILE)
+    print(max(amplifiers(program, p) for p in itertools.permutations(range(5))))
+    print(max(feedback(program, p) for p in itertools.permutations(range(5, 10))))

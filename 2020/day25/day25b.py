@@ -1,5 +1,9 @@
-card_loop_size = 48945
-door_loop_size = 59445
+# The handshake: both public keys are 7 transformed some secret number of times (the loop size).
+# Find each loop size by transforming 7 until the public key comes up, then transform the other
+# device's public key that many times; both ways give the same encryption key.
+
+subject_number = 7
+card_pk, door_pk = map(int, open("input.txt").read().split())
 
 # subject_number = 7
 # card_loop_size = 8
@@ -20,6 +24,19 @@ def iteration(n2, sn):
 
 
 #5764801
+
+def find_loop_size(public_key):
+    n = 1
+    loop_size = 0
+    while n != public_key:
+        n = iteration(n, subject_number)
+        loop_size += 1
+    return loop_size
+
+
+card_loop_size = find_loop_size(card_pk)
+door_loop_size = find_loop_size(door_pk)
+print(f"Loop sizes: card {card_loop_size}, door {door_loop_size}")
 
 n = 1
 for i in range(0, card_loop_size):
@@ -47,19 +64,3 @@ for i in range(0, door_loop_size):
     n = iteration(n, card_public_key)
 
 print(n)
-
-# done = False
-# for subject_number in range(420, 421):
-#     if done:
-#         break
-#     n = subject_number
-#     for loop_size in range(0,10000000):
-#         n = iteration(n)
-#         if n == card_pk:
-#             print(f"Solution: {n} {subject_number} {loop_size}")
-#             done = True
-#             break
-# print("Done")
-
-
-

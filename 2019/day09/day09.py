@@ -20,7 +20,9 @@ class Machine:
         self.outputs = []
 
     def append_to_outputs(self, value):
+        # keep every output, and the latest one, which run_to_halt_or_io returns when return_memory is False
         self.outputs.append(value)
+        self.last_output = value
         
     def safe_read(self, location):
         while location>(len(self.memory)-1):
@@ -275,7 +277,16 @@ def part2(filename):
     return solve(memory, 19690720)
 
 
+def read_program(filename):
+    with open(filename) as fp:
+        return [int(x) for x in fp.read().split(",")]
+
+
+def boost(filename, mode):
+    """Run the BOOST program with one input (1 = test mode, 2 = sensor boost) and return its last output."""
+    return run_program(read_program(filename), input_values=[mode], return_memory=False)
+
+
 if __name__ == '__main__':
-    #    print(part1(INPUT_FILE))
-    print(part(INPUT_FILE, 1))
-    print(part(INPUT_FILE, 5))
+    print(boost(INPUT_FILE, 1))
+    print(boost(INPUT_FILE, 2))
