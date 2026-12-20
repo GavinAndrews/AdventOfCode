@@ -45,5 +45,8 @@ def part2(filename):
     return sum(int_list2)
 
 if __name__ == '__main__':
-    print(part1(INPUT_FILE))
-    print(part2(INPUT_FILE))
+    # the puzzle's examples (test.txt holds the four masses)
+    assert [calculateFuelPart1(m) for m in (12, 14, 1969, 100756)] == [2, 2, 654, 33583]
+    assert [calculateFuelPart2(m) for m in (14, 1969, 100756)] == [2, 966, 50346]
+    print(f"Part 1: {part1(INPUT_FILE)}")
+    print(f"Part 2: {part2(INPUT_FILE)}")

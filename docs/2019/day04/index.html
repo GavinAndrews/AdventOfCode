@@ -15,11 +15,14 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2019</a> / Day 4</p>
 <h1><span class="mute">2019 Day 4:</span> Secure Container</h1>
 <p><a href="https://adventofcode.com/2019/day/4">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#brute-force">Brute force</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">889</div></div><div class="card"><p>Part 2</p><div class="big">589</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
-<section><h2>Solution</h2><details class="code" open><summary>day04.py <span>Python, 37 lines</span></summary><pre><code class="language-python">from itertools import groupby
+<section class="notes"><h2>Approach</h2><p>A password is a six-digit number in the range. Its digits never decrease from left to right, and two adjacent digits are the same.</p>
+<ul><li><b>Part 1:</b> check every number in the range. <code>check()</code> compares each digit with the next, then groups the digits into runs with <code>itertools.groupby</code>. It needs a run of at least 2.</li><li><b>Part 2:</b> some run must be exactly 2 long, a pair that isn't part of a larger group. So 111122 passes, but 123444 fails.</li></ul>
+<p>Hardly any numbers have digits that never decrease. Of the 461,822 numbers in this range only 896 do, and 889 of those have a pair. The page shows that funnel, where the candidates fall in the range, and how they split by their run lengths. It also has a box to check any number against the rules. On the site it uses the whole six-digit range, from 100,000 to 999,999, instead of the puzzle input.</p>
+<p><code>part()</code> used to print its count; it now returns it. A small <code>valid()</code> wraps <code>check()</code>'s exceptions, so the main can assert the puzzle's six example passwords first.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="secure-container.html">Open it full size</a>.</p><iframe class="viz" src="secure-container.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day04.py <span>Python, 48 lines</span></summary><pre><code class="language-python">from itertools import groupby
 
 
 def check(n, part=1):
@@ -49,12 +52,23 @@ def part(part_number=1):
             good += 1
         except ValueError:
             pass
-    print(good)
+    return good
+
+
+def valid(n, part_number=1):
+    try:
+        check(n, part_number)
+        return True
+    except ValueError:
+        return False
 
 
 if __name__ == &#x27;__main__&#x27;:
-    part(1)
-    part(2)
+    # the puzzle&#x27;s examples
+    assert [valid(n) for n in (111111, 223450, 123789)] == [True, False, False]
+    assert [valid(n, 2) for n in (112233, 123444, 111122)] == [True, False, True]
+    print(f&quot;Part 1: {part(1)}&quot;)
+    print(f&quot;Part 2: {part(2)}&quot;)
 </code></pre></details><details class="code" open><summary>day04Test.py <span>Python, 31 lines</span></summary><pre><code class="language-python">import unittest
 import day04
 

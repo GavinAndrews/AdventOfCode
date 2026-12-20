@@ -15,12 +15,15 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2019</a> / Day 20</p>
 <h1><span class="mute">2019 Day 20:</span> Donut Maze</h1>
 <p><a href="https://adventofcode.com/2019/day/20">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#bfs">Breadth-first search</a><a class="chip" href="../../algorithms.html#recursion">Recursion</a><a class="chip" href="../../algorithms.html#networkx">networkx library</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">490</div></div><div class="card"><p>Part 2</p><div class="big">5648</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+<section class="notes"><h2>Approach</h2><p>A maze shaped like a donut. Two open tiles with the same two-letter label (written in the margins) are joined by a portal. The labels are found by looking for letters next to open tiles, reading them top to bottom or left to right.</p>
+<ul><li><b>Part 1:</b> every open tile is a <code>networkx</code> node, joined to its open neighbours, and each portal pair is joined by an edge. <code>nx.shortest_path</code> from AA to ZZ gives the answer.</li><li><b>Part 2:</b> the maze is recursive. An inner portal leads one level down into a copy of the maze, and an outer one leads back up. On level 0 the outer portals are walls, and AA and ZZ exist only there. The solution copies the maze into 30 levels and links each inner portal to the outer one a level below, then searches again. A tile counts as outer when its letters lie towards the nearer edge, worked out from the maze's middle. 30 levels is enough here: the path goes 25 deep.</li></ul>
+<p><code>part1()</code> and <code>part2()</code> each read the maze into module globals, so they must not both run in one process: the portal lists would be doubled. The visualisation's build runs each part on its own and reads the path from what it prints. All three puzzle examples are in <code>test.txt</code> to <code>test3.txt</code>. In part 2 the second one has no way out, as the puzzle says.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="donut-maze.html">Open it full size</a>.</p><iframe class="viz" src="donut-maze.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>__init__.py <span>Python, 1 lines</span></summary><pre><code class="language-python"></code></pre></details><details class="code" open><summary>day20.py <span>Python, 280 lines</span></summary><pre><code class="language-python">import re
 
-<section><h2>Solution</h2><details class="code" open><summary>__init__.py <span>Python, 1 lines</span></summary><pre><code class="language-python"></code></pre></details><details class="code" open><summary>day20.py <span>Python, 279 lines</span></summary><pre><code class="language-python">import re
-
+import networkx as nx
 from networkx import *
 
 deltas = [(0, -1), (-1, 0), (1, 0), (0, 1)]

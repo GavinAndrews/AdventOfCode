@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Universal Orbit Map</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--surf:#181412;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--teal:#38b39b;--orange:#f0602f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1440px;margin:0 auto;display:grid;gap:14px}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+h1 b{color:var(--teal);white-space:nowrap}
+.lede{color:var(--mute);margin:0;max-width:100ch}
+.lede b{color:var(--ink);font-weight:600}
+code{font:14px ui-monospace,Consolas,monospace;color:var(--ink)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.top input[type=range]{flex:1 1 260px}
+.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:minmax(92px,auto);border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;padding:0 14px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+.btn{min-height:44px;min-width:84px;padding:0 16px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+.btn:hover{background:#28221f}
+select{min-height:44px;padding:0 10px;border:1px solid var(--edge);border-radius:6px;background:var(--panel)}
+input[type=range]{min-height:44px;margin:0;accent-color:var(--teal)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:16px;align-items:start}
+.col{display:grid;gap:12px}
+.fig{position:relative;border:1px solid var(--edge);border-radius:6px;background:var(--surf);overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.tall{height:clamp(420px,calc(100vh - 330px),760px)}
+.mid{height:300px}.short{height:220px}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:6px}
+.card p b{color:var(--ink);font-weight:600}
+.status{min-height:150px;font-variant-numeric:tabular-nums}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{font:700 28px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:14px}
+.legend span{display:inline-flex;gap:7px;align-items:center}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:2px}
+.legend i.ln{height:2px;width:22px;border-radius:0}
+.tip{position:fixed;pointer-events:none;z-index:9;background:#0d0b0a;border:1px solid var(--edge);border-radius:6px;padding:8px 10px;font-size:14px;line-height:1.4;max-width:340px;display:none;font-variant-numeric:tabular-nums}
+.tip b{font-weight:600}
+table.t{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;width:100%}
+table.t th,table.t td{padding:3px 8px;border-bottom:1px solid #2b2420;text-align:right}
+table.t th{color:var(--mute);font-weight:500}
+table.t td:first-child,table.t th:first-child{text-align:left}
+.scroll{max-height:340px;overflow:auto}
+@media(max-width:1100px){.main{grid-template-columns:minmax(0,1fr)}}
+
+#tFig{height:clamp(440px,calc(100vh - 310px),720px)}
+#hFig{height:170px}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1 id="title"></h1>
+  <p class="lede">Each line of the map, <code>A)B</code>, says B orbits A, so the map is a tree with COM at the root. Your solution builds it with <code>treelib</code>. <b>Part 1</b>'s checksum counts every direct and indirect orbit: each object orbits everything on its path up to COM. So the checksum is the sum of all the objects' depths. <b>Part 2</b>: YOU need to reach the object SAN orbits. Go up from YOU's parent to the nearest object that both of you orbit, then down to SAN's parent. Each step is one orbital transfer.</p>
+  <div class="top"><div class="seg" id="dSeg" role="group" aria-label="Puzzle input"></div><button type="button" class="btn" id="play">Play</button><input type="range" id="step" min="0" max="5" value="0" aria-label="Transfer"></div>
+  <div class="main">
+    <div class="col">
+      <div class="fig" id="tFig"><canvas role="img" aria-label="The orbit tree, COM in the middle and each ring one orbit further out"></canvas></div>
+      <div class="legend"><span><i style="background:#3a322e"></i><i style="background:#338ced"></i>an orbit (brighter: deeper)</span><span><i style="background:#e76624"></i>the transfers so far</span><span><i style="background:#f0ebe7"></i>YOU and SAN</span><span><i style="background:#d28e05"></i>the nearest object both orbit</span></div>
+    </div>
+    <div class="col">
+      <div class="card status" id="status" aria-live="polite"></div>
+      <div class="fig card" id="hFig"><canvas role="img" aria-label="How many objects there are at each depth"></canvas></div>
+      <div class="answers"><div class="card"><p>Part 1: checksum</p><div class="big" id="a1"></div></div><div class="card"><p>Part 2: transfers</p><div class="big" id="a2"></div></div></div>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const ALL={"example":{"root":"COM","parent":{"COM":null,"B":"COM","C":"B","G":"B","D":"C","H":"G","E":"D","I":"D","F":"E","J":"E","K":"J","L":"K"},"answers":[42,null],"route":null},"example2":{"root":"COM","parent":{"COM":null,"B":"COM","C":"B","G":"B","D":"C","H":"G","E":"D","I":"D","F":"E","J":"E","SAN":"I","K":"J","L":"K","YOU":"K"},"answers":[54,4],"route":["K","J","E","D","I"]},"input":{"root":"COM","parent":{"COM":null,"ML7":"COM","V6Q":"ML7","TPY":"V6Q","2YC":"TPY","SX6":"2YC","DLT":"2YC","6QR":"DLT","3V2":"SX6","QXF":"3V2","DCX":"6QR","TKM":"DCX","J9W":"QXF","2YN":"J9W","2J1":"TKM","K8M":"2J1","J4C":"2YN","6VX":"J4C","N95":"K8M","6LB":"6VX","6LW":"N95","T9Z":"6LB","212":"6LW","6GC":"212","LK4":"T9Z","DZX":"6GC","QTF":"LK4","Q8F":"DZX","ZVX":"QTF","PG7":"Q8F","FHY":"ZVX","7DC":"FHY","VRY":"PG7","M72":"7DC","PGG":"VRY","QP1":"M72","PND":"QP1","GMR":"PND","QST":"GMR","M2S":"QST","VDJ":"M2S","JW4":"VDJ","2WD":"JW4","VKJ":"2WD","VK5":"VKJ","81Z":"VK5","KNH":"81Z","NT4":"KNH","HG8":"NT4","W8S":"HG8","2NH":"W8S","RLJ":"2NH","J5Q":"RLJ","3WP":"J5Q","YKS":"3WP","LLV":"YKS","YSD":"LLV","HLF":"YSD","K7N":"HLF","LPR":"K7N","TRR":"LPR","KJB":"TRR","ZSW":"KJB","72R":"ZSW","Y1T":"72R","2T7":"Y1T","6VV":"2T7","X5H":"2T7","CN9":"6VV","2L2":"X5H","64M":"2L2","L7M":"CN9","VFJ":"CN9","4TV":"64M","BC5":"L7M","2RN":"VFJ","BDK":"2RN","93R":"4TV","VXF":"BC5","CYJ":"BC5","6TD":"93R","3C3":"BDK","7XL":"CYJ","19R":"VXF","62G":"19R","Y7Y":"3C3","HXG":"6TD","GCH":"7XL","PHC":"62G","9SD":"GCH","HWS":"HXG","L67":"Y7Y","XFM":"9SD","FRH":"9SD","P13":"HWS","96F":"PHC","5WS":"96F","81J":"FRH","T4G":"P13","R2N":"XFM","9L3":"5WS","573":"81J","8CJ":"R2N","HZC":"573","5QS":"8CJ","SM3":"9L3","HQR":"5QS","F4H":"HZC","595":"SM3","ZL3":"SM3","PNH":"595","8C7":"F4H","L4D":"HQR","JP5":"ZL3","114":"ZL3","9VC":"114","GVG":"JP5","PQ7":"L4D","KYQ":"PNH","LFC":"9VC","9WV":"GVG","WY9":"GVG","BY7":"KYQ","XLV":"PQ7","K1T":"9WV","HCT":"9WV","8M9":"BY7","JKP":"LFC","43Y":"LFC","XKN":"WY9","47R":"XLV","1CM":"XLV","HYW":"1CM","QKM":"43Y","L7S":"47R","2P8":"8M9","9KC":"HCT","M15":"JKP","J6S":"K1T","LT7":"XKN","9BZ":"2P8","46N":"9KC","24B":"HYW","HKF":"J6S","37K":"L7S","ZZM":"LT7","CMJ":"QKM","VV9":"24B","1Q4":"37K","S2D":"46N","W4G":"9BZ","VMQ":"CMJ","VNR":"HKF","9RW":"ZZM","FDD":"1Q4","JC7":"9RW","DGZ":"S2D","WZ1":"VMQ","WJ4":"VNR","4Z9":"VV9","NTH":"W4G","2BL":"4Z9","M17":"DGZ","6KP":"FDD","K7H":"JC7","SGB":"WJ4","PX9":"2BL","GJB":"6KP","5J7":"K7H","9J6":"M17","HTX":"SGB","MYL":"9J6","CY6":"9J6","LWK":"GJB","9RN":"HTX","SR5":"PX9","QYV":"9RN","L5B":"CY6","MZG":"LWK","HL8":"MYL","SQZ":"SR5","DMB":"HL8","G1B":"HL8","J9C":"L5B","RLB":"QYV","5VV":"SQZ","5P5":"5VV","FTV":"DMB","KDN":"G1B","G9P":"J9C","QQR":"RLB","BK8":"5P5","28F":"FTV","67N":"FTV","VLT":"G9P","ZSM":"G9P","R6Z":"KDN","YQN":"QQR","8NM":"28F","JSN":"67N","B5S":"BK8","KQ1":"R6Z","1WZ":"VLT","12D":"YQN","6LC":"ZSM","F9B":"12D","319":"1WZ","LPL":"6LC","RZB":"6LC","D43":"8NM","FX6":"B5S","P6K":"JSN","LR3":"JSN","H3P":"KQ1","WC6":"319","CKC":"F9B","NYD":"FX6","H16":"H3P","WP5":"LPL","P6X":"LR3","G14":"P6K","G72":"P6K","Q92":"RZB","JC3":"CKC","QX9":"G14","QW7":"G72","T3V":"NYD","8Z1":"P6X","GRR":"Q92","5DK":"Q92","LXZ":"WC6","3L6":"WP5","4W3":"3L6","FLZ":"5DK","KVB":"8Z1","C1N":"GRR","VR5":"JC3","CYZ":"LXZ","LQ8":"QW7","72M":"QX9","4B7":"T3V","NFC":"4B7","GYK":"4W3","F1F":"72M","PRZ":"C1N","KN5":"CYZ","TZP":"FLZ","1Y5":"KVB","5JM":"LQ8","NH5":"VR5","Y2L":"5JM","7YW":"F1F","XBH":"KN5","DYG":"NFC","V2Y":"NH5","6J4":"PRZ","MK5":"TZP","JS4":"6J4","1RM":"7YW","3FP":"DYG","SC7":"MK5","X86":"V2Y","4WD":"XBH","C57":"Y2L","DKW":"3FP","BVD":"3FP","3J1":"4WD","GRT":"C57","MS6":"JS4","DY9":"SC7","TP4":"3J1","Z5M":"BVD","M3J":"DKW","8ZZ":"DY9","S8N":"GRT","V4N":"MS6","L16":"8ZZ","9DP":"M3J","YT5":"S8N","Y7G":"S8N","BW5":"TP4","FWT":"V4N","QHT":"Z5M","9DX":"9DP","RXF":"BW5","TKC":"FWT","7VX":"L16","8K3":"QHT","H3Z":"Y7G","CKS":"YT5","CGG":"YT5","YCL":"8K3","Y3V":"9DX","D7H":"CGG","38V":"CGG","ST1":"CKS","BDJ":"H3Z","BXW":"RXF","76M":"TKC","ZQD":"TKC","T1Q":"38V","2V4":"76M","7XM":"BDJ","1YY":"BXW","D3K":"D7H","L73":"Y3V","KGL":"YCL","PMY":"ZQD","G8R":"1YY","79M":"2V4","VX3":"2V4","YNQ":"7XM","MK1":"7XM","4FG":"D3K","DP8":"KGL","44W":"KGL","1XV":"L73","QJM":"PMY","LWG":"T1Q","19K":"1XV","FGB":"44W","LVB":"4FG","2S5":"79M","M3R":"G8R","4HR":"LWG","T7W":"MK1","49Z":"VX3","QW9":"YNQ","C7H":"19K","RBB":"2S5","CCM":"49Z","LX9":"4HR","YT6":"FGB","ZWS":"LVB","8JW":"M3R","7HW":"QW9","4P5":"QW9","TVF":"T7W","W26":"4P5","GTK":"7HW","CCB":"8JW","JFB":"C7H","L2Z":"CCM","Y34":"RBB","DXZ":"YT6","B29":"CCB","BTN":"CCB","39Y":"DXZ","FNG":"DXZ","RYG":"GTK","CMF":"JFB","ZTN":"W26","VG6":"Y34","CMK":"39Y","8R7":"B29","Q91":"BTN","D5N":"CMF","1G1":"CMF","RTR":"FNG","X9R":"RYG","W38":"VG6","YLW":"VG6","TDL":"1G1","7FB":"8R7","P3C":"CMK","5B5":"D5N","FNR":"Q91","J8P":"RTR","2RS":"W38","RKS":"X9R","1QS":"YLW","Q3P":"YLW","4D5":"1QS","T8Y":"2RS","DTY":"5B5","XZN":"7FB","WS8":"FNR","J5G":"J8P","2P7":"P3C","MSM":"Q3P","BQ9":"RKS","W6W":"TDL","1N9":"4D5","WGQ":"DTY","N4K":"J5G","X6T":"T8Y","NNX":"W6W","6KF":"WS8","CGQ":"XZN","HSV":"1N9","LNJ":"6KF","PFF":"CGQ","B66":"NNX","18Y":"WGQ","T37":"X6T","V17":"18Y","LPD":"HSV","4LD":"PFF","4GV":"4LD","5MG":"LPD","4QM":"V17","Z17":"4GV","6B2":"4QM","Y8Q":"5MG","D5V":"6B2","H2X":"Y8Q","4ZD":"Z17","B3C":"4ZD","CJ1":"D5V","KGS":"B3C","NL1":"CJ1","HHN":"KGS","QHY":"NL1","WH4":"HHN","G43":"QHY","17T":"G43","ZBK":"WH4","XNK":"17T","PVD":"ZBK","6RF":"PVD","NHX":"XNK","G42":"6RF","NPC":"6RF","YYH":"NHX","672":"G42","TQP":"NPC","62H":"YYH","5D3":"62H","WDN":"672","8NV":"TQP","97R":"5D3","FSB":"8NV","WYX":"WDN","7FF":"WDN","597":"7FF","9HM":"97R","PK7":"FSB","RSC":"WYX","H8Q":"597","979":"9HM","H6P":"PK7","6DT":"RSC","83S":"979","6TT":"H6P","5RQ":"H6P","Z1Q":"H8Q","PBN":"5RQ","183":"6TT","TH4":"83S","QCV":"Z1Q","PQF":"183","G77":"PBN","2JP":"QCV","XZV":"TH4","X26":"TH4","2G8":"2JP","QG1":"G77","NXF":"PQF","KNT":"X26","4S5":"XZV","8K1":"2G8","6V7":"4S5","5FZ":"KNT","5B3":"NXF","125":"QG1","Q61":"125","LVZ":"5B3","M5M":"5FZ","1Z7":"6V7","HT1":"1Z7","GY6":"LVZ","P98":"LVZ","MJ7":"M5M","38H":"Q61","6L2":"38H","1ZW":"GY6","54V":"HT1","STL":"MJ7","9SF":"P98","Y3Z":"P98","WKN":"1ZW","WW5":"6L2","R6Y":"9SF","C7Q":"STL","Q7M":"Y3Z","MJC":"C7Q","JRV":"Q7M","XJM":"R6Y","NXN":"WKN","LZC":"WW5","NF8":"JRV","5R2":"LZC","52Z":"MJC","XT1":"NXN","PHF":"XJM","T7V":"52Z","2LS":"5R2","577":"NF8","1YT":"PHF","W5Q":"XT1","1JF":"1YT","QS5":"2LS","755":"577","7C5":"T7V","NNH":"1JF","351":"7C5","RRM":"QS5","ZCK":"351","65Y":"NNH","L3N":"RRM","P5P":"65Y","TZJ":"ZCK","6VT":"P5P","3HG":"P5P","5QJ":"TZJ","GHN":"3HG","HHB":"5QJ","YPR":"6VT","5DM":"GHN","RWF":"HHB","3ZK":"YPR","RSW":"3ZK","2WF":"5DM","HGN":"RWF","LS2":"2WF","SAN":"HGN","RQ6":"RSW","Q4D":"LS2","9SW":"RQ6","JBS":"Q4D","GK1":"JBS","MSN":"GK1","DQM":"GK1","K3X":"DQM","W3D":"MSN","CZJ":"K3X","8S7":"W3D","XDD":"8S7","H7C":"CZJ","WXV":"H7C","G9R":"XDD","BCV":"G9R","BH6":"WXV","6TZ":"BCV","MF4":"BH6","Q8J":"6TZ","7GN":"MF4","P6R":"7GN","YJQ":"Q8J","XN6":"YJQ","113":"XN6","Q29":"113","BZD":"Q29","XQF":"BZD","HXM":"XQF","GX7":"HXM","YLK":"GX7","X5V":"YLK","RZ8":"X5V","FGY":"RZ8","61Z":"FGY","YH9":"61Z","MGY":"YH9","K95":"MGY","DY2":"K95","CM5":"DY2","V9P":"CM5","B98":"V9P","248":"V9P","XVV":"248","YVB":"B98","DM6":"XVV","P7K":"YVB","9NJ":"DM6","DXN":"P7K","RMB":"9NJ","KVH":"DXN","VQ7":"KVH","VKX":"RMB","C2Q":"VKX","3NY":"VQ7","747":"VQ7","1FX":"3NY","QXY":"747","BSB":"747","LDB":"C2Q","Z6S":"1FX","H4G":"BSB","TVB":"QXY","MFG":"QXY","NCN":"H4G","M3V":"H4G","FPQ":"MFG","G1F":"TVB","KLB":"TVB","BJK":"Z6S","SKV":"BJK","QKH":"FPQ","5VN":"G1F","F4Y":"G1F","31Z":"KLB","1QC":"M3V","3FL":"NCN","QDC":"1QC","TCV":"31Z","QTP":"3FL","NFR":"5VN","QQP":"5VN","WKR":"F4Y","L5N":"QKH","YWS":"SKV","K1Y":"L5N","PCV":"NFR","MBT":"QDC","1F7":"QQP","M5Q":"QTP","H9P":"TCV","M3F":"WKR","Q8X":"YWS","DXR":"1F7","G1N":"H9P","2ZR":"K1Y","QF7":"M3F","4M1":"M5Q","TBD":"MBT","N9X":"PCV","SMJ":"Q8X","9D8":"4M1","CTS":"DXR","8FJ":"DXR","9KT":"N9X","G93":"QF7","PC3":"SMJ","2YQ":"TBD","W1M":"2YQ","JF9":"8FJ","YFG":"CTS","6KZ":"G93","YMB":"PC3","F1H":"6KZ","9H3":"JF9","CRC":"YFG","484":"YMB","8YR":"484","PYN":"9H3","VBT":"CRC","WHH":"F1H","677":"8YR","KJN":"PYN","G3Q":"677","PJJ":"KJN","R21":"G3Q","YZ4":"PJJ","F5V":"R21","4QJ":"F5V","6VW":"4QJ","X6C":"6VW","1FS":"6VW","DQ4":"1FS","TSV":"X6C","X34":"DQ4","1LV":"TSV","QCF":"1LV","GFH":"1LV","WSY":"X34","N6Q":"GFH","G3S":"QCF","X5R":"WSY","5M5":"WSY","Y6C":"5M5","HCZ":"G3S","GBK":"N6Q","GFG":"X5R","8C4":"X5R","DRX":"8C4","8HV":"GBK","8Z8":"GFG","HVV":"HCZ","1X4":"HCZ","LC7":"Y6C","QP9":"1X4","ZBW":"8HV","SXQ":"8Z8","69N":"DRX","YDY":"DRX","JBF":"LC7","7SS":"LC7","W4Y":"69N","T6V":"7SS","SZC":"JBF","JNR":"QP9","711":"QP9","G7N":"SXQ","NWQ":"YDY","ZYN":"ZBW","QYM":"711","RZP":"G7N","YC8":"G7N","8YP":"JNR","BJL":"JNR","NN3":"NWQ","S7Y":"SZC","X8G":"T6V","YCF":"W4Y","ZQ2":"ZYN","L2L":"8YP","PFS":"BJL","LDX":"QYM","NGS":"RZP","6DR":"S7Y","YLS":"X8G","HZ2":"YC8","XS1":"YC8","VY4":"YCF","3KD":"6DR","HH7":"6DR","J3B":"HZ2","9FZ":"L2L","72D":"NGS","JYG":"PFS","YSL":"VY4","W52":"VY4","RGV":"XS1","X65":"3KD","BLC":"72D","8PH":"9FZ","5LZ":"HH7","VGZ":"J3B","LTF":"JYG","NN1":"JYG","V9J":"RGV","262":"W52","LP1":"YSL","J28":"262","BZ3":"5LZ","C4N":"8PH","DCK":"BLC","C31":"BLC","KBR":"LP1","4GZ":"LTF","1X7":"NN1","P5X":"V9J","SYR":"VGZ","RPG":"X65","CP9":"1X7","N9R":"4GZ","V9W":"BZ3","RHS":"C4N","D65":"DCK","M8L":"J28","B16":"KBR","M8C":"P5X","CQP":"RPG","XZ3":"SYR","WSR":"B16","XC7":"CP9","LW3":"CQP","5PJ":"CQP","4N3":"D65","6XD":"M8C","W33":"M8L","ZZ3":"N9R","GBD":"RHS","VZ8":"V9W","X5T":"XZ3","LHM":"4N3","W68":"5PJ","Y1S":"6XD","P7W":"6XD","HZJ":"GBD","1P2":"LW3","W81":"VZ8","7MB":"W33","98S":"WSR","48H":"XC7","F17":"ZZ3","1S4":"1P2","1RF":"7MB","SH3":"F17","WFK":"HZJ","RB8":"LHM","VSK":"P7W","KQ5":"W68","3XX":"W81","DC6":"Y1S","V2S":"1RF","VZX":"1S4","D1H":"3XX","4W5":"DC6","YV4":"KQ5","GGX":"RB8","THY":"VSK","HXC":"WFK","759":"WFK","R1J":"4W5","MMJ":"759","TTT":"D1H","4R2":"GGX","GX8":"HXC","2JN":"THY","Y85":"THY","QWW":"V2S","681":"VZX","VQW":"2JN","BBL":"681","KCS":"GX8","YL1":"MMJ","849":"QWW","53D":"R1J","PZ7":"TTT","X68":"Y85","G7C":"53D","MCW":"53D","D5Q":"BBL","XDX":"KCS","4FZ":"PZ7","BWK":"PZ7","KD6":"VQW","2V7":"VQW","1RB":"X68","ZV4":"X68","NDK":"YL1","YPZ":"1RB","9LV":"2V7","8RJ":"BWK","8SK":"G7C","LRD":"MCW","D1V":"NDK","D91":"XDX","ZLV":"ZV4","MZ1":"8RJ","CM2":"8SK","RSN":"9LV","MJK":"D1V","JNY":"LRD","PMJ":"YPZ","VS8":"ZLV","Q2J":"CM2","F9R":"JNY","Y55":"MJK","1YN":"MZ1","N2Y":"PMJ","VCJ":"RSN","J81":"VS8","MHG":"1YN","R66":"F9R","XJS":"J81","D8V":"N2Y","96V":"Q2J","8GM":"VCJ","XSQ":"VCJ","X9J":"Y55","LCC":"8GM","F1D":"96V","C7W":"MHG","8DH":"R66","2CL":"X9J","GYL":"XSQ","JRF":"8DH","M29":"F1D","J71":"F1D","HMG":"GYL","53T":"HMG","B2H":"J71","M9R":"JRF","P8K":"M29","H97":"53T","NF2":"B2H","HMK":"B2H","NJB":"M9R","K51":"P8K","XL2":"H97","SVQ":"K51","WB6":"NF2","VK9":"NJB","MJD":"SVQ","45G":"VK9","ZZB":"VK9","NKK":"WB6","PMC":"XL2","P3N":"45G","Y9L":"MJD","DGX":"NKK","DK2":"NKK","YG3":"ZZB","LWC":"DGX","N41":"DK2","P8C":"P3N","2P6":"Y9L","V1F":"YG3","ZJV":"LWC","CTR":"P8C","GDQ":"V1F","771":"CTR","BCW":"GDQ","346":"ZJV","Q8Q":"346","WY2":"771","7PY":"BCW","74M":"7PY","487":"WY2","T2N":"487","8N7":"T2N","FDY":"8N7","GT6":"FDY","J29":"GT6","K9P":"J29","RQX":"K9P","94S":"RQX","VX4":"94S","9FL":"VX4","DPR":"9FL","X5Q":"9FL","318":"DPR","YCT":"X5Q","61X":"X5Q","M4B":"318","JN5":"61X","6RT":"YCT","FGN":"6RT","KD8":"JN5","7T6":"M4B","PRP":"7T6","JMN":"FGN","RKH":"KD8","BX6":"JMN","9GB":"PRP","WZ7":"RKH","GSF":"9GB","397":"BX6","J4Q":"WZ7","5H2":"397","PD9":"GSF","FR3":"J4Q","33S":"5H2","W19":"FR3","TYR":"PD9","YNJ":"PD9","JXJ":"TYR","PFH":"W19","3HK":"YNJ","RHQ":"YNJ","1W4":"3HK","7S8":"JXJ","1J9":"PFH","XZ6":"RHQ","X92":"1J9","JZ4":"1W4","Y82":"7S8","M83":"7S8","91R":"XZ6","LPG":"91R","6C5":"JZ4","FPF":"M83","FRY":"M83","1M4":"X92","WJS":"Y82","SJM":"1M4","NF5":"6C5","F3R":"FPF","VLW":"FRY","XPL":"LPG","6JT":"WJS","BR1":"6JT","GC3":"F3R","TBK":"NF5","68L":"SJM","JPQ":"VLW","QVR":"XPL","BJ7":"68L","RZR":"GC3","FFS":"JPQ","VHY":"JPQ","WB1":"QVR","R2J":"BJ7","QNC":"FFS","GH3":"RZR","BG7":"VHY","DFR":"WB1","8NQ":"BG7","TG5":"GH3","B2B":"QNC","2V2":"R2J","C9S":"2V2","TDW":"B2B","GQB":"TG5","NYS":"C9S","SDV":"TDW","VW5":"TDW","9B4":"NYS","5T7":"SDV","CK9":"VW5","Z5Y":"5T7","7ZX":"9B4","1L1":"CK9","VH4":"1L1","DK1":"1L1","2BN":"7ZX","4N7":"Z5Y","LM7":"2BN","DR1":"2BN","7W3":"4N7","Z16":"DK1","T75":"VH4","NMG":"7W3","L88":"DR1","S4B":"LM7","5YF":"T75","SJJ":"T75","FF6":"Z16","X56":"5YF","RFL":"5YF","PSW":"FF6","8CF":"L88","TJ2":"NMG","3SG":"S4B","YC6":"SJJ","RFG":"3SG","RPP":"8CF","FRD":"PSW","KPR":"RFL","WKB":"TJ2","19Y":"X56","6K5":"YC6","2BG":"19Y","JRS":"6K5","ML8":"FRD","WCJ":"KPR","TKV":"RFG","7ZT":"RPP","VLB":"2BG","9M8":"7ZT","MM2":"7ZT","8D1":"JRS","B9J":"ML8","BPX":"TKV","2B4":"WCJ","5MV":"2B4","8QG":"8D1","NQ5":"9M8","TBN":"BPX","MDX":"MM2","6S1":"VLB","J5W":"5MV","55L":"8QG","LPZ":"MDX","6K4":"NQ5","6KQ":"TBN","3Z1":"55L","6N7":"6K4","ZQY":"6KQ","YOU":"6KQ","72Z":"J5W","L7Y":"3Z1","2XW":"3Z1","868":"6N7","Y8L":"ZQY","R2P":"2XW","6C2":"Y8L","Y9Z":"6C2","MWX":"R2P","B17":"MWX","CNZ":"Y9Z","779":"B17","L7X":"CNZ","4RY":"779","SKG":"L7X","Z6H":"4RY","11M":"SKG","JYB":"Z6H"},"answers":[162816,304],"route":["6KQ","TBN","BPX","TKV","RFG","3SG","S4B","LM7","2BN","7ZX","9B4","NYS","C9S","2V2","R2J","BJ7","68L","SJM","1M4","X92","1J9","PFH","W19","FR3","J4Q","WZ7","RKH","KD8","JN5","61X","X5Q","9FL","VX4","94S","RQX","K9P","J29","GT6","FDY","8N7","T2N","487","WY2","771","CTR","P8C","P3N","45G","VK9","NJB","M9R","JRF","8DH","R66","F9R","JNY","LRD","MCW","53D","R1J","4W5","DC6","Y1S","6XD","M8C","P5X","V9J","RGV","XS1","YC8","G7N","SXQ","8Z8","GFG","X5R","WSY","X34","DQ4","1FS","6VW","4QJ","F5V","R21","G3Q","677","8YR","484","YMB","PC3","SMJ","Q8X","YWS","SKV","BJK","Z6S","1FX","3NY","VQ7","KVH","DXN","P7K","YVB","B98","V9P","CM5","DY2","K95","MGY","YH9","61Z","FGY","RZ8","X5V","YLK","GX7","HXM","XQF","BZD","Q29","113","XN6","YJQ","Q8J","6TZ","BCV","G9R","XDD","8S7","W3D","MSN","GK1","JBS","Q4D","LS2","2WF","5DM","GHN","3HG","P5P","65Y","NNH","1JF","1YT","PHF","XJM","R6Y","9SF","P98","LVZ","5B3","NXF","PQF","183","6TT","H6P","PK7","FSB","8NV","TQP","NPC","6RF","PVD","ZBK","WH4","HHN","KGS","B3C","4ZD","Z17","4GV","4LD","PFF","CGQ","XZN","7FB","8R7","B29","CCB","8JW","M3R","G8R","1YY","BXW","RXF","BW5","TP4","3J1","4WD","XBH","KN5","CYZ","LXZ","WC6","319","1WZ","VLT","G9P","J9C","L5B","CY6","9J6","M17","DGZ","S2D","46N","9KC","HCT","9WV","GVG","JP5","ZL3","SM3","9L3","5WS","96F","PHC","62G","19R","VXF","BC5","CYJ","7XL","GCH","9SD","XFM","R2N","8CJ","5QS","HQR","L4D","PQ7","XLV","1CM","HYW","24B","VV9","4Z9","2BL","PX9","SR5","SQZ","5VV","5P5","BK8","B5S","FX6","NYD","T3V","4B7","NFC","DYG","3FP","DKW","M3J","9DP","9DX","Y3V","L73","1XV","19K","C7H","JFB","CMF","D5N","5B5","DTY","WGQ","18Y","V17","4QM","6B2","D5V","CJ1","NL1","QHY","G43","17T","XNK","NHX","YYH","62H","5D3","97R","9HM","979","83S","TH4","X26","KNT","5FZ","M5M","MJ7","STL","C7Q","MJC","52Z","T7V","7C5","351","ZCK","TZJ","5QJ","HHB","RWF","HGN"]}};
+// ---- kit: shared helpers (same in every day's page)
+const $=id=>document.getElementById(id);
+const fmt=n=>typeof n==='number'?n.toLocaleString('en-GB'):String(n);
+const PAL=['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23'];
+const COL={bg:'#141110',surf:'#181412',edge:'#3a322e',ink:'#f0ebe7',mute:'#a89d95',grid:'#2b2420',teal:'#38b39b',orange:'#f0602f'};
+const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>{const A=hex2rgb(a),B=hex2rgb(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+// A canvas filling a .fig element, redrawn when its size changes.
+function Fig(id,draw){
+  const el=$(id),cv=el.querySelector('canvas')||el.appendChild(document.createElement('canvas')),ctx=cv.getContext('2d');
+  const f={el,cv,ctx,w:0,h:0,dpr:1,draw,key:''};
+  f.size=()=>{const k=[el.clientWidth,el.clientHeight,devicePixelRatio].join();if(k===f.key)return false;f.key=k;
+    f.dpr=devicePixelRatio||1;f.w=el.clientWidth;f.h=el.clientHeight;cv.width=Math.round(f.w*f.dpr);cv.height=Math.round(f.h*f.dpr);return true;};
+  f.redraw=()=>{if(!f.w)f.size();ctx.setTransform(f.dpr,0,0,f.dpr,0,0);ctx.fillStyle=COL.surf;ctx.fillRect(0,0,f.w,f.h);f.draw&&f.draw(ctx,f.w,f.h);};
+  new ResizeObserver(()=>requestAnimationFrame(()=>{if(f.size())f.redraw();})).observe(el);
+  f.size();return f;
+}
+// Segmented buttons: seg('dataSeg',[['example','Example'],...],key,onpick)
+function seg(id,opts,initial,onpick){
+  const el=$(id);el.innerHTML='';const bs={};
+  for(const [k,label] of opts){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{pick(k);onpick(k);};el.appendChild(b);bs[k]=b;}
+  const pick=k=>{for(const j in bs)bs[j].setAttribute('aria-pressed',j===String(k));};pick(initial);return pick;
+}
+// Play button + range slider over frames 0..n.
+function Player(onset,{play='play',step='step',delay=()=>60,stride=()=>1}={}){
+  const P={n:0,k:0,on:false,t:0};
+  P.set=k=>{P.k=Math.max(0,Math.min(P.n,k));$(step).value=P.k;onset(P.k);};
+  P.reset=(n,k=0)=>{P.stop();P.n=n;$(step).max=n;P.set(k);};
+  const tick=()=>{if(P.k>=P.n){P.stop();return;}P.set(P.k+stride(P.k));P.t=setTimeout(tick,delay(P.k));};
+  P.start=()=>{if(P.k>=P.n)P.set(0);P.on=true;$(play).textContent='Pause';P.t=setTimeout(tick,200);};
+  P.stop=()=>{P.on=false;clearTimeout(P.t);$(play).textContent='Play';};
+  $(play).onclick=()=>P.on?P.stop():P.start();
+  $(step).oninput=e=>{P.stop();P.set(+e.target.value);};
+  return P;
+}
+// Tooltip.
+const TIP=(()=>{const d=document.createElement('div');d.className='tip';document.body.appendChild(d);
+  return {show(e,html){d.innerHTML=html;d.style.display='block';const r=d.getBoundingClientRect();
+    let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;d.style.left=x+'px';d.style.top=y+'px';},
+    hide(){d.style.display='none';}};})();
+// Fit a W x H grid of cells into a w x h box; returns {cell,x0,y0}.
+function fitGrid(w,h,W,H,pad=8,dpr=1){const cell=Math.max(.2,Math.min((w-2*pad)/W,(h-2*pad)/H));const c=cell>=2?Math.floor(cell*dpr)/dpr:cell;
+  return {cell:c,x0:Math.floor((w-W*c)/2),y0:Math.floor((h-H*c)/2)};}
+// Paint a W x H grid with rgb(i) -> [r,g,b] (or null for background), crisp.
+const _off=document.createElement('canvas');
+function paintGrid(ctx,W,H,rgb,g){const o=_off;o.width=W;o.height=H;const ox=o.getContext('2d'),img=ox.createImageData(W,H),bg=hex2rgb(COL.surf);
+  for(let i=0;i<W*H;i++){const c=rgb(i)||bg;img.data[i*4]=c[0];img.data[i*4+1]=c[1];img.data[i*4+2]=c[2];img.data[i*4+3]=255;}
+  ox.putImageData(img,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(o,g.x0,g.y0,W*(g.cw||g.cell),H*(g.ch||g.cell));}
+// Line chart. series: [{v:[...],color,label}] ; opts {x0:1, mark:k, ylab, xlab, log, bars}
+function chart(ctx,w,h,series,o={}){
+  const L=o.L||56,R=12,T=12,B=28,n=Math.max(...series.map(s=>s.v.length)),x0=o.x0??0;
+  let lo=o.min??0,hi=o.max??series.reduce((m,s)=>s.v.reduce((a,b)=>b>a?b:a,m),-Infinity);
+  if(o.min===undefined){lo=Math.min(0,series.reduce((m,s)=>s.v.reduce((a,b)=>b<a?b:a,m),Infinity));}
+  if(hi===lo)hi=lo+1;
+  const tr=o.log?v=>Math.log10(Math.max(1,v)):v=>v,TL=tr(o.log?1:lo),TH=tr(hi);
+  const X=k=>L+(w-L-R)*(n<=1?.5:(o.bars?(k+.5)/n:k/(n-1))),Y=v=>h-B-(h-T-B)*(tr(v)-TL)/(TH-TL);
+  ctx.font='12px Barlow,sans-serif';ctx.fillStyle=COL.mute;ctx.textAlign='right';ctx.textBaseline='middle';ctx.lineWidth=1;
+  const ticks=o.log?Array.from({length:Math.floor(TH/Math.ceil(TH/5))+1},(_,i)=>10**(i*Math.ceil(TH/5))):[lo,hi-lo>20?Math.round((lo+hi)/2):(lo+hi)/2,hi];
+  for(const t of ticks){ctx.strokeStyle=COL.grid;ctx.beginPath();ctx.moveTo(L,Y(t));ctx.lineTo(w-R,Y(t));ctx.stroke();ctx.fillText(short(t),L-6,Y(t));}
+  ctx.textAlign='center';const every=niceEvery(n);for(let k=0;k<n;k+=every)ctx.fillText(fmt(k+x0),X(k),h-B+14);
+  if(o.xlab){ctx.textAlign='right';const tw=ctx.measureText(o.xlab).width;ctx.fillStyle=COL.surf;ctx.fillRect(w-R-tw-4,T-2,tw+6,16);ctx.fillStyle=COL.mute;ctx.fillText(o.xlab,w-R,T+6);}
+  if(o.ylab){ctx.textAlign='left';ctx.fillText(o.ylab,L+4,T+6);}
+  for(const s of series){ctx.strokeStyle=s.color;ctx.fillStyle=s.color;ctx.lineWidth=2;
+    if(o.bars){const bw=Math.max(1,(w-L-R)/n-(n<80?2:0));s.v.forEach((v,k)=>{const y=Y(v),y0=Y(Math.max(lo,0));ctx.fillStyle=s.colors?s.colors[k]:s.color;ctx.fillRect(X(k)-bw/2,Math.min(y,y0),bw,Math.max(1,Math.abs(y0-y)));});}
+    else{ctx.beginPath();s.v.forEach((v,k)=>k?ctx.lineTo(X(k),Y(v)):ctx.moveTo(X(k),Y(v)));ctx.stroke();}}
+  if(o.mark!=null&&o.mark>=0&&o.mark<n){ctx.strokeStyle=COL.ink;ctx.setLineDash([3,3]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(o.mark),T);ctx.lineTo(X(o.mark),h-B);ctx.stroke();ctx.setLineDash([]);
+    if(!o.bars)for(const s of series)if(o.mark<s.v.length){ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(X(o.mark),Y(s.v[o.mark]),4.5,0,7);ctx.fill();ctx.strokeStyle=COL.surf;ctx.lineWidth=2;ctx.stroke();}}
+  return {X,Y,L,R,T,B};
+}
+function niceEvery(n){for(const e of [1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,1e5,2e5,5e5,1e6])if(n/e<=10)return e;return 1e7;}
+function short(v){const a=Math.abs(v);if(a>=1e12)return (v/1e12).toFixed(a>=1e13?0:1)+'T';if(a>=1e9)return (v/1e9).toFixed(a>=1e10?0:1)+'B';if(a>=1e6)return (v/1e6).toFixed(a>=1e7?0:1)+'M';if(a>=1e4)return (v/1e3).toFixed(0)+'k';return fmt(Math.round(v*100)/100);}
+// Which dataset to start with: #example / #input / #anything
+const HASH=location.hash.slice(1);
+// ---- end kit
+
+let D,KIDS,DEP,ANG,MAXD,POS,ROUTE,COMMON;
+function layout(){KIDS={};for(const [n,p] of Object.entries(D.parent))if(p)(KIDS[p]=KIDS[p]||[]).push(n);for(const k in KIDS)KIDS[k].sort();
+  DEP={};ANG={};let leaf=0;const leaves={};
+  const cnt=n=>leaves[n]=(KIDS[n]||[]).reduce((a,k)=>a+cnt(k),0)||1;
+  const st=[[D.root,0]];// iterative depth (the input is over 300 deep)
+  while(st.length){const [n,d]=st.pop();DEP[n]=d;for(const k of KIDS[n]||[])st.push([k,d+1]);}
+  // leaf counts, deepest first
+  const order=Object.keys(DEP).sort((a,b)=>DEP[b]-DEP[a]);for(const n of order)leaves[n]=(KIDS[n]||[]).reduce((a,k)=>a+leaves[k],0)||1;
+  const tot=leaves[D.root];const st2=[[D.root,0]];while(st2.length){const [n,a0]=st2.pop();ANG[n]=(a0+leaves[n]/2)/tot*Math.PI*2;let a=a0;for(const k of KIDS[n]||[]){st2.push([k,a]);a+=leaves[k];}}
+  MAXD=Math.max(...Object.values(DEP));}
+const tf=Fig('tFig',(c,w,h)=>{if(!D)return;const R=Math.min(w,h)/2-16,cx=w/2,cy=h/2,P0=n=>{const r=DEP[n]/MAXD*R,a=ANG[n]-Math.PI/2;return [cx+r*Math.cos(a),cy+r*Math.sin(a)];};POS={};
+  for(const n in DEP)POS[n]=P0(n);
+  const small=Object.keys(DEP).length<40;c.lineWidth=small?2:1;
+  for(const [n,p] of Object.entries(D.parent)){if(!p)continue;c.strokeStyle=mix(mix(COL.edge,PAL[0],.2),PAL[0],DEP[n]/MAXD);c.beginPath();c.moveTo(...POS[p]);c.lineTo(...POS[n]);c.stroke();}
+  if(ROUTE){const k=P.k;c.strokeStyle=PAL[1];c.lineWidth=small?4:3;c.beginPath();ROUTE.slice(0,k+1).forEach((n,i)=>i?c.lineTo(...POS[n]):c.moveTo(...POS[n]));c.stroke();c.lineWidth=1;
+    const dot=(n,col,r)=>{c.fillStyle=col;c.strokeStyle=COL.surf;c.lineWidth=2;c.beginPath();c.arc(...POS[n],r,0,7);c.fill();c.stroke();c.lineWidth=1;};
+    dot(COMMON,PAL[3],6);dot('YOU',COL.ink,6);dot('SAN',COL.ink,6);dot(ROUTE[k],PAL[1],5);}
+  c.lineWidth=1;
+  if(small){c.font='600 12px Barlow,sans-serif';c.fillStyle=COL.ink;c.textAlign='center';for(const n in POS){c.fillText(n,POS[n][0],POS[n][1]-9);}}
+  c.fillStyle=COL.ink;c.beginPath();c.arc(cx,cy,4,0,7);c.fill();});
+const hf=Fig('hFig',(c,w,h)=>{if(!D)return;const b=Array(MAXD+1).fill(0);for(const d of Object.values(DEP))b[d]++;chart(c,w,h,[{v:b,color:PAL[0]}],{bars:true});});
+$('tFig').onmousemove=e=>{if(!POS)return;const r=$('tFig').getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;let best=null,bd=64;for(const n in POS){const d=(POS[n][0]-mx)**2+(POS[n][1]-my)**2;if(d<bd){bd=d;best=n;}}
+  if(best)TIP.show(e,`<b>${esc(best)}</b>: ${DEP[best]} orbit${DEP[best]===1?'':'s'} deep`);else TIP.hide();};
+$('tFig').onmouseleave=()=>TIP.hide();
+function show(){tf.redraw();if(!D)return;const k=P.k,tot=Object.values(DEP).reduce((a,b)=>a+b,0);
+  let t=`<h2>${fmt(Object.keys(DEP).length)} objects, up to ${MAXD} orbits deep</h2><p>Adding up every object's depth gives the checksum, <b>${fmt(tot)}</b>. The chart shows how many objects sit at each depth.</p>`;
+  if(ROUTE)t+=`<h2>Transfer ${k} of ${ROUTE.length-1}</h2><p>From ${esc(ROUTE[0])}, which YOU orbit, up ${ROUTE.indexOf(COMMON)} to ${esc(COMMON)}, then down ${ROUTE.length-1-ROUTE.indexOf(COMMON)} to ${esc(ROUTE.at(-1))}, which SAN orbits.</p>`;
+  else t+='<p>This map has no YOU or SAN, so it has no part 2.</p>';
+  $('status').innerHTML=t;}
+const P=Player(show,{delay:()=>ROUTE&&ROUTE.length>50?80:500});
+function pick(k){D=ALL[k];layout();ROUTE=D.route;COMMON=null;if(ROUTE){const up=new Set();let n=D.parent.YOU;while(n){up.add(n);n=D.parent[n];}COMMON=ROUTE.reduce((a,n)=>DEP[n]<DEP[a]?n:a,ROUTE[0]);}
+  console.assert(Object.values(DEP).reduce((a,b)=>a+b,0)===D.answers[0],'part 1');if(ROUTE)console.assert(ROUTE.length-1===D.answers[1],'part 2');
+  hf.redraw();$('title').innerHTML=`Checksum <b>${fmt(D.answers[0])}</b>`+(D.answers[1]!=null?`; <b>${D.answers[1]}</b> transfers to Santa`:'');
+  $('a1').textContent=fmt(D.answers[0]);$('a2').textContent=D.answers[1]??'–';
+  if(ROUTE)P.reset(ROUTE.length-1,ROUTE.length-1);else P.reset(0,0);}
+const opts=[['example','Example 1'],['example2','Example 2']];if(ALL.input)opts.push(['input','Your input']);
+const k0=ALL[HASH]?HASH:ALL.input?'input':'example';
+seg('dSeg',opts,k0,pick);
+pick(k0);
+}
+</script>
+</body>
+</html>

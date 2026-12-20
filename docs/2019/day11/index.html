@@ -15,11 +15,13 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2019</a> / Day 11</p>
 <h1><span class="mute">2019 Day 11:</span> Space Police</h1>
 <p><a href="https://adventofcode.com/2019/day/11">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#intcode">Intcode computer</a><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a><a class="chip" href="../../algorithms.html#grid">Grid walking</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">2392</div></div><div class="card"><p>Part 2</p><div class="big">EGBHLEUE</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
-<section><h2>Solution</h2><details class="code" open><summary>__init__.py <span>Python, 1 lines</span></summary><pre><code class="language-python"></code></pre></details><details class="code" open><summary>day11.py <span>Python, 328 lines</span></summary><pre><code class="language-python">INPUT_FILE = &#x27;input.txt&#x27;
+<section class="notes"><h2>Approach</h2><p>The Intcode program is a hull-painting robot. At each step it reads the colour of the panel under it (0 black, 1 white). It outputs the colour to paint the panel and a turn (0 left, 1 right), then steps forward one panel.</p>
+<ul><li><b>Part 1:</b> start on a black panel, and count the different panels painted at least once: 2,392 out of 9,790 paints.</li><li><b>Part 2:</b> start on a white panel instead. The robot takes a tidy path of 248 steps and paints the registration identifier, EGBHLEUE.</li></ul>
+<p>The solution used to run part 2 only: it always started on white and printed a fixed window of the hull. <code>part()</code> now takes the starting colour, so it answers part 1 as well. <code>render()</code> trims the drawing to the painted panels. The Machine's debug prints are commented out. <code>day11Test.py</code> is a copy of Day 9's tests (it imports <code>day09</code>).</p></section>
+<section><h2>Visualisation</h2><p class="mute">This day&#x27;s visualisation runs on the real puzzle input, which is not published here.</p></section>
+<section><h2>Solution</h2><details class="code" open><summary>__init__.py <span>Python, 1 lines</span></summary><pre><code class="language-python"></code></pre></details><details class="code" open><summary>day11.py <span>Python, 329 lines</span></summary><pre><code class="language-python">INPUT_FILE = &#x27;input.txt&#x27;
 
 
 class Machine:
@@ -113,7 +115,7 @@ class Machine:
             if debug:
                 print(&quot;{0} : {1} : {2}&quot;.format(self.name, ip, instruction))
             if suspend_on_io and instruction.opCode == StoreInput.opCode and len(input_values) == 0:
-                print(&quot;Wait Input&quot;)
+                # print(&quot;Wait Input&quot;)
                 self.wait_for_input = True
                 break
             instruction.execute(self, modes, input_values)
@@ -210,7 +212,7 @@ class Output(Instruction):
 
     def execute(self, machine, modes, input_values):
         arg1 = machine.read(machine.get_ip() + 1, modes[1])
-        print(&quot;Output: {}&quot;.format(arg1))
+        # print(&quot;Output: {}&quot;.format(arg1))
         machine.append_to_outputs(arg1)
         machine.advance_ip(2)
 
@@ -264,7 +266,10 @@ def run_program(machine, input_values=[], suspend_on_io=False, debug=False):
     return machine.run_to_halt_or_io(input_values, suspend_on_io=suspend_on_io, debug=debug)
 
 
-def part(filename, input_value):
+def part(filename, input_value, trail=None):
+    # input_value is the colour of the starting panel: 0 (black) for part 1, 1 (white) for part 2.
+    # Returns every panel painted at least once, with its last colour. If trail is a list, each
+    # (x, y, colour) painted is appended to it, for the visualisation.
     lines = []
 
     with open(filename) as fp:
@@ -284,7 +289,7 @@ def part(filename, input_value):
 
     grid = {}
 
-    grid[&quot;0,0&quot;] = 1
+    grid[&quot;0,0&quot;] = input_value
 
     while True:
         run_program(machine, input_values=input_values, suspend_on_io=True, debug=False)
@@ -294,7 +299,9 @@ def part(filename, input_value):
         if len(outputs) &gt; 0:
             first = outputs[0]
             grid[&quot;{0},{1}&quot;.format(x, y)] = first
-            print(&quot;Paint Location: X={0},Y={1} with {2}&quot;.format(x, y, first))
+            # print(&quot;Paint Location: X={0},Y={1} with {2}&quot;.format(x, y, first))
+            if trail is not None:
+                trail.append((x, y, first))
             second = outputs[1]
             if second == 0:
                 # Turn Left
@@ -316,7 +323,7 @@ def part(filename, input_value):
             else:
                 y += 1
 
-        print(&quot;Move Location: X={0},Y={1},d={2}&quot;.format(x,y,d))
+        # print(&quot;Move Location: X={0},Y={1},d={2}&quot;.format(x,y,d))
 
         if machine.wait_for_input:
             v = 0
@@ -326,26 +333,22 @@ def part(filename, input_value):
                 pass
             input_values.append(v)
 
-    dots = 0
-    for y in range(-2, 8):
-        s = &quot;&quot;
-        for x in range(-10, 50, 1):
-            try:
-                v = grid[&quot;{0},{1}&quot;.format(x, y)]
-                s += &quot;%&quot; if v==1 else &quot; &quot;
-            except KeyError:
-                s += &quot; &quot;
-        print(&quot;:&quot;+s+&quot;:&quot;)
+    return grid
 
 
-    print (dots)
+def render(grid):
+    &quot;&quot;&quot;The white panels as text, trimmed to the ones painted.&quot;&quot;&quot;
+    cells = [tuple(map(int, k.split(&quot;,&quot;))) for k, v in grid.items() if v == 1]
+    xs = [c[0] for c in cells]
+    ys = [c[1] for c in cells]
+    return &quot;\n&quot;.join(&quot;&quot;.join(&quot;%&quot; if (x, y) in cells else &quot; &quot; for x in range(min(xs), max(xs) + 1))
+                     for y in range(min(ys), max(ys) + 1))
 
-    # EGBHLEUE
 
 if __name__ == &#x27;__main__&#x27;:
-    #    print(part1(INPUT_FILE))
-    print(part(INPUT_FILE, 1))
-    # print(part(INPUT_FILE, 5))
+    print(f&quot;Part 1: {len(part(INPUT_FILE, 0))}&quot;)
+    print(&quot;Part 2:&quot;)
+    print(render(part(INPUT_FILE, 1)))  # EGBHLEUE
 </code></pre></details><details class="code" open><summary>day11Test.py <span>Python, 125 lines</span></summary><pre><code class="language-python">import unittest
 import itertools
 

@@ -28,9 +28,20 @@ def part(part_number=1):
             good += 1
         except ValueError:
             pass
-    print(good)
+    return good
+
+
+def valid(n, part_number=1):
+    try:
+        check(n, part_number)
+        return True
+    except ValueError:
+        return False
 
 
 if __name__ == '__main__':
-    part(1)
-    part(2)
+    # the puzzle's examples
+    assert [valid(n) for n in (111111, 223450, 123789)] == [True, False, False]
+    assert [valid(n, 2) for n in (112233, 123444, 111122)] == [True, False, True]
+    print(f"Part 1: {part(1)}")
+    print(f"Part 2: {part(2)}")

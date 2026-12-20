@@ -15,13 +15,19 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2019</a> / Day 17</p>
 <h1><span class="mute">2019 Day 17:</span> Set and Forget</h1>
 <p><a href="https://adventofcode.com/2019/day/17">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#intcode">Intcode computer</a><a class="chip" href="../../algorithms.html#grid">Grid walking</a><a class="chip" href="../../algorithms.html#backtracking">Backtracking</a><a class="chip" href="../../algorithms.html#networkx">networkx library</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">4112</div></div><div class="card"><p>Part 2</p><div class="big">578918</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+<section class="notes"><h2>Approach</h2><p>The Intcode program is a camera on the scaffolding, and its ASCII output is the map.</p>
+<ul><li><b>Part 1:</b> an intersection is a scaffold tile with scaffold on all four sides. The answer is the sum of x·y over them.</li><li><b>Part 2:</b> the vacuum robot must cover the whole scaffold. The solution walks the path: straight on while it can, else turn right, else left. That gives moves like R10 and L4. The robot only accepts a main routine of calls to three movement routines A, B and C, each at most 20 characters. These were found by hand from the printed path and are written in the code with the split shown in a comment. Running the program again with <code>memory[0] = 2</code> and the routines, its last output is the dust collected.</li></ul>
+<p><code>part1()</code> draws the camera view in a <code>graphics</code> window; the import is optional, so the solution runs without it. It also builds a <code>networkx</code> graph of the scaffold and checks whether it is Eulerian.</p>
+<p><code>test.txt</code> and <code>test2.txt</code> are the puzzle's two maps, taken from its text. The visualisation's build checks the first's alignment (76) and the second's path. It splits that path into routines with a small search (every length for A, then B, then C, with the 20-character limits). For the real input it uses the hand-made routines, checking that they expand to the walked path.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="set-and-forget.html">Open it full size</a>.</p><iframe class="viz" src="set-and-forget.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>__init__.py <span>Python, 1 lines</span></summary><pre><code class="language-python"></code></pre></details><details class="code" open><summary>day17.py <span>Python, 512 lines</span></summary><pre><code class="language-python">from time import sleep
 
-<section><h2>Solution</h2><details class="code" open><summary>__init__.py <span>Python, 1 lines</span></summary><pre><code class="language-python"></code></pre></details><details class="code" open><summary>day17.py <span>Python, 509 lines</span></summary><pre><code class="language-python">from time import sleep
-
-from graphics import *
+try:
+    from graphics import *  # only part1() draws the camera view in a window
+except ImportError:
+    pass
 from networkx import *
 
 INPUT_FILE = &#x27;input.txt&#x27;

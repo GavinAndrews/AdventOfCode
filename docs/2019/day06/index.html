@@ -15,11 +15,14 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2019</a> / Day 6</p>
 <h1><span class="mute">2019 Day 6:</span> Universal Orbit Map</h1>
 <p><a href="https://adventofcode.com/2019/day/6">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#trees">Trees</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">162816</div></div><div class="card"><p>Part 2</p><div class="big">304</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
-<section><h2>Solution</h2><details class="code" open><summary>day06.py <span>Python, 116 lines</span></summary><pre><code class="language-python">from treelib import Tree
+<section class="notes"><h2>Approach</h2><p>Each line of the map, <code>A)B</code>, says B orbits A, so the map is a tree with COM at the root. The solution builds it with <code>treelib</code>, level by level from the root.</p>
+<ul><li><b>Part 1:</b> every object orbits everything on its path up to COM, directly or indirectly. So the checksum is the sum of every node's depth.</li><li><b>Part 2:</b> walk up from YOU (<code>rsearch</code>) to the first ancestor that SAN is also under: the nearest object both orbit. The transfers are the two depths below it, less one each, because the route runs between the objects YOU and SAN orbit, not YOU and SAN themselves.</li></ul>
+<p>The map is 1,070 objects, up to 282 orbits deep. The page draws it as a radial tree, with COM in the middle and each ring one orbit further out. On it the route climbs 219 steps to the common ancestor, then goes down 85.</p>
+<p><code>day06Test.py</code> imported from <code>src.day06</code>, a path left over from an older layout; it now imports locally, and all 4 tests pass. The main ran only part 1. It now checks the puzzle's two examples (<code>test.txt</code>, <code>test2.txt</code>), then prints both parts. Building the tree takes about 10 seconds, because <code>find_roots</code> scans all the relations at every level.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="universal-orbit-map.html">Open it full size</a>.</p><iframe class="viz" src="universal-orbit-map.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day06.py <span>Python, 119 lines</span></summary><pre><code class="language-python">from treelib import Tree
 
 
 class Relation:
@@ -132,10 +135,13 @@ def part2(file_name=INPUT_FILE):
 
 
 if __name__ == &#x27;__main__&#x27;:
-    part1()
-    # part2()
+    assert calculate_checksum(build_tree(&quot;test.txt&quot;)) == 42
+    assert calculate_santa_transfer(build_tree(&quot;test2.txt&quot;)) == 4
+    tree = build_tree(INPUT_FILE)
+    print(f&quot;Part 1: {calculate_checksum(tree)}&quot;)
+    print(f&quot;Part 2: {calculate_santa_transfer(tree)}&quot;)
 </code></pre></details><details class="code" open><summary>day06Test.py <span>Python, 26 lines</span></summary><pre><code class="language-python">import unittest
-from src.day06 import day06 as day06
+import day06 as day06
 
 
 class MyTestCase(unittest.TestCase):

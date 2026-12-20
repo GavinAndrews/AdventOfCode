@@ -111,5 +111,8 @@ def part2(file_name=INPUT_FILE):
 
 
 if __name__ == '__main__':
-    part1()
-    # part2()
+    assert calculate_checksum(build_tree("test.txt")) == 42
+    assert calculate_santa_transfer(build_tree("test2.txt")) == 4
+    tree = build_tree(INPUT_FILE)
+    print(f"Part 1: {calculate_checksum(tree)}")
+    print(f"Part 2: {calculate_santa_transfer(tree)}")

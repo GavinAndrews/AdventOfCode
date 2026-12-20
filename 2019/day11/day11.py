@@ -92,7 +92,7 @@ class Machine:
             if debug:
                 print("{0} : {1} : {2}".format(self.name, ip, instruction))
             if suspend_on_io and instruction.opCode == StoreInput.opCode and len(input_values) == 0:
-                print("Wait Input")
+                # print("Wait Input")
                 self.wait_for_input = True
                 break
             instruction.execute(self, modes, input_values)
@@ -189,7 +189,7 @@ class Output(Instruction):
 
     def execute(self, machine, modes, input_values):
         arg1 = machine.read(machine.get_ip() + 1, modes[1])
-        print("Output: {}".format(arg1))
+        # print("Output: {}".format(arg1))
         machine.append_to_outputs(arg1)
         machine.advance_ip(2)
 
@@ -243,7 +243,10 @@ def run_program(machine, input_values=[], suspend_on_io=False, debug=False):
     return machine.run_to_halt_or_io(input_values, suspend_on_io=suspend_on_io, debug=debug)
 
 
-def part(filename, input_value):
+def part(filename, input_value, trail=None):
+    # input_value is the colour of the starting panel: 0 (black) for part 1, 1 (white) for part 2.
+    # Returns every panel painted at least once, with its last colour. If trail is a list, each
+    # (x, y, colour) painted is appended to it, for the visualisation.
     lines = []
 
     with open(filename) as fp:
@@ -263,7 +266,7 @@ def part(filename, input_value):
 
     grid = {}
 
-    grid["0,0"] = 1
+    grid["0,0"] = input_value
 
     while True:
         run_program(machine, input_values=input_values, suspend_on_io=True, debug=False)
@@ -273,7 +276,9 @@ def part(filename, input_value):
         if len(outputs) > 0:
             first = outputs[0]
             grid["{0},{1}".format(x, y)] = first
-            print("Paint Location: X={0},Y={1} with {2}".format(x, y, first))
+            # print("Paint Location: X={0},Y={1} with {2}".format(x, y, first))
+            if trail is not None:
+                trail.append((x, y, first))
             second = outputs[1]
             if second == 0:
                 # Turn Left
@@ -295,7 +300,7 @@ def part(filename, input_value):
             else:
                 y += 1
 
-        print("Move Location: X={0},Y={1},d={2}".format(x,y,d))
+        # print("Move Location: X={0},Y={1},d={2}".format(x,y,d))
 
         if machine.wait_for_input:
             v = 0
@@ -305,23 +310,19 @@ def part(filename, input_value):
                 pass
             input_values.append(v)
 
-    dots = 0
-    for y in range(-2, 8):
-        s = ""
-        for x in range(-10, 50, 1):
-            try:
-                v = grid["{0},{1}".format(x, y)]
-                s += "%" if v==1 else " "
-            except KeyError:
-                s += " "
-        print(":"+s+":")
+    return grid
 
 
-    print (dots)
+def render(grid):
+    """The white panels as text, trimmed to the ones painted."""
+    cells = [tuple(map(int, k.split(","))) for k, v in grid.items() if v == 1]
+    xs = [c[0] for c in cells]
+    ys = [c[1] for c in cells]
+    return "\n".join("".join("%" if (x, y) in cells else " " for x in range(min(xs), max(xs) + 1))
+                     for y in range(min(ys), max(ys) + 1))
 
-    # EGBHLEUE
 
 if __name__ == '__main__':
-    #    print(part1(INPUT_FILE))
-    print(part(INPUT_FILE, 1))
-    # print(part(INPUT_FILE, 5))
+    print(f"Part 1: {len(part(INPUT_FILE, 0))}")
+    print("Part 2:")
+    print(render(part(INPUT_FILE, 1)))  # EGBHLEUE

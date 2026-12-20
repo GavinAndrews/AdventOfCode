@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Sunny with a Chance of Asteroids</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--surf:#181412;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--teal:#38b39b;--orange:#f0602f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1440px;margin:0 auto;display:grid;gap:14px}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+h1 b{color:var(--teal);white-space:nowrap}
+.lede{color:var(--mute);margin:0;max-width:100ch}
+.lede b{color:var(--ink);font-weight:600}
+code{font:14px ui-monospace,Consolas,monospace;color:var(--ink)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.top input[type=range]{flex:1 1 260px}
+.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:minmax(92px,auto);border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;padding:0 14px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+.btn{min-height:44px;min-width:84px;padding:0 16px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+.btn:hover{background:#28221f}
+select{min-height:44px;padding:0 10px;border:1px solid var(--edge);border-radius:6px;background:var(--panel)}
+input[type=range]{min-height:44px;margin:0;accent-color:var(--teal)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:16px;align-items:start}
+.col{display:grid;gap:12px}
+.fig{position:relative;border:1px solid var(--edge);border-radius:6px;background:var(--surf);overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.tall{height:clamp(420px,calc(100vh - 330px),760px)}
+.mid{height:300px}.short{height:220px}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:6px}
+.card p b{color:var(--ink);font-weight:600}
+.status{min-height:150px;font-variant-numeric:tabular-nums}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{font:700 28px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:14px}
+.legend span{display:inline-flex;gap:7px;align-items:center}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:2px}
+.legend i.ln{height:2px;width:22px;border-radius:0}
+.tip{position:fixed;pointer-events:none;z-index:9;background:#0d0b0a;border:1px solid var(--edge);border-radius:6px;padding:8px 10px;font-size:14px;line-height:1.4;max-width:340px;display:none;font-variant-numeric:tabular-nums}
+.tip b{font-weight:600}
+table.t{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;width:100%}
+table.t th,table.t td{padding:3px 8px;border-bottom:1px solid #2b2420;text-align:right}
+table.t th{color:var(--mute);font-weight:500}
+table.t td:first-child,table.t th:first-child{text-align:left}
+.scroll{max-height:340px;overflow:auto}
+@media(max-width:1100px){.main{grid-template-columns:minmax(0,1fr)}}
+
+#mFig{height:clamp(380px,calc(100vh - 330px),660px)}
+.dec{font-family:ui-monospace,Consolas,monospace;font-size:.9rem}
+.dec td{padding:2px 8px 2px 0}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1 id="title"></h1>
+  <p class="lede">Day 5 adds input and output, comparisons, jumps and <b>parameter modes</b> to the Intcode computer. An instruction's last two digits are its opcode, and the digits above them give each parameter's mode, right to left. Mode 0 means the parameter is an address (position mode); mode 1 means it is the value itself (immediate). The TEST diagnostic program checks each instruction and outputs 0 for each that works, then a diagnostic code. <b>Part 1</b> runs it for the air conditioner (input 1); <b>part 2</b> for the thermal radiator (input 5), which also uses the jumps and comparisons.</p>
+  <div class="top"><div class="seg" id="dSeg" role="group" aria-label="Program"></div><div class="seg" id="rSeg" role="group" aria-label="Input value"></div><button type="button" class="btn" id="play">Play</button><input type="range" id="step" min="0" max="5" value="0" aria-label="Step"></div>
+  <div class="main">
+    <div class="col">
+      <div class="fig" id="mFig"><canvas role="img" aria-label="Memory, one cell per address, with the current instruction outlined"></canvas></div>
+      <div class="legend"><span><i style="background:#338ced"></i>the instruction running now</span><span><i style="background:#00a888"></i>a value it reads</span><span><i style="background:#e76624"></i>a value it writes</span><span><i style="background:#3a322e"></i>memory not yet run</span><span><i style="background:#5a524c"></i>already run</span></div>
+    </div>
+    <div class="col">
+      <div class="card status" id="status" aria-live="polite"></div>
+      <div class="answers"><div class="card"><p>Part 1: input 1</p><div class="big" id="a1"></div></div><div class="card"><p>Part 2: input 5</p><div class="big" id="a2"></div></div></div>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const ALL={"example":{"program":[1002,4,3,4,33],"runs":[{"input":0,"steps":[[0,[1002,4,3,4],[[4,33,99]],null,4],[4,[99],[],null,null]],"result":-1}]},"example2":{"program":[3,9,8,9,10,9,4,9,99,-1,8],"runs":[{"input":7,"steps":[[0,[3,9],[[9,-1,7]],null,2],[2,[8,9,10,9],[[9,7,0]],null,6],[6,[4,9],[],0,8],[8,[99],[],null,null]],"result":0},{"input":8,"steps":[[0,[3,9],[[9,-1,8]],null,2],[2,[8,9,10,9],[[9,8,1]],null,6],[6,[4,9],[],1,8],[8,[99],[],null,null]],"result":1}]},"example3":{"program":[3,3,1107,-1,8,3,4,3,99],"runs":[{"input":7,"steps":[[0,[3,3],[[3,-1,7]],null,2],[2,[1107,7,8,3],[[3,7,1]],null,6],[6,[4,3],[],1,8],[8,[99],[],null,null]],"result":1},{"input":8,"steps":[[0,[3,3],[[3,-1,8]],null,2],[2,[1107,8,8,3],[[3,8,0]],null,6],[6,[4,3],[],0,8],[8,[99],[],null,null]],"result":0}]},"example4":{"program":[3,12,6,12,15,1,13,14,13,4,13,99,-1,0,1,9],"runs":[{"input":0,"steps":[[0,[3,12],[[12,-1,0]],null,2],[2,[6,12,15],[],null,9],[9,[4,13],[],0,11],[11,[99],[],null,null]],"result":0},{"input":5,"steps":[[0,[3,12],[[12,-1,5]],null,2],[2,[6,12,15],[],null,5],[5,[1,13,14,13],[[13,0,1]],null,9],[9,[4,13],[],1,11],[11,[99],[],null,null]],"result":1}]},"example5":{"program":[3,21,1008,21,8,20,1005,20,22,107,8,21,20,1006,20,31,1106,0,36,98,0,0,1002,21,125,20,4,20,1105,1,46,104,999,1105,1,46,1101,1000,1,20,4,20,1105,1,46,98,99],"runs":[{"input":7,"steps":[[0,[3,21],[[21,0,7]],null,2],[2,[1008,21,8,20],[],null,6],[6,[1005,20,22],[],null,9],[9,[107,8,21,20],[],null,13],[13,[1006,20,31],[],null,31],[31,[104,999],[],999,33],[33,[1105,1,46],[],null,46],[46,[99],[],null,null]],"result":999},{"input":8,"steps":[[0,[3,21],[[21,0,8]],null,2],[2,[1008,21,8,20],[[20,0,1]],null,6],[6,[1005,20,22],[],null,22],[22,[1002,21,125,20],[[20,1,1000]],null,26],[26,[4,20],[],1000,28],[28,[1105,1,46],[],null,46],[46,[99],[],null,null]],"result":1000},{"input":9,"steps":[[0,[3,21],[[21,0,9]],null,2],[2,[1008,21,8,20],[],null,6],[6,[1005,20,22],[],null,9],[9,[107,8,21,20],[[20,0,1]],null,13],[13,[1006,20,31],[],null,16],[16,[1106,0,36],[],null,36],[36,[1101,1000,1,20],[[20,1,1001]],null,40],[40,[4,20],[],1001,42],[42,[1105,1,46],[],null,46],[46,[99],[],null,null]],"result":1001}]},"input":{"program":[1002,4,3,4,33],"runs":[{"input":0,"steps":[[0,[1002,4,3,4],[[4,33,99]],null,4],[4,[99],[],null,null]],"result":-1}]}};
+// ---- kit: shared helpers (same in every day's page)
+const $=id=>document.getElementById(id);
+const fmt=n=>typeof n==='number'?n.toLocaleString('en-GB'):String(n);
+const PAL=['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23'];
+const COL={bg:'#141110',surf:'#181412',edge:'#3a322e',ink:'#f0ebe7',mute:'#a89d95',grid:'#2b2420',teal:'#38b39b',orange:'#f0602f'};
+const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>{const A=hex2rgb(a),B=hex2rgb(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+// A canvas filling a .fig element, redrawn when its size changes.
+function Fig(id,draw){
+  const el=$(id),cv=el.querySelector('canvas')||el.appendChild(document.createElement('canvas')),ctx=cv.getContext('2d');
+  const f={el,cv,ctx,w:0,h:0,dpr:1,draw,key:''};
+  f.size=()=>{const k=[el.clientWidth,el.clientHeight,devicePixelRatio].join();if(k===f.key)return false;f.key=k;
+    f.dpr=devicePixelRatio||1;f.w=el.clientWidth;f.h=el.clientHeight;cv.width=Math.round(f.w*f.dpr);cv.height=Math.round(f.h*f.dpr);return true;};
+  f.redraw=()=>{if(!f.w)f.size();ctx.setTransform(f.dpr,0,0,f.dpr,0,0);ctx.fillStyle=COL.surf;ctx.fillRect(0,0,f.w,f.h);f.draw&&f.draw(ctx,f.w,f.h);};
+  new ResizeObserver(()=>requestAnimationFrame(()=>{if(f.size())f.redraw();})).observe(el);
+  f.size();return f;
+}
+// Segmented buttons: seg('dataSeg',[['example','Example'],...],key,onpick)
+function seg(id,opts,initial,onpick){
+  const el=$(id);el.innerHTML='';const bs={};
+  for(const [k,label] of opts){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{pick(k);onpick(k);};el.appendChild(b);bs[k]=b;}
+  const pick=k=>{for(const j in bs)bs[j].setAttribute('aria-pressed',j===String(k));};pick(initial);return pick;
+}
+// Play button + range slider over frames 0..n.
+function Player(onset,{play='play',step='step',delay=()=>60,stride=()=>1}={}){
+  const P={n:0,k:0,on:false,t:0};
+  P.set=k=>{P.k=Math.max(0,Math.min(P.n,k));$(step).value=P.k;onset(P.k);};
+  P.reset=(n,k=0)=>{P.stop();P.n=n;$(step).max=n;P.set(k);};
+  const tick=()=>{if(P.k>=P.n){P.stop();return;}P.set(P.k+stride(P.k));P.t=setTimeout(tick,delay(P.k));};
+  P.start=()=>{if(P.k>=P.n)P.set(0);P.on=true;$(play).textContent='Pause';P.t=setTimeout(tick,200);};
+  P.stop=()=>{P.on=false;clearTimeout(P.t);$(play).textContent='Play';};
+  $(play).onclick=()=>P.on?P.stop():P.start();
+  $(step).oninput=e=>{P.stop();P.set(+e.target.value);};
+  return P;
+}
+// Tooltip.
+const TIP=(()=>{const d=document.createElement('div');d.className='tip';document.body.appendChild(d);
+  return {show(e,html){d.innerHTML=html;d.style.display='block';const r=d.getBoundingClientRect();
+    let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;d.style.left=x+'px';d.style.top=y+'px';},
+    hide(){d.style.display='none';}};})();
+// Fit a W x H grid of cells into a w x h box; returns {cell,x0,y0}.
+function fitGrid(w,h,W,H,pad=8,dpr=1){const cell=Math.max(.2,Math.min((w-2*pad)/W,(h-2*pad)/H));const c=cell>=2?Math.floor(cell*dpr)/dpr:cell;
+  return {cell:c,x0:Math.floor((w-W*c)/2),y0:Math.floor((h-H*c)/2)};}
+// Paint a W x H grid with rgb(i) -> [r,g,b] (or null for background), crisp.
+const _off=document.createElement('canvas');
+function paintGrid(ctx,W,H,rgb,g){const o=_off;o.width=W;o.height=H;const ox=o.getContext('2d'),img=ox.createImageData(W,H),bg=hex2rgb(COL.surf);
+  for(let i=0;i<W*H;i++){const c=rgb(i)||bg;img.data[i*4]=c[0];img.data[i*4+1]=c[1];img.data[i*4+2]=c[2];img.data[i*4+3]=255;}
+  ox.putImageData(img,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(o,g.x0,g.y0,W*(g.cw||g.cell),H*(g.ch||g.cell));}
+// Line chart. series: [{v:[...],color,label}] ; opts {x0:1, mark:k, ylab, xlab, log, bars}
+function chart(ctx,w,h,series,o={}){
+  const L=o.L||56,R=12,T=12,B=28,n=Math.max(...series.map(s=>s.v.length)),x0=o.x0??0;
+  let lo=o.min??0,hi=o.max??series.reduce((m,s)=>s.v.reduce((a,b)=>b>a?b:a,m),-Infinity);
+  if(o.min===undefined){lo=Math.min(0,series.reduce((m,s)=>s.v.reduce((a,b)=>b<a?b:a,m),Infinity));}
+  if(hi===lo)hi=lo+1;
+  const tr=o.log?v=>Math.log10(Math.max(1,v)):v=>v,TL=tr(o.log?1:lo),TH=tr(hi);
+  const X=k=>L+(w-L-R)*(n<=1?.5:(o.bars?(k+.5)/n:k/(n-1))),Y=v=>h-B-(h-T-B)*(tr(v)-TL)/(TH-TL);
+  ctx.font='12px Barlow,sans-serif';ctx.fillStyle=COL.mute;ctx.textAlign='right';ctx.textBaseline='middle';ctx.lineWidth=1;
+  const ticks=o.log?Array.from({length:Math.floor(TH/Math.ceil(TH/5))+1},(_,i)=>10**(i*Math.ceil(TH/5))):[lo,hi-lo>20?Math.round((lo+hi)/2):(lo+hi)/2,hi];
+  for(const t of ticks){ctx.strokeStyle=COL.grid;ctx.beginPath();ctx.moveTo(L,Y(t));ctx.lineTo(w-R,Y(t));ctx.stroke();ctx.fillText(short(t),L-6,Y(t));}
+  ctx.textAlign='center';const every=niceEvery(n);for(let k=0;k<n;k+=every)ctx.fillText(fmt(k+x0),X(k),h-B+14);
+  if(o.xlab){ctx.textAlign='right';const tw=ctx.measureText(o.xlab).width;ctx.fillStyle=COL.surf;ctx.fillRect(w-R-tw-4,T-2,tw+6,16);ctx.fillStyle=COL.mute;ctx.fillText(o.xlab,w-R,T+6);}
+  if(o.ylab){ctx.textAlign='left';ctx.fillText(o.ylab,L+4,T+6);}
+  for(const s of series){ctx.strokeStyle=s.color;ctx.fillStyle=s.color;ctx.lineWidth=2;
+    if(o.bars){const bw=Math.max(1,(w-L-R)/n-(n<80?2:0));s.v.forEach((v,k)=>{const y=Y(v),y0=Y(Math.max(lo,0));ctx.fillStyle=s.colors?s.colors[k]:s.color;ctx.fillRect(X(k)-bw/2,Math.min(y,y0),bw,Math.max(1,Math.abs(y0-y)));});}
+    else{ctx.beginPath();s.v.forEach((v,k)=>k?ctx.lineTo(X(k),Y(v)):ctx.moveTo(X(k),Y(v)));ctx.stroke();}}
+  if(o.mark!=null&&o.mark>=0&&o.mark<n){ctx.strokeStyle=COL.ink;ctx.setLineDash([3,3]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(o.mark),T);ctx.lineTo(X(o.mark),h-B);ctx.stroke();ctx.setLineDash([]);
+    if(!o.bars)for(const s of series)if(o.mark<s.v.length){ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(X(o.mark),Y(s.v[o.mark]),4.5,0,7);ctx.fill();ctx.strokeStyle=COL.surf;ctx.lineWidth=2;ctx.stroke();}}
+  return {X,Y,L,R,T,B};
+}
+function niceEvery(n){for(const e of [1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,1e5,2e5,5e5,1e6])if(n/e<=10)return e;return 1e7;}
+function short(v){const a=Math.abs(v);if(a>=1e12)return (v/1e12).toFixed(a>=1e13?0:1)+'T';if(a>=1e9)return (v/1e9).toFixed(a>=1e10?0:1)+'B';if(a>=1e6)return (v/1e6).toFixed(a>=1e7?0:1)+'M';if(a>=1e4)return (v/1e3).toFixed(0)+'k';return fmt(Math.round(v*100)/100);}
+// Which dataset to start with: #example / #input / #anything
+const HASH=location.hash.slice(1);
+// ---- end kit
+
+const NAME={1:'add',2:'multiply',3:'input',4:'output',5:'jump-if-true',6:'jump-if-false',7:'less-than',8:'equals',99:'halt'},NP={1:3,2:3,3:1,4:1,5:2,6:2,7:3,8:3,99:0},WRITES={1:2,2:2,3:0,7:2,8:2};
+let D,R,MEM,RAN,G;
+function memAt(k){const m=[...D.program];for(let i=0;i<k;i++)for(const [a,,v] of R.steps[i][2])m[a]=v;return m;}
+function decode(s,m){const [ip,words]=s,w=words[0],op=w%100,modes=[Math.floor(w/100)%10,Math.floor(w/1000)%10,Math.floor(w/10000)%10],n=NP[op],ps=[];
+  for(let i=0;i<n;i++){const raw=words[i+1],isW=WRITES[op]===i,mode=modes[i];ps.push({raw,mode,isW,val:isW?null:(mode===1?raw:m[raw]),addr:mode===0?raw:null});}return {ip,w,op,modes,ps};}
+const mf=Fig('mFig',(c,w,h)=>{if(!D)return;const k=P.k,s=R.steps[k],m=memAt(k),n=m.length,cols=Math.max(4,Math.ceil(Math.sqrt(n*w/(2*h)))),rows=Math.ceil(n/cols),cw=w/cols,ch=Math.min(h/rows,cw*.6),fs=Math.max(7,Math.min(14,ch*.45,cw/7));G={cols,cw,ch};
+  const d=decode(s,m),ins=new Set(),rd=new Set(),wr=new Set(s[2].map(x=>x[0]));for(let i=0;i<s[1].length;i++)ins.add(s[0]+i);d.ps.forEach(p=>{if(!p.isW&&p.addr!=null)rd.add(p.addr);});
+  const ran=new Set();for(let i=0;i<k;i++)for(let j=0;j<R.steps[i][1].length;j++)ran.add(R.steps[i][0]+j);
+  c.font=`${fs}px ui-monospace,Consolas,monospace`;c.textAlign='center';
+  for(let a=0;a<n;a++){const x=(a%cols)*cw,y=Math.floor(a/cols)*ch;
+    c.fillStyle=ins.has(a)?PAL[0]:wr.has(a)?PAL[1]:rd.has(a)?PAL[2]:ran.has(a)?mix(COL.edge,COL.ink,.14):COL.edge;c.fillRect(x+1,y+1,cw-2,ch-2);
+    if(fs>=7){c.fillStyle=ins.has(a)||wr.has(a)||rd.has(a)?COL.bg:COL.mute;const t=String(m[a]);c.fillText(t.length*fs*.6>cw-2?'…':t,x+cw/2,y+ch/2+fs*.35);}}});
+$('mFig').onmousemove=e=>{if(!G)return;const r=$('mFig').getBoundingClientRect(),a=Math.floor((e.clientY-r.top)/G.ch)*G.cols+Math.floor((e.clientX-r.left)/G.cw);const m=memAt(P.k);if(a<0||a>=m.length){TIP.hide();return;}TIP.show(e,`address ${a}: <b>${m[a]}</b>`);};
+$('mFig').onmouseleave=()=>TIP.hide();
+function show(){mf.redraw();if(!D)return;const k=P.k,s=R.steps[k],m=memAt(k),d=decode(s,m),outs=R.steps.slice(0,k).map(x=>x[3]).filter(x=>x!=null);
+  const prm=d.ps.map((p,i)=>`<tr><td>param ${i+1}</td><td>${p.raw}</td><td>mode ${p.mode} (${p.mode?'immediate':'position'})</td><td>${p.isW?`write to [${p.raw}]`:p.mode?`= ${p.val}`:`[${p.raw}] = ${p.val}`}</td></tr>`).join('');
+  let what='';if(d.op===99)what='The program halts.';else if(s[2].length)what=s[2].map(([a,o,v])=>`[${a}] ${o} &rarr; <b>${v}</b>`).join(', ');else if(s[3]!=null)what=`outputs <b>${s[3]}</b>`;else if(d.op===5||d.op===6)what=s[4]!==s[0]+3?`jumps to ${s[4]}`:'does not jump';
+  $('status').innerHTML=`<h2>Step ${k+1} of ${R.steps.length}: ${NAME[d.op]} at ${d.ip}</h2><table class="dec"><tr><td>word</td><td>${d.w}</td><td colspan="2">opcode ${String(d.op).padStart(2,'0')}, modes ${d.modes.slice(0,d.ps.length).join(',')||'–'}</td></tr>${prm}</table><p>${what}</p><p>Outputs so far: ${outs.length?outs.join(', '):'none'}.</p>`;}
+const P=Player(show,{delay:()=>R&&R.steps.length>50?140:600});
+function run(i){R=D.runs[i];const outs=R.steps.map(x=>x[3]).filter(x=>x!=null);console.assert(outs.at(-1)===R.result,'result');
+  $('title').innerHTML=REAL&&ALL.input===D?`TEST outputs <b>${fmt(R.result)}</b> for input ${R.input}`:`Given ${R.input}, this program outputs <b>${R.result}</b>`;P.reset(R.steps.length-1,R.steps.length-1);}
+function pick(k){D=ALL[k];seg('rSeg',D.runs.map((r,i)=>[String(i),'input '+r.input]),'0',v=>{if(D)run(+v);});run(0);}
+const REAL=ALL.input&&ALL.input.runs.length===2&&ALL.input.runs[1].input===5;
+if(REAL){$('a1').textContent=fmt(ALL.input.runs[0].result);$('a2').textContent=fmt(ALL.input.runs[1].result);}else{$('a1').textContent='–';$('a2').textContent='–';}
+const opts=[['example','Modes'],['example2','Equal to 8'],['example3','Less than 8'],['example4','Jump'],['example5','Larger']];if(REAL)opts.push(['input','TEST']);
+const k0=ALL[HASH]?HASH:REAL?'input':'example5';
+seg('dSeg',opts,k0,pick);
+pick(k0);
+}
+</script>
+<script>window.addEventListener('load',()=>{for(const b of document.querySelectorAll('button')){
+if(/^\s*Your input/.test(b.textContent)){const pressed=b.getAttribute('aria-pressed')==='true';b.style.display='none';
+if(pressed){const o=[...b.parentElement.querySelectorAll('button')].find(x=>x!==b);if(o)o.click();}}}
+for(const o of document.querySelectorAll('option'))if(/^\s*Your input/.test(o.textContent))o.remove();});</script>
+</body>
+</html>

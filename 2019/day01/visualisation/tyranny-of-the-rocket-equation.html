@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>The Tyranny of the Rocket Equation</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--surf:#181412;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--teal:#38b39b;--orange:#f0602f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1440px;margin:0 auto;display:grid;gap:14px}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+h1 b{color:var(--teal);white-space:nowrap}
+.lede{color:var(--mute);margin:0;max-width:100ch}
+.lede b{color:var(--ink);font-weight:600}
+code{font:14px ui-monospace,Consolas,monospace;color:var(--ink)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.top input[type=range]{flex:1 1 260px}
+.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:minmax(92px,auto);border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;padding:0 14px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+.btn{min-height:44px;min-width:84px;padding:0 16px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+.btn:hover{background:#28221f}
+select{min-height:44px;padding:0 10px;border:1px solid var(--edge);border-radius:6px;background:var(--panel)}
+input[type=range]{min-height:44px;margin:0;accent-color:var(--teal)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:16px;align-items:start}
+.col{display:grid;gap:12px}
+.fig{position:relative;border:1px solid var(--edge);border-radius:6px;background:var(--surf);overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.tall{height:clamp(420px,calc(100vh - 330px),760px)}
+.mid{height:300px}.short{height:220px}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:6px}
+.card p b{color:var(--ink);font-weight:600}
+.status{min-height:150px;font-variant-numeric:tabular-nums}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{font:700 28px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:14px}
+.legend span{display:inline-flex;gap:7px;align-items:center}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:2px}
+.legend i.ln{height:2px;width:22px;border-radius:0}
+.tip{position:fixed;pointer-events:none;z-index:9;background:#0d0b0a;border:1px solid var(--edge);border-radius:6px;padding:8px 10px;font-size:14px;line-height:1.4;max-width:340px;display:none;font-variant-numeric:tabular-nums}
+.tip b{font-weight:600}
+table.t{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;width:100%}
+table.t th,table.t td{padding:3px 8px;border-bottom:1px solid #2b2420;text-align:right}
+table.t th{color:var(--mute);font-weight:500}
+table.t td:first-child,table.t th:first-child{text-align:left}
+.scroll{max-height:340px;overflow:auto}
+@media(max-width:1100px){.main{grid-template-columns:minmax(0,1fr)}}
+
+#bFig{height:clamp(420px,calc(100vh - 300px),720px)}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1 id="title"></h1>
+  <p class="lede">Each module's fuel is its mass divided by three, rounded down, minus two. <b>Part 1</b> adds that up over all the modules. <b>Part 2</b> remembers that fuel has mass too: the fuel needs fuel, and that fuel needs more. Your solution recurses until the formula gives zero or less, and adds up the whole chain. Each step is about a third of the last, so the total comes to roughly 1&frac12; times part 1's figure.</p>
+  <div class="top"><div class="seg" id="dSeg" role="group" aria-label="Puzzle input"></div></div>
+  <div class="main">
+    <div class="col">
+      <div class="fig" id="bFig"><canvas role="img" aria-label="Each module's fuel: the first step, then the fuel for the fuel"></canvas></div>
+      <div class="legend"><span><i style="background:#338ced"></i>fuel for the module (part 1)</span><span><i style="background:#00a888"></i><i style="background:#7fd3c3"></i>fuel for that fuel, step by step (part 2 adds these)</span></div>
+    </div>
+    <div class="col">
+      <div class="card status" id="status" aria-live="polite"></div>
+      <div class="card" id="chainC"></div>
+      <div class="answers"><div class="card"><p>Part 1: fuel</p><div class="big" id="a1"></div></div><div class="card"><p>Part 2: with fuel's fuel</p><div class="big" id="a2"></div></div></div>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const ALL={"example":{"masses":[12,14,1969,100756],"chains":[[2],[2],[654,216,70,21,5],[33583,11192,3728,1240,411,135,43,12,2]],"answers":[34241,51316]},"input":{"masses":[114106,87170,133060,70662,134140,125874,50081,133117,100409,95098,70251,134043,87501,85034,110678,80615,64647,88555,106387,143755,101246,142348,92684,62051,94894,65873,78473,64042,147982,145898,85591,121413,132163,94351,80080,73554,106598,135174,147951,132517,50925,115752,114022,73448,50451,56205,81474,90028,124879,137452,91036,87221,126590,130592,91503,148689,86526,105924,52411,146708,149280,52100,80024,115412,91204,132726,59837,129863,140980,109574,103013,84105,138883,144861,126708,140290,54417,138154,125187,91537,90338,61150,61702,95888,100484,82115,122141,63986,138234,54150,57651,124570,88460,112144,112334,119114,58220,143221,86568,148706],"chains":[[38033,12675,4223,1405,466,153,49,14,2],[29054,9682,3225,1073,355,116,36,10,1],[44351,14781,4925,1639,544,179,57,17,3],[23552,7848,2614,869,287,93,29,7],[44711,14901,4965,1653,549,181,58,17,3],[41956,13983,4659,1551,515,169,54,16,3],[16691,5561,1851,615,203,65,19,4],[44370,14788,4927,1640,544,179,57,17,3],[33467,11153,3715,1236,410,134,42,12,2],[31697,10563,3519,1171,388,127,40,11,1],[23415,7803,2599,864,286,93,29,7],[44679,14891,4961,1651,548,180,58,17,3],[29165,9719,3237,1077,357,117,37,10,1],[28342,9445,3146,1046,346,113,35,9,1],[36890,12294,4096,1363,452,148,47,13,2],[26869,8954,2982,992,328,107,33,9,1],[21547,7180,2391,795,263,85,26,6],[29516,9836,3276,1090,361,118,37,10,1],[35460,11818,3937,1310,434,142,45,13,2],[47916,15970,5321,1771,588,194,62,18,4],[33746,11246,3746,1246,413,135,43,12,2],[47447,15813,5269,1754,582,192,62,18,4],[30892,10295,3429,1141,378,124,39,11,1],[20681,6891,2295,763,252,82,25,6],[31629,10541,3511,1168,387,127,40,11,1],[21955,7316,2436,810,268,87,27,7],[26155,8716,2903,965,319,104,32,8],[21345,7113,2369,787,260,84,26,6],[49325,16439,5477,1823,605,199,64,19,4],[48630,16208,5400,1798,597,197,63,19,4],[28528,9507,3167,1053,349,114,36,10,1],[40469,13487,4493,1495,496,163,52,15,3],[44052,14682,4892,1628,540,178,57,17,3],[31448,10480,3491,1161,385,126,40,11,1],[26691,8895,2963,985,326,106,33,9,1],[24516,8170,2721,905,299,97,30,8],[35530,11841,3945,1313,435,143,45,13,2],[45056,15016,5003,1665,553,182,58,17,3],[49315,16436,5476,1823,605,199,64,19,4],[44170,14721,4905,1633,542,178,57,17,3],[16973,5655,1883,625,206,66,20,4],[38582,12858,4284,1426,473,155,49,14,2],[38005,12666,4220,1404,466,153,49,14,2],[24480,8158,2717,903,299,97,30,8],[16815,5603,1865,619,204,66,20,4],[18733,6242,2078,690,228,74,22,5],[27156,9050,3014,1002,332,108,34,9,1],[30007,10000,3331,1108,367,120,38,10,1],[41624,13872,4622,1538,510,168,54,16,3],[45815,15269,5087,1693,562,185,59,17,3],[30343,10112,3368,1120,371,121,38,10,1],[29071,9688,3227,1073,355,116,36,10,1],[42194,14062,4685,1559,517,170,54,16,3],[43528,14507,4833,1609,534,176,56,16,3],[30499,10164,3386,1126,373,122,38,10,1],[49561,16518,5504,1832,608,200,64,19,4],[28840,9611,3201,1065,353,115,36,10,1],[35306,11766,3920,1304,432,142,45,13,2],[17468,5820,1938,644,212,68,20,4],[48900,16298,5430,1808,600,198,64,19,4],[49758,16584,5526,1840,611,201,65,19,4],[17364,5786,1926,640,211,68,20,4],[26672,8888,2960,984,326,106,33,9,1],[38468,12820,4271,1421,471,155,49,14,2],[30399,10131,3375,1123,372,122,38,10,1],[44240,14744,4912,1635,543,179,57,17,3],[19943,6645,2213,735,243,79,24,6],[43285,14426,4806,1600,531,175,56,16,3],[46991,15661,5218,1737,577,190,61,18,4],[36522,12172,4055,1349,447,147,47,13,2],[34335,11443,3812,1268,420,138,44,12,2],[28033,9342,3112,1035,343,112,35,9,1],[46292,15428,5140,1711,568,187,60,18,4],[48285,16093,5362,1785,593,195,63,19,4],[42234,14076,4690,1561,518,170,54,16,3],[46761,15585,5193,1729,574,189,61,18,4],[18137,6043,2012,668,220,71,21,5],[46049,15347,5113,1702,565,186,60,18,4],[41727,13907,4633,1542,512,168,54,16,3],[30510,10168,3387,1127,373,122,38,10,1],[30110,10034,3342,1112,368,120,38,10,1],[20381,6791,2261,751,248,80,24,6],[20565,6853,2282,758,250,81,25,6],[31960,10651,3548,1180,391,128,40,11,1],[33492,11162,3718,1237,410,134,42,12,2],[27369,9121,3038,1010,334,109,34,9,1],[40711,13568,4520,1504,499,164,52,15,3],[21326,7106,2366,786,260,84,26,6],[46076,15356,5116,1703,565,186,60,18,4],[18048,6014,2002,665,219,71,21,5],[19215,6403,2132,708,234,76,23,5],[41521,13838,4610,1534,509,167,53,15,3],[29484,9826,3273,1089,361,118,37,10,1],[37379,12457,4150,1381,458,150,48,14,2],[37442,12478,4157,1383,459,151,48,14,2],[39702,13232,4408,1467,487,160,51,15,3],[19404,6466,2153,715,236,76,23,5],[47738,15910,5301,1765,586,193,62,18,4],[28854,9616,3203,1065,353,115,36,10,1],[49566,16520,5504,1832,608,200,64,19,4]],"answers":[3403509,5102369]}};
+// ---- kit: shared helpers (same in every day's page)
+const $=id=>document.getElementById(id);
+const fmt=n=>typeof n==='number'?n.toLocaleString('en-GB'):String(n);
+const PAL=['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23'];
+const COL={bg:'#141110',surf:'#181412',edge:'#3a322e',ink:'#f0ebe7',mute:'#a89d95',grid:'#2b2420',teal:'#38b39b',orange:'#f0602f'};
+const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>{const A=hex2rgb(a),B=hex2rgb(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+// A canvas filling a .fig element, redrawn when its size changes.
+function Fig(id,draw){
+  const el=$(id),cv=el.querySelector('canvas')||el.appendChild(document.createElement('canvas')),ctx=cv.getContext('2d');
+  const f={el,cv,ctx,w:0,h:0,dpr:1,draw,key:''};
+  f.size=()=>{const k=[el.clientWidth,el.clientHeight,devicePixelRatio].join();if(k===f.key)return false;f.key=k;
+    f.dpr=devicePixelRatio||1;f.w=el.clientWidth;f.h=el.clientHeight;cv.width=Math.round(f.w*f.dpr);cv.height=Math.round(f.h*f.dpr);return true;};
+  f.redraw=()=>{if(!f.w)f.size();ctx.setTransform(f.dpr,0,0,f.dpr,0,0);ctx.fillStyle=COL.surf;ctx.fillRect(0,0,f.w,f.h);f.draw&&f.draw(ctx,f.w,f.h);};
+  new ResizeObserver(()=>requestAnimationFrame(()=>{if(f.size())f.redraw();})).observe(el);
+  f.size();return f;
+}
+// Segmented buttons: seg('dataSeg',[['example','Example'],...],key,onpick)
+function seg(id,opts,initial,onpick){
+  const el=$(id);el.innerHTML='';const bs={};
+  for(const [k,label] of opts){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{pick(k);onpick(k);};el.appendChild(b);bs[k]=b;}
+  const pick=k=>{for(const j in bs)bs[j].setAttribute('aria-pressed',j===String(k));};pick(initial);return pick;
+}
+// Play button + range slider over frames 0..n.
+function Player(onset,{play='play',step='step',delay=()=>60,stride=()=>1}={}){
+  const P={n:0,k:0,on:false,t:0};
+  P.set=k=>{P.k=Math.max(0,Math.min(P.n,k));$(step).value=P.k;onset(P.k);};
+  P.reset=(n,k=0)=>{P.stop();P.n=n;$(step).max=n;P.set(k);};
+  const tick=()=>{if(P.k>=P.n){P.stop();return;}P.set(P.k+stride(P.k));P.t=setTimeout(tick,delay(P.k));};
+  P.start=()=>{if(P.k>=P.n)P.set(0);P.on=true;$(play).textContent='Pause';P.t=setTimeout(tick,200);};
+  P.stop=()=>{P.on=false;clearTimeout(P.t);$(play).textContent='Play';};
+  $(play).onclick=()=>P.on?P.stop():P.start();
+  $(step).oninput=e=>{P.stop();P.set(+e.target.value);};
+  return P;
+}
+// Tooltip.
+const TIP=(()=>{const d=document.createElement('div');d.className='tip';document.body.appendChild(d);
+  return {show(e,html){d.innerHTML=html;d.style.display='block';const r=d.getBoundingClientRect();
+    let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;d.style.left=x+'px';d.style.top=y+'px';},
+    hide(){d.style.display='none';}};})();
+// Fit a W x H grid of cells into a w x h box; returns {cell,x0,y0}.
+function fitGrid(w,h,W,H,pad=8,dpr=1){const cell=Math.max(.2,Math.min((w-2*pad)/W,(h-2*pad)/H));const c=cell>=2?Math.floor(cell*dpr)/dpr:cell;
+  return {cell:c,x0:Math.floor((w-W*c)/2),y0:Math.floor((h-H*c)/2)};}
+// Paint a W x H grid with rgb(i) -> [r,g,b] (or null for background), crisp.
+const _off=document.createElement('canvas');
+function paintGrid(ctx,W,H,rgb,g){const o=_off;o.width=W;o.height=H;const ox=o.getContext('2d'),img=ox.createImageData(W,H),bg=hex2rgb(COL.surf);
+  for(let i=0;i<W*H;i++){const c=rgb(i)||bg;img.data[i*4]=c[0];img.data[i*4+1]=c[1];img.data[i*4+2]=c[2];img.data[i*4+3]=255;}
+  ox.putImageData(img,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(o,g.x0,g.y0,W*(g.cw||g.cell),H*(g.ch||g.cell));}
+// Line chart. series: [{v:[...],color,label}] ; opts {x0:1, mark:k, ylab, xlab, log, bars}
+function chart(ctx,w,h,series,o={}){
+  const L=o.L||56,R=12,T=12,B=28,n=Math.max(...series.map(s=>s.v.length)),x0=o.x0??0;
+  let lo=o.min??0,hi=o.max??series.reduce((m,s)=>s.v.reduce((a,b)=>b>a?b:a,m),-Infinity);
+  if(o.min===undefined){lo=Math.min(0,series.reduce((m,s)=>s.v.reduce((a,b)=>b<a?b:a,m),Infinity));}
+  if(hi===lo)hi=lo+1;
+  const tr=o.log?v=>Math.log10(Math.max(1,v)):v=>v,TL=tr(o.log?1:lo),TH=tr(hi);
+  const X=k=>L+(w-L-R)*(n<=1?.5:(o.bars?(k+.5)/n:k/(n-1))),Y=v=>h-B-(h-T-B)*(tr(v)-TL)/(TH-TL);
+  ctx.font='12px Barlow,sans-serif';ctx.fillStyle=COL.mute;ctx.textAlign='right';ctx.textBaseline='middle';ctx.lineWidth=1;
+  const ticks=o.log?Array.from({length:Math.floor(TH/Math.ceil(TH/5))+1},(_,i)=>10**(i*Math.ceil(TH/5))):[lo,hi-lo>20?Math.round((lo+hi)/2):(lo+hi)/2,hi];
+  for(const t of ticks){ctx.strokeStyle=COL.grid;ctx.beginPath();ctx.moveTo(L,Y(t));ctx.lineTo(w-R,Y(t));ctx.stroke();ctx.fillText(short(t),L-6,Y(t));}
+  ctx.textAlign='center';const every=niceEvery(n);for(let k=0;k<n;k+=every)ctx.fillText(fmt(k+x0),X(k),h-B+14);
+  if(o.xlab){ctx.textAlign='right';const tw=ctx.measureText(o.xlab).width;ctx.fillStyle=COL.surf;ctx.fillRect(w-R-tw-4,T-2,tw+6,16);ctx.fillStyle=COL.mute;ctx.fillText(o.xlab,w-R,T+6);}
+  if(o.ylab){ctx.textAlign='left';ctx.fillText(o.ylab,L+4,T+6);}
+  for(const s of series){ctx.strokeStyle=s.color;ctx.fillStyle=s.color;ctx.lineWidth=2;
+    if(o.bars){const bw=Math.max(1,(w-L-R)/n-(n<80?2:0));s.v.forEach((v,k)=>{const y=Y(v),y0=Y(Math.max(lo,0));ctx.fillStyle=s.colors?s.colors[k]:s.color;ctx.fillRect(X(k)-bw/2,Math.min(y,y0),bw,Math.max(1,Math.abs(y0-y)));});}
+    else{ctx.beginPath();s.v.forEach((v,k)=>k?ctx.lineTo(X(k),Y(v)):ctx.moveTo(X(k),Y(v)));ctx.stroke();}}
+  if(o.mark!=null&&o.mark>=0&&o.mark<n){ctx.strokeStyle=COL.ink;ctx.setLineDash([3,3]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(o.mark),T);ctx.lineTo(X(o.mark),h-B);ctx.stroke();ctx.setLineDash([]);
+    if(!o.bars)for(const s of series)if(o.mark<s.v.length){ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(X(o.mark),Y(s.v[o.mark]),4.5,0,7);ctx.fill();ctx.strokeStyle=COL.surf;ctx.lineWidth=2;ctx.stroke();}}
+  return {X,Y,L,R,T,B};
+}
+function niceEvery(n){for(const e of [1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,1e5,2e5,5e5,1e6])if(n/e<=10)return e;return 1e7;}
+function short(v){const a=Math.abs(v);if(a>=1e12)return (v/1e12).toFixed(a>=1e13?0:1)+'T';if(a>=1e9)return (v/1e9).toFixed(a>=1e10?0:1)+'B';if(a>=1e6)return (v/1e6).toFixed(a>=1e7?0:1)+'M';if(a>=1e4)return (v/1e3).toFixed(0)+'k';return fmt(Math.round(v*100)/100);}
+// Which dataset to start with: #example / #input / #anything
+const HASH=location.hash.slice(1);
+// ---- end kit
+
+let D,ORDER,SEL=0,BARS=[];
+const f=m=>Math.max(Math.floor(m/3)-2,0);
+const bf=Fig('bFig',(c,w,h)=>{if(!D)return;const n=ORDER.length,L=58,bh=Math.max(2,Math.min(26,(h-10)/n)),gap=bh>6?2:0,mx=Math.max(...D.chains.map(ch=>ch.reduce((a,b)=>a+b,0))),sc=(w-L-70)/mx;BARS=[];
+  ORDER.forEach((i,r)=>{const y=5+r*bh;let x=L;D.chains[i].forEach((v,j)=>{c.fillStyle=j===0?PAL[0]:mix(PAL[2],COL.ink,Math.min(.6,(j-1)*.12));const bw=v*sc;c.fillRect(x,y,Math.max(bw-(bw>3?1:0),.5),bh-gap);x+=bw;});
+    if(i===SEL){c.strokeStyle=COL.ink;c.strokeRect(L-1,y-1,x-L+2,bh-gap+2);}
+    if(bh>=12){c.fillStyle=COL.mute;c.font='11px Barlow,sans-serif';c.textAlign='right';c.fillText(fmt(D.masses[i]),L-6,y+bh*.7);c.textAlign='left';c.fillText(fmt(D.chains[i].reduce((a,b)=>a+b,0)),x+6,y+bh*.7);}
+    BARS.push([i,y,bh]);});
+  if(bh<12){c.fillStyle=COL.mute;c.font='11px Barlow,sans-serif';c.textAlign='left';c.fillText('modules, heaviest at the top',L,h-4);}});
+const at=e=>{const r=$('bFig').getBoundingClientRect(),y=e.clientY-r.top;return BARS.find(([,by,bh])=>y>=by&&y<by+bh);};
+$('bFig').onmousemove=e=>{const b=at(e);if(!b){TIP.hide();return;}const i=b[0];TIP.show(e,`mass ${fmt(D.masses[i])}: fuel ${D.chains[i].map(fmt).join(' + ')} = <b>${fmt(D.chains[i].reduce((a,b)=>a+b,0))}</b>`);};
+$('bFig').onmouseleave=()=>TIP.hide();
+$('bFig').onclick=e=>{const b=at(e);if(b){SEL=b[0];bf.redraw();chain();}};
+function chain(){const i=SEL,m=D.masses[i],ch=D.chains[i];let rows=`<tr><td>mass</td><td style="text-align:right">${fmt(m)}</td></tr>`,prev=m;
+  ch.forEach((v,j)=>{rows+=`<tr><td>&lfloor;${fmt(prev)} / 3&rfloor; &minus; 2</td><td style="text-align:right">${fmt(v)}</td></tr>`;prev=v;});
+  rows+=`<tr><td>&lfloor;${fmt(prev)} / 3&rfloor; &minus; 2 = ${Math.floor(prev/3)-2}</td><td style="text-align:right">stop</td></tr>`;
+  $('chainC').innerHTML=`<h2>One module's chain</h2><table style="width:100%;font-variant-numeric:tabular-nums">${rows}</table><p>Part 1 counts only the first step, ${fmt(ch[0])}; part 2 counts them all, ${fmt(ch.reduce((a,b)=>a+b,0))}. Click another bar to see its chain.</p>`;}
+function pick(k){D=ALL[k];ORDER=D.masses.map((_,i)=>i).sort((a,b)=>D.masses[b]-D.masses[a]);SEL=ORDER[0];
+  const p1=D.chains.reduce((a,c)=>a+c[0],0),p2=D.chains.reduce((a,c)=>a+c.reduce((x,y)=>x+y,0),0);console.assert(p1===D.answers[0]&&p2===D.answers[1],'answers');
+  console.assert(D.masses.every((m,i)=>f(m)===D.chains[i][0]),'formula');
+  $('title').innerHTML=`The modules need <b>${fmt(p1)}</b> fuel; with the fuel's own fuel, <b>${fmt(p2)}</b>`;
+  $('status').innerHTML=`<h2>${D.masses.length} module${D.masses.length===1?'':'s'}</h2><p>Part 2 is ${(p2/p1).toFixed(3)} times part 1. The chains are ${Math.min(...D.chains.map(c=>c.length))} to ${Math.max(...D.chains.map(c=>c.length))} steps long. Hover a bar for its numbers.</p>`;
+  $('a1').textContent=fmt(p1);$('a2').textContent=fmt(p2);bf.redraw();chain();}
+const opts=[['example','The four examples']];if(ALL.input)opts.push(['input','Your input']);
+const k0=ALL[HASH]?HASH:ALL.input?'input':'example';
+seg('dSeg',opts,k0,pick);
+pick(k0);
+}
+</script>
+</body>
+</html>

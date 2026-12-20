@@ -92,8 +92,8 @@ def part1(filename):
 
 
 def solve(memory, target):
-    for noun in range(0, 99):
-        for verb in range(0, 99):
+    for noun in range(0, 100):  # nouns and verbs run from 0 to 99 inclusive
+        for verb in range(0, 100):
             rc = run_program_with_noun_verb(memory, noun, verb)
             # print("Noun: {0}, Verb: {1}, RC: {2}".format(noun, verb, rc))
             if rc == target:
@@ -116,5 +116,5 @@ def part2(filename):
 
 
 if __name__ == '__main__':
-    print(part1(INPUT_FILE))
-    print(part2(INPUT_FILE))
+    print(f"Part 1: {part1(INPUT_FILE)}")
+    print(f"Part 2: {part2(INPUT_FILE)}")

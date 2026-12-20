@@ -245,6 +245,14 @@ def input_leak(page, input_path):
         found = [k for k in keys if re.search(r"(?<![\w.])" + re.escape(k) + r"(?![\w])", page.replace("_", ""))]
         if found:
             return "the input's " + ", ".join(sorted(found)[:3])
+        # short inputs of small numbers (moon positions, say) typed into code in another form:
+        # the first numbers of the input, in order, ignoring digits that are part of a name
+        num = re.compile(r"(?<![\w.])-?\d+(?![\w.])")
+        nums = num.findall(text)
+        if len(nums) >= 6:
+            run = " " + " ".join(nums[:8]) + " "
+            if run in " " + " ".join(num.findall(page)) + " " and run.strip() not in " ".join(num.findall(tests)):
+                return "the input's numbers, in order"
     nums = [l for l in lines if re.fullmatch(r"-?\d+", l)]
     if len(nums) >= 20:
         runs = [",".join(nums[k:k + 6]) for k in range(0, len(nums) - 6, max(1, len(nums) // 30))]

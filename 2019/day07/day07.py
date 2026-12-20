@@ -292,6 +292,16 @@ def feedback(memory, phases):
 
 if __name__ == '__main__':
     import itertools
-    program = read_program(INPUT_FILE)
-    print(max(amplifiers(program, p) for p in itertools.permutations(range(5))))
-    print(max(feedback(program, p) for p in itertools.permutations(range(5, 10))))
+
+    def best(filename, run, phases):
+        program = read_program(filename)
+        return max(run(program, p) for p in itertools.permutations(phases))
+
+    # the puzzle's examples: three for part 1, two for part 2
+    for name, signal in [("test.txt", 43210), ("test2.txt", 54321), ("test3.txt", 65210)]:
+        assert best(name, amplifiers, range(5)) == signal, name
+    for name, signal in [("test4.txt", 139629729), ("test5.txt", 18216)]:
+        assert best(name, feedback, range(5, 10)) == signal, name
+
+    print(f"Part 1: {best(INPUT_FILE, amplifiers, range(5))}")
+    print(f"Part 2: {best(INPUT_FILE, feedback, range(5, 10))}")

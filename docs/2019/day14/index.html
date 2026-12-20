@@ -15,11 +15,13 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2019</a> / Day 14</p>
 <h1><span class="mute">2019 Day 14:</span> Space Stoichiometry</h1>
 <p><a href="https://adventofcode.com/2019/day/14">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#topological-sort">Topological sort</a><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a><a class="chip" href="../../algorithms.html#binary-search">Binary search</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">504284</div></div><div class="card"><p>Part 2</p><div class="big">2690795</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
-<section><h2>Solution</h2><details class="code" open><summary>__init__.py <span>Python, 1 lines</span></summary><pre><code class="language-python"></code></pre></details><details class="code" open><summary>day14.py <span>Python, 141 lines</span></summary><pre><code class="language-python">trillion = 1000000000000
+<section class="notes"><h2>Approach</h2><p>Each reaction turns fixed amounts of some chemicals into a fixed batch of another, and everything comes from ORE.</p>
+<ul><li><b>Part 1:</b> keep a list of what is still required and a stock of leftovers. Take each requirement in turn, use up the leftovers first, run whole batches of its reaction (<code>ceil</code>), put the excess into stock and add the inputs to the list. ORE is just counted. The total is the ORE for one FUEL.</li><li><b>Part 2:</b> how much FUEL does a trillion ORE make? The ORE needed only grows with the FUEL, so binary search. A trillion divided by the cost of one FUEL is a lower bound, since the leftovers make the rest cheaper; doubling finds an upper bound. About 23 calls here.</li></ul>
+<p>Part 2 used to start counting at the answer itself, typed in by hand, and step up from it. It is now the binary search, <code>max_fuel()</code>. <code>read_file()</code> clears the module's recipe globals, so the solution can check all five puzzle examples (<code>test.txt</code> to <code>test5.txt</code>) before the input. The visualisation's build works out the amounts for one FUEL by going down the reactions in topological order, and checks them against the solution.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="space-stoichiometry.html">Open it full size</a>.</p><iframe class="viz" src="space-stoichiometry.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>__init__.py <span>Python, 1 lines</span></summary><pre><code class="language-python"></code></pre></details><details class="code" open><summary>day14.py <span>Python, 152 lines</span></summary><pre><code class="language-python">trillion = 1000000000000
 
 
 class Recipe:
@@ -42,6 +44,8 @@ recipe_map = {}
 
 
 def read_file(filename):
+    recipes.clear()  # the recipes live in module globals: start afresh for each file
+    recipe_map.clear()
     lines = []
 
     with open(filename) as fp:
@@ -141,25 +145,34 @@ def calculate_ore_requirement(number_of_fuels):
     return ore_required
 
 
+def max_fuel(ore=trillion):
+    &quot;&quot;&quot;Part 2: the most FUEL that `ore` ORE makes. The ORE needed only grows with the FUEL, so
+    binary search: one FUEL&#x27;s cost gives a lower bound (leftovers only make the rest cheaper),
+    and doubling finds an upper one.&quot;&quot;&quot;
+    lo = ore // calculate_ore_requirement(1)
+    hi = lo * 2
+    while calculate_ore_requirement(hi) &lt;= ore:
+        hi *= 2
+    while lo &lt; hi - 1:  # calculate_ore_requirement(lo) &lt;= ore &lt; calculate_ore_requirement(hi)
+        mid = (lo + hi) // 2
+        if calculate_ore_requirement(mid) &lt;= ore:
+            lo = mid
+        else:
+            hi = mid
+    return lo
+
+
 if __name__ == &#x27;__main__&#x27;:
+    for name, one, most in [(&quot;test.txt&quot;, 31, None), (&quot;test2.txt&quot;, 165, None), (&quot;test3.txt&quot;, 13312, 82892753),
+                            (&quot;test4.txt&quot;, 180697, 5586022), (&quot;test5.txt&quot;, 2210736, 460664)]:
+        read_file(name)
+        assert calculate_ore_requirement(1) == one, name
+        assert most is None or max_fuel() == most, name
+
     read_file(&quot;input.txt&quot;)
-
-    print (calculate_ore_requirement(1))
-
-    # r = recipe_map[&quot;FUEL&quot;]
-    # print(r.ore_cost())
-
-    n = 2690795 # input.txt
-    #n = 82892753 # test3.txt.txt
-   # n = 5586022   # test4.txt
-#    n = 460664  # test5.txt
-
-    while True:
-        required = calculate_ore_requirement(n)
-        print(f&#x27;-------------- {n} --------------- {required}&#x27;)
-        if required&gt;=trillion:
-            break
-        n += 1</code></pre></details></section>
+    print(f&quot;Part 1: {calculate_ore_requirement(1)}&quot;)
+    print(f&quot;Part 2: {max_fuel()}&quot;)
+</code></pre></details></section>
 <nav class="pager"><a href="../day13/index.html">&larr; Day 13</a><a href="../day15/index.html">Day 15 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;

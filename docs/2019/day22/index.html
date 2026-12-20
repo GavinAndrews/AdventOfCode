@@ -15,10 +15,14 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2019</a> / Day 22</p>
 <h1><span class="mute">2019 Day 22:</span> Slam Shuffle</h1>
 <p><a href="https://adventofcode.com/2019/day/22">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#modular-arithmetic">Modular arithmetic</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">6289</div></div><div class="card"><p>Part 2</p><div class="big">58348342289943</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
+<section class="notes"><h2>Approach</h2><p>Each technique moves the card at position p by a linear map, mod the deck size n:</p>
+<ul><li><b>Deal into new stack:</b> p → n − 1 − p.</li><li><b>Cut k:</b> p → p − k.</li><li><b>Deal with increment k:</b> p → k·p.</li></ul>
+<p>Composing two such maps gives another of the same form, so the whole shuffle folds into one pair (a, b).</p>
+<ul><li><b>Part 1:</b> apply (a, b) to card 2019 in a deck of 10,007.</li><li><b>Part 2:</b> a deck of 119,315,717,514,047 cards, shuffled 101,741,582,076,661 times. The repeated shuffle is the map composed with itself, done by repeated squaring (47 squarings). Then it is run backwards to find which card ends at 2020: p = (2020 − B)·A⁻¹. n is prime, so the inverse is <code>pow(A, -1, n)</code>.</li></ul>
+<p><code>test.txt</code> to <code>test4.txt</code> are the puzzle's four ten-card examples, which the solution checks deck by deck. The visualisation shows each one row by row as the techniques are applied. For the real input it plots where every card sits as the map builds up, and shows part 2's squaring bits.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="slam-shuffle.html">Open it full size</a>.</p><iframe class="viz" src="slam-shuffle.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>__init__.py <span>Python, 1 lines</span></summary><pre><code class="language-python"></code></pre></details><details class="code" open><summary>day22.py <span>Python, 83 lines</span></summary><pre><code class="language-python">INPUT_FILE = &#x27;input.txt&#x27;
 
 # 1. Each technique moves the card at position p to a new position, and every

@@ -1,6 +1,9 @@
 from time import sleep
 
-from graphics import *
+try:
+    from graphics import *  # only part1() draws the camera view in a window
+except ImportError:
+    pass
 from networkx import *
 
 INPUT_FILE = 'input.txt'

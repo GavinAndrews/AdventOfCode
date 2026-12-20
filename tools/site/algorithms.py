@@ -157,6 +157,8 @@ ALGORITHMS = {
                     "Try every candidate; fine when there are few enough."),
     "permutations": ("Permutations and combinations", "Search, brute force and combinatorics",
                      "Enumerate orders or subsets with itertools."),
+    "recursion": ("Recursion", "Search, brute force and combinatorics",
+                  "Define the answer in terms of the same problem on something smaller, down to a case that is answered directly."),
     "backtracking": ("Backtracking", "Search, brute force and combinatorics",
                      "Build a solution piece by piece and undo a choice as soon as it can't work."),
     "branch-and-bound": ("Branch and bound", "Search, brute force and combinatorics",

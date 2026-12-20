@@ -1,6 +1,9 @@
 from time import sleep
 
-from graphics import *
+try:
+    from graphics import *  # only for drawing the screen in a window
+except ImportError:
+    pass
 
 INPUT_FILE = 'input.txt'
 

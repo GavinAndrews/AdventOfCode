@@ -15,10 +15,12 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2019</a> / Day 2</p>
 <h1><span class="mute">2019 Day 2:</span> 1202 Program Alarm</h1>
 <p><a href="https://adventofcode.com/2019/day/2">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#intcode">Intcode computer</a><a class="chip" href="../../algorithms.html#virtual-machine">Virtual machine</a><a class="chip" href="../../algorithms.html#brute-force">Brute force</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">3850704</div></div><div class="card"><p>Part 2</p><div class="big">6718</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
+<section class="notes"><h2>Approach</h2><p>The first Intcode computer. Opcode 1 adds the numbers at the addresses given by the next two positions and stores the sum at the address in the third. Opcode 2 multiplies the same way, and 99 halts. The pointer then moves on four. Each opcode is a small <code>Instruction</code> class.</p>
+<ul><li><b>Part 1:</b> restore the "1202 program alarm" state, noun 12 at address 1 and verb 2 at address 2, then run. The answer is what is left at address 0.</li><li><b>Part 2:</b> try every noun and verb from 0 to 99 for the pair that leaves 19690720, and give 100 × noun + verb.</li></ul>
+<p>Running all 10,000 pairs shows the program is linear: for this input, each noun adds 288,000 to the output and each verb adds 1. So the page's map changes smoothly down the nouns and barely across the verbs. The search used to stop at 98 for both (<code>range(0, 99)</code>); it now goes up to 99. That made no difference here, since the answer is noun 67 and verb 18. The page also steps through the puzzle's five example programs.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="program-alarm.html">Open it full size</a>.</p><iframe class="viz" src="program-alarm.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day02.py <span>Python, 121 lines</span></summary><pre><code class="language-python">INPUT_FILE = &#x27;input.txt&#x27;
 
 
@@ -113,8 +115,8 @@ def part1(filename):
 
 
 def solve(memory, target):
-    for noun in range(0, 99):
-        for verb in range(0, 99):
+    for noun in range(0, 100):  # nouns and verbs run from 0 to 99 inclusive
+        for verb in range(0, 100):
             rc = run_program_with_noun_verb(memory, noun, verb)
             # print(&quot;Noun: {0}, Verb: {1}, RC: {2}&quot;.format(noun, verb, rc))
             if rc == target:
@@ -137,8 +139,8 @@ def part2(filename):
 
 
 if __name__ == &#x27;__main__&#x27;:
-    print(part1(INPUT_FILE))
-    print(part2(INPUT_FILE))
+    print(f&quot;Part 1: {part1(INPUT_FILE)}&quot;)
+    print(f&quot;Part 2: {part2(INPUT_FILE)}&quot;)
 </code></pre></details><details class="code" open><summary>day02Test.py <span>Python, 40 lines</span></summary><pre><code class="language-python">import unittest
 import day02
 

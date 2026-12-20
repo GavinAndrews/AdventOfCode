@@ -15,11 +15,14 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2019</a> / Day 9</p>
 <h1><span class="mute">2019 Day 9:</span> Sensor Boost</h1>
 <p><a href="https://adventofcode.com/2019/day/9">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#intcode">Intcode computer</a><a class="chip" href="../../algorithms.html#virtual-machine">Virtual machine</a><a class="chip" href="../../algorithms.html#recursion">Recursion</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">3601950151</div></div><div class="card"><p>Part 2</p><div class="big">64236</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
-<section><h2>Solution</h2><details class="code" open><summary>__init__.py <span>Python, 1 lines</span></summary><pre><code class="language-python"></code></pre></details><details class="code" open><summary>day09.py <span>Python, 282 lines</span></summary><pre><code class="language-python">INPUT_FILE = &#x27;input.txt&#x27;
+<section class="notes"><h2>Approach</h2><p>Day 9 finishes the Intcode computer:</p>
+<ul><li><b>Relative mode:</b> a third parameter mode, where the address is the parameter plus a <i>relative base</i>. Opcode 9 adjusts the base.</li><li><b>Memory:</b> it grows past the end of the program on demand; <code>safe_read</code> and <code>safe_write</code> extend it with zeros.</li><li><b>Numbers:</b> they can be very large, which Python's integers handle for free.</li></ul>
+<p>The BOOST program checks every instruction in test mode (input 1) and outputs a keycode: part 1. In sensor boost mode (input 2) it computes the coordinates: part 2, after 371,206 instructions. The trace in the visualisation shows how: the relative base moves up and down just past the program, as a stack pointer for a deeply recursive calculation. Only 35 addresses are ever executed.</p>
+<p>The puzzle's three test programs (a quine, a 16-digit multiply, a large number) are in <code>day09Test.py</code> and on the page. The trace wraps each instruction's <code>execute()</code> and the machine's <code>safe_read</code>/<code>safe_write</code>, so the solution itself is unchanged. The BOOST runs appear only on the local page, because their trace gives away which opcode sits at which address of the program.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="sensor-boost.html">Open it full size</a>.</p><iframe class="viz" src="sensor-boost.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>__init__.py <span>Python, 1 lines</span></summary><pre><code class="language-python"></code></pre></details><details class="code" open><summary>day09.py <span>Python, 293 lines</span></summary><pre><code class="language-python">INPUT_FILE = &#x27;input.txt&#x27;
 
 
 class Machine:
@@ -41,7 +44,9 @@ class Machine:
         self.outputs = []
 
     def append_to_outputs(self, value):
+        # keep every output, and the latest one, which run_to_halt_or_io returns when return_memory is False
         self.outputs.append(value)
+        self.last_output = value
         
     def safe_read(self, location):
         while location&gt;(len(self.memory)-1):
@@ -296,10 +301,19 @@ def part2(filename):
     return solve(memory, 19690720)
 
 
+def read_program(filename):
+    with open(filename) as fp:
+        return [int(x) for x in fp.read().split(&quot;,&quot;)]
+
+
+def boost(filename, mode):
+    &quot;&quot;&quot;Run the BOOST program with one input (1 = test mode, 2 = sensor boost) and return its last output.&quot;&quot;&quot;
+    return run_program(read_program(filename), input_values=[mode], return_memory=False)
+
+
 if __name__ == &#x27;__main__&#x27;:
-    #    print(part1(INPUT_FILE))
-    print(part(INPUT_FILE, 1))
-    print(part(INPUT_FILE, 5))
+    print(boost(INPUT_FILE, 1))
+    print(boost(INPUT_FILE, 2))
 </code></pre></details><details class="code" open><summary>day09Test.py <span>Python, 46 lines</span></summary><pre><code class="language-python">import os
 import unittest
 import itertools

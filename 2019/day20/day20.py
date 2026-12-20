@@ -1,5 +1,6 @@
 import re
 
+import networkx as nx
 from networkx import *
 
 deltas = [(0, -1), (-1, 0), (1, 0), (0, 1)]

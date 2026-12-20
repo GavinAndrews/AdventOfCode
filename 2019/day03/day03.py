@@ -53,7 +53,7 @@ class Grid:
 
         least_cost_intersections = dict(filter(lambda item: item[1] == least_cost, self.intersections.items()))
         for k, v in least_cost_intersections.items():
-            print("Least Cost Point: {0}, {1}".format(k.x, k.y))
+            pass  # print("Least Cost Point: {0}, {1}".format(k.x, k.y))
 
         return least_cost
 
@@ -113,5 +113,8 @@ def part1(filename, part=1):
 INPUT_FILE = 'input.txt'
 
 if __name__ == '__main__':
-    print(part1(INPUT_FILE))
-    print(part1(INPUT_FILE, 2))
+    # the puzzle's three examples: distance to the nearest crossing, and fewest combined steps
+    for name, near, steps in [("test.txt", 6, 30), ("test2.txt", 159, 610), ("test3.txt", 135, 410)]:
+        assert part1(name) == near and part1(name, 2) == steps, name
+    print(f"Part 1: {part1(INPUT_FILE)}")
+    print(f"Part 2: {part1(INPUT_FILE, 2)}")

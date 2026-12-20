@@ -1,5 +1,5 @@
 import unittest
-from src.day06 import day06 as day06
+import day06 as day06
 
 
 class MyTestCase(unittest.TestCase):

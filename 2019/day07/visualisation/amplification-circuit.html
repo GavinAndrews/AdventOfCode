@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Amplification Circuit</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--surf:#181412;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--teal:#38b39b;--orange:#f0602f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1440px;margin:0 auto;display:grid;gap:14px}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+h1 b{color:var(--teal);white-space:nowrap}
+.lede{color:var(--mute);margin:0;max-width:100ch}
+.lede b{color:var(--ink);font-weight:600}
+code{font:14px ui-monospace,Consolas,monospace;color:var(--ink)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.top input[type=range]{flex:1 1 260px}
+.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:minmax(92px,auto);border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;padding:0 14px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+.btn{min-height:44px;min-width:84px;padding:0 16px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+.btn:hover{background:#28221f}
+select{min-height:44px;padding:0 10px;border:1px solid var(--edge);border-radius:6px;background:var(--panel)}
+input[type=range]{min-height:44px;margin:0;accent-color:var(--teal)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:16px;align-items:start}
+.col{display:grid;gap:12px}
+.fig{position:relative;border:1px solid var(--edge);border-radius:6px;background:var(--surf);overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.tall{height:clamp(420px,calc(100vh - 330px),760px)}
+.mid{height:300px}.short{height:220px}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:6px}
+.card p b{color:var(--ink);font-weight:600}
+.status{min-height:150px;font-variant-numeric:tabular-nums}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{font:700 28px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:14px}
+.legend span{display:inline-flex;gap:7px;align-items:center}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:2px}
+.legend i.ln{height:2px;width:22px;border-radius:0}
+.tip{position:fixed;pointer-events:none;z-index:9;background:#0d0b0a;border:1px solid var(--edge);border-radius:6px;padding:8px 10px;font-size:14px;line-height:1.4;max-width:340px;display:none;font-variant-numeric:tabular-nums}
+.tip b{font-weight:600}
+table.t{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;width:100%}
+table.t th,table.t td{padding:3px 8px;border-bottom:1px solid #2b2420;text-align:right}
+table.t th{color:var(--mute);font-weight:500}
+table.t td:first-child,table.t th:first-child{text-align:left}
+.scroll{max-height:340px;overflow:auto}
+@media(max-width:1100px){.main{grid-template-columns:minmax(0,1fr)}}
+
+#aFig{height:260px}
+#pFig{height:clamp(220px,calc(100vh - 640px),360px);margin-top:14px}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1 id="title"></h1>
+  <p class="lede">Five amplifiers, A to E, each run a copy of the same Intcode program. Each one first reads its <i>phase setting</i>, then an input signal, and outputs a signal. <b>Part 1</b> chains them in a row: A gets 0, and E's output goes to the thrusters. The phases are 0 to 4, each used once. <b>Part 2</b> loops E's output back to A. Each machine keeps its memory and pauses when it needs input, until E halts. The phases there are 5 to 9. In both parts your solution tries all 120 orders of the phases.</p>
+  <div class="top"><div class="seg" id="dSeg" role="group" aria-label="Puzzle input"></div><button type="button" class="btn" id="play">Play</button><input type="range" id="step" min="0" max="5" value="0" aria-label="Step"></div>
+  <div class="main">
+    <div class="col">
+      <div class="fig" id="aFig"><canvas role="img" aria-label="The five amplifiers and the signal between them"></canvas></div>
+      <div class="fig" id="pFig"><canvas role="img" aria-label="The thruster signal for each of the 120 phase orders"></canvas></div>
+      <div class="legend"><span><i style="background:#338ced"></i>an amplifier, labelled with its phase</span><span><i style="background:#e76624"></i>the signal now</span><span><i class="ln" style="background:#f0ebe7"></i>the best phase order (bars: all 120 orders, hover for one)</span></div>
+    </div>
+    <div class="col">
+      <div class="card status" id="status" aria-live="polite"></div>
+      <div class="answers"><div class="card"><p>Part 1: best signal</p><div class="big" id="a1"></div></div><div class="card"><p>Part 2: best with feedback</p><div class="big" id="a2"></div></div></div>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const RAW={"example":{"part":1,"perms":["01234","01243","01324","01342","01423","01432","02134","02143","02314","02341","02413","02431","03124","03142","03214","03241","03412","03421","04123","04132","04213","04231","04312","04321","10234","10243","10324","10342","10423","10432","12034","12043","12304","12340","12403","12430","13024","13042","13204","13240","13402","13420","14023","14032","14203","14230","14302","14320","20134","20143","20314","20341","20413","20431","21034","21043","21304","21340","21403","21430","23014","23041","23104","23140","23401","23410","24013","24031","24103","24130","24301","24310","30124","30142","30214","30241","30412","30421","31024","31042","31204","31240","31402","31420","32014","32041","32104","32140","32401","32410","34012","34021","34102","34120","34201","34210","40123","40132","40213","40231","40312","40321","41023","41032","41203","41230","41302","41320","42013","42031","42103","42130","42301","42310","43012","43021","43102","43120","43201","43210"],"signals":[1234,1243,1324,1342,1423,1432,2134,2143,2314,2341,2413,2431,3124,3142,3214,3241,3412,3421,4123,4132,4213,4231,4312,4321,10234,10243,10324,10342,10423,10432,12034,12043,12304,12340,12403,12430,13024,13042,13204,13240,13402,13420,14023,14032,14203,14230,14302,14320,20134,20143,20314,20341,20413,20431,21034,21043,21304,21340,21403,21430,23014,23041,23104,23140,23401,23410,24013,24031,24103,24130,24301,24310,30124,30142,30214,30241,30412,30421,31024,31042,31204,31240,31402,31420,32014,32041,32104,32140,32401,32410,34012,34021,34102,34120,34201,34210,40123,40132,40213,40231,40312,40321,41023,41032,41203,41230,41302,41320,42013,42031,42103,42130,42301,42310,43012,43021,43102,43120,43201,43210],"best":119,"rounds":[[4,43,432,4321,43210]]},"example2":{"part":1,"perms":["01234","01243","01324","01342","01423","01432","02134","02143","02314","02341","02413","02431","03124","03142","03214","03241","03412","03421","04123","04132","04213","04231","04312","04321","10234","10243","10324","10342","10423","10432","12034","12043","12304","12340","12403","12430","13024","13042","13204","13240","13402","13420","14023","14032","14203","14230","14302","14320","20134","20143","20314","20341","20413","20431","21034","21043","21304","21340","21403","21430","23014","23041","23104","23140","23401","23410","24013","24031","24103","24130","24301","24310","30124","30142","30214","30241","30412","30421","31024","31042","31204","31240","31402","31420","32014","32041","32104","32140","32401","32410","34012","34021","34102","34120","34201","34210","40123","40132","40213","40231","40312","40321","41023","41032","41203","41230","41302","41320","42013","42031","42103","42130","42301","42310","43012","43021","43102","43120","43201","43210"],"signals":[54321,54312,54231,54213,54132,54123,53421,53412,53241,53214,53142,53124,52431,52413,52341,52314,52143,52134,51432,51423,51342,51324,51243,51234,45321,45312,45231,45213,45132,45123,43521,43512,43251,43215,43152,43125,42531,42513,42351,42315,42153,42135,41532,41523,41352,41325,41253,41235,35421,35412,35241,35214,35142,35124,34521,34512,34251,34215,34152,34125,32541,32514,32451,32415,32154,32145,31542,31524,31452,31425,31254,31245,25431,25413,25341,25314,25143,25134,24531,24513,24351,24315,24153,24135,23541,23514,23451,23415,23154,23145,21543,21534,21453,21435,21354,21345,15432,15423,15342,15324,15243,15234,14532,14523,14352,14325,14253,14235,13542,13524,13452,13425,13254,13245,12543,12534,12453,12435,12354,12345],"best":0,"rounds":[[5,54,543,5432,54321]]},"example3":{"part":1,"perms":["01234","01243","01324","01342","01423","01432","02134","02143","02314","02341","02413","02431","03124","03142","03214","03241","03412","03421","04123","04132","04213","04231","04312","04321","10234","10243","10324","10342","10423","10432","12034","12043","12304","12340","12403","12430","13024","13042","13204","13240","13402","13420","14023","14032","14203","14230","14302","14320","20134","20143","20314","20341","20413","20431","21034","21043","21304","21340","21403","21430","23014","23041","23104","23140","23401","23410","24013","24031","24103","24130","24301","24310","30124","30142","30214","30241","30412","30421","31024","31042","31204","31240","31402","31420","32014","32041","32104","32140","32401","32410","34012","34021","34102","34120","34201","34210","40123","40132","40213","40231","40312","40321","41023","41032","41203","41230","41302","41320","42013","42031","42103","42130","42301","42310","43012","43021","43102","43120","43201","43210"],"signals":[56012,56021,56102,56120,56201,56210,50612,50621,50162,50126,50261,50216,51602,51620,51062,51026,51260,51206,52601,52610,52061,52016,52160,52106,65012,65021,65102,65120,65201,65210,60512,60521,60152,60125,60251,60215,61502,61520,61052,61025,61250,61205,62501,62510,62051,62015,62150,62105,5612,5621,5162,5126,5261,5216,6512,6521,6152,6125,6251,6215,1562,1526,1652,1625,1256,1265,2561,2516,2651,2615,2156,2165,15602,15620,15062,15026,15260,15206,16502,16520,16052,16025,16250,16205,10562,10526,10652,10625,10256,10265,12560,12506,12650,12605,12056,12065,25601,25610,25061,25016,25160,25106,26501,26510,26051,26015,26150,26105,20561,20516,20651,20615,20156,20165,21560,21506,21650,21605,21056,21065],"best":29,"rounds":[[6,65,652,6521,65210]]},"example4":{"part":2,"perms":["56789","56798","56879","56897","56978","56987","57689","57698","57869","57896","57968","57986","58679","58697","58769","58796","58967","58976","59678","59687","59768","59786","59867","59876","65789","65798","65879","65897","65978","65987","67589","67598","67859","67895","67958","67985","68579","68597","68759","68795","68957","68975","69578","69587","69758","69785","69857","69875","75689","75698","75869","75896","75968","75986","76589","76598","76859","76895","76958","76985","78569","78596","78659","78695","78956","78965","79568","79586","79658","79685","79856","79865","85679","85697","85769","85796","85967","85976","86579","86597","86759","86795","86957","86975","87569","87596","87659","87695","87956","87965","89567","89576","89657","89675","89756","89765","95678","95687","95768","95786","95867","95876","96578","96587","96758","96785","96857","96875","97568","97586","97658","97685","97856","97865","98567","98576","98657","98675","98756","98765"],"signals":[61696857,62779258,63861659,66026461,67108862,68191263,66026461,67108862,70356065,73603268,73603268,75768070,72520867,74685669,74685669,77932872,81180075,82262476,80097674,81180075,82262476,84427278,85509679,86592080,70356065,71438466,72520867,74685669,75768070,76850471,79015273,80097674,85509679,89839283,88756882,92004085,85509679,87674481,89839283,94168887,96333689,98498491,93086486,94168887,97416090,100663293,100663293,102828095,83344877,84427278,87674481,90921684,90921684,93086486,87674481,88756882,94168887,98498491,97416090,100663293,100663293,103910496,102828095,107157699,112569704,113652105,108240100,110404902,110404902,113652105,116899308,117981709,98498491,100663293,100663293,103910496,107157699,108240100,102828095,104992897,107157699,111487303,113652105,115816907,109322501,112569704,111487303,115816907,121228912,122311313,124476115,125558516,126640917,128805719,129888120,130970521,114734506,115816907,116899308,119064110,120146511,121228912,119064110,120146511,123393714,126640917,126640917,128805719,125558516,127723318,127723318,130970521,134217724,135300125,133135323,134217724,135300125,137464927,138547328,139629729],"best":119,"rounds":[[5,14,31,64,129],[263,530,1063,2128,4257],[8519,17042,34087,68176,136353],[272711,545426,1090855,2181712,4363425],[8726855,17453714,34907431,69814864,139629729]]},"example5":{"part":2,"perms":["56789","56798","56879","56897","56978","56987","57689","57698","57869","57896","57968","57986","58679","58697","58769","58796","58967","58976","59678","59687","59768","59786","59867","59876","65789","65798","65879","65897","65978","65987","67589","67598","67859","67895","67958","67985","68579","68597","68759","68795","68957","68975","69578","69587","69758","69785","69857","69875","75689","75698","75869","75896","75968","75986","76589","76598","76859","76895","76958","76985","78569","78596","78659","78695","78956","78965","79568","79586","79658","79685","79856","79865","85679","85697","85769","85796","85967","85976","86579","86597","86759","86795","86957","86975","87569","87596","87659","87695","87956","87965","89567","89576","89657","89675","89756","89765","95678","95687","95768","95786","95867","95876","96578","96587","96758","96785","96857","96875","97568","97586","97658","97685","97856","97865","98567","98576","98657","98675","98756","98765"],"signals":[13134,13068,13002,13167,13233,13101,12870,12804,13200,13926,13530,13860,13332,13497,13068,13794,14223,13959,13959,13827,13695,14025,14157,13893,12606,12540,12474,12639,12705,12573,13266,13200,14718,16797,15279,16731,13926,14091,14586,16665,16170,16830,14784,14652,15444,16896,16104,16764,13530,13464,13860,14586,14190,14520,13002,12936,14454,16533,15015,16467,15312,16038,14784,16863,18117,17589,16269,16599,15741,17193,18051,17523,14784,14949,14520,15246,15675,15411,14256,14421,14916,16995,16500,17160,15180,15906,14652,16731,17985,17457,17754,17490,17226,17886,18150,17622,16038,15906,15774,16104,16236,15972,15510,15378,16170,17622,16830,17490,16434,16764,15906,17358,18216,17688,17688,17424,17160,17820,18084,17556],"best":112,"rounds":[[4,6,9,18,19],[22,23,25,29,58],[60,120,121,124,128],[129,133,266,268,271],[542,545,549,550,552],[556,558,561,1122,1123],[1126,1127,1129,1133,2266],[2268,4536,4537,4540,4544],[4545,4549,9098,9100,9103],[18206,18209,18213,18214,18216]]},"input":{"p1":{"part":1,"perms":["01234","01243","01324","01342","01423","01432","02134","02143","02314","02341","02413","02431","03124","03142","03214","03241","03412","03421","04123","04132","04213","04231","04312","04321","10234","10243","10324","10342","10423","10432","12034","12043","12304","12340","12403","12430","13024","13042","13204","13240","13402","13420","14023","14032","14203","14230","14302","14320","20134","20143","20314","20341","20413","20431","21034","21043","21304","21340","21403","21430","23014","23041","23104","23140","23401","23410","24013","24031","24103","24130","24301","24310","30124","30142","30214","30241","30412","30421","31024","31042","31204","31240","31402","31420","32014","32041","32104","32140","32401","32410","34012","34021","34102","34120","34201","34210","40123","40132","40213","40231","40312","40321","41023","41032","41203","41230","41302","41320","42013","42031","42103","42130","42301","42310","43012","43021","43102","43120","43201","43210"],"signals":[199068,199038,201043,200948,198753,199148,205848,205818,206728,206720,205794,205970,253843,253748,256103,256095,253268,253720,197313,197708,198669,198845,208268,208720,80268,80238,82243,82148,79953,80348,76248,76218,76303,76280,76149,76160,85543,85448,84203,84180,84068,83800,75813,76208,75009,75020,76868,76600,105348,105318,106228,106220,105294,105470,103368,103338,103423,103400,103269,103280,107603,107595,106943,106920,107020,106888,103569,103745,103173,103184,104020,103888,336343,336248,338603,338595,335768,336220,296743,296648,295403,295380,295268,295000,305103,305095,304443,304420,304520,304388,301268,301720,293348,293080,295020,294888,93813,94208,95169,95345,104768,105220,70053,70448,69249,69260,71108,70840,75069,75245,74673,74684,75520,75388,121268,121720,113348,113080,115020,114888],"best":74,"rounds":[[9,44,2708,67720,338603]]},"p2":{"part":2,"perms":["56789","56798","56879","56897","56978","56987","57689","57698","57869","57896","57968","57986","58679","58697","58769","58796","58967","58976","59678","59687","59768","59786","59867","59876","65789","65798","65879","65897","65978","65987","67589","67598","67859","67895","67958","67985","68579","68597","68759","68795","68957","68975","69578","69587","69758","69785","69857","69875","75689","75698","75869","75896","75968","75986","76589","76598","76859","76895","76958","76985","78569","78596","78659","78695","78956","78965","79568","79586","79658","79685","79856","79865","85679","85697","85769","85796","85967","85976","86579","86597","86759","86795","86957","86975","87569","87596","87659","87695","87956","87965","89567","89576","89657","89675","89756","89765","95678","95687","95768","95786","95867","95876","96578","96587","96758","96785","96857","96875","97568","97586","97658","97685","97856","97865","98567","98576","98657","98675","98756","98765"],"signals":[38570105,38307658,39098361,39105546,38314860,38580908,46956581,46694134,55871003,60065787,50888918,59541196,48537061,48544246,56923547,61118331,52738998,61125516,42509612,42775660,50896120,59548398,51690072,60076590,30058753,29796306,30587009,30594194,29803508,30069556,29995233,29732786,30492497,30484306,29708212,29959652,31580001,31587186,31549265,31541074,31570804,31556452,29754360,30020408,29723608,29975048,30521752,30507400,46829573,46567126,55743995,59938779,50761910,59414188,38379593,38117146,38876857,38868666,38092572,38344012,56734827,60929611,48317613,48309422,60906060,52505198,50705592,59357870,42288348,42539788,59857118,51456256,50515141,50522326,58901627,63096411,54717078,63103596,42069321,42076506,42038585,42030394,42060124,42045772,58840171,63034955,50422957,50414766,63011404,54610542,54668952,63055470,46255836,46241484,63026782,54625920,42395952,42662000,50782460,59434738,51576412,59962930,33950072,34216120,33919320,34170760,34717464,34703112,50720988,59373266,42303744,42555184,59872514,51471652,52571324,60957842,44158208,44143856,60929154,52528292],"best":77,"rounds":[[2,4,5,7,14],[15,30,60,120,240],[480,481,962,1924,3848],[3849,7698,7700,15400,15401],[15403,30806,30807,30809,61618],[61619,61621,123242,123244,123245],[246490,246492,246493,246494,246496],[246498,492996,985992,1971984,1971985],[3943970,3943972,3943974,7887948,7887949],[15775898,31551796,31551797,63103594,63103596]]}}},ALL={};
+for(const [k,v] of Object.entries(RAW))if(k==='input'){ALL.inputp1=v.p1;ALL.inputp2=v.p2;}else ALL[k]=v;
+// ---- kit: shared helpers (same in every day's page)
+const $=id=>document.getElementById(id);
+const fmt=n=>typeof n==='number'?n.toLocaleString('en-GB'):String(n);
+const PAL=['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23'];
+const COL={bg:'#141110',surf:'#181412',edge:'#3a322e',ink:'#f0ebe7',mute:'#a89d95',grid:'#2b2420',teal:'#38b39b',orange:'#f0602f'};
+const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>{const A=hex2rgb(a),B=hex2rgb(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+// A canvas filling a .fig element, redrawn when its size changes.
+function Fig(id,draw){
+  const el=$(id),cv=el.querySelector('canvas')||el.appendChild(document.createElement('canvas')),ctx=cv.getContext('2d');
+  const f={el,cv,ctx,w:0,h:0,dpr:1,draw,key:''};
+  f.size=()=>{const k=[el.clientWidth,el.clientHeight,devicePixelRatio].join();if(k===f.key)return false;f.key=k;
+    f.dpr=devicePixelRatio||1;f.w=el.clientWidth;f.h=el.clientHeight;cv.width=Math.round(f.w*f.dpr);cv.height=Math.round(f.h*f.dpr);return true;};
+  f.redraw=()=>{if(!f.w)f.size();ctx.setTransform(f.dpr,0,0,f.dpr,0,0);ctx.fillStyle=COL.surf;ctx.fillRect(0,0,f.w,f.h);f.draw&&f.draw(ctx,f.w,f.h);};
+  new ResizeObserver(()=>requestAnimationFrame(()=>{if(f.size())f.redraw();})).observe(el);
+  f.size();return f;
+}
+// Segmented buttons: seg('dataSeg',[['example','Example'],...],key,onpick)
+function seg(id,opts,initial,onpick){
+  const el=$(id);el.innerHTML='';const bs={};
+  for(const [k,label] of opts){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{pick(k);onpick(k);};el.appendChild(b);bs[k]=b;}
+  const pick=k=>{for(const j in bs)bs[j].setAttribute('aria-pressed',j===String(k));};pick(initial);return pick;
+}
+// Play button + range slider over frames 0..n.
+function Player(onset,{play='play',step='step',delay=()=>60,stride=()=>1}={}){
+  const P={n:0,k:0,on:false,t:0};
+  P.set=k=>{P.k=Math.max(0,Math.min(P.n,k));$(step).value=P.k;onset(P.k);};
+  P.reset=(n,k=0)=>{P.stop();P.n=n;$(step).max=n;P.set(k);};
+  const tick=()=>{if(P.k>=P.n){P.stop();return;}P.set(P.k+stride(P.k));P.t=setTimeout(tick,delay(P.k));};
+  P.start=()=>{if(P.k>=P.n)P.set(0);P.on=true;$(play).textContent='Pause';P.t=setTimeout(tick,200);};
+  P.stop=()=>{P.on=false;clearTimeout(P.t);$(play).textContent='Play';};
+  $(play).onclick=()=>P.on?P.stop():P.start();
+  $(step).oninput=e=>{P.stop();P.set(+e.target.value);};
+  return P;
+}
+// Tooltip.
+const TIP=(()=>{const d=document.createElement('div');d.className='tip';document.body.appendChild(d);
+  return {show(e,html){d.innerHTML=html;d.style.display='block';const r=d.getBoundingClientRect();
+    let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;d.style.left=x+'px';d.style.top=y+'px';},
+    hide(){d.style.display='none';}};})();
+// Fit a W x H grid of cells into a w x h box; returns {cell,x0,y0}.
+function fitGrid(w,h,W,H,pad=8,dpr=1){const cell=Math.max(.2,Math.min((w-2*pad)/W,(h-2*pad)/H));const c=cell>=2?Math.floor(cell*dpr)/dpr:cell;
+  return {cell:c,x0:Math.floor((w-W*c)/2),y0:Math.floor((h-H*c)/2)};}
+// Paint a W x H grid with rgb(i) -> [r,g,b] (or null for background), crisp.
+const _off=document.createElement('canvas');
+function paintGrid(ctx,W,H,rgb,g){const o=_off;o.width=W;o.height=H;const ox=o.getContext('2d'),img=ox.createImageData(W,H),bg=hex2rgb(COL.surf);
+  for(let i=0;i<W*H;i++){const c=rgb(i)||bg;img.data[i*4]=c[0];img.data[i*4+1]=c[1];img.data[i*4+2]=c[2];img.data[i*4+3]=255;}
+  ox.putImageData(img,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(o,g.x0,g.y0,W*(g.cw||g.cell),H*(g.ch||g.cell));}
+// Line chart. series: [{v:[...],color,label}] ; opts {x0:1, mark:k, ylab, xlab, log, bars}
+function chart(ctx,w,h,series,o={}){
+  const L=o.L||56,R=12,T=12,B=28,n=Math.max(...series.map(s=>s.v.length)),x0=o.x0??0;
+  let lo=o.min??0,hi=o.max??series.reduce((m,s)=>s.v.reduce((a,b)=>b>a?b:a,m),-Infinity);
+  if(o.min===undefined){lo=Math.min(0,series.reduce((m,s)=>s.v.reduce((a,b)=>b<a?b:a,m),Infinity));}
+  if(hi===lo)hi=lo+1;
+  const tr=o.log?v=>Math.log10(Math.max(1,v)):v=>v,TL=tr(o.log?1:lo),TH=tr(hi);
+  const X=k=>L+(w-L-R)*(n<=1?.5:(o.bars?(k+.5)/n:k/(n-1))),Y=v=>h-B-(h-T-B)*(tr(v)-TL)/(TH-TL);
+  ctx.font='12px Barlow,sans-serif';ctx.fillStyle=COL.mute;ctx.textAlign='right';ctx.textBaseline='middle';ctx.lineWidth=1;
+  const ticks=o.log?Array.from({length:Math.floor(TH/Math.ceil(TH/5))+1},(_,i)=>10**(i*Math.ceil(TH/5))):[lo,hi-lo>20?Math.round((lo+hi)/2):(lo+hi)/2,hi];
+  for(const t of ticks){ctx.strokeStyle=COL.grid;ctx.beginPath();ctx.moveTo(L,Y(t));ctx.lineTo(w-R,Y(t));ctx.stroke();ctx.fillText(short(t),L-6,Y(t));}
+  ctx.textAlign='center';const every=niceEvery(n);for(let k=0;k<n;k+=every)ctx.fillText(fmt(k+x0),X(k),h-B+14);
+  if(o.xlab){ctx.textAlign='right';const tw=ctx.measureText(o.xlab).width;ctx.fillStyle=COL.surf;ctx.fillRect(w-R-tw-4,T-2,tw+6,16);ctx.fillStyle=COL.mute;ctx.fillText(o.xlab,w-R,T+6);}
+  if(o.ylab){ctx.textAlign='left';ctx.fillText(o.ylab,L+4,T+6);}
+  for(const s of series){ctx.strokeStyle=s.color;ctx.fillStyle=s.color;ctx.lineWidth=2;
+    if(o.bars){const bw=Math.max(1,(w-L-R)/n-(n<80?2:0));s.v.forEach((v,k)=>{const y=Y(v),y0=Y(Math.max(lo,0));ctx.fillStyle=s.colors?s.colors[k]:s.color;ctx.fillRect(X(k)-bw/2,Math.min(y,y0),bw,Math.max(1,Math.abs(y0-y)));});}
+    else{ctx.beginPath();s.v.forEach((v,k)=>k?ctx.lineTo(X(k),Y(v)):ctx.moveTo(X(k),Y(v)));ctx.stroke();}}
+  if(o.mark!=null&&o.mark>=0&&o.mark<n){ctx.strokeStyle=COL.ink;ctx.setLineDash([3,3]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(o.mark),T);ctx.lineTo(X(o.mark),h-B);ctx.stroke();ctx.setLineDash([]);
+    if(!o.bars)for(const s of series)if(o.mark<s.v.length){ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(X(o.mark),Y(s.v[o.mark]),4.5,0,7);ctx.fill();ctx.strokeStyle=COL.surf;ctx.lineWidth=2;ctx.stroke();}}
+  return {X,Y,L,R,T,B};
+}
+function niceEvery(n){for(const e of [1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,1e5,2e5,5e5,1e6])if(n/e<=10)return e;return 1e7;}
+function short(v){const a=Math.abs(v);if(a>=1e12)return (v/1e12).toFixed(a>=1e13?0:1)+'T';if(a>=1e9)return (v/1e9).toFixed(a>=1e10?0:1)+'B';if(a>=1e6)return (v/1e6).toFixed(a>=1e7?0:1)+'M';if(a>=1e4)return (v/1e3).toFixed(0)+'k';return fmt(Math.round(v*100)/100);}
+// Which dataset to start with: #example / #input / #anything
+const HASH=location.hash.slice(1);
+// ---- end kit
+
+let D,FLAT,G2;
+const af=Fig('aFig',(c,w,h)=>{if(!D)return;const k=P.k,step=FLAT[k],amp=k%5,round=Math.floor(k/5),bw=Math.min(110,w/7),gap=(w-5*bw)/6,y=h*.42,bh=70,ph=D.perms[D.best];
+  const X=i=>gap+i*(bw+gap);
+  c.strokeStyle=COL.edge;c.lineWidth=2;c.beginPath();c.moveTo(8,y);c.lineTo(X(0),y);for(let i=0;i<4;i++){c.moveTo(X(i)+bw,y);c.lineTo(X(i+1),y);}c.moveTo(X(4)+bw,y);c.lineTo(w-8,y);c.stroke();
+  if(D.part===2){c.beginPath();c.moveTo(X(4)+bw+gap/2,y);c.lineTo(X(4)+bw+gap/2,y+bh*.9);c.lineTo(X(0)-gap/2,y+bh*.9);c.lineTo(X(0)-gap/2,y);c.stroke();}
+  c.lineWidth=1;
+  for(let i=0;i<5;i++){c.fillStyle=i===amp?mix(COL.surf,PAL[0],.85):mix(COL.surf,PAL[0],.35);c.fillRect(X(i),y-bh/2,bw,bh);
+    c.fillStyle=COL.ink;c.textAlign='center';c.font='600 18px Barlow,sans-serif';c.fillText('ABCDE'[i],X(i)+bw/2,y-6);c.font='12px Barlow,sans-serif';c.fillText('phase '+ph[i],X(i)+bw/2,y+16);}
+  const into=amp>0?FLAT[k-1]:(round>0?FLAT[k-1]:0),[sx,ex]=[amp>0?X(amp-1)+bw:(round>0?X(0)-gap/2:8),X(amp)];
+  c.fillStyle=PAL[1];c.beginPath();c.arc((sx+ex)/2,y,6,0,7);c.fill();
+  c.font='600 13px Barlow,sans-serif';c.fillStyle=COL.ink;c.fillText(fmt(into),(sx+ex)/2,y-bh/2-14);
+  c.fillStyle=PAL[1];c.beginPath();c.arc(X(amp)+bw+Math.min(gap/2,30),y,6,0,7);c.fill();c.fillStyle=COL.ink;const ox=X(amp)+bw+Math.min(gap/2,30);c.textAlign=ox>w-60?'right':'center';c.fillText(fmt(step),ox>w-60?w-8:ox,y+bh/2+22);c.textAlign='center';
+  c.fillStyle=COL.mute;c.font='11px Barlow,sans-serif';c.textAlign='left';c.fillText(D.part===2?`round ${round+1} of ${D.rounds.length}`:'one pass',8,h-8);});
+const pf=Fig('pFig',(c,w,h)=>{if(!D)return;G2={w};chart(c,w,h,[{v:D.signals,color:PAL[0]}],{bars:true,mark:D.best});});
+$('pFig').onmousemove=e=>{if(!D)return;const r=$('pFig').getBoundingClientRect(),i=Math.round((e.clientX-r.left-50)/(r.width-60)*(D.signals.length-1));if(i<0||i>=D.signals.length){TIP.hide();return;}TIP.show(e,`phases ${D.perms[i].split('').join(',')}: <b>${fmt(D.signals[i])}</b>`);};
+$('pFig').onmouseleave=()=>TIP.hide();
+function show(){af.redraw();if(!D)return;const k=P.k,amp=k%5,round=Math.floor(k/5),best=D.signals[D.best];
+  $('status').innerHTML=`<h2>Amplifier ${'ABCDE'[amp]}${D.part===2?`, round ${round+1}`:''}</h2><p>It outputs ${fmt(FLAT[k])}.</p>`+(k===FLAT.length-1?`<p>${D.part===2?'E halts, so its last output goes to the thrusters':'E sends it to the thrusters'}: <b>${fmt(best)}</b>.</p>`:'')+
+    `<p>The best of the 120 orders is ${D.perms[D.best].split('').join(',')}. The worst gives ${fmt(Math.min(...D.signals))}.</p>`+(D.part===2?`<p>The loop went round ${D.rounds.length} times before E halted.</p>`:'');}
+const P=Player(show,{delay:()=>350});
+function pick(k){D=ALL[k];FLAT=D.rounds.flat();pf.redraw();const best=D.signals[D.best];console.assert(best===Math.max(...D.signals)&&FLAT.at(-1)===best,'best');
+  $('title').innerHTML=`The best phase order ${D.perms[D.best].split('').join(',')} sends <b>${fmt(best)}</b> to the thrusters`;
+  $('a1').textContent=D.part===1?fmt(best):(ALL.inputp1&&k==='inputp2'?fmt(ALL.inputp1.signals[ALL.inputp1.best]):'–');
+  $('a2').textContent=D.part===2?fmt(best):(ALL.inputp2&&k==='inputp1'?fmt(ALL.inputp2.signals[ALL.inputp2.best]):'–');
+  P.reset(FLAT.length-1,FLAT.length-1);}
+const opts=[['example','Part 1: ex. 1'],['example2','2'],['example3','3'],['example4','Part 2: ex. 4'],['example5','5']];if(ALL.inputp1)opts.push(['inputp1','Your input, part 1'],['inputp2','part 2']);
+const k0=ALL[HASH]?HASH:ALL.inputp2?'inputp2':'example';
+seg('dSeg',opts,k0,pick);
+pick(k0);
+}
+</script>
+</body>
+</html>

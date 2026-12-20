@@ -15,11 +15,13 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2019</a> / Day 1</p>
 <h1><span class="mute">2019 Day 1:</span> The Tyranny of the Rocket Equation</h1>
 <p><a href="https://adventofcode.com/2019/day/1">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#closed-form">Closed-form formula</a><a class="chip" href="../../algorithms.html#recursion">Recursion</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">3403509</div></div><div class="card"><p>Part 2</p><div class="big">5102369</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
-<section><h2>Solution</h2><details class="code" open><summary>day01.py <span>Python, 49 lines</span></summary><pre><code class="language-python">INPUT_FILE = &#x27;input.txt&#x27;
+<section class="notes"><h2>Approach</h2><p>Each module's fuel is its mass divided by three, rounded down, minus two.</p>
+<ul><li><b>Part 1:</b> add that up over the hundred modules.</li><li><b>Part 2:</b> the fuel has mass too, so it needs fuel, which needs fuel of its own. <code>calculateFuelPart2</code> recurses until the formula gives zero or less, and adds up the chain. Each step is about a third of the one before, so the total is close to 1 + ⅓ + ⅑ + … = 1½ times part 1. Here it is 1.499 times.</li></ul>
+<p>The main now checks the puzzle's example masses (also in <code>test.txt</code>) before the input. The page draws each module's chain as one stacked bar: the first step blue, the fuel for the fuel in green. Click a bar to see its chain worked out.</p></section>
+<section><h2>Visualisation</h2><p class="mute">Running on the puzzle's example. <a href="tyranny-of-the-rocket-equation.html">Open it full size</a>.</p><iframe class="viz" src="tyranny-of-the-rocket-equation.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day01.py <span>Python, 52 lines</span></summary><pre><code class="language-python">INPUT_FILE = &#x27;input.txt&#x27;
 
 def calculateFuelPart1(mass):
     fuelRequired = max(int(mass/3)-2, 0)
@@ -66,8 +68,11 @@ def part2(filename):
     return sum(int_list2)
 
 if __name__ == &#x27;__main__&#x27;:
-    print(part1(INPUT_FILE))
-    print(part2(INPUT_FILE))</code></pre></details><details class="code" open><summary>day01Test.py <span>Python, 27 lines</span></summary><pre><code class="language-python">import unittest
+    # the puzzle&#x27;s examples (test.txt holds the four masses)
+    assert [calculateFuelPart1(m) for m in (12, 14, 1969, 100756)] == [2, 2, 654, 33583]
+    assert [calculateFuelPart2(m) for m in (14, 1969, 100756)] == [2, 966, 50346]
+    print(f&quot;Part 1: {part1(INPUT_FILE)}&quot;)
+    print(f&quot;Part 2: {part2(INPUT_FILE)}&quot;)</code></pre></details><details class="code" open><summary>day01Test.py <span>Python, 27 lines</span></summary><pre><code class="language-python">import unittest
 import day01 as day
 
 class MyTestCase(unittest.TestCase):

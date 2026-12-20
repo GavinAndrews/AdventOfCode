@@ -6,6 +6,10 @@ class Machine():
         self.last_output = -1
         self.ip = 0
 
+    def append_to_outputs(self, value):
+        # the diagnostic prints zeros for each test that passes, then the code: keep the latest
+        self.last_output = value
+
     def get_last_output(self):
         return self.last_output
 
@@ -191,7 +195,8 @@ def part(filename, input_value):
 
     original_memory = list(map(lambda x: int(x), lines[0].split(",")))
     memory = list(original_memory)
-    return run_program(memory, input_value=input_value)
+    # the answer is the diagnostic code, the program's last output
+    return run_program(memory, input_value=input_value, return_memory=False)
 
 
 def solve(memory, target):
