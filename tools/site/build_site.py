@@ -186,10 +186,38 @@ for(const o of document.querySelectorAll('option'))if(/^\\s*Your input/.test(o.t
     return out, None
 
 
+TOKEN = re.compile(r"[A-Za-z]+|\d+|[^\sA-Za-z\d,\"'\[\]{}()]")
+
+
+def token_runs(text, n=10):
+    """Every run of n consecutive tokens holding at least 3 words or numbers (so runs of
+    grid punctuation like '. . . .', which any map shares, don't count)."""
+    t = TOKEN.findall(text)
+    runs = set()
+    for i in range(len(t) - n + 1):
+        run = tuple(t[i:i + n])
+        if sum(x[0].isalnum() for x in run) >= 3:
+            runs.add(run)
+    return runs
+
+
+_INPUT_RUNS = {}
+
+
 def input_leak(page, input_path):
     """Describe any run of the real input found in page, else ''."""
     if not os.path.exists(input_path):
         return ""
+    day_dir = os.path.dirname(input_path)
+    if input_path not in _INPUT_RUNS:
+        runs = token_runs(open(input_path, encoding="utf-8", errors="replace").read())
+        for t in glob.glob(os.path.join(day_dir, "test*.txt")):  # shared with an example: not a leak
+            runs -= token_runs(open(t, encoding="utf-8", errors="replace").read())
+        _INPUT_RUNS[input_path] = runs
+    runs = _INPUT_RUNS[input_path]
+    found = len(runs & token_runs(page)) if runs else 0
+    if found > 3:
+        return f"{found} runs of input tokens"
     lines = [l.strip() for l in open(input_path, encoding="utf-8", errors="replace") if l.strip()]
     shared = set()  # lines that are also in the day's test files are test data, not a leak
     for t in glob.glob(os.path.join(os.path.dirname(input_path), "test*.txt")):
@@ -255,6 +283,11 @@ def source_block(info, name):
         code = "\n\n# ---- next cell ----\n\n".join(c for c in cells if c.strip())
     else:
         code = open(path, encoding="utf-8", errors="replace").read()
+    leak = input_leak(code, os.path.join(info["dir"], "input.txt"))
+    if leak:
+        info.setdefault("withheld", []).append(name)
+        return (f'<details class="code"><summary>{esc(name)} <span>{LANG[ext]}</span></summary>'
+                f'<p class="mute" style="padding:0 16px 12px">Not shown: this file has the puzzle input written into it.</p></details>')
     return (f'<details class="code" open><summary>{esc(name)} <span>{LANG[ext]}, {code.count(chr(10)) + 1} lines</span></summary>'
             f'<pre><code class="language-{HL[ext]}">{esc(code)}</code></pre></details>')
 
@@ -380,6 +413,10 @@ def main():
           f"{sum(1 for ds in years.values() for d in ds if d['notes'])} notes")
     for s in skipped:
         print("  not published:", s)
+    for ds in years.values():
+        for d in ds:
+            for name in d.get("withheld", []):
+                print(f"  code withheld (contains the input): {d['year']}/day{d['day']:02d}/{name}")
     for leftover in glob.glob(os.path.join(OUT, "**", "input*.txt"), recursive=True) + glob.glob(os.path.join(OUT, "**", "day[0-9][0-9].txt"), recursive=True):
         raise SystemExit(f"puzzle file in the site: {leftover}")
 
