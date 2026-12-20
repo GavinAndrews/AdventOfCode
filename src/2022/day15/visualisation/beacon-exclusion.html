@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Beacon Exclusion Zone</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--surf:#181412;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--teal:#38b39b;--orange:#f0602f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1440px;margin:0 auto;display:grid;gap:14px}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+h1 b{color:var(--teal);white-space:nowrap}
+.lede{color:var(--mute);margin:0;max-width:100ch}
+.lede b{color:var(--ink);font-weight:600}
+code{font:14px ui-monospace,Consolas,monospace;color:var(--ink)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.top input[type=range]{flex:1 1 260px}
+.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:minmax(92px,auto);border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;padding:0 14px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+.btn{min-height:44px;min-width:84px;padding:0 16px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+.btn:hover{background:#28221f}
+select{min-height:44px;padding:0 10px;border:1px solid var(--edge);border-radius:6px;background:var(--panel)}
+input[type=range]{min-height:44px;margin:0;accent-color:var(--teal)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:16px;align-items:start}
+.col{display:grid;gap:12px}
+.fig{position:relative;border:1px solid var(--edge);border-radius:6px;background:var(--surf);overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.tall{height:clamp(420px,calc(100vh - 330px),760px)}
+.mid{height:300px}.short{height:220px}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:6px}
+.card p b{color:var(--ink);font-weight:600}
+.status{min-height:150px;font-variant-numeric:tabular-nums}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{font:700 28px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:14px}
+.legend span{display:inline-flex;gap:7px;align-items:center}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:2px}
+.legend i.ln{height:2px;width:22px;border-radius:0}
+.tip{position:fixed;pointer-events:none;z-index:9;background:#0d0b0a;border:1px solid var(--edge);border-radius:6px;padding:8px 10px;font-size:14px;line-height:1.4;max-width:340px;display:none;font-variant-numeric:tabular-nums}
+.tip b{font-weight:600}
+table.t{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;width:100%}
+table.t th,table.t td{padding:3px 8px;border-bottom:1px solid #2b2420;text-align:right}
+table.t th{color:var(--mute);font-weight:500}
+table.t td:first-child,table.t th:first-child{text-align:left}
+.scroll{max-height:340px;overflow:auto}
+@media(max-width:1100px){.main{grid-template-columns:minmax(0,1fr)}}
+
+#mFig{height:640px;cursor:crosshair}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1>The distress beacon's tuning frequency is <b id="h1"></b></h1>
+  <p class="lede">Each sensor knows its nearest beacon, so no other beacon can be closer: it rules out a <b>diamond</b> of every point within that Manhattan distance. A row cuts each diamond in an interval; part 1 merges the intervals on its row and counts them.
+    Part 2 wants the one point in the square that no diamond covers. A single point squeezed between diamonds sits one step outside several of their edges, and every edge lies on a diagonal line x + y = a or x &minus; y = b. So only the crossings of those diagonals need checking: a few thousand points, not sixteen trillion. Zoom in to see the gap.</p>
+  <div class="top"><div class="seg" id="dSeg" role="group" aria-label="Puzzle input"></div><div class="seg" id="zSeg" role="group" aria-label="Zoom"></div></div>
+  <div class="main">
+    <div class="col">
+      <div class="fig" id="mFig"><canvas role="img" aria-label="Every sensor's diamond, the part 1 row, and the gap"></canvas></div>
+      <div class="legend"><span><i style="background:rgba(51,140,237,.35)"></i>a sensor's diamond</span><span><i style="background:#f6f2ee;border-radius:50%"></i>sensor</span><span><i style="background:#d28e05"></i>beacon</span><span><i class="ln" style="background:#e76624"></i>the part 1 row</span><span><i class="ln" style="background:#5a4f48"></i>the search square</span><span><i style="background:#38b39b;border-radius:50%"></i>the distress beacon</span></div>
+    </div>
+    <div class="col">
+      <div class="card status" id="status" aria-live="polite"></div>
+      <div class="answers"><div class="card"><p>Part 1: ruled out on the row</p><div class="big" id="a1"></div></div><div class="card"><p>Part 2: tuning frequency</p><div class="big" id="a2"></div></div></div>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const ALL={"example":{"sensors":[[2,18,-2,15,7],[9,16,10,16,1],[13,2,15,3,3],[12,14,10,16,4],[10,20,10,16,4],[14,17,10,16,5],[8,7,2,10,9],[2,0,2,10,10],[0,11,2,10,3],[20,14,25,17,8],[17,20,21,22,6],[16,7,15,3,5],[14,3,15,3,1],[20,1,15,3,7]],"row":10,"size":20,"gap":[14,11],"answers":[26,"56000011"],"name":"example"},"input":{"sensors":[[3289936,2240812,3232809,2000000,297939],[30408,622853,-669401,844810,921766],[3983196,3966332,3232807,4625568,1409625],[929672,476353,-669401,844810,1967530],[1485689,3597734,1951675,3073734,989986],[69493,1886070,-669401,844810,1780154],[2146060,3999371,2300657,4128792,284018],[3228558,3890086,3232807,4625568,739731],[3031444,2295853,2928827,2611422,418186],[374444,3977240,-888612,4039783,1325599],[1207660,2710720,1951675,3073734,1107029],[3851310,61626,4807592,976495,1871151],[3195193,3022787,2928827,2611422,677731],[1784895,2111901,1951675,3073734,1128613],[2894075,2427030,2928827,2611422,219144],[3301867,803327,3232809,2000000,1265731],[2506616,3673347,2300657,4128792,661404],[2628426,3054377,1951675,3073734,696108],[2521975,1407505,3232809,2000000,1303329],[2825447,2045173,3232809,2000000,452535],[2261212,2535886,2928827,2611422,743151],[3956000,1616443,3232809,2000000,1106748],[3870784,2872668,2928827,2611422,1203203]],"row":2000000,"size":4000000,"gap":[2936793,3442119],"answers":[6275922,"11747175442119"],"name":"input"}};
+// ---- kit: shared helpers (same in every day's page)
+const $=id=>document.getElementById(id);
+const fmt=n=>typeof n==='number'?n.toLocaleString('en-GB'):String(n);
+const PAL=['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23'];
+const COL={bg:'#141110',surf:'#181412',edge:'#3a322e',ink:'#f0ebe7',mute:'#a89d95',grid:'#2b2420',teal:'#38b39b',orange:'#f0602f'};
+const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>{const A=hex2rgb(a),B=hex2rgb(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+// A canvas filling a .fig element, redrawn when its size changes.
+function Fig(id,draw){
+  const el=$(id),cv=el.querySelector('canvas')||el.appendChild(document.createElement('canvas')),ctx=cv.getContext('2d');
+  const f={el,cv,ctx,w:0,h:0,dpr:1,draw,key:''};
+  f.size=()=>{const k=[el.clientWidth,el.clientHeight,devicePixelRatio].join();if(k===f.key)return false;f.key=k;
+    f.dpr=devicePixelRatio||1;f.w=el.clientWidth;f.h=el.clientHeight;cv.width=Math.round(f.w*f.dpr);cv.height=Math.round(f.h*f.dpr);return true;};
+  f.redraw=()=>{if(!f.w)f.size();ctx.setTransform(f.dpr,0,0,f.dpr,0,0);ctx.fillStyle=COL.surf;ctx.fillRect(0,0,f.w,f.h);f.draw&&f.draw(ctx,f.w,f.h);};
+  new ResizeObserver(()=>requestAnimationFrame(()=>{if(f.size())f.redraw();})).observe(el);
+  f.size();return f;
+}
+// Segmented buttons: seg('dataSeg',[['example','Example'],...],key,onpick)
+function seg(id,opts,initial,onpick){
+  const el=$(id);el.innerHTML='';const bs={};
+  for(const [k,label] of opts){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{pick(k);onpick(k);};el.appendChild(b);bs[k]=b;}
+  const pick=k=>{for(const j in bs)bs[j].setAttribute('aria-pressed',j===String(k));};pick(initial);return pick;
+}
+// Play button + range slider over frames 0..n.
+function Player(onset,{play='play',step='step',delay=()=>60,stride=()=>1}={}){
+  const P={n:0,k:0,on:false,t:0};
+  P.set=k=>{P.k=Math.max(0,Math.min(P.n,k));$(step).value=P.k;onset(P.k);};
+  P.reset=(n,k=0)=>{P.stop();P.n=n;$(step).max=n;P.set(k);};
+  const tick=()=>{if(P.k>=P.n){P.stop();return;}P.set(P.k+stride(P.k));P.t=setTimeout(tick,delay(P.k));};
+  P.start=()=>{if(P.k>=P.n)P.set(0);P.on=true;$(play).textContent='Pause';P.t=setTimeout(tick,200);};
+  P.stop=()=>{P.on=false;clearTimeout(P.t);$(play).textContent='Play';};
+  $(play).onclick=()=>P.on?P.stop():P.start();
+  $(step).oninput=e=>{P.stop();P.set(+e.target.value);};
+  return P;
+}
+// Tooltip.
+const TIP=(()=>{const d=document.createElement('div');d.className='tip';document.body.appendChild(d);
+  return {show(e,html){d.innerHTML=html;d.style.display='block';const r=d.getBoundingClientRect();
+    let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;d.style.left=x+'px';d.style.top=y+'px';},
+    hide(){d.style.display='none';}};})();
+// Fit a W x H grid of cells into a w x h box; returns {cell,x0,y0}.
+function fitGrid(w,h,W,H,pad=8,dpr=1){const cell=Math.max(.2,Math.min((w-2*pad)/W,(h-2*pad)/H));const c=cell>=2?Math.floor(cell*dpr)/dpr:cell;
+  return {cell:c,x0:Math.floor((w-W*c)/2),y0:Math.floor((h-H*c)/2)};}
+// Paint a W x H grid with rgb(i) -> [r,g,b] (or null for background), crisp.
+const _off=document.createElement('canvas');
+function paintGrid(ctx,W,H,rgb,g){const o=_off;o.width=W;o.height=H;const ox=o.getContext('2d'),img=ox.createImageData(W,H),bg=hex2rgb(COL.surf);
+  for(let i=0;i<W*H;i++){const c=rgb(i)||bg;img.data[i*4]=c[0];img.data[i*4+1]=c[1];img.data[i*4+2]=c[2];img.data[i*4+3]=255;}
+  ox.putImageData(img,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(o,g.x0,g.y0,W*(g.cw||g.cell),H*(g.ch||g.cell));}
+// Line chart. series: [{v:[...],color,label}] ; opts {x0:1, mark:k, ylab, xlab, log, bars}
+function chart(ctx,w,h,series,o={}){
+  const L=o.L||56,R=12,T=12,B=28,n=Math.max(...series.map(s=>s.v.length)),x0=o.x0??0;
+  let lo=o.min??0,hi=o.max??series.reduce((m,s)=>s.v.reduce((a,b)=>b>a?b:a,m),-Infinity);
+  if(o.min===undefined){lo=Math.min(0,series.reduce((m,s)=>s.v.reduce((a,b)=>b<a?b:a,m),Infinity));}
+  if(hi===lo)hi=lo+1;
+  const tr=o.log?v=>Math.log10(Math.max(1,v)):v=>v,TL=tr(o.log?1:lo),TH=tr(hi);
+  const X=k=>L+(w-L-R)*(n<=1?.5:(o.bars?(k+.5)/n:k/(n-1))),Y=v=>h-B-(h-T-B)*(tr(v)-TL)/(TH-TL);
+  ctx.font='12px Barlow,sans-serif';ctx.fillStyle=COL.mute;ctx.textAlign='right';ctx.textBaseline='middle';ctx.lineWidth=1;
+  const ticks=o.log?Array.from({length:Math.floor(TH/Math.ceil(TH/5))+1},(_,i)=>10**(i*Math.ceil(TH/5))):[lo,hi-lo>20?Math.round((lo+hi)/2):(lo+hi)/2,hi];
+  for(const t of ticks){ctx.strokeStyle=COL.grid;ctx.beginPath();ctx.moveTo(L,Y(t));ctx.lineTo(w-R,Y(t));ctx.stroke();ctx.fillText(short(t),L-6,Y(t));}
+  ctx.textAlign='center';const every=niceEvery(n);for(let k=0;k<n;k+=every)ctx.fillText(fmt(k+x0),X(k),h-B+14);
+  if(o.xlab){ctx.textAlign='right';const tw=ctx.measureText(o.xlab).width;ctx.fillStyle=COL.surf;ctx.fillRect(w-R-tw-4,T-2,tw+6,16);ctx.fillStyle=COL.mute;ctx.fillText(o.xlab,w-R,T+6);}
+  if(o.ylab){ctx.textAlign='left';ctx.fillText(o.ylab,L+4,T+6);}
+  for(const s of series){ctx.strokeStyle=s.color;ctx.fillStyle=s.color;ctx.lineWidth=2;
+    if(o.bars){const bw=Math.max(1,(w-L-R)/n-(n<80?2:0));s.v.forEach((v,k)=>{const y=Y(v),y0=Y(Math.max(lo,0));ctx.fillStyle=s.colors?s.colors[k]:s.color;ctx.fillRect(X(k)-bw/2,Math.min(y,y0),bw,Math.max(1,Math.abs(y0-y)));});}
+    else{ctx.beginPath();s.v.forEach((v,k)=>k?ctx.lineTo(X(k),Y(v)):ctx.moveTo(X(k),Y(v)));ctx.stroke();}}
+  if(o.mark!=null&&o.mark>=0&&o.mark<n){ctx.strokeStyle=COL.ink;ctx.setLineDash([3,3]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(o.mark),T);ctx.lineTo(X(o.mark),h-B);ctx.stroke();ctx.setLineDash([]);
+    if(!o.bars)for(const s of series)if(o.mark<s.v.length){ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(X(o.mark),Y(s.v[o.mark]),4.5,0,7);ctx.fill();ctx.strokeStyle=COL.surf;ctx.lineWidth=2;ctx.stroke();}}
+  return {X,Y,L,R,T,B};
+}
+function niceEvery(n){for(const e of [1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,1e5,2e5,5e5,1e6])if(n/e<=10)return e;return 1e7;}
+function short(v){const a=Math.abs(v);if(a>=1e12)return (v/1e12).toFixed(a>=1e13?0:1)+'T';if(a>=1e9)return (v/1e9).toFixed(a>=1e10?0:1)+'B';if(a>=1e6)return (v/1e6).toFixed(a>=1e7?0:1)+'M';if(a>=1e4)return (v/1e3).toFixed(0)+'k';return fmt(Math.round(v*100)/100);}
+// Which dataset to start with: #example / #input / #anything
+const HASH=location.hash.slice(1);
+// ---- end kit
+
+let D,zoom='all',hov=-1,view;
+function check(){const S=D.sensors,y=D.row,iv=S.filter(s=>s[4]>=Math.abs(y-s[1])).map(([sx,sy,,,r])=>[sx-(r-Math.abs(y-sy)),sx+(r-Math.abs(y-sy))]).sort((a,b)=>a[0]-b[0]);
+  let tot=0,end=null;const merged=[];for(const [a,b] of iv){if(end===null||a>end){tot+=b-a+1;end=b;merged.push([a,b]);}else if(b>end){tot+=b-end;end=b;merged.at(-1)[1]=b;}}
+  tot-=new Set(S.filter(s=>s[3]===y).map(s=>s[2])).size;console.assert(tot===D.answers[0],'part 1 '+tot);D.merged=merged;
+  const [gx,gy]=D.gap;console.assert(S.every(([sx,sy,,,r])=>Math.abs(gx-sx)+Math.abs(gy-sy)>r),'gap uncovered');console.assert(String(BigInt(gx)*4000000n+BigInt(gy))===D.answers[1],'frequency');
+  D.touch=S.map(([sx,sy,,,r],i)=>[i,Math.abs(gx-sx)+Math.abs(gy-sy)-r]).filter(([,d])=>d===1).map(([i])=>i);}
+const ZR=12;
+function zoomDraw(c,w,h){const S=D.sensors,[gx,gy]=D.gap,n=2*ZR+1,g=fitGrid(w,h,n,n,40,mf.dpr),k=g.cell;view={zoom:true,g};
+  for(let dy=-ZR;dy<=ZR;dy++)for(let dx=-ZR;dx<=ZR;dx++){const x=gx+dx,y=gy+dy;let cnt=0,mine=false;S.forEach(([sx,sy,,,r],i)=>{if(Math.abs(x-sx)+Math.abs(y-sy)<=r){cnt++;if(i===hov)mine=true;}});
+    c.fillStyle=cnt===0?COL.teal:mine?'rgba(240,96,47,.6)':mix('#1f3550','#5d9be0',Math.min(1,(cnt-1)/3));c.fillRect(g.x0+(dx+ZR)*k+1,g.y0+(dy+ZR)*k+1,k-2,k-2);
+    if(cnt&&k>=18){c.fillStyle='rgba(246,242,238,.6)';c.font='10px Barlow,sans-serif';c.textAlign='center';c.fillText(cnt,g.x0+(dx+ZR+.5)*k,g.y0+(dy+ZR+.5)*k+4);}}
+  c.fillStyle=COL.mute;c.font='11px Barlow,sans-serif';c.textAlign='left';c.fillText(`the ${n} × ${n} points round (${fmt(gx)}, ${fmt(gy)}); each number is how many sensors rule that point out`,8,14);}
+const mf=Fig('mFig',(c,w,h)=>{if(zoom!=='all'){zoomDraw(c,w,h);return;}const S=D.sensors;let x0,x1,y0,y1;if(zoom==='all'){x0=Math.min(...S.map(s=>s[0]-s[4]));x1=Math.max(...S.map(s=>s[0]+s[4]));y0=Math.min(...S.map(s=>s[1]-s[4]));y1=Math.max(...S.map(s=>s[1]+s[4]));}
+  else{const span=D.size/(D.size>100?400:4),[gx,gy]=D.gap;x0=gx-span;x1=gx+span;y0=gy-span;y1=gy+span;}
+  const s=Math.min((w-20)/(x1-x0),(h-20)/(y1-y0)),ox=(w-(x1-x0)*s)/2,oy=(h-(y1-y0)*s)/2,X=x=>ox+(x-x0)*s,Y=y=>oy+(y-y0)*s;view={X,Y,s,x0,y0,ox,oy};
+  c.save();c.beginPath();c.rect(0,0,w,h);c.clip();
+  S.forEach(([sx,sy,,,r],i)=>{c.fillStyle=i===hov?'rgba(240,96,47,.35)':D.touch.includes(i)&&zoom!=='all'?'rgba(51,140,237,.45)':'rgba(51,140,237,.18)';c.strokeStyle='rgba(51,140,237,.6)';c.beginPath();c.moveTo(X(sx),Y(sy-r));c.lineTo(X(sx+r),Y(sy));c.lineTo(X(sx),Y(sy+r));c.lineTo(X(sx-r),Y(sy));c.closePath();c.fill();c.stroke();});
+  c.strokeStyle='#5a4f48';c.setLineDash([5,4]);c.strokeRect(X(0),Y(0),D.size*s,D.size*s);c.setLineDash([]);
+  if(zoom==='all'){c.strokeStyle=COL.orange;c.lineWidth=2;c.beginPath();c.moveTo(0,Y(D.row));c.lineTo(w,Y(D.row));c.stroke();c.lineWidth=1;}
+  S.forEach(([sx,sy,bx,by])=>{c.fillStyle='#d28e05';c.fillRect(X(bx)-3,Y(by)-3,6,6);c.fillStyle=COL.ink;c.beginPath();c.arc(X(sx),Y(sy),3,0,7);c.fill();});
+  const [gx,gy]=D.gap,gs=Math.max(4,s*.5);c.fillStyle=COL.teal;c.beginPath();c.arc(X(gx+.5),Y(gy+.5),zoom==='all'?7:Math.min(gs,14),0,7);c.fill();if(zoom==='all'){c.strokeStyle=COL.teal;c.lineWidth=2;c.beginPath();c.arc(X(gx),Y(gy),16,0,7);c.stroke();c.lineWidth=1;}
+  c.restore();});
+mf.el.onmousemove=e=>{const b=mf.el.getBoundingClientRect();let x,y;if(view.zoom){x=D.gap[0]+Math.floor((e.clientX-b.left-view.g.x0)/view.g.cell)-ZR;y=D.gap[1]+Math.floor((e.clientY-b.top-view.g.y0)/view.g.cell)-ZR;}else{x=(e.clientX-b.left-view.ox)/view.s+view.x0;y=(e.clientY-b.top-view.oy)/view.s+view.y0;}let best=-1,bd=1e18;
+  D.sensors.forEach(([sx,sy,,,r],i)=>{const d=Math.abs(x-sx)+Math.abs(y-sy);if(d<=r&&(view.zoom?r-d:d/r)<bd){bd=view.zoom?r-d:d/r;best=i;}});if(best!==hov){hov=best;mf.redraw();}
+  if(best<0){TIP.show(e,`(${fmt(Math.round(x))}, ${fmt(Math.round(y))}): no sensor rules this out`);return;}const [sx,sy,bx,by,r]=D.sensors[best];TIP.show(e,`sensor at (${fmt(sx)}, ${fmt(sy)})<br>nearest beacon (${fmt(bx)}, ${fmt(by)}), distance ${fmt(r)}`);};
+mf.el.onmouseleave=()=>{hov=-1;TIP.hide();mf.redraw();};
+function describe(){const [gx,gy]=D.gap;$('status').innerHTML=`<h2>${D.sensors.length} sensors</h2><p>On row y = ${fmt(D.row)} the diamonds merge into ${D.merged.length} stretch${D.merged.length===1?'':'es'}: ${D.merged.map(([a,b])=>fmt(a)+' to '+fmt(b)).join(', ')}, which rules out <b>${fmt(D.answers[0])}</b> places once the beacons already there are taken off.</p>
+  <p>The only uncovered point in 0&hellip;${fmt(D.size)} is <b>(${fmt(gx)}, ${fmt(gy)})</b>, one step beyond ${D.touch.length} diamonds' edges. Its frequency is 4,000,000 &times; ${fmt(gx)} + ${fmt(gy)} = <b>${BigInt(D.answers[1]).toLocaleString('en-GB')}</b>.</p>`;}
+function pick(k){D=ALL[k];check();$('a1').textContent=fmt(D.answers[0]);$('a2').textContent=BigInt(D.answers[1]).toLocaleString('en-GB');$('h1').textContent=BigInt(D.answers[1]).toLocaleString('en-GB');mf.redraw();describe();}
+const k0=HASH.startsWith('example')?'example':'input';zoom=HASH.endsWith('gap')?'gap':'all';
+seg('dSeg',[['example','Example'],['input','Your input']],k0,pick);
+seg('zSeg',[['all','Whole area'],['gap','Zoom on the gap']],zoom,z=>{zoom=z;mf.redraw();});
+pick(k0);
+}
+</script>
+</body>
+</html>

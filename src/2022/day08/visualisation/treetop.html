@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Treetop Tree House</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--surf:#181412;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--teal:#38b39b;--orange:#f0602f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1440px;margin:0 auto;display:grid;gap:14px}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+h1 b{color:var(--teal);white-space:nowrap}
+.lede{color:var(--mute);margin:0;max-width:100ch}
+.lede b{color:var(--ink);font-weight:600}
+code{font:14px ui-monospace,Consolas,monospace;color:var(--ink)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.top input[type=range]{flex:1 1 260px}
+.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:minmax(92px,auto);border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;padding:0 14px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+.btn{min-height:44px;min-width:84px;padding:0 16px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+.btn:hover{background:#28221f}
+select{min-height:44px;padding:0 10px;border:1px solid var(--edge);border-radius:6px;background:var(--panel)}
+input[type=range]{min-height:44px;margin:0;accent-color:var(--teal)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:16px;align-items:start}
+.col{display:grid;gap:12px}
+.fig{position:relative;border:1px solid var(--edge);border-radius:6px;background:var(--surf);overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.tall{height:clamp(420px,calc(100vh - 330px),760px)}
+.mid{height:300px}.short{height:220px}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:6px}
+.card p b{color:var(--ink);font-weight:600}
+.status{min-height:150px;font-variant-numeric:tabular-nums}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{font:700 28px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:14px}
+.legend span{display:inline-flex;gap:7px;align-items:center}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:2px}
+.legend i.ln{height:2px;width:22px;border-radius:0}
+.tip{position:fixed;pointer-events:none;z-index:9;background:#0d0b0a;border:1px solid var(--edge);border-radius:6px;padding:8px 10px;font-size:14px;line-height:1.4;max-width:340px;display:none;font-variant-numeric:tabular-nums}
+.tip b{font-weight:600}
+table.t{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;width:100%}
+table.t th,table.t td{padding:3px 8px;border-bottom:1px solid #2b2420;text-align:right}
+table.t th{color:var(--mute);font-weight:500}
+table.t td:first-child,table.t th:first-child{text-align:left}
+.scroll{max-height:340px;overflow:auto}
+@media(max-width:1100px){.main{grid-template-columns:minmax(0,1fr)}}
+
+#mFig{height:620px;cursor:crosshair}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1>The best spot for the tree house scores <b id="h1"></b></h1>
+  <p class="lede">A tree is <b>visible</b> from outside when it's taller than every tree between it and some edge. Your solution sweeps in from each side, keeping the tallest tree so far. A tree's <b>scenic score</b> multiplies how far it can see in each direction, stopping at the first tree at least as tall as itself.
+    Hover over any tree to see its four views. The best spot is marked.</p>
+  <div class="top"><div class="seg" id="dSeg" role="group" aria-label="Puzzle input"></div><div class="seg" id="pSeg" role="group" aria-label="Show"></div></div>
+  <div class="main">
+    <div class="col">
+      <div class="fig" id="mFig"><canvas role="img" aria-label="The forest, coloured by visibility or scenic score"></canvas></div>
+      <div class="legend" id="lg"></div>
+    </div>
+    <div class="col">
+      <div class="card status" id="status" aria-live="polite"></div>
+      <div class="answers"><div class="card"><p>Part 1: visible trees</p><div class="big" id="a1"></div></div><div class="card"><p>Part 2: best scenic score</p><div class="big" id="a2"></div></div></div>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const ALL={"example":{"rows":["30373","25512","65332","33549","35390"],"answers":[21,8],"name":"example"},"input":{"rows":["021100121022300121020304244001134204213440331423351253455312304202000142430440402000102100010012001","212112200302012112114404004343323010001555344131524354533222421401044024100314311233132333120002120","001112132022031311343013411004034101221451551452553134332114313511202230442322401330020011133310011","101011102332213111204044323030241245514513514352125432511431552112212230211120021101213101021332122","120201331023003122211414102411241333454454415533145542132412521355224314032201023041331022233003212","111201133202120233040101144053431335432322531225552142451355332245423344140444023441431231311003220","210220301323331223114023214251133322312334113524445351433322242414523254353321044124443201331301120","002220010002313343434033243351213114211241525454566342213254153255525512234354342213032240332302033","110022102004420431301015343132544343554162542463343236455532544153414313554154243110304330112311332","101122133314020410121342231311535243362566353264634235633255233421453134445222411112032343033003020","312122323430244102023214412314455535653626355642333536446663534344514234454432512331012210343110331","102121011122421340411235231142223262366522453366665342434233556652534434234524555514020123034333132","233001100430210405431555214251263246524633556253255335443664225662352533241143545442310012420202002","332233344204032414234154144433344354645565356665552364265454662445624446413334232524502200341111202","223102143031020231344325533663652454434265423436364734665334543225634666435522542524120140041413130","321000340443405412131512466633625336263625455634443645436442326654324336563515445544423044322200011","322101030124113452324444225356545426445466436576746567557453656665263322524342414223555532104311100","200233122013252423324352535666335562473534667534365374536636635764646436452652151424221242242002333","122444442345121153134326544563633437575346544373636766563665656545545445325464645232353353002141313","013022430132321515326235333433335336336637576746435546577576644564773522636636443213434225130413143","132022242245541414134346535246534643675733743644367465565575345766747564666333224445144553402430122","042110243221115344643545454255635536543774335543444335643467543737553776343564265622254114132301334","130012421135112424366645424546345353444657648888648786678354353653576366543325244255225245235002442","400424115353113252334452565774335745655545457555466665665567667756443453735244352362112151452341411","043043241243524256243666547576363566736777457446677656544887588336673543634332643262611143215542234","224121412443523623356566357546665333588546645687758556867887654846553556577554266533423135412312411","040034313321153643333266756775733568445444468755478556477645657665436657365634632255223452553144231","204342111435555654255526563456776665845748644874785558878855577744856736344366345343356222423514010","102002253233256325256375554775746855767546445745648867544456667485487756746663326433534341512154013","220341253535122645222745775343367488648667857685695797774545545565785664747665362424455355144224430","142243344525322423433564534754755468475754959875595788778576687865564475766436657556323465531342444","013241225132422653446664477346858686758586896887576688868957566685845666446637356445226665135233302","401115333115324323333646573486767754575857667758679665978657856846448875853434664356232425554511122","432545442242522255553577446757687656577685569679696685769965899578646687644667667766565324542534411","314421243133225234435633358645845545979699765556955878967656656684444685875434465673546254615334312","123423411426633652564343336778678589685666857776975688898697989698587744447635657432333363345414243","401312414362632327653667454488786756787786858689898687658757855756576785875566434464635334344515142","212212425254354633356747768554568965599965599968678776796887687857595448848837646534652432345221441","235342231533252343753653865647468766979899688776879797688797969868778444744543454773345642653454122","433131515223436246554566665475675668869779797669799966878689996865959744857543443663536554345344425","455312223456233477735366446665798976889689667689678999666767996556655566864655535576556523625231233","451453455555324537447575547857587987587977989887687677779799679777967968544648567665764664342355255","231132532342662457465566865586977577678687697686979686866767997988859978768546734336445464655125422","433243433556462336576647584574576995656967679789778976668679976998965675556667356735343654452235524","511154134255552535634584688754885857777978686799789798776789797957668696667475454375772424655221242","533515326453256647645464488889996886979969987988897977787886777997758587844644744357636343236555544","113334455636464637446577787575989998596687698988897977999786796955668885446757774645774625666313413","441424443533562367374446877655998796979898798989889779898778988668859699877444864563464465536535542","155213253224355635633574467749666956888996887778779879987986988689958559667655744657477226266512434","511534436633425675644374887455867769778968879978798777878976769986976877764765756476746246366424513","222525343345225337335558484559876799996978788879788899978789779779585958455786435646636255462353423","355554162423247675675344885679785855666889897778898877899888867998988668548645764744573425662312514","244444262662445747437348455678886855889888969787999978898679699877779887456678744756657624563653413","143352165456252344465348788568958759899897789978797778789667677865797759457855455644364526334223221","441543245354346776755487648878678655588776698978888999798676976959676767458484836774575536223312354","542511455364544373655658576767855655967967876799788778777798996957695896685785543754355554254311222","552523134432323474365578755847868768977898786779989998987868699866589685654647545633742644342353215","452523232325535743367445748444778859877668699768687967697989869965697854744464474746665435566324552","433124316623344376367576667684578656559769668768878679667798777656685768788576433433342536256323415","334552553536322366576457888564568759867889968768968869987989779887665756844747345475753244434143443","045231455654365674633636858875897565789588699867678897967679656598965567745848776573566222433412315","342344553242644367757545457457879685799978668889896776889678979697757886757585576336544622535114151","025334534564454475733644547554569895796599687688777668867865786698997877475576373767325545355435451","215235555453536264666773484775746866666858957967999769777756887657878547746544367676425644422421315","422555452242646526644766547874785888989588785866889879768996959758764555485646576667326565613444532","431421233136452443437475775484644689878667799987987757997798897678585788876536357753353564452224544","320443525323665353464375567876886688598766785975959775865967666596586785577645336565533343631352231","320343335236445466243635453485667465757797586876599699787695978745775785586667434455424246131512423","322441525315335235473776467764846477759756955699778669655757686546876556735356735744245653114552510","443223215231633354346466664364866675455577787667777769658788958648665757467444554335555335545122232","140443154235366232346776536633886648677677788756995987666854767785758844756745654524262555523431443","103323113424166255555663437645554585454788458776585586597878888756475573373463563234364534354252422","234421131512462653236454776367478465474664655866778687688567745678876334746767744535526241421255411","202213445143322545653547655433644546585575765875645848774868867757655537677574534534552414514250204","043210252544134323446625343443473458876888845877677476848885455466566457334635556335324231551544144","241232432524544622333655374737454543476646847655744577475674886746774564333362632262664514511112120","230030014412322546635253646563435657368548847786678847574767864355743776563533654224521153213111432","233344232313222324656554456756574454444346867687758648756477453676664644762463422246113451515401101","303021224524534134245653233567577436376366444478756447744763376377733767553452264463553233431333132","011422234522552553566335565363653773374564634776744775567574436737444433265343656233143443244320234","012331103314435251565422256453354564373774354746657735333455533433345744556645445635531133320111312","020121120024141513222322423244647764736375367445337744354674763547537454453253236455534424041022021","203341110313124343425542633654543257754747466647757447735736634345643256563233533435335131143430011","012301343320551453151226463266553552536637365754457536333547343776646244432323513114131440203042140","001120001422253323331132546325635646347373343466736577547453773564556544653561254232354400110212131","133112113014231122121522445543236536534236345473766765566632223524532463533212255422423340404023322","321212114131340514551144533334336553643446345564334752555452242634626452456243121333330412111214201","010312310430104424252555255124543456344362645235662466646264454336454354631243313244302111330332023","000023023443202022543511525255335325422542433255344233654646332324444251121413351145404434321430123","221122231031340043315434442144135445245635645366634323626446466363343351334413425251433022022113101","302112013010220000014421525232313564453335455664324662523456444525535441355324111324202404300121120","200220220240231301300245554141343411162264646244256654625336223251311114451515121310330214121100220","232011322124224402034455125412315243355223553225444534323562442512125313131314130333420111022223102","210111332221102412124232223341324152211252553145333635212255424435534524524513100141020320210330022","101103032121130310301403125153525321322215424554144533334151532215513414112444444324030023013312111","111102222102024430344430330133441412455423551522553425333324541124424135524001222303304100133211212","001123320211102003324014022342453112311445112425122242212215141125535432101001241310132112233210110","210022222122313120423343402220011112245525334555255344512311131323245131044444421321103123132122020","001112003032230211110004101211102044114354424515155433555514533343441434122333213130310231012321211"],"answers":[1809,479400],"name":"input"}};
+// ---- kit: shared helpers (same in every day's page)
+const $=id=>document.getElementById(id);
+const fmt=n=>typeof n==='number'?n.toLocaleString('en-GB'):String(n);
+const PAL=['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23'];
+const COL={bg:'#141110',surf:'#181412',edge:'#3a322e',ink:'#f0ebe7',mute:'#a89d95',grid:'#2b2420',teal:'#38b39b',orange:'#f0602f'};
+const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>{const A=hex2rgb(a),B=hex2rgb(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+// A canvas filling a .fig element, redrawn when its size changes.
+function Fig(id,draw){
+  const el=$(id),cv=el.querySelector('canvas')||el.appendChild(document.createElement('canvas')),ctx=cv.getContext('2d');
+  const f={el,cv,ctx,w:0,h:0,dpr:1,draw,key:''};
+  f.size=()=>{const k=[el.clientWidth,el.clientHeight,devicePixelRatio].join();if(k===f.key)return false;f.key=k;
+    f.dpr=devicePixelRatio||1;f.w=el.clientWidth;f.h=el.clientHeight;cv.width=Math.round(f.w*f.dpr);cv.height=Math.round(f.h*f.dpr);return true;};
+  f.redraw=()=>{if(!f.w)f.size();ctx.setTransform(f.dpr,0,0,f.dpr,0,0);ctx.fillStyle=COL.surf;ctx.fillRect(0,0,f.w,f.h);f.draw&&f.draw(ctx,f.w,f.h);};
+  new ResizeObserver(()=>requestAnimationFrame(()=>{if(f.size())f.redraw();})).observe(el);
+  f.size();return f;
+}
+// Segmented buttons: seg('dataSeg',[['example','Example'],...],key,onpick)
+function seg(id,opts,initial,onpick){
+  const el=$(id);el.innerHTML='';const bs={};
+  for(const [k,label] of opts){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{pick(k);onpick(k);};el.appendChild(b);bs[k]=b;}
+  const pick=k=>{for(const j in bs)bs[j].setAttribute('aria-pressed',j===String(k));};pick(initial);return pick;
+}
+// Play button + range slider over frames 0..n.
+function Player(onset,{play='play',step='step',delay=()=>60,stride=()=>1}={}){
+  const P={n:0,k:0,on:false,t:0};
+  P.set=k=>{P.k=Math.max(0,Math.min(P.n,k));$(step).value=P.k;onset(P.k);};
+  P.reset=(n,k=0)=>{P.stop();P.n=n;$(step).max=n;P.set(k);};
+  const tick=()=>{if(P.k>=P.n){P.stop();return;}P.set(P.k+stride(P.k));P.t=setTimeout(tick,delay(P.k));};
+  P.start=()=>{if(P.k>=P.n)P.set(0);P.on=true;$(play).textContent='Pause';P.t=setTimeout(tick,200);};
+  P.stop=()=>{P.on=false;clearTimeout(P.t);$(play).textContent='Play';};
+  $(play).onclick=()=>P.on?P.stop():P.start();
+  $(step).oninput=e=>{P.stop();P.set(+e.target.value);};
+  return P;
+}
+// Tooltip.
+const TIP=(()=>{const d=document.createElement('div');d.className='tip';document.body.appendChild(d);
+  return {show(e,html){d.innerHTML=html;d.style.display='block';const r=d.getBoundingClientRect();
+    let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;d.style.left=x+'px';d.style.top=y+'px';},
+    hide(){d.style.display='none';}};})();
+// Fit a W x H grid of cells into a w x h box; returns {cell,x0,y0}.
+function fitGrid(w,h,W,H,pad=8,dpr=1){const cell=Math.max(.2,Math.min((w-2*pad)/W,(h-2*pad)/H));const c=cell>=2?Math.floor(cell*dpr)/dpr:cell;
+  return {cell:c,x0:Math.floor((w-W*c)/2),y0:Math.floor((h-H*c)/2)};}
+// Paint a W x H grid with rgb(i) -> [r,g,b] (or null for background), crisp.
+const _off=document.createElement('canvas');
+function paintGrid(ctx,W,H,rgb,g){const o=_off;o.width=W;o.height=H;const ox=o.getContext('2d'),img=ox.createImageData(W,H),bg=hex2rgb(COL.surf);
+  for(let i=0;i<W*H;i++){const c=rgb(i)||bg;img.data[i*4]=c[0];img.data[i*4+1]=c[1];img.data[i*4+2]=c[2];img.data[i*4+3]=255;}
+  ox.putImageData(img,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(o,g.x0,g.y0,W*(g.cw||g.cell),H*(g.ch||g.cell));}
+// Line chart. series: [{v:[...],color,label}] ; opts {x0:1, mark:k, ylab, xlab, log, bars}
+function chart(ctx,w,h,series,o={}){
+  const L=o.L||56,R=12,T=12,B=28,n=Math.max(...series.map(s=>s.v.length)),x0=o.x0??0;
+  let lo=o.min??0,hi=o.max??series.reduce((m,s)=>s.v.reduce((a,b)=>b>a?b:a,m),-Infinity);
+  if(o.min===undefined){lo=Math.min(0,series.reduce((m,s)=>s.v.reduce((a,b)=>b<a?b:a,m),Infinity));}
+  if(hi===lo)hi=lo+1;
+  const tr=o.log?v=>Math.log10(Math.max(1,v)):v=>v,TL=tr(o.log?1:lo),TH=tr(hi);
+  const X=k=>L+(w-L-R)*(n<=1?.5:(o.bars?(k+.5)/n:k/(n-1))),Y=v=>h-B-(h-T-B)*(tr(v)-TL)/(TH-TL);
+  ctx.font='12px Barlow,sans-serif';ctx.fillStyle=COL.mute;ctx.textAlign='right';ctx.textBaseline='middle';ctx.lineWidth=1;
+  const ticks=o.log?Array.from({length:Math.floor(TH/Math.ceil(TH/5))+1},(_,i)=>10**(i*Math.ceil(TH/5))):[lo,hi-lo>20?Math.round((lo+hi)/2):(lo+hi)/2,hi];
+  for(const t of ticks){ctx.strokeStyle=COL.grid;ctx.beginPath();ctx.moveTo(L,Y(t));ctx.lineTo(w-R,Y(t));ctx.stroke();ctx.fillText(short(t),L-6,Y(t));}
+  ctx.textAlign='center';const every=niceEvery(n);for(let k=0;k<n;k+=every)ctx.fillText(fmt(k+x0),X(k),h-B+14);
+  if(o.xlab){ctx.textAlign='right';const tw=ctx.measureText(o.xlab).width;ctx.fillStyle=COL.surf;ctx.fillRect(w-R-tw-4,T-2,tw+6,16);ctx.fillStyle=COL.mute;ctx.fillText(o.xlab,w-R,T+6);}
+  if(o.ylab){ctx.textAlign='left';ctx.fillText(o.ylab,L+4,T+6);}
+  for(const s of series){ctx.strokeStyle=s.color;ctx.fillStyle=s.color;ctx.lineWidth=2;
+    if(o.bars){const bw=Math.max(1,(w-L-R)/n-(n<80?2:0));s.v.forEach((v,k)=>{const y=Y(v),y0=Y(Math.max(lo,0));ctx.fillStyle=s.colors?s.colors[k]:s.color;ctx.fillRect(X(k)-bw/2,Math.min(y,y0),bw,Math.max(1,Math.abs(y0-y)));});}
+    else{ctx.beginPath();s.v.forEach((v,k)=>k?ctx.lineTo(X(k),Y(v)):ctx.moveTo(X(k),Y(v)));ctx.stroke();}}
+  if(o.mark!=null&&o.mark>=0&&o.mark<n){ctx.strokeStyle=COL.ink;ctx.setLineDash([3,3]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(o.mark),T);ctx.lineTo(X(o.mark),h-B);ctx.stroke();ctx.setLineDash([]);
+    if(!o.bars)for(const s of series)if(o.mark<s.v.length){ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(X(o.mark),Y(s.v[o.mark]),4.5,0,7);ctx.fill();ctx.strokeStyle=COL.surf;ctx.lineWidth=2;ctx.stroke();}}
+  return {X,Y,L,R,T,B};
+}
+function niceEvery(n){for(const e of [1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,1e5,2e5,5e5,1e6])if(n/e<=10)return e;return 1e7;}
+function short(v){const a=Math.abs(v);if(a>=1e12)return (v/1e12).toFixed(a>=1e13?0:1)+'T';if(a>=1e9)return (v/1e9).toFixed(a>=1e10?0:1)+'B';if(a>=1e6)return (v/1e6).toFixed(a>=1e7?0:1)+'M';if(a>=1e4)return (v/1e3).toFixed(0)+'k';return fmt(Math.round(v*100)/100);}
+// Which dataset to start with: #example / #input / #anything
+const HASH=location.hash.slice(1);
+// ---- end kit
+
+let D,mode=1,T,H,W,vis,score,views,best,hov=null,g;
+const DIRS=[[0,-1,'up','above'],[0,1,'down','below'],[-1,0,'left','the left'],[1,0,'right','the right']];
+function setup(){T=D.rows.map(r=>[...r].map(Number));H=T.length;W=T[0].length;vis=T.map(r=>r.map(()=>0));score=T.map(r=>r.map(()=>0));views=T.map(r=>r.map(()=>null));best=[0,0];
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const z=T[y][x],v=[];let sees=0;DIRS.forEach(([dx,dy],d)=>{let n=0,cx=x+dx,cy=y+dy,clear=true;while(cx>=0&&cy>=0&&cx<W&&cy<H){n++;if(T[cy][cx]>=z){clear=false;break;}cx+=dx;cy+=dy;}v.push(n);if(clear)sees|=1<<d;});
+    vis[y][x]=sees;views[y][x]=v;score[y][x]=v.reduce((a,b)=>a*b,1);if(score[y][x]>score[best[1]][best[0]])best=[x,y];}
+  console.assert(vis.flat().filter(Boolean).length===D.answers[0],'part 1');console.assert(score[best[1]][best[0]]===D.answers[1],'part 2');}
+const mf=Fig('mFig',(c,w,h)=>{g=fitGrid(w,h,W,H,10,mf.dpr);const k=g.cell,ms=Math.sqrt(D.answers[1]);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const z=T[y][x];let col;if(mode===1)col=vis[y][x]?mix('#1d4a3e','#7fe0c8',z/9):mix('#1d1917','#4a3f38',z/9);else col=score[y][x]?mix('#1f2c40','#f0a020',Math.pow(score[y][x]/D.answers[1],.25)):'#1d1917';c.fillStyle=col;c.fillRect(g.x0+x*k,g.y0+y*k,k,k);}
+  if(k>=14){c.font=`${Math.floor(k*.6)}px Barlow,sans-serif`;c.textAlign='center';c.fillStyle='rgba(20,17,16,.65)';for(let y=0;y<H;y++)for(let x=0;x<W;x++)c.fillText(T[y][x],g.x0+(x+.5)*k,g.y0+(y+.7)*k);}
+  const p=hov||best,[px,py]=p,v=views[py][px];c.strokeStyle=COL.orange;c.lineWidth=Math.max(2,k*.3);DIRS.forEach(([dx,dy],d)=>{c.beginPath();c.moveTo(g.x0+(px+.5)*k,g.y0+(py+.5)*k);c.lineTo(g.x0+(px+.5+dx*v[d])*k,g.y0+(py+.5+dy*v[d])*k);c.stroke();});c.lineWidth=1;
+  c.strokeStyle=COL.ink;c.lineWidth=2;c.strokeRect(g.x0+px*k-1,g.y0+py*k-1,k+2,k+2);c.lineWidth=1;});
+mf.el.onmousemove=e=>{const b=mf.el.getBoundingClientRect(),x=Math.floor((e.clientX-b.left-g.x0)/g.cell),y=Math.floor((e.clientY-b.top-g.y0)/g.cell);if(x<0||y<0||x>=W||y>=H){TIP.hide();return;}if(!hov||hov[0]!==x||hov[1]!==y){hov=[x,y];mf.redraw();describe();}
+  TIP.show(e,`(${x}, ${y}) height ${T[y][x]}<br>${vis[y][x]?'visible':'hidden'}, scenic score ${fmt(score[y][x])}`);};
+mf.el.onmouseleave=()=>{hov=null;TIP.hide();mf.redraw();describe();};
+function describe(){const [x,y]=hov||best,v=views[y][x],from=DIRS.filter((_,d)=>vis[y][x]&(1<<d)).map(d=>d[3]);
+  $('status').innerHTML=`<h2>${hov?'Tree':'The best tree'} at (${x}, ${y}), height ${T[y][x]}</h2><p>${from.length?'Visible from '+from.join(', ')+'.':'Hidden from every side.'}</p><p>It sees ${DIRS.map(([,,n],d)=>`${v[d]} ${n}`).join(', ')}: scenic score ${v.join(' &times; ')} = <b>${fmt(score[y][x])}</b>.</p><p>${fmt(D.answers[0])} of ${fmt(W*H)} trees are visible from outside.</p>`;}
+function setMode(m){mode=m;$('lg').innerHTML=mode===1?'<span><i style="background:linear-gradient(90deg,#1d4a3e,#7fe0c8)"></i>visible, short to tall</span><span><i style="background:linear-gradient(90deg,#1d1917,#4a3f38)"></i>hidden</span><span><i class="ln" style="background:#f0602f"></i>the views from one tree</span>':'<span><i style="background:linear-gradient(90deg,#1f2c40,#f0a020)"></i>scenic score, low to high</span><span><i style="background:#1d1917"></i>score 0 (on the edge)</span><span><i class="ln" style="background:#f0602f"></i>the views from one tree</span>';mf.redraw();}
+function pick(k){D=ALL[k];setup();$('a1').textContent=fmt(D.answers[0]);$('a2').textContent=fmt(D.answers[1]);$('h1').textContent=fmt(D.answers[1]);setMode(mode);describe();}
+mode=HASH.endsWith('2')?2:1;const k0=HASH.startsWith('example')?'example':'input';
+seg('dSeg',[['example','Example'],['input','Your input']],k0,pick);
+seg('pSeg',[[1,'Part 1: visibility'],[2,'Part 2: scenic score']],mode,m=>setMode(+m));
+pick(k0);
+}
+</script>
+</body>
+</html>

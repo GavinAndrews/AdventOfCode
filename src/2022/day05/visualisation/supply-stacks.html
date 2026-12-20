@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Supply Stacks</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--surf:#181412;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--teal:#38b39b;--orange:#f0602f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1440px;margin:0 auto;display:grid;gap:14px}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+h1 b{color:var(--teal);white-space:nowrap}
+.lede{color:var(--mute);margin:0;max-width:100ch}
+.lede b{color:var(--ink);font-weight:600}
+code{font:14px ui-monospace,Consolas,monospace;color:var(--ink)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.top input[type=range]{flex:1 1 260px}
+.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:minmax(92px,auto);border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;padding:0 14px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+.btn{min-height:44px;min-width:84px;padding:0 16px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+.btn:hover{background:#28221f}
+select{min-height:44px;padding:0 10px;border:1px solid var(--edge);border-radius:6px;background:var(--panel)}
+input[type=range]{min-height:44px;margin:0;accent-color:var(--teal)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:16px;align-items:start}
+.col{display:grid;gap:12px}
+.fig{position:relative;border:1px solid var(--edge);border-radius:6px;background:var(--surf);overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.tall{height:clamp(420px,calc(100vh - 330px),760px)}
+.mid{height:300px}.short{height:220px}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:6px}
+.card p b{color:var(--ink);font-weight:600}
+.status{min-height:150px;font-variant-numeric:tabular-nums}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{font:700 28px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:14px}
+.legend span{display:inline-flex;gap:7px;align-items:center}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:2px}
+.legend i.ln{height:2px;width:22px;border-radius:0}
+.tip{position:fixed;pointer-events:none;z-index:9;background:#0d0b0a;border:1px solid var(--edge);border-radius:6px;padding:8px 10px;font-size:14px;line-height:1.4;max-width:340px;display:none;font-variant-numeric:tabular-nums}
+.tip b{font-weight:600}
+table.t{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;width:100%}
+table.t th,table.t td{padding:3px 8px;border-bottom:1px solid #2b2420;text-align:right}
+table.t th{color:var(--mute);font-weight:500}
+table.t td:first-child,table.t th:first-child{text-align:left}
+.scroll{max-height:340px;overflow:auto}
+@media(max-width:1100px){.main{grid-template-columns:minmax(0,1fr)}}
+
+#mFig{height:640px}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1>The CrateMover 9001 leaves <b id="h1"></b> on top</h1>
+  <p class="lede">Each move takes <i>n</i> crates off the top of one stack and puts them on another. The CrateMover 9000 in part 1 moves them one at a time, so they land upside down. The 9001 in part 2 lifts them together, so they keep their order. The answer reads the top crate of each stack from left to right.
+    Crates are coloured by letter, so you can follow them from stack to stack. The crates that just moved are outlined.</p>
+  <div class="top"><div class="seg" id="dSeg" role="group" aria-label="Puzzle input"></div><div class="seg" id="pSeg" role="group" aria-label="Crane"></div><button type="button" class="btn" id="play">Play</button><input type="range" id="step" min="0" max="1" value="0" aria-label="Move"></div>
+  <div class="main">
+    <div class="col">
+      <div class="fig" id="mFig"><canvas role="img" aria-label="The stacks of crates after the current move"></canvas></div>
+      <div class="legend"><span><i style="border:2px solid #f6f2ee;background:none"></i>the crates that just moved</span><span><i style="background:#38b39b"></i>top letters: the answer so far</span></div>
+    </div>
+    <div class="col">
+      <div class="card status" id="status" aria-live="polite"></div>
+      <div class="answers"><div class="card"><p>Part 1: CrateMover 9000</p><div class="big" id="a1"></div></div><div class="card"><p>Part 2: CrateMover 9001</p><div class="big" id="a2"></div></div></div>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const ALL={"example":{"text":"    [D]    \n[N] [C]    \n[Z] [M] [P]\n 1   2   3 \n\nmove 1 from 2 to 1\nmove 3 from 1 to 3\nmove 2 from 2 to 1\nmove 1 from 1 to 2","answers":["CMZ","MCD"],"name":"example"},"input":{"text":"                        [Z] [W] [Z]\n        [D] [M]         [L] [P] [G]\n    [S] [N] [R]         [S] [F] [N]\n    [N] [J] [W]     [J] [F] [D] [F]\n[N] [H] [G] [J]     [H] [Q] [H] [P]\n[V] [J] [T] [F] [H] [Z] [R] [L] [M]\n[C] [M] [C] [D] [F] [T] [P] [S] [S]\n[S] [Z] [M] [T] [P] [C] [D] [C] [D]\n 1   2   3   4   5   6   7   8   9 \n\nmove 3 from 9 to 6\nmove 7 from 6 to 2\nmove 1 from 1 to 5\nmove 7 from 7 to 1\nmove 3 from 9 to 7\nmove 1 from 9 to 1\nmove 1 from 7 to 2\nmove 11 from 1 to 8\nmove 9 from 8 to 2\nmove 1 from 6 to 7\nmove 3 from 7 to 3\nmove 7 from 3 to 4\nmove 9 from 8 to 7\nmove 3 from 3 to 1\nmove 2 from 5 to 2\nmove 6 from 7 to 3\nmove 1 from 1 to 7\nmove 1 from 9 to 2\nmove 1 from 5 to 3\nmove 1 from 8 to 2\nmove 2 from 7 to 5\nmove 1 from 1 to 4\nmove 3 from 5 to 8\nmove 2 from 8 to 7\nmove 1 from 8 to 9\nmove 7 from 3 to 1\nmove 8 from 2 to 5\nmove 3 from 7 to 3\nmove 1 from 5 to 1\nmove 1 from 9 to 6\nmove 1 from 7 to 4\nmove 1 from 6 to 3\nmove 1 from 7 to 1\nmove 9 from 4 to 5\nmove 8 from 1 to 2\nmove 3 from 3 to 2\nmove 1 from 1 to 6\nmove 7 from 5 to 6\nmove 1 from 1 to 5\nmove 1 from 3 to 5\nmove 21 from 2 to 3\nmove 8 from 6 to 3\nmove 5 from 4 to 9\nmove 9 from 3 to 8\nmove 17 from 3 to 5\nmove 6 from 2 to 1\nmove 2 from 9 to 1\nmove 3 from 3 to 6\nmove 3 from 2 to 5\nmove 7 from 8 to 2\nmove 3 from 6 to 9\nmove 2 from 2 to 4\nmove 1 from 2 to 6\nmove 2 from 2 to 6\nmove 2 from 6 to 5\nmove 1 from 6 to 1\nmove 2 from 2 to 7\nmove 1 from 8 to 2\nmove 4 from 9 to 1\nmove 4 from 1 to 6\nmove 1 from 8 to 5\nmove 3 from 6 to 9\nmove 1 from 9 to 1\nmove 2 from 9 to 2\nmove 4 from 4 to 5\nmove 1 from 7 to 8\nmove 1 from 7 to 5\nmove 8 from 1 to 8\nmove 1 from 1 to 9\nmove 1 from 6 to 8\nmove 2 from 2 to 6\nmove 1 from 1 to 3\nmove 1 from 2 to 5\nmove 1 from 3 to 4\nmove 3 from 9 to 4\nmove 4 from 4 to 1\nmove 29 from 5 to 1\nmove 2 from 6 to 3\nmove 2 from 3 to 5\nmove 2 from 5 to 9\nmove 7 from 8 to 1\nmove 3 from 8 to 6\nmove 6 from 1 to 6\nmove 2 from 9 to 8\nmove 2 from 5 to 3\nmove 3 from 5 to 6\nmove 2 from 5 to 6\nmove 1 from 5 to 1\nmove 2 from 3 to 9\nmove 1 from 8 to 6\nmove 1 from 8 to 3\nmove 1 from 3 to 5\nmove 5 from 1 to 5\nmove 5 from 6 to 2\nmove 25 from 1 to 9\nmove 9 from 9 to 3\nmove 7 from 6 to 8\nmove 9 from 5 to 9\nmove 2 from 6 to 5\nmove 6 from 9 to 7\nmove 1 from 6 to 8\nmove 3 from 2 to 1\nmove 3 from 8 to 1\nmove 5 from 9 to 6\nmove 3 from 9 to 1\nmove 4 from 6 to 9\nmove 2 from 7 to 4\nmove 1 from 4 to 1\nmove 1 from 6 to 2\nmove 7 from 1 to 6\nmove 1 from 9 to 8\nmove 9 from 3 to 9\nmove 5 from 1 to 7\nmove 1 from 5 to 7\nmove 3 from 1 to 7\nmove 3 from 6 to 7\nmove 8 from 9 to 1\nmove 3 from 7 to 3\nmove 1 from 5 to 6\nmove 3 from 1 to 7\nmove 4 from 1 to 4\nmove 2 from 8 to 5\nmove 1 from 4 to 2\nmove 3 from 2 to 7\nmove 2 from 6 to 4\nmove 1 from 1 to 2\nmove 18 from 7 to 5\nmove 1 from 7 to 5\nmove 1 from 2 to 3\nmove 4 from 5 to 9\nmove 1 from 2 to 1\nmove 2 from 3 to 9\nmove 2 from 3 to 4\nmove 2 from 6 to 5\nmove 1 from 8 to 3\nmove 4 from 9 to 7\nmove 1 from 1 to 9\nmove 3 from 5 to 2\nmove 2 from 8 to 6\nmove 2 from 6 to 1\nmove 5 from 5 to 7\nmove 7 from 9 to 7\nmove 11 from 5 to 9\nmove 3 from 7 to 6\nmove 6 from 4 to 9\nmove 5 from 7 to 3\nmove 6 from 3 to 6\nmove 2 from 1 to 2\nmove 2 from 4 to 9\nmove 6 from 9 to 2\nmove 1 from 7 to 5\nmove 10 from 2 to 9\nmove 4 from 9 to 4\nmove 1 from 4 to 3\nmove 31 from 9 to 3\nmove 1 from 9 to 4\nmove 6 from 3 to 8\nmove 1 from 5 to 8\nmove 5 from 6 to 4\nmove 4 from 3 to 2\nmove 1 from 4 to 6\nmove 22 from 3 to 7\nmove 6 from 4 to 7\nmove 4 from 6 to 2\nmove 8 from 8 to 1\nmove 3 from 2 to 8\nmove 2 from 1 to 9\nmove 1 from 2 to 6\nmove 3 from 2 to 5\nmove 2 from 5 to 4\nmove 2 from 6 to 4\nmove 24 from 7 to 4\nmove 1 from 7 to 4\nmove 2 from 1 to 5\nmove 2 from 9 to 6\nmove 10 from 4 to 6\nmove 3 from 1 to 6\nmove 6 from 7 to 1\nmove 2 from 2 to 3\nmove 1 from 7 to 4\nmove 2 from 8 to 4\nmove 1 from 8 to 5\nmove 4 from 5 to 2\nmove 5 from 4 to 1\nmove 2 from 7 to 8\nmove 2 from 8 to 4\nmove 5 from 6 to 3\nmove 2 from 4 to 3\nmove 1 from 7 to 5\nmove 2 from 3 to 6\nmove 1 from 5 to 1\nmove 3 from 6 to 8\nmove 11 from 4 to 3\nmove 7 from 6 to 1\nmove 3 from 8 to 1\nmove 1 from 2 to 3\nmove 2 from 6 to 9\nmove 2 from 2 to 3\nmove 3 from 4 to 3\nmove 2 from 9 to 4\nmove 1 from 6 to 3\nmove 5 from 1 to 2\nmove 2 from 4 to 3\nmove 24 from 3 to 7\nmove 3 from 3 to 9\nmove 1 from 2 to 6\nmove 1 from 2 to 5\nmove 1 from 6 to 1\nmove 4 from 2 to 1\nmove 2 from 9 to 2\nmove 1 from 2 to 4\nmove 18 from 7 to 5\nmove 1 from 2 to 1\nmove 1 from 9 to 1\nmove 2 from 5 to 7\nmove 13 from 1 to 8\nmove 3 from 4 to 9\nmove 7 from 1 to 7\nmove 13 from 7 to 6\nmove 1 from 9 to 5\nmove 3 from 4 to 3\nmove 1 from 9 to 8\nmove 3 from 1 to 3\nmove 1 from 9 to 5\nmove 2 from 1 to 4\nmove 2 from 7 to 3\nmove 4 from 3 to 1\nmove 1 from 1 to 5\nmove 9 from 6 to 7\nmove 5 from 7 to 1\nmove 2 from 4 to 1\nmove 4 from 6 to 1\nmove 3 from 5 to 3\nmove 3 from 3 to 5\nmove 7 from 1 to 6\nmove 6 from 6 to 1\nmove 1 from 6 to 8\nmove 2 from 7 to 9\nmove 2 from 1 to 5\nmove 1 from 3 to 7\nmove 7 from 5 to 9\nmove 10 from 1 to 5\nmove 8 from 8 to 4\nmove 6 from 4 to 8\nmove 1 from 4 to 1\nmove 2 from 9 to 8\nmove 2 from 1 to 3\nmove 2 from 7 to 3\nmove 1 from 7 to 8\nmove 4 from 3 to 8\nmove 1 from 3 to 2\nmove 20 from 5 to 8\nmove 1 from 2 to 4\nmove 4 from 9 to 4\nmove 4 from 4 to 5\nmove 18 from 8 to 6\nmove 3 from 9 to 6\nmove 1 from 3 to 9\nmove 10 from 8 to 7\nmove 7 from 7 to 9\nmove 7 from 8 to 5\nmove 3 from 7 to 8\nmove 6 from 5 to 1\nmove 6 from 9 to 4\nmove 1 from 9 to 6\nmove 1 from 3 to 6\nmove 1 from 8 to 5\nmove 1 from 9 to 4\nmove 12 from 6 to 7\nmove 5 from 7 to 1\nmove 6 from 8 to 5\nmove 1 from 5 to 1\nmove 3 from 5 to 3\nmove 8 from 4 to 9\nmove 2 from 3 to 7\nmove 4 from 7 to 2\nmove 10 from 5 to 6\nmove 11 from 1 to 6\nmove 4 from 2 to 5\nmove 1 from 3 to 8\nmove 1 from 8 to 9\nmove 1 from 4 to 7\nmove 3 from 7 to 4\nmove 1 from 1 to 6\nmove 1 from 4 to 7\nmove 1 from 7 to 1\nmove 4 from 5 to 2\nmove 3 from 7 to 1\nmove 2 from 4 to 8\nmove 20 from 6 to 8\nmove 4 from 1 to 5\nmove 2 from 5 to 2\nmove 6 from 6 to 1\nmove 5 from 1 to 8\nmove 7 from 6 to 2\nmove 6 from 9 to 7\nmove 2 from 9 to 8\nmove 2 from 7 to 4\nmove 4 from 2 to 6\nmove 3 from 5 to 8\nmove 12 from 8 to 7\nmove 1 from 4 to 3\nmove 1 from 2 to 9\nmove 1 from 9 to 2\nmove 1 from 6 to 8\nmove 1 from 3 to 1\nmove 2 from 1 to 6\nmove 1 from 4 to 2\nmove 3 from 6 to 2\nmove 2 from 5 to 7\nmove 1 from 9 to 8\nmove 6 from 2 to 4\nmove 17 from 7 to 1\nmove 10 from 1 to 7\nmove 4 from 2 to 6\nmove 10 from 7 to 8\nmove 3 from 6 to 2\nmove 4 from 4 to 1\nmove 2 from 6 to 4\nmove 4 from 2 to 6\nmove 1 from 7 to 1\nmove 2 from 4 to 3\nmove 12 from 1 to 7\nmove 5 from 6 to 3\nmove 17 from 8 to 2\nmove 4 from 3 to 8\nmove 1 from 4 to 2\nmove 20 from 8 to 7\nmove 19 from 2 to 6\nmove 7 from 6 to 3\nmove 7 from 3 to 5\nmove 2 from 5 to 7\nmove 4 from 6 to 9\nmove 1 from 4 to 2\nmove 1 from 2 to 1\nmove 2 from 3 to 6\nmove 1 from 2 to 6\nmove 1 from 3 to 1\nmove 4 from 6 to 2\nmove 1 from 5 to 9\nmove 7 from 7 to 3\nmove 7 from 3 to 8\nmove 5 from 8 to 1\nmove 2 from 8 to 3\nmove 1 from 2 to 1\nmove 3 from 5 to 6\nmove 1 from 3 to 9\nmove 2 from 9 to 2\nmove 8 from 1 to 7\nmove 3 from 7 to 6\nmove 2 from 2 to 4\nmove 21 from 7 to 3\nmove 10 from 3 to 1\nmove 2 from 9 to 2\nmove 7 from 3 to 4\nmove 3 from 3 to 7\nmove 4 from 2 to 3\nmove 3 from 7 to 8\nmove 1 from 3 to 6\nmove 1 from 3 to 2\nmove 4 from 7 to 9\nmove 10 from 1 to 6\nmove 1 from 5 to 9\nmove 6 from 7 to 2\nmove 24 from 6 to 5\nmove 2 from 8 to 4\nmove 1 from 8 to 6\nmove 2 from 2 to 9\nmove 5 from 2 to 7\nmove 1 from 2 to 9\nmove 11 from 4 to 1\nmove 3 from 3 to 2\nmove 4 from 9 to 7\nmove 1 from 1 to 5\nmove 1 from 6 to 1\nmove 5 from 1 to 9\nmove 5 from 9 to 7\nmove 5 from 7 to 5\nmove 23 from 5 to 2\nmove 5 from 7 to 8\nmove 6 from 5 to 6\nmove 1 from 3 to 7\nmove 1 from 5 to 7\nmove 6 from 7 to 8\nmove 3 from 6 to 1\nmove 2 from 8 to 7\nmove 4 from 2 to 1\nmove 4 from 8 to 5\nmove 7 from 2 to 3\nmove 1 from 7 to 4\nmove 1 from 4 to 7\nmove 4 from 3 to 8\nmove 6 from 1 to 9\nmove 4 from 8 to 6\nmove 3 from 1 to 5\nmove 3 from 8 to 5\nmove 1 from 1 to 8\nmove 3 from 9 to 1\nmove 3 from 6 to 7\nmove 1 from 7 to 9\nmove 3 from 8 to 3\nmove 8 from 5 to 7\nmove 11 from 2 to 8\nmove 5 from 8 to 3\nmove 1 from 8 to 7\nmove 10 from 3 to 4\nmove 2 from 5 to 8\nmove 3 from 9 to 2\nmove 1 from 9 to 6\nmove 7 from 2 to 7\nmove 6 from 9 to 4\nmove 1 from 8 to 5\nmove 3 from 6 to 8\nmove 1 from 5 to 3\nmove 2 from 3 to 1\nmove 6 from 1 to 3\nmove 13 from 7 to 5\nmove 16 from 4 to 3\nmove 2 from 1 to 5\nmove 5 from 5 to 4\nmove 11 from 3 to 4\nmove 2 from 7 to 1\nmove 7 from 3 to 1\nmove 2 from 8 to 3\nmove 8 from 1 to 9\nmove 12 from 4 to 8\nmove 1 from 1 to 4\nmove 2 from 6 to 2\nmove 3 from 7 to 8\nmove 2 from 4 to 6\nmove 5 from 8 to 1\nmove 3 from 7 to 5\nmove 6 from 5 to 7\nmove 2 from 2 to 5\nmove 1 from 4 to 9\nmove 5 from 1 to 8\nmove 6 from 3 to 1\nmove 7 from 5 to 7\nmove 7 from 9 to 2\nmove 1 from 6 to 7\nmove 1 from 1 to 9\nmove 2 from 5 to 3\nmove 2 from 9 to 6\nmove 13 from 7 to 3\nmove 2 from 6 to 1\nmove 1 from 9 to 2\nmove 16 from 8 to 7\nmove 6 from 8 to 5\nmove 3 from 2 to 5\nmove 4 from 2 to 1\nmove 3 from 1 to 8\nmove 2 from 8 to 9\nmove 1 from 8 to 7\nmove 1 from 2 to 1\nmove 8 from 3 to 1\nmove 1 from 4 to 5\nmove 1 from 6 to 3\nmove 2 from 9 to 7\nmove 5 from 1 to 4\nmove 15 from 7 to 9\nmove 11 from 9 to 3\nmove 7 from 1 to 3\nmove 2 from 1 to 6\nmove 1 from 6 to 3\nmove 2 from 4 to 5\nmove 2 from 4 to 9\nmove 7 from 5 to 9\nmove 5 from 9 to 3\nmove 1 from 1 to 6\nmove 5 from 5 to 9\nmove 1 from 4 to 8\nmove 1 from 8 to 4\nmove 3 from 7 to 4\nmove 8 from 9 to 5\nmove 1 from 6 to 4\nmove 4 from 9 to 3\nmove 1 from 9 to 3\nmove 23 from 3 to 1\nmove 12 from 1 to 2\nmove 6 from 1 to 9\nmove 5 from 9 to 7\nmove 3 from 3 to 7\nmove 6 from 4 to 3\nmove 1 from 6 to 8\nmove 6 from 1 to 2\nmove 3 from 7 to 3\nmove 3 from 2 to 5\nmove 10 from 3 to 5\nmove 1 from 1 to 8\nmove 12 from 2 to 5\nmove 3 from 2 to 9\nmove 2 from 8 to 4\nmove 13 from 5 to 1\nmove 2 from 9 to 2\nmove 2 from 1 to 3\nmove 11 from 3 to 1\nmove 2 from 2 to 1\nmove 2 from 1 to 9\nmove 16 from 1 to 7\nmove 17 from 5 to 8\nmove 1 from 1 to 2\nmove 3 from 9 to 6","answers":["CNSZFDVLJ","QNDWLMGNS"],"name":"input"}};
+// ---- kit: shared helpers (same in every day's page)
+const $=id=>document.getElementById(id);
+const fmt=n=>typeof n==='number'?n.toLocaleString('en-GB'):String(n);
+const PAL=['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23'];
+const COL={bg:'#141110',surf:'#181412',edge:'#3a322e',ink:'#f0ebe7',mute:'#a89d95',grid:'#2b2420',teal:'#38b39b',orange:'#f0602f'};
+const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>{const A=hex2rgb(a),B=hex2rgb(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+// A canvas filling a .fig element, redrawn when its size changes.
+function Fig(id,draw){
+  const el=$(id),cv=el.querySelector('canvas')||el.appendChild(document.createElement('canvas')),ctx=cv.getContext('2d');
+  const f={el,cv,ctx,w:0,h:0,dpr:1,draw,key:''};
+  f.size=()=>{const k=[el.clientWidth,el.clientHeight,devicePixelRatio].join();if(k===f.key)return false;f.key=k;
+    f.dpr=devicePixelRatio||1;f.w=el.clientWidth;f.h=el.clientHeight;cv.width=Math.round(f.w*f.dpr);cv.height=Math.round(f.h*f.dpr);return true;};
+  f.redraw=()=>{if(!f.w)f.size();ctx.setTransform(f.dpr,0,0,f.dpr,0,0);ctx.fillStyle=COL.surf;ctx.fillRect(0,0,f.w,f.h);f.draw&&f.draw(ctx,f.w,f.h);};
+  new ResizeObserver(()=>requestAnimationFrame(()=>{if(f.size())f.redraw();})).observe(el);
+  f.size();return f;
+}
+// Segmented buttons: seg('dataSeg',[['example','Example'],...],key,onpick)
+function seg(id,opts,initial,onpick){
+  const el=$(id);el.innerHTML='';const bs={};
+  for(const [k,label] of opts){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{pick(k);onpick(k);};el.appendChild(b);bs[k]=b;}
+  const pick=k=>{for(const j in bs)bs[j].setAttribute('aria-pressed',j===String(k));};pick(initial);return pick;
+}
+// Play button + range slider over frames 0..n.
+function Player(onset,{play='play',step='step',delay=()=>60,stride=()=>1}={}){
+  const P={n:0,k:0,on:false,t:0};
+  P.set=k=>{P.k=Math.max(0,Math.min(P.n,k));$(step).value=P.k;onset(P.k);};
+  P.reset=(n,k=0)=>{P.stop();P.n=n;$(step).max=n;P.set(k);};
+  const tick=()=>{if(P.k>=P.n){P.stop();return;}P.set(P.k+stride(P.k));P.t=setTimeout(tick,delay(P.k));};
+  P.start=()=>{if(P.k>=P.n)P.set(0);P.on=true;$(play).textContent='Pause';P.t=setTimeout(tick,200);};
+  P.stop=()=>{P.on=false;clearTimeout(P.t);$(play).textContent='Play';};
+  $(play).onclick=()=>P.on?P.stop():P.start();
+  $(step).oninput=e=>{P.stop();P.set(+e.target.value);};
+  return P;
+}
+// Tooltip.
+const TIP=(()=>{const d=document.createElement('div');d.className='tip';document.body.appendChild(d);
+  return {show(e,html){d.innerHTML=html;d.style.display='block';const r=d.getBoundingClientRect();
+    let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;d.style.left=x+'px';d.style.top=y+'px';},
+    hide(){d.style.display='none';}};})();
+// Fit a W x H grid of cells into a w x h box; returns {cell,x0,y0}.
+function fitGrid(w,h,W,H,pad=8,dpr=1){const cell=Math.max(.2,Math.min((w-2*pad)/W,(h-2*pad)/H));const c=cell>=2?Math.floor(cell*dpr)/dpr:cell;
+  return {cell:c,x0:Math.floor((w-W*c)/2),y0:Math.floor((h-H*c)/2)};}
+// Paint a W x H grid with rgb(i) -> [r,g,b] (or null for background), crisp.
+const _off=document.createElement('canvas');
+function paintGrid(ctx,W,H,rgb,g){const o=_off;o.width=W;o.height=H;const ox=o.getContext('2d'),img=ox.createImageData(W,H),bg=hex2rgb(COL.surf);
+  for(let i=0;i<W*H;i++){const c=rgb(i)||bg;img.data[i*4]=c[0];img.data[i*4+1]=c[1];img.data[i*4+2]=c[2];img.data[i*4+3]=255;}
+  ox.putImageData(img,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(o,g.x0,g.y0,W*(g.cw||g.cell),H*(g.ch||g.cell));}
+// Line chart. series: [{v:[...],color,label}] ; opts {x0:1, mark:k, ylab, xlab, log, bars}
+function chart(ctx,w,h,series,o={}){
+  const L=o.L||56,R=12,T=12,B=28,n=Math.max(...series.map(s=>s.v.length)),x0=o.x0??0;
+  let lo=o.min??0,hi=o.max??series.reduce((m,s)=>s.v.reduce((a,b)=>b>a?b:a,m),-Infinity);
+  if(o.min===undefined){lo=Math.min(0,series.reduce((m,s)=>s.v.reduce((a,b)=>b<a?b:a,m),Infinity));}
+  if(hi===lo)hi=lo+1;
+  const tr=o.log?v=>Math.log10(Math.max(1,v)):v=>v,TL=tr(o.log?1:lo),TH=tr(hi);
+  const X=k=>L+(w-L-R)*(n<=1?.5:(o.bars?(k+.5)/n:k/(n-1))),Y=v=>h-B-(h-T-B)*(tr(v)-TL)/(TH-TL);
+  ctx.font='12px Barlow,sans-serif';ctx.fillStyle=COL.mute;ctx.textAlign='right';ctx.textBaseline='middle';ctx.lineWidth=1;
+  const ticks=o.log?Array.from({length:Math.floor(TH/Math.ceil(TH/5))+1},(_,i)=>10**(i*Math.ceil(TH/5))):[lo,hi-lo>20?Math.round((lo+hi)/2):(lo+hi)/2,hi];
+  for(const t of ticks){ctx.strokeStyle=COL.grid;ctx.beginPath();ctx.moveTo(L,Y(t));ctx.lineTo(w-R,Y(t));ctx.stroke();ctx.fillText(short(t),L-6,Y(t));}
+  ctx.textAlign='center';const every=niceEvery(n);for(let k=0;k<n;k+=every)ctx.fillText(fmt(k+x0),X(k),h-B+14);
+  if(o.xlab){ctx.textAlign='right';const tw=ctx.measureText(o.xlab).width;ctx.fillStyle=COL.surf;ctx.fillRect(w-R-tw-4,T-2,tw+6,16);ctx.fillStyle=COL.mute;ctx.fillText(o.xlab,w-R,T+6);}
+  if(o.ylab){ctx.textAlign='left';ctx.fillText(o.ylab,L+4,T+6);}
+  for(const s of series){ctx.strokeStyle=s.color;ctx.fillStyle=s.color;ctx.lineWidth=2;
+    if(o.bars){const bw=Math.max(1,(w-L-R)/n-(n<80?2:0));s.v.forEach((v,k)=>{const y=Y(v),y0=Y(Math.max(lo,0));ctx.fillStyle=s.colors?s.colors[k]:s.color;ctx.fillRect(X(k)-bw/2,Math.min(y,y0),bw,Math.max(1,Math.abs(y0-y)));});}
+    else{ctx.beginPath();s.v.forEach((v,k)=>k?ctx.lineTo(X(k),Y(v)):ctx.moveTo(X(k),Y(v)));ctx.stroke();}}
+  if(o.mark!=null&&o.mark>=0&&o.mark<n){ctx.strokeStyle=COL.ink;ctx.setLineDash([3,3]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(o.mark),T);ctx.lineTo(X(o.mark),h-B);ctx.stroke();ctx.setLineDash([]);
+    if(!o.bars)for(const s of series)if(o.mark<s.v.length){ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(X(o.mark),Y(s.v[o.mark]),4.5,0,7);ctx.fill();ctx.strokeStyle=COL.surf;ctx.lineWidth=2;ctx.stroke();}}
+  return {X,Y,L,R,T,B};
+}
+function niceEvery(n){for(const e of [1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,1e5,2e5,5e5,1e6])if(n/e<=10)return e;return 1e7;}
+function short(v){const a=Math.abs(v);if(a>=1e12)return (v/1e12).toFixed(a>=1e13?0:1)+'T';if(a>=1e9)return (v/1e9).toFixed(a>=1e10?0:1)+'B';if(a>=1e6)return (v/1e6).toFixed(a>=1e7?0:1)+'M';if(a>=1e4)return (v/1e3).toFixed(0)+'k';return fmt(Math.round(v*100)/100);}
+// Which dataset to start with: #example / #input / #anything
+const HASH=location.hash.slice(1);
+// ---- end kit
+
+let D,part=2,start,moves,frames;
+function parse(){const [draw,rest]=D.text.split(/\n\s*\n/);const rows=draw.split('\n').filter(l=>l.includes('['));const N=Math.max(...draw.split('\n').filter(l=>/^\s*1/.test(l))[0].trim().split(/\s+/).map(Number));
+  start=[...Array(N)].map(()=>[]);for(let r=rows.length-1;r>=0;r--)for(let i=0;i<N;i++){const ch=rows[r][4*i+1];if(ch&&ch!==' ')start[i].push(ch);}
+  moves=rest.trim().split('\n').map(l=>l.match(/\d+/g).map(Number));}
+function sim(p,keep){const s=start.map(a=>a.slice()),fr=keep?[{s:s.map(a=>a.slice()),moved:null}]:null;for(const [n,a,b] of moves){const take=s[a-1].splice(s[a-1].length-n,n);if(p===1)take.reverse();s[b-1].push(...take);if(keep)fr.push({s:s.map(x=>x.slice()),moved:[b-1,n]});}
+  return keep?fr:s.map(x=>x.at(-1)||'').join('');}
+const LET=ch=>{const i=ch.charCodeAt(0)-65;return `hsl(${(i*137.5)%360} 45% 45%)`;};
+const mf=Fig('mFig',(c,w,h)=>{const f=frames[P.k],N=f.s.length,maxH=Math.max(...frames.map(x=>Math.max(...x.s.map(a=>a.length)))),cw=Math.min(54,(w-20)/N),ch=Math.min(30,(h-50)/maxH),x0=(w-N*cw)/2,base=h-28;
+  c.textAlign='center';f.s.forEach((st,i)=>{st.forEach((L,j)=>{const x=x0+i*cw+3,y=base-(j+1)*ch;c.fillStyle=LET(L);c.fillRect(x,y+1,cw-6,ch-2);c.fillStyle=COL.ink;c.font=`600 ${Math.min(15,ch*.6)}px Barlow,sans-serif`;c.fillText(L,x+(cw-6)/2,y+ch*.68);});
+    if(st.length){const y=base-st.length*ch;c.fillStyle=COL.teal;c.fillRect(x0+i*cw+3,y-5,cw-6,3);}
+    c.fillStyle=COL.mute;c.font='12px Barlow,sans-serif';c.fillText(i+1,x0+(i+.5)*cw,h-10);});
+  c.strokeStyle='#5a4f48';c.beginPath();c.moveTo(x0,base+.5);c.lineTo(x0+N*cw,base+.5);c.stroke();
+  if(f.moved){const [b,n]=f.moved,L=f.s[b].length;c.strokeStyle=COL.ink;c.lineWidth=2;c.strokeRect(x0+b*cw+2,base-L*ch,cw-4,n*ch);c.lineWidth=1;}});
+function show(){mf.redraw();const i=P.k,f=frames[i],tops=f.s.map(a=>a.at(-1)||' ').join('');
+  $('status').innerHTML=`<h2>Move ${fmt(i)} of ${fmt(moves.length)}</h2><p>${i?`move ${moves[i-1][0]} from ${moves[i-1][1]} to ${moves[i-1][2]}${part===1&&moves[i-1][0]>1?': one at a time, so they land reversed':''}.`:'The starting stacks.'}</p><p>Tops now: <b style="letter-spacing:.15em">${tops}</b></p>`;}
+const P=Player(show,{delay:()=>moves.length>50?40:600});
+function setPart(p){part=p;frames=sim(p,true);P.reset(moves.length,moves.length);}
+function pick(k){D=ALL[k];parse();console.assert(sim(1)===D.answers[0]&&sim(2)===D.answers[1],'tops');$('a1').textContent=D.answers[0];$('a2').textContent=D.answers[1];$('h1').textContent=D.answers[1];setPart(part);}
+part=HASH.endsWith('1')?1:2;const k0=HASH.startsWith('example')?'example':'input';
+seg('dSeg',[['example','Example'],['input','Your input']],k0,pick);
+seg('pSeg',[[1,'Part 1: CrateMover 9000'],[2,'Part 2: CrateMover 9001']],part,p=>setPart(+p));
+pick(k0);
+}
+</script>
+</body>
+</html>
