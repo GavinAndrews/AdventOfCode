@@ -1,7 +1,7 @@
 import fileinput
 
 FNAME="input.txt"
-#FNAME="example1.txt"
+#FNAME="test.txt"
 
 input_list = [line.strip() for line in fileinput.input(files=FNAME)]
 

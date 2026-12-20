@@ -138,5 +138,5 @@ fun solveFile(fname: String, part: Part = Part.ONE): Int {
 
 fun main(args: Array<String>) {
 //    solveFile("main/aoc2017/day13/input.txt", Part.ONE)
-    solveFile("main/aoc2017/day13/example.txt", Part.ONE)
+    solveFile("main/aoc2017/day13/test.txt", Part.ONE)
 }

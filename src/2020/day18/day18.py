@@ -80,8 +80,8 @@ def p_error(p):
 parser = yacc.yacc(debug=True, write_tables=False)
 
 fname = "input.txt"
-# fname = "example1.txt"
-# fname = "example2.txt"
+# fname = "test.txt"
+# fname = "test2.txt"
 
 sum = 0
 

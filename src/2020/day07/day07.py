@@ -4,8 +4,8 @@ from itertools import chain
 import networkx as nx
 
 fname = "input.txt"
-#fname = "example1.txt"
-#fname = "example2.txt"
+#fname = "test.txt"
+#fname = "test2.txt"
 
 lines = list(map(lambda s: s.strip(), fileinput.input(files=fname)))
 

@@ -4,8 +4,8 @@ import re
 lines = list(fileinput.input(files="input.txt"))
 
 
-# lines = list(fileinput.input(files="example2.txt"))
-# lines = list(fileinput.input(files="example1.txt"))
+# lines = list(fileinput.input(files="test2.txt"))
+# lines = list(fileinput.input(files="test.txt"))
 
 
 def get_chunk():

@@ -98,7 +98,7 @@ parser = yacc.yacc(debug=False, write_tables=False, errorlog=yacc.NullLogger())
 num_valid = 0
 
 lines = list(fileinput.input(files="input.txt"))
-#lines = list(fileinput.input(files="example1.txt"))
+#lines = list(fileinput.input(files="test.txt"))
 for line in lines:
     crange, password = parser.parse(line.strip())
     start, stop = crange[0]

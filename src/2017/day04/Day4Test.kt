@@ -7,7 +7,7 @@ class Day2Test {
 
     @Test
     fun testPart1Example() {
-        Assert.assertEquals(solveFile("main/aoc2017/day04/example.txt", Part.ONE), 2)
+        Assert.assertEquals(solveFile("main/aoc2017/day04/test.txt", Part.ONE), 2)
     }
 
     @Test

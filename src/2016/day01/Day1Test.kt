@@ -9,7 +9,7 @@ class Day1Test {
     @Test
     fun testExample() {
 
-        val lines = File("main/aoc2016/day01/example.txt").readLines()
+        val lines = File("main/aoc2016/day01/test.txt").readLines()
         val d = processInstructionSequence(lines[0],false)
         Assert.assertEquals(12, d)
     }

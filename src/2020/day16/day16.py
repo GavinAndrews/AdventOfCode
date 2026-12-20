@@ -39,7 +39,7 @@ def parse_file(fname):
                 nearby_tickets.append(list(map(int, line.split(","))))
 
 
-# INPUT_FILE = 'example2.txt'
+# INPUT_FILE = 'test2.txt'
 INPUT_FILE = 'input.txt'
 
 parse_file(INPUT_FILE)

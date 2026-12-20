@@ -129,9 +129,9 @@ if __name__ == '__main__':
     # print(r.ore_cost())
 
     n = 2690795 # input.txt
-    #n = 82892753 # example3.txt.txt
-   # n = 5586022   # example4.txt
-#    n = 460664  # example5.txt
+    #n = 82892753 # test3.txt.txt
+   # n = 5586022   # test4.txt
+#    n = 460664  # test5.txt
 
     while True:
         required = calculate_ore_requirement(n)

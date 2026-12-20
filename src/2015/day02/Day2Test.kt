@@ -7,7 +7,7 @@ class Day2Test {
 
     @Test
     fun testExample() {
-        val (paper, ribbon) = solveFile("main/aoc2015/day02/example.txt")
+        val (paper, ribbon) = solveFile("main/aoc2015/day02/test.txt")
         Assert.assertEquals(paper, 101)
         Assert.assertEquals(ribbon, 48)
     }

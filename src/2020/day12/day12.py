@@ -121,7 +121,7 @@ def part2():
 
     print(f"d: {abs(loc_x)+abs(loc_y)}")
 
-#INPUT_FILE = 'example1.txt'
+#INPUT_FILE = 'test.txt'
 INPUT_FILE = 'input.txt'
 
 parse_file(INPUT_FILE)

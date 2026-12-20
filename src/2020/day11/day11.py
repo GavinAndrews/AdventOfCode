@@ -159,7 +159,7 @@ def solve(part, grid_elements):
 
 
 
-#INPUT_FILE = 'example1.txt'
+#INPUT_FILE = 'test.txt'
 INPUT_FILE = 'input.txt'
 
 parse_file(INPUT_FILE)

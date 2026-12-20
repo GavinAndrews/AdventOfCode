@@ -1,7 +1,7 @@
 import fileinput
 
 lines = list(fileinput.input(files="input.txt"))
-# lines = list(fileinput.input(files="example1.txt"))
+# lines = list(fileinput.input(files="test.txt"))
 
 rows = []
 width = 0

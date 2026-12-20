@@ -101,7 +101,7 @@ def part2():
     return solution
 
 
-#INPUT_FILE = 'example2.txt'
+#INPUT_FILE = 'test2.txt'
 INPUT_FILE = 'input.txt'
 
 parse_file(INPUT_FILE)

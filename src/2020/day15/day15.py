@@ -55,7 +55,7 @@ def part2():
     return 0
 
 
-#INPUT_FILE = 'example1.txt'
+#INPUT_FILE = 'test.txt'
 INPUT_FILE = 'input.txt'
 
 input_numbers = parse_file(INPUT_FILE)

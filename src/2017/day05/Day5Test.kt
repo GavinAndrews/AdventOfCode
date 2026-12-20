@@ -7,7 +7,7 @@ class Day5Test {
 
     @Test
     fun testPart1Example() {
-        Assert.assertEquals(5, solveFile("main/aoc2017/day05/example.txt", Part.ONE))
+        Assert.assertEquals(5, solveFile("main/aoc2017/day05/test.txt", Part.ONE))
     }
 
     @Test
@@ -17,7 +17,7 @@ class Day5Test {
 
     @Test
     fun testPart2Example() {
-        Assert.assertEquals(10, solveFile("main/aoc2017/day05/example.txt", Part.TWO))
+        Assert.assertEquals(10, solveFile("main/aoc2017/day05/test.txt", Part.TWO))
     }
 
     @Test

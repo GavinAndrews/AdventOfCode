@@ -11,7 +11,7 @@ fun main(args: Array<String>) {
 
     var total = 0
 
-//    val lines = File("src/day04/example.txt").readLines()
+//    val lines = File("src/day04/test.txt").readLines()
     val lines = File("main/aoc2016/day04/input.txt").readLines()
     for (l in lines) {
 
