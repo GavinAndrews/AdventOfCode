@@ -15,24 +15,18 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2017</a> / Day 7</p>
 <h1><span class="mute">2017 Day 7:</span> Recursive Circus</h1>
 <p><a href="https://adventofcode.com/2017/day/7">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#trees">Trees</a><a class="chip" href="../../algorithms.html#networkx">networkx library</a><a class="chip" href="../../algorithms.html#topological-sort">Topological sort</a><a class="chip" href="../../algorithms.html#recursion">Recursion</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">cyrupz</div></div><div class="card"><p>Part 2</p><div class="big">193</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
-<section><h2>Solution</h2><details class="code" open><summary>day07.py <span>Python, 46 lines</span></summary><pre><code class="language-python">import fileinput
+<section class="notes"><h2>Approach</h2><p>The tower is a networkx <code>DiGraph</code> with edges from each program to those standing on it.</p>
+<ul><li><b>Part 1:</b> the bottom program is the one node with no incoming edge: <code>cyrupz</code>.</li><li><b>Part 2:</b> walk the nodes in reverse topological order (children before parents), so each program's total is its own weight plus its children's totals. Then, still deepest first, find a program whose children's totals disagree. The odd child out (the total that appears once) is wrong by the difference from the others. In the input the search follows a chain of four levels out from the bottom, up to <code>cwwwj</code>: it weighs 201, but should weigh 193.</li></ul>
+<p>Deepest first matters: one wrong weight unbalances every program below it, all the way down to the bottom.</p>
+<p>The solution used to run at module level. It now has <code>read_tower</code>, <code>part1</code>, <code>totals</code> and <code>part2</code> functions, and the main checks the puzzle's example (<code>test.txt</code>: <code>tknk</code>, and <code>ugml</code> should weigh 60) first.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="recursive-circus.html">Open it full size</a>.</p><iframe class="viz" src="recursive-circus.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day07.py <span>Python, 63 lines</span></summary><pre><code class="language-python">import fileinput
 import re
 from collections import Counter
 
 import networkx as nx
-
-tower = nx.DiGraph()
-weight = {}
-for line in fileinput.input(&quot;input.txt&quot;):
-    if line.strip():
-        name, w, *above = re.findall(r&quot;\w+&quot;, line)
-        weight[name] = int(w)
-        tower.add_node(name)
-        tower.add_edges_from((name, child) for child in above)
 
 # Part 1: the name of the program at the bottom of the tower.
 #
@@ -50,20 +44,46 @@ for line in fileinput.input(&quot;input.txt&quot;):
 #    from the others&#x27; total. (Deepest first, because an error makes every
 #    program below it unbalanced too.)
 
-bottom = next(n for n, d in tower.in_degree() if d == 0)
-print(&quot;Part 1:&quot;, bottom)
+def read_tower(path):
+    tower = nx.DiGraph()
+    weight = {}
+    for line in fileinput.input(path):
+        if line.strip():
+            name, w, *above = re.findall(r&quot;\w+&quot;, line)
+            weight[name] = int(w)
+            tower.add_node(name)
+            tower.add_edges_from((name, child) for child in above)
+    return tower, weight
 
-total = {}
-for n in reversed(list(nx.topological_sort(tower))):  # step 2: children before parents
-    total[n] = weight[n] + sum(total[c] for c in tower.successors(n))
 
-for n in reversed(list(nx.topological_sort(tower))):  # step 3: deepest first
-    counts = Counter(total[c] for c in tower.successors(n))
-    if len(counts) &gt; 1:
-        (good, _), (bad, _) = counts.most_common()
-        odd = next(c for c in tower.successors(n) if total[c] == bad)
-        print(&quot;Part 2:&quot;, weight[odd] + good - bad)
-        break
+def part1(tower):
+    return next(n for n, d in tower.in_degree() if d == 0)
+
+
+def totals(tower, weight):
+    total = {}
+    for n in reversed(list(nx.topological_sort(tower))):  # step 2: children before parents
+        total[n] = weight[n] + sum(total[c] for c in tower.successors(n))
+    return total
+
+
+def part2(tower, weight):
+    &quot;&quot;&quot;(the corrected weight, the wrong program, its parent).&quot;&quot;&quot;
+    total = totals(tower, weight)
+    for n in reversed(list(nx.topological_sort(tower))):  # step 3: deepest first
+        counts = Counter(total[c] for c in tower.successors(n))
+        if len(counts) &gt; 1:
+            (good, _), (bad, _) = counts.most_common()
+            odd = next(c for c in tower.successors(n) if total[c] == bad)
+            return weight[odd] + good - bad, odd, n
+
+
+if __name__ == &#x27;__main__&#x27;:
+    t, w = read_tower(&quot;test.txt&quot;)
+    assert part1(t) == &quot;tknk&quot; and part2(t, w)[:2] == (60, &quot;ugml&quot;)
+    t, w = read_tower(&quot;input.txt&quot;)
+    print(&quot;Part 1:&quot;, part1(t))
+    print(&quot;Part 2:&quot;, part2(t, w)[0])
 </code></pre></details></section>
 <nav class="pager"><a href="../day06/index.html">&larr; Day 6</a><a href="../day08/index.html">Day 8 &rarr;</a></nav>
 </main>

@@ -15,10 +15,12 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2017</a> / Day 2</p>
 <h1><span class="mute">2017 Day 2:</span> Corruption Checksum</h1>
 <p><a href="https://adventofcode.com/2017/day/2">The puzzle on adventofcode.com</a> &middot; Kotlin</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#brute-force">Brute force</a><a class="chip" href="../../algorithms.html#sorting">Custom sorting</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">47623</div></div><div class="card"><p>Part 2</p><div class="big">312</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
+<section class="notes"><h2>Approach</h2><p>Written in Kotlin. The sheet is read into a map from <code>Position(x, y)</code> to value.</p>
+<ul><li><b>Part 1:</b> for each row, scan for the smallest and largest values and add up their differences: 47,623.</li><li><b>Part 2:</b> each row has exactly one pair where one value divides the other; try every ordered pair in the row (sorted largest first) and add up the quotients: 312.</li></ul>
+<p><code>Day2Test.kt</code> checks both answers; its file paths still point at the old <code>main/aoc2017/...</code> layout. The puzzle's examples are now in <code>test.txt</code> (checksum 18) and <code>test2.txt</code> (quotients 9). The Kotlin splits rows on tabs and assumes the sheet is square, so it can't read them: they are space-separated and ragged. There is no Kotlin compiler on the machine that builds the page, so the page's build repeats both parts in Python (splitting on any whitespace) and checks the examples and the answers.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="corruption-checksum.html">Open it full size</a>.</p><iframe class="viz" src="corruption-checksum.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>Day2.kt <span>Kotlin, 83 lines</span></summary><pre><code class="language-kotlin">package aoc2017.day02
 
 import java.io.File

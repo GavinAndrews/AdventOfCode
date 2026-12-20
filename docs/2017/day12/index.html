@@ -15,21 +15,16 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2017</a> / Day 12</p>
 <h1><span class="mute">2017 Day 12:</span> Digital Plumber</h1>
 <p><a href="https://adventofcode.com/2017/day/12">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#networkx">networkx library</a><a class="chip" href="../../algorithms.html#connected-components">Connected components</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">283</div></div><div class="card"><p>Part 2</p><div class="big">195</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
-<section><h2>Solution</h2><details class="code" open><summary>day12.py <span>Python, 21 lines</span></summary><pre><code class="language-python">import fileinput
+<section class="notes"><h2>Approach</h2><p>The pipes work both ways, so they make an undirected graph, and a group is a connected component of it.</p>
+<ul><li><b>Part 1:</b> the size of <code>nx.node_connected_component(pipes, 0)</code>: 283 programs, at most 41 pipes from program 0.</li><li><b>Part 2:</b> <code>nx.number_connected_components(pipes)</code>: 195 groups among the 2,000 programs, 68 of them a lone program piped only to itself.</li></ul>
+<p>The solution used to run at module level. It now has <code>read_pipes</code>, <code>part1</code> and <code>part2</code> functions, and the main checks the puzzle's example (<code>test.txt</code>: 6 and 2) first.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="digital-plumber.html">Open it full size</a>.</p><iframe class="viz" src="digital-plumber.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day12.py <span>Python, 36 lines</span></summary><pre><code class="language-python">import fileinput
 import re
 
 import networkx as nx
-
-pipes = nx.Graph()
-for line in fileinput.input(&quot;input.txt&quot;):
-    if line.strip():
-        first, *others = map(int, re.findall(r&quot;\d+&quot;, line))
-        pipes.add_node(first)
-        pipes.add_edges_from((first, o) for o in others)
 
 # Part 1: how many programs are in the group that contains program 0?
 #
@@ -37,8 +32,30 @@ for line in fileinput.input(&quot;input.txt&quot;):
 #
 # Part 2: how many groups are there? The number of connected components.
 
-print(&quot;Part 1:&quot;, len(nx.node_connected_component(pipes, 0)))
-print(&quot;Part 2:&quot;, nx.number_connected_components(pipes))
+def read_pipes(path):
+    pipes = nx.Graph()
+    for line in fileinput.input(path):
+        if line.strip():
+            first, *others = map(int, re.findall(r&quot;\d+&quot;, line))
+            pipes.add_node(first)
+            pipes.add_edges_from((first, o) for o in others)
+    return pipes
+
+
+def part1(pipes):
+    return len(nx.node_connected_component(pipes, 0))
+
+
+def part2(pipes):
+    return nx.number_connected_components(pipes)
+
+
+if __name__ == &#x27;__main__&#x27;:
+    example = read_pipes(&quot;test.txt&quot;)
+    assert (part1(example), part2(example)) == (6, 2)
+    pipes = read_pipes(&quot;input.txt&quot;)
+    print(&quot;Part 1:&quot;, part1(pipes))
+    print(&quot;Part 2:&quot;, part2(pipes))
 </code></pre></details></section>
 <nav class="pager"><a href="../day11/index.html">&larr; Day 11</a><a href="../day13/index.html">Day 13 &rarr;</a></nav>
 </main>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Inverse Captcha</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--surf:#181412;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--teal:#38b39b;--orange:#f0602f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1440px;margin:0 auto;display:grid;gap:14px}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+h1 b{color:var(--teal);white-space:nowrap}
+.lede{color:var(--mute);margin:0;max-width:100ch}
+.lede b{color:var(--ink);font-weight:600}
+code{font:14px ui-monospace,Consolas,monospace;color:var(--ink)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.top input[type=range]{flex:1 1 260px}
+.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:minmax(92px,auto);border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;padding:0 14px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+.btn{min-height:44px;min-width:84px;padding:0 16px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+.btn:hover{background:#28221f}
+select{min-height:44px;padding:0 10px;border:1px solid var(--edge);border-radius:6px;background:var(--panel)}
+input[type=range]{min-height:44px;margin:0;accent-color:var(--teal)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:16px;align-items:start}
+.col{display:grid;gap:12px}
+.fig{position:relative;border:1px solid var(--edge);border-radius:6px;background:var(--surf);overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.tall{height:clamp(420px,calc(100vh - 330px),760px)}
+.mid{height:300px}.short{height:220px}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:6px}
+.card p b{color:var(--ink);font-weight:600}
+.status{min-height:150px;font-variant-numeric:tabular-nums}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{font:700 28px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:14px}
+.legend span{display:inline-flex;gap:7px;align-items:center}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:2px}
+.legend i.ln{height:2px;width:22px;border-radius:0}
+.tip{position:fixed;pointer-events:none;z-index:9;background:#0d0b0a;border:1px solid var(--edge);border-radius:6px;padding:8px 10px;font-size:14px;line-height:1.4;max-width:340px;display:none;font-variant-numeric:tabular-nums}
+.tip b{font-weight:600}
+table.t{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;width:100%}
+table.t th,table.t td{padding:3px 8px;border-bottom:1px solid #2b2420;text-align:right}
+table.t th{color:var(--mute);font-weight:500}
+table.t td:first-child,table.t th:first-child{text-align:left}
+.scroll{max-height:340px;overflow:auto}
+@media(max-width:1100px){.main{grid-template-columns:minmax(0,1fr)}}
+
+#cFig{height:clamp(420px,calc(100vh - 300px),720px)}
+select.pick{background:var(--surf,#1d1917);color:var(--ink,#f2ede8);border:1px solid var(--edge,#3a3330);border-radius:8px;padding:8px 10px;font:inherit}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1 id="title"></h1>
+  <p class="lede">The input is one long string of digits, treated as a circle. <b>Part 1</b> adds up every digit that matches the next digit round. <b>Part 2</b> adds up every digit that matches the digit halfway round the circle. Your solution is Kotlin: one loop over the digits, with the digit to compare picked by a function for each part.</p>
+  <div class="top"><select class="pick" id="pick" aria-label="Puzzle input"></select><div class="seg" id="vSeg" role="group" aria-label="Part"></div></div>
+  <div class="main">
+    <div class="col">
+      <div class="fig" id="cFig"><canvas role="img" aria-label="The digits round a circle"></canvas></div>
+      <div class="legend" id="leg"></div>
+    </div>
+    <div class="col">
+      <div class="card status" id="status"></div>
+      <div class="answers"><div class="card"><p>Part 1: next digit</p><div class="big" id="a1"></div></div><div class="card"><p>Part 2: halfway round</p><div class="big" id="a2"></div></div></div>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const ALL={"example":{"label":"1122","digits":"1122","m1":[0,2],"m2":[],"answers":[3,0]},"example2":{"label":"1111","digits":"1111","m1":[0,1,2,3],"m2":[0,1,2,3],"answers":[4,4]},"example3":{"label":"1234","digits":"1234","m1":[],"m2":[],"answers":[0,0]},"example4":{"label":"91212129","digits":"91212129","m1":[7],"m2":[1,2,5,6],"answers":[9,6]},"example5":{"label":"1212","digits":"1212","m1":[],"m2":[0,1,2,3],"answers":[0,6]},"example6":{"label":"1221","digits":"1221","m1":[1,3],"m2":[],"answers":[3,0]},"example7":{"label":"123425","digits":"123425","m1":[],"m2":[1,4],"answers":[0,4]},"example8":{"label":"123123","digits":"123123","m1":[],"m2":[0,1,2,3,4,5],"answers":[0,12]},"example9":{"label":"12131415","digits":"12131415","m1":[],"m2":[0,2,4,6],"answers":[0,4]},"input":{"label":"Your input","digits":"9513446799636685297929646689682997114316733445451534532351778534251427172168183621874641711534917291674333857423799375512628489423332297538215855176592633692631974822259161766238385922277893623911332569448978771948316155868781496698895492971356383996932885518732997624253678694279666572149831616312497994856288871586777793459926952491318336997159553714584541897294117487641872629796825583725975692264125865827534677223541484795877371955124463989228886498682421539667224963783616245646832154384756663251487668681425754536722827563651327524674183443696227523828832466473538347472991998913211857749878157579176457395375632995576569388455888156465451723693767887681392547189273391948632726499868313747261828186732986628365773728583387184112323696592536446536231376615949825166773536471531487969852535699774113163667286537193767515119362865141925612849443983484245268194842563154567638354645735331855896155142741664246715666899824364722914296492444672653852387389477634257768229772399416521198625393426443499223611843766134883441223328256883497423324753229392393974622181429913535973327323952241674979677481518733692544535323219895684629719868384266425386835539719237716339198485163916562434854579365958111931354576991558771236977242668756782139961638347251644828724786827751748399123668854393894787851872256667336215726674348886747128237416273154988619267824361227888751562445622387695218161341884756795223464751862965655559143779425283154533252573949165492138175581615176611845489857169132936848668646319955661492488428427435269169173654812114842568381636982389224236455633316898178163297452453296667661849622174541778669494388167451186352488555379581934999276412919598411422973399319799937518713422398874326665375216437246445791623283898584648278989674418242112957668397484671119761553847275799873495363759266296477844157237423239163559391553961176475377151369399646747881452252547741718734949967752564774161341784833521492494243662658471121369649641815562327698395293573991648351369767162642763475561544795982183714447737149239846151871434656618825566387329765118727515699213962477996399781652131918996434125559698427945714572488376342126989157872118279163127742349","m1":[4,8,12,24,31,34,41,43,58,89,103,104,113,117,129,130,132,143,152,164,165,173,182,183,185,194,196,202,208,218,228,231,247,253,255,262,280,281,301,308,309,316,317,318,324,337,340,346,364,384,396,413,415,428,434,438,445,447,448,463,466,495,496,505,521,544,550,558,563,577,580,587,591,619,621,629,632,634,635,655,672,686,711,718,726,733,748,759,770,772,797,799,802,808,826,847,889,893,899,907,916,917,920,929,940,941,959,966,970,973,977,984,997,1001,1003,1007,1013,1018,1021,1024,1026,1033,1041,1048,1061,1068,1077,1086,1097,1106,1112,1142,1152,1161,1165,1198,1199,1210,1213,1216,1223,1228,1239,1253,1266,1274,1279,1281,1299,1302,1303,1306,1314,1320,1321,1343,1357,1360,1361,1369,1373,1390,1399,1415,1416,1417,1423,1436,1458,1467,1469,1492,1500,1502,1504,1511,1537,1558,1565,1568,1569,1593,1594,1597,1604,1612,1615,1622,1629,1637,1639,1640,1651,1652,1667,1670,1674,1676,1682,1683,1694,1698,1704,1705,1720,1749,1756,1762,1773,1774,1780,1790,1805,1811,1814,1831,1837,1842,1850,1859,1867,1872,1878,1890,1893,1900,1913,1927,1935,1950,1969,1995,2000,2013,2014,2016,2040,2043,2046,2048,2059,2069,2078,2080,2084,2098,2106,2107,2126,2146,2157,2163],"m2":[27,37,46,78,81,91,107,108,113,124,135,147,151,163,169,170,183,185,193,194,196,202,209,219,221,223,235,257,266,287,308,309,311,322,327,342,346,350,360,362,363,365,373,442,451,457,481,482,491,514,522,525,545,556,560,567,573,578,579,580,591,594,610,624,625,647,662,666,675,689,692,709,710,719,722,729,731,732,734,737,738,747,752,757,759,761,764,776,785,800,804,826,835,836,860,864,868,875,878,892,894,897,911,921,933,946,965,969,974,984,989,991,992,1002,1011,1020,1021,1039,1053,1055,1057,1065,1067,1069,1070,1076,1109,1119,1128,1160,1163,1173,1189,1190,1195,1206,1217,1229,1233,1245,1251,1252,1265,1267,1275,1276,1278,1284,1291,1301,1303,1305,1317,1339,1348,1369,1390,1391,1393,1404,1409,1424,1428,1432,1442,1444,1445,1447,1455,1524,1533,1539,1563,1564,1573,1596,1604,1607,1627,1638,1642,1649,1655,1660,1661,1662,1673,1676,1692,1706,1707,1729,1744,1748,1757,1771,1774,1791,1792,1801,1804,1811,1813,1814,1816,1819,1820,1829,1834,1839,1841,1843,1846,1858,1867,1882,1886,1908,1917,1918,1942,1946,1950,1957,1960,1974,1976,1979,1993,2003,2015,2028,2047,2051,2056,2066,2071,2073,2074,2084,2093,2102,2103,2121,2135,2137,2139,2147,2149,2151,2152,2158],"answers":[1343,1274]}};
+// ---- kit: shared helpers (same in every day's page)
+const $=id=>document.getElementById(id);
+const fmt=n=>typeof n==='number'?n.toLocaleString('en-GB'):String(n);
+const PAL=['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23'];
+const COL={bg:'#141110',surf:'#181412',edge:'#3a322e',ink:'#f0ebe7',mute:'#a89d95',grid:'#2b2420',teal:'#38b39b',orange:'#f0602f'};
+const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>{const A=hex2rgb(a),B=hex2rgb(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+// A canvas filling a .fig element, redrawn when its size changes.
+function Fig(id,draw){
+  const el=$(id),cv=el.querySelector('canvas')||el.appendChild(document.createElement('canvas')),ctx=cv.getContext('2d');
+  const f={el,cv,ctx,w:0,h:0,dpr:1,draw,key:''};
+  f.size=()=>{const k=[el.clientWidth,el.clientHeight,devicePixelRatio].join();if(k===f.key)return false;f.key=k;
+    f.dpr=devicePixelRatio||1;f.w=el.clientWidth;f.h=el.clientHeight;cv.width=Math.round(f.w*f.dpr);cv.height=Math.round(f.h*f.dpr);return true;};
+  f.redraw=()=>{if(!f.w)f.size();ctx.setTransform(f.dpr,0,0,f.dpr,0,0);ctx.fillStyle=COL.surf;ctx.fillRect(0,0,f.w,f.h);f.draw&&f.draw(ctx,f.w,f.h);};
+  new ResizeObserver(()=>requestAnimationFrame(()=>{if(f.size())f.redraw();})).observe(el);
+  f.size();return f;
+}
+// Segmented buttons: seg('dataSeg',[['example','Example'],...],key,onpick)
+function seg(id,opts,initial,onpick){
+  const el=$(id);el.innerHTML='';const bs={};
+  for(const [k,label] of opts){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{pick(k);onpick(k);};el.appendChild(b);bs[k]=b;}
+  const pick=k=>{for(const j in bs)bs[j].setAttribute('aria-pressed',j===String(k));};pick(initial);return pick;
+}
+// Play button + range slider over frames 0..n.
+function Player(onset,{play='play',step='step',delay=()=>60,stride=()=>1}={}){
+  const P={n:0,k:0,on:false,t:0};
+  P.set=k=>{P.k=Math.max(0,Math.min(P.n,k));$(step).value=P.k;onset(P.k);};
+  P.reset=(n,k=0)=>{P.stop();P.n=n;$(step).max=n;P.set(k);};
+  const tick=()=>{if(P.k>=P.n){P.stop();return;}P.set(P.k+stride(P.k));P.t=setTimeout(tick,delay(P.k));};
+  P.start=()=>{if(P.k>=P.n)P.set(0);P.on=true;$(play).textContent='Pause';P.t=setTimeout(tick,200);};
+  P.stop=()=>{P.on=false;clearTimeout(P.t);$(play).textContent='Play';};
+  $(play).onclick=()=>P.on?P.stop():P.start();
+  $(step).oninput=e=>{P.stop();P.set(+e.target.value);};
+  return P;
+}
+// Tooltip.
+const TIP=(()=>{const d=document.createElement('div');d.className='tip';document.body.appendChild(d);
+  return {show(e,html){d.innerHTML=html;d.style.display='block';const r=d.getBoundingClientRect();
+    let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;d.style.left=x+'px';d.style.top=y+'px';},
+    hide(){d.style.display='none';}};})();
+// Fit a W x H grid of cells into a w x h box; returns {cell,x0,y0}.
+function fitGrid(w,h,W,H,pad=8,dpr=1){const cell=Math.max(.2,Math.min((w-2*pad)/W,(h-2*pad)/H));const c=cell>=2?Math.floor(cell*dpr)/dpr:cell;
+  return {cell:c,x0:Math.floor((w-W*c)/2),y0:Math.floor((h-H*c)/2)};}
+// Paint a W x H grid with rgb(i) -> [r,g,b] (or null for background), crisp.
+const _off=document.createElement('canvas');
+function paintGrid(ctx,W,H,rgb,g){const o=_off;o.width=W;o.height=H;const ox=o.getContext('2d'),img=ox.createImageData(W,H),bg=hex2rgb(COL.surf);
+  for(let i=0;i<W*H;i++){const c=rgb(i)||bg;img.data[i*4]=c[0];img.data[i*4+1]=c[1];img.data[i*4+2]=c[2];img.data[i*4+3]=255;}
+  ox.putImageData(img,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(o,g.x0,g.y0,W*(g.cw||g.cell),H*(g.ch||g.cell));}
+// Line chart. series: [{v:[...],color,label}] ; opts {x0:1, mark:k, ylab, xlab, log, bars}
+function chart(ctx,w,h,series,o={}){
+  const L=o.L||56,R=12,T=12,B=28,n=Math.max(...series.map(s=>s.v.length)),x0=o.x0??0;
+  let lo=o.min??0,hi=o.max??series.reduce((m,s)=>s.v.reduce((a,b)=>b>a?b:a,m),-Infinity);
+  if(o.min===undefined){lo=Math.min(0,series.reduce((m,s)=>s.v.reduce((a,b)=>b<a?b:a,m),Infinity));}
+  if(hi===lo)hi=lo+1;
+  const tr=o.log?v=>Math.log10(Math.max(1,v)):v=>v,TL=tr(o.log?1:lo),TH=tr(hi);
+  const X=k=>L+(w-L-R)*(n<=1?.5:(o.bars?(k+.5)/n:k/(n-1))),Y=v=>h-B-(h-T-B)*(tr(v)-TL)/(TH-TL);
+  ctx.font='12px Barlow,sans-serif';ctx.fillStyle=COL.mute;ctx.textAlign='right';ctx.textBaseline='middle';ctx.lineWidth=1;
+  const ticks=o.log?Array.from({length:Math.floor(TH/Math.ceil(TH/5))+1},(_,i)=>10**(i*Math.ceil(TH/5))):[lo,hi-lo>20?Math.round((lo+hi)/2):(lo+hi)/2,hi];
+  for(const t of ticks){ctx.strokeStyle=COL.grid;ctx.beginPath();ctx.moveTo(L,Y(t));ctx.lineTo(w-R,Y(t));ctx.stroke();ctx.fillText(short(t),L-6,Y(t));}
+  ctx.textAlign='center';const every=niceEvery(n);for(let k=0;k<n;k+=every)ctx.fillText(fmt(k+x0),X(k),h-B+14);
+  if(o.xlab){ctx.textAlign='right';const tw=ctx.measureText(o.xlab).width;ctx.fillStyle=COL.surf;ctx.fillRect(w-R-tw-4,T-2,tw+6,16);ctx.fillStyle=COL.mute;ctx.fillText(o.xlab,w-R,T+6);}
+  if(o.ylab){ctx.textAlign='left';ctx.fillText(o.ylab,L+4,T+6);}
+  for(const s of series){ctx.strokeStyle=s.color;ctx.fillStyle=s.color;ctx.lineWidth=2;
+    if(o.bars){const bw=Math.max(1,(w-L-R)/n-(n<80?2:0));s.v.forEach((v,k)=>{const y=Y(v),y0=Y(Math.max(lo,0));ctx.fillStyle=s.colors?s.colors[k]:s.color;ctx.fillRect(X(k)-bw/2,Math.min(y,y0),bw,Math.max(1,Math.abs(y0-y)));});}
+    else{ctx.beginPath();s.v.forEach((v,k)=>k?ctx.lineTo(X(k),Y(v)):ctx.moveTo(X(k),Y(v)));ctx.stroke();}}
+  if(o.mark!=null&&o.mark>=0&&o.mark<n){ctx.strokeStyle=COL.ink;ctx.setLineDash([3,3]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(o.mark),T);ctx.lineTo(X(o.mark),h-B);ctx.stroke();ctx.setLineDash([]);
+    if(!o.bars)for(const s of series)if(o.mark<s.v.length){ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(X(o.mark),Y(s.v[o.mark]),4.5,0,7);ctx.fill();ctx.strokeStyle=COL.surf;ctx.lineWidth=2;ctx.stroke();}}
+  return {X,Y,L,R,T,B};
+}
+function niceEvery(n){for(const e of [1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,1e5,2e5,5e5,1e6])if(n/e<=10)return e;return 1e7;}
+function short(v){const a=Math.abs(v);if(a>=1e12)return (v/1e12).toFixed(a>=1e13?0:1)+'T';if(a>=1e9)return (v/1e9).toFixed(a>=1e10?0:1)+'B';if(a>=1e6)return (v/1e6).toFixed(a>=1e7?0:1)+'M';if(a>=1e4)return (v/1e3).toFixed(0)+'k';return fmt(Math.round(v*100)/100);}
+// Which dataset to start with: #example / #input / #anything
+const HASH=location.hash.slice(1);
+// ---- end kit
+
+let D,view;
+const cf=Fig('cFig',(c,w,h)=>{if(!D)return;const s=D.digits,n=s.length,p1=view==='p1',M=new Set(p1?D.m1:D.m2||[]),big=n<=24,cx=w/2,cy=h/2+6,R=Math.min(w,h)/2-(big?50:24),A=i=>-Math.PI/2+2*Math.PI*i/n,XY=(i,r=R)=>[cx+r*Math.cos(A(i)),cy+r*Math.sin(A(i))];
+  if(!p1){c.lineWidth=big?2:.6;for(const i of M){if(i>=n/2)continue;c.strokeStyle=mix(COL.surf,PAL[1],big?.9:.5);c.beginPath();c.moveTo(...XY(i));c.lineTo(...XY(i+n/2));c.stroke();}c.lineWidth=1;}
+  if(big){if(p1)for(const i of M){c.strokeStyle=PAL[1];c.lineWidth=4;c.beginPath();c.arc(cx,cy,R,A(i),A(i+1));c.stroke();c.lineWidth=1;}
+    for(let i=0;i<n;i++){const [x,y]=XY(i),m=M.has(i);
+      c.fillStyle=m?PAL[1]:mix(COL.surf,PAL[0],.55);c.strokeStyle=COL.surf;c.lineWidth=2;c.beginPath();c.arc(x,y,20,0,7);c.fill();c.stroke();c.lineWidth=1;c.fillStyle=COL.ink;c.font='600 18px Barlow,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(s[i],x,y+1);c.textBaseline='alphabetic';}
+    c.fillStyle=COL.mute;c.font='11px Barlow,sans-serif';c.textAlign='center';const [x0,y0]=XY(0,R+34);c.fillText('start',x0,y0);}
+  else{for(let i=0;i<n;i++){const d=+s[i],m=M.has(i),r0=R-(R*.28)*(d/9),[x1,y1]=XY(i),[x2,y2]=XY(i,r0);c.strokeStyle=m?PAL[1]:mix(COL.surf,PAL[0],.25+.5*d/9);c.lineWidth=m?2:1.2;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();}c.lineWidth=1;}
+  c.fillStyle=COL.mute;c.font='11px Barlow,sans-serif';c.textAlign='left';c.fillText(big?`${n} digits clockwise from the top`:`${fmt(n)} digits clockwise from the top; each spoke's length is its digit`,8,12);});
+function show(){cf.redraw();const p1=view==='p1',m=p1?D.m1:D.m2,ans=D.answers[p1?0:1];
+  $('leg').innerHTML=p1?`<span><i style="background:${PAL[1]}"></i>a digit that matches the next one</span><span><i style="background:${mix(COL.surf,PAL[0],.55)}"></i>no match</span>`:`<span><i style="background:${PAL[1]}"></i>a digit that matches the one opposite</span><span><i class="ln" style="background:${PAL[1]}"></i>the pair across the circle</span><span><i style="background:${mix(COL.surf,PAL[0],.55)}"></i>no match</span>`;
+  if(m===null){$('status').innerHTML=`<h2>${esc(D.label)}</h2><p>An odd number of digits has no digit exactly halfway round, so this example is part 1's only.</p>`;return;}
+  const by=Array(10).fill(0);m.forEach(i=>by[+D.digits[i]]++);
+  $('status').innerHTML=`<h2>${p1?'Matching the next digit':'Matching the digit halfway round'}</h2><p>${fmt(m.length)} of the ${fmt(D.digits.length)} digits match${m.length===1?'es':''}${p1?' the next':' the one opposite'}.</p>`+(m.length?`<p>${by.map((k,d)=>k?`${k} × ${d}`:'').filter(Boolean).join(' + ')} = <b>${fmt(ans)}</b>.</p>`:`<p>The sum is <b>0</b>.</p>`)+(!p1?`<p>Matches come in pairs, one on each side of the circle, so every match is counted twice.</p>`:'');}
+function pick(k){D=ALL[k];const sum=m=>m.reduce((a,i)=>a+ +D.digits[i],0);console.assert(sum(D.m1)===D.answers[0],'part 1');if(D.m2)console.assert(sum(D.m2)===D.answers[1],'part 2');
+  const t=x=>x===null?'—':fmt(x);$('title').innerHTML=`<b>${t(D.answers[0])}</b> from the next digit; <b>${t(D.answers[1])}</b> from halfway round`;$('a1').textContent=t(D.answers[0]);$('a2').textContent=t(D.answers[1]);show();}
+view=HASH.endsWith('p2')?'p2':'p1';
+seg('vSeg',[['p1','Part 1'],['p2','Part 2']],view,v=>{view=v;if(D)show();});
+const keys=Object.keys(ALL).sort((a,b)=>(a==='input')-(b==='input')||((+a.replace(/\D/g,'')||1)-(+b.replace(/\D/g,'')||1)));
+$('pick').innerHTML=keys.map(k=>`<option value="${k}">${k==='input'?'Your input':`${(+k.replace(/\D/g,'')||1)<5?'Part 1':'Part 2'} example: ${esc(ALL[k].label)}`}</option>`).join('');
+const k0=ALL[HASH.split('-')[0]]?HASH.split('-')[0]:ALL.input?'input':'example';$('pick').value=k0;
+$('pick').onchange=e=>{const k=e.target.value;pick(k);const n=+k.replace(/\D/g,'')||1;if(k!=='input')document.querySelectorAll('#vSeg button')[n<5?0:1].click();};
+pick(k0);
+}
+</script>
+</body>
+</html>

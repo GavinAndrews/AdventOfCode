@@ -15,9 +15,12 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2017</a> / Day 18</p>
 <h1><span class="mute">2017 Day 18:</span> Duet</h1>
 <p><a href="https://adventofcode.com/2017/day/18">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#virtual-machine">Virtual machine</a><a class="chip" href="../../algorithms.html#deque">Deque</a><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a><a class="chip" href="../../algorithms.html#reverse-engineering">Reverse engineering</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">3423</div></div><div class="card"><p>Part 2</p><div class="big">7493</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
+<section class="notes"><h2>Approach</h2><p>A small machine: <code>set</code>, <code>add</code>, <code>mul</code>, <code>mod</code>, <code>jgz</code> (jump if greater than zero), <code>snd</code> and <code>rcv</code>. One <code>Machine</code> class runs both parts.</p>
+<ul><li><b>Part 1:</b> <code>snd</code> plays a sound and <code>rcv</code> recovers the last one, but only when its register is not 0. Run until the first such <code>rcv</code>: 3,423.</li><li><b>Part 2:</b> two copies (p = 0 and p = 1) send values to each other's <code>deque</code>, and <code>rcv</code> waits for a value. Each copy runs until it blocks; they alternate until both queues are empty, which is deadlock. Program 1 sends 7,493 values.</li></ul>
+<p>Read closely, the program is a bubble sort. Program 0 makes 127 pseudo-random numbers, and the two programs pass the list back and forth, each pass carrying the smallest remaining value to the end. Once a whole round changes nothing they both wait for good: 60 rounds, 59 × 127 values from program 1. The page shows the list after each round.</p>
+<p>The solution used to run at module level. It now has <code>read_program</code>, <code>part1</code> and <code>part2</code> functions (with a trace hook for the page), and <code>Machine</code> takes the program. The main checks the puzzle's two examples (<code>test.txt</code>: 4; <code>test2.txt</code>: 3) first.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="duet.html">Open it full size</a>.</p><iframe class="viz" src="duet.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day18.py <span>Python, 90 lines</span></summary><pre><code class="language-python">import fileinput
 from collections import deque

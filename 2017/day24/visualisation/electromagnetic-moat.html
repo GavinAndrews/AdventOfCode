@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Electromagnetic Moat</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--surf:#181412;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--teal:#38b39b;--orange:#f0602f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1440px;margin:0 auto;display:grid;gap:14px}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+h1 b{color:var(--teal);white-space:nowrap}
+.lede{color:var(--mute);margin:0;max-width:100ch}
+.lede b{color:var(--ink);font-weight:600}
+code{font:14px ui-monospace,Consolas,monospace;color:var(--ink)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.top input[type=range]{flex:1 1 260px}
+.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:minmax(92px,auto);border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;padding:0 14px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+.btn{min-height:44px;min-width:84px;padding:0 16px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+.btn:hover{background:#28221f}
+select{min-height:44px;padding:0 10px;border:1px solid var(--edge);border-radius:6px;background:var(--panel)}
+input[type=range]{min-height:44px;margin:0;accent-color:var(--teal)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:16px;align-items:start}
+.col{display:grid;gap:12px}
+.fig{position:relative;border:1px solid var(--edge);border-radius:6px;background:var(--surf);overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.tall{height:clamp(420px,calc(100vh - 330px),760px)}
+.mid{height:300px}.short{height:220px}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:6px}
+.card p b{color:var(--ink);font-weight:600}
+.status{min-height:150px;font-variant-numeric:tabular-nums}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{font:700 28px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:14px}
+.legend span{display:inline-flex;gap:7px;align-items:center}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:2px}
+.legend i.ln{height:2px;width:22px;border-radius:0}
+.tip{position:fixed;pointer-events:none;z-index:9;background:#0d0b0a;border:1px solid var(--edge);border-radius:6px;padding:8px 10px;font-size:14px;line-height:1.4;max-width:340px;display:none;font-variant-numeric:tabular-nums}
+.tip b{font-weight:600}
+table.t{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;width:100%}
+table.t th,table.t td{padding:3px 8px;border-bottom:1px solid #2b2420;text-align:right}
+table.t th{color:var(--mute);font-weight:500}
+table.t td:first-child,table.t th:first-child{text-align:left}
+.scroll{max-height:340px;overflow:auto}
+@media(max-width:1100px){.main{grid-template-columns:minmax(0,1fr)}}
+
+#gFig{height:clamp(360px,calc(100vh - 470px),600px)}
+#bFig{height:170px;margin-top:14px}
+.chain{font-family:ui-monospace,Consolas,monospace;font-size:.8rem;line-height:1.7;word-break:break-word}
+.chain .cur{background:rgba(231,102,36,.45);border-radius:2px}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1 id="title"></h1>
+  <p class="lede">Each component has two ports. A bridge starts at a 0 port, and each next component must have a port matching the free end; its other port becomes the new free end. Each component can be used once, and a bridge's strength is the sum of all its ports. <b>Part 1</b> wants the strongest bridge; <b>part 2</b> the longest, the strongest of those if there is a tie. Your solution builds every possible bridge with a depth-first search. Here each port value is a dot on the circle and each component a line between its two values, so a bridge is a walk along the lines.</p>
+  <div class="top"><div class="seg" id="dSeg" role="group" aria-label="Puzzle input"></div><div class="seg" id="vSeg" role="group" aria-label="Bridge"></div><button type="button" class="btn" id="play">Play</button><input type="range" id="step" min="0" max="5" value="0" aria-label="Component"></div>
+  <div class="main">
+    <div class="col">
+      <div class="fig" id="gFig"><canvas role="img" aria-label="Components as lines between port values, with the bridge traced"></canvas></div>
+      <div class="fig" id="bFig"><canvas role="img" aria-label="The strongest bridge of each length"></canvas></div>
+      <div class="legend" id="leg"></div>
+    </div>
+    <div class="col">
+      <div class="card status" id="status" aria-live="polite"></div>
+      <div class="card"><h2>The bridge</h2><p class="chain" id="chain"></p></div>
+      <div class="answers"><div class="card"><p>Part 1: strongest</p><div class="big" id="a1"></div></div><div class="card"><p>Part 2: longest</p><div class="big" id="a2"></div></div></div>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const ALL={"example":{"parts":[[0,2],[2,2],[2,3],[3,4],[3,5],[0,1],[10,1],[9,10]],"count":[1,2,3,4,2],"best":[0,2,12,31,19],"strongest":[5,6,7],"longest":[0,1,2,4],"answers":[31,19]},"input":{"parts":[[24,14],[30,24],[29,44],[47,37],[6,14],[20,37],[14,45],[5,5],[26,44],[2,31],[19,40],[47,11],[0,45],[36,31],[3,32],[30,35],[32,41],[39,30],[46,50],[33,33],[0,39],[44,30],[49,4],[41,50],[50,36],[5,31],[49,41],[20,24],[38,23],[4,30],[40,44],[44,5],[0,43],[38,20],[20,16],[34,38],[5,37],[40,24],[22,17],[17,3],[9,11],[41,35],[42,7],[22,48],[47,45],[6,28],[23,40],[15,15],[29,12],[45,11],[21,31],[27,8],[18,44],[2,17],[46,17],[29,29],[45,50]],"count":[1,3,5,13,25,51,97,182,335,575,968,1597,2479,3806,5875,8580,12073,16321,20909,26089,31781,37775,43656,48186,49852,49738,47267,43464,39693,32820,24198,13592,4820,1408,312],"best":[0,45,140,236,321,374,446,530,611,668,736,803,887,957,1010,1074,1126,1214,1277,1331,1386,1440,1495,1558,1625,1677,1713,1783,1841,1882,1929,1970,1996,2006,1994],"strongest":[20,17,15,41,16,14,39,54,18,23,26,22,29,21,30,46,28,33,27,0,6,44,11,49,56,24,13,25,7,31,2,55,48],"longest":[20,17,15,41,16,14,39,53,9,13,24,23,26,22,29,21,31,7,36,5,33,28,46,37,0,6,44,11,49,56,18,54,38,43],"answers":[2006,1994]}};
+// ---- kit: shared helpers (same in every day's page)
+const $=id=>document.getElementById(id);
+const fmt=n=>typeof n==='number'?n.toLocaleString('en-GB'):String(n);
+const PAL=['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23'];
+const COL={bg:'#141110',surf:'#181412',edge:'#3a322e',ink:'#f0ebe7',mute:'#a89d95',grid:'#2b2420',teal:'#38b39b',orange:'#f0602f'};
+const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>{const A=hex2rgb(a),B=hex2rgb(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+// A canvas filling a .fig element, redrawn when its size changes.
+function Fig(id,draw){
+  const el=$(id),cv=el.querySelector('canvas')||el.appendChild(document.createElement('canvas')),ctx=cv.getContext('2d');
+  const f={el,cv,ctx,w:0,h:0,dpr:1,draw,key:''};
+  f.size=()=>{const k=[el.clientWidth,el.clientHeight,devicePixelRatio].join();if(k===f.key)return false;f.key=k;
+    f.dpr=devicePixelRatio||1;f.w=el.clientWidth;f.h=el.clientHeight;cv.width=Math.round(f.w*f.dpr);cv.height=Math.round(f.h*f.dpr);return true;};
+  f.redraw=()=>{if(!f.w)f.size();ctx.setTransform(f.dpr,0,0,f.dpr,0,0);ctx.fillStyle=COL.surf;ctx.fillRect(0,0,f.w,f.h);f.draw&&f.draw(ctx,f.w,f.h);};
+  new ResizeObserver(()=>requestAnimationFrame(()=>{if(f.size())f.redraw();})).observe(el);
+  f.size();return f;
+}
+// Segmented buttons: seg('dataSeg',[['example','Example'],...],key,onpick)
+function seg(id,opts,initial,onpick){
+  const el=$(id);el.innerHTML='';const bs={};
+  for(const [k,label] of opts){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{pick(k);onpick(k);};el.appendChild(b);bs[k]=b;}
+  const pick=k=>{for(const j in bs)bs[j].setAttribute('aria-pressed',j===String(k));};pick(initial);return pick;
+}
+// Play button + range slider over frames 0..n.
+function Player(onset,{play='play',step='step',delay=()=>60,stride=()=>1}={}){
+  const P={n:0,k:0,on:false,t:0};
+  P.set=k=>{P.k=Math.max(0,Math.min(P.n,k));$(step).value=P.k;onset(P.k);};
+  P.reset=(n,k=0)=>{P.stop();P.n=n;$(step).max=n;P.set(k);};
+  const tick=()=>{if(P.k>=P.n){P.stop();return;}P.set(P.k+stride(P.k));P.t=setTimeout(tick,delay(P.k));};
+  P.start=()=>{if(P.k>=P.n)P.set(0);P.on=true;$(play).textContent='Pause';P.t=setTimeout(tick,200);};
+  P.stop=()=>{P.on=false;clearTimeout(P.t);$(play).textContent='Play';};
+  $(play).onclick=()=>P.on?P.stop():P.start();
+  $(step).oninput=e=>{P.stop();P.set(+e.target.value);};
+  return P;
+}
+// Tooltip.
+const TIP=(()=>{const d=document.createElement('div');d.className='tip';document.body.appendChild(d);
+  return {show(e,html){d.innerHTML=html;d.style.display='block';const r=d.getBoundingClientRect();
+    let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;d.style.left=x+'px';d.style.top=y+'px';},
+    hide(){d.style.display='none';}};})();
+// Fit a W x H grid of cells into a w x h box; returns {cell,x0,y0}.
+function fitGrid(w,h,W,H,pad=8,dpr=1){const cell=Math.max(.2,Math.min((w-2*pad)/W,(h-2*pad)/H));const c=cell>=2?Math.floor(cell*dpr)/dpr:cell;
+  return {cell:c,x0:Math.floor((w-W*c)/2),y0:Math.floor((h-H*c)/2)};}
+// Paint a W x H grid with rgb(i) -> [r,g,b] (or null for background), crisp.
+const _off=document.createElement('canvas');
+function paintGrid(ctx,W,H,rgb,g){const o=_off;o.width=W;o.height=H;const ox=o.getContext('2d'),img=ox.createImageData(W,H),bg=hex2rgb(COL.surf);
+  for(let i=0;i<W*H;i++){const c=rgb(i)||bg;img.data[i*4]=c[0];img.data[i*4+1]=c[1];img.data[i*4+2]=c[2];img.data[i*4+3]=255;}
+  ox.putImageData(img,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(o,g.x0,g.y0,W*(g.cw||g.cell),H*(g.ch||g.cell));}
+// Line chart. series: [{v:[...],color,label}] ; opts {x0:1, mark:k, ylab, xlab, log, bars}
+function chart(ctx,w,h,series,o={}){
+  const L=o.L||56,R=12,T=12,B=28,n=Math.max(...series.map(s=>s.v.length)),x0=o.x0??0;
+  let lo=o.min??0,hi=o.max??series.reduce((m,s)=>s.v.reduce((a,b)=>b>a?b:a,m),-Infinity);
+  if(o.min===undefined){lo=Math.min(0,series.reduce((m,s)=>s.v.reduce((a,b)=>b<a?b:a,m),Infinity));}
+  if(hi===lo)hi=lo+1;
+  const tr=o.log?v=>Math.log10(Math.max(1,v)):v=>v,TL=tr(o.log?1:lo),TH=tr(hi);
+  const X=k=>L+(w-L-R)*(n<=1?.5:(o.bars?(k+.5)/n:k/(n-1))),Y=v=>h-B-(h-T-B)*(tr(v)-TL)/(TH-TL);
+  ctx.font='12px Barlow,sans-serif';ctx.fillStyle=COL.mute;ctx.textAlign='right';ctx.textBaseline='middle';ctx.lineWidth=1;
+  const ticks=o.log?Array.from({length:Math.floor(TH/Math.ceil(TH/5))+1},(_,i)=>10**(i*Math.ceil(TH/5))):[lo,hi-lo>20?Math.round((lo+hi)/2):(lo+hi)/2,hi];
+  for(const t of ticks){ctx.strokeStyle=COL.grid;ctx.beginPath();ctx.moveTo(L,Y(t));ctx.lineTo(w-R,Y(t));ctx.stroke();ctx.fillText(short(t),L-6,Y(t));}
+  ctx.textAlign='center';const every=niceEvery(n);for(let k=0;k<n;k+=every)ctx.fillText(fmt(k+x0),X(k),h-B+14);
+  if(o.xlab){ctx.textAlign='right';const tw=ctx.measureText(o.xlab).width;ctx.fillStyle=COL.surf;ctx.fillRect(w-R-tw-4,T-2,tw+6,16);ctx.fillStyle=COL.mute;ctx.fillText(o.xlab,w-R,T+6);}
+  if(o.ylab){ctx.textAlign='left';ctx.fillText(o.ylab,L+4,T+6);}
+  for(const s of series){ctx.strokeStyle=s.color;ctx.fillStyle=s.color;ctx.lineWidth=2;
+    if(o.bars){const bw=Math.max(1,(w-L-R)/n-(n<80?2:0));s.v.forEach((v,k)=>{const y=Y(v),y0=Y(Math.max(lo,0));ctx.fillStyle=s.colors?s.colors[k]:s.color;ctx.fillRect(X(k)-bw/2,Math.min(y,y0),bw,Math.max(1,Math.abs(y0-y)));});}
+    else{ctx.beginPath();s.v.forEach((v,k)=>k?ctx.lineTo(X(k),Y(v)):ctx.moveTo(X(k),Y(v)));ctx.stroke();}}
+  if(o.mark!=null&&o.mark>=0&&o.mark<n){ctx.strokeStyle=COL.ink;ctx.setLineDash([3,3]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(o.mark),T);ctx.lineTo(X(o.mark),h-B);ctx.stroke();ctx.setLineDash([]);
+    if(!o.bars)for(const s of series)if(o.mark<s.v.length){ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(X(o.mark),Y(s.v[o.mark]),4.5,0,7);ctx.fill();ctx.strokeStyle=COL.surf;ctx.lineWidth=2;ctx.stroke();}}
+  return {X,Y,L,R,T,B};
+}
+function niceEvery(n){for(const e of [1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,1e5,2e5,5e5,1e6])if(n/e<=10)return e;return 1e7;}
+function short(v){const a=Math.abs(v);if(a>=1e12)return (v/1e12).toFixed(a>=1e13?0:1)+'T';if(a>=1e9)return (v/1e9).toFixed(a>=1e10?0:1)+'B';if(a>=1e6)return (v/1e6).toFixed(a>=1e7?0:1)+'M';if(a>=1e4)return (v/1e3).toFixed(0)+'k';return fmt(Math.round(v*100)/100);}
+// Which dataset to start with: #example / #input / #anything
+const HASH=location.hash.slice(1);
+// ---- end kit
+
+let D,view,PORTS,BR,ENDS;
+const vcol=()=>view==='p1'?PAL[2]:PAL[3];
+function walk(path){let e=0;const ends=[0];for(const i of path){const [a,b]=D.parts[i];e=a===e?b:a;ends.push(e);}return ends;}
+const gf=Fig('gFig',(c,w,h)=>{if(!D)return;const cx=w/2,cy=h/2,R=Math.min(w,h)/2-30,n=PORTS.length,ang=v=>-Math.PI/2+2*Math.PI*PORTS.indexOf(v)/n,P2=v=>[cx+R*Math.cos(ang(v)),cy+R*Math.sin(ang(v))];
+  const k=P.k,onPath=new Set(BR.slice(0,k+1));
+  const line=(i,col,lw)=>{const [a,b]=D.parts[i],[x1,y1]=P2(a),[x2,y2]=P2(b);c.strokeStyle=col;c.lineWidth=lw;c.beginPath();if(a===b){const r=12,ox=x1+(x1-cx)/R*r,oy=y1+(y1-cy)/R*r;c.arc(ox,oy,r,0,7);}else{c.moveTo(x1,y1);c.quadraticCurveTo(cx+(x1+x2-2*cx)*.25,cy+(y1+y2-2*cy)*.25,x2,y2);}c.stroke();c.lineWidth=1;};
+  D.parts.forEach((p,i)=>{if(!onPath.has(i))line(i,mix(COL.surf,PAL[0],.45),1.2);});
+  BR.slice(0,k+1).forEach((i,j)=>line(i,j===k?PAL[1]:vcol(),j===k?3.5:2.5));
+  c.font='11px Barlow,sans-serif';c.textAlign='center';c.textBaseline='middle';
+  for(const v of PORTS){const [x,y]=P2(v),here=ENDS[k+1]===v;c.fillStyle=here?PAL[1]:v===0?COL.ink:mix(COL.surf,COL.ink,.5);c.strokeStyle=COL.surf;c.lineWidth=2;c.beginPath();c.arc(x,y,here?7:5,0,7);c.fill();c.stroke();c.lineWidth=1;
+    const lx=cx+(R+18)*Math.cos(ang(v)),ly=cy+(R+18)*Math.sin(ang(v));c.fillStyle=v===0||here?COL.ink:COL.mute;c.fillText(v,lx,ly);}
+  c.textBaseline='alphabetic';});
+const bf=Fig('bFig',(c,w,h)=>{if(!D)return;const L1=D.strongest.length,L2=D.longest.length;chart(c,w,h,[{v:D.best,color:PAL[0],colors:D.best.map((v,i)=>i===L1?PAL[2]:i===L2?PAL[3]:mix(COL.surf,PAL[0],.6))}],{bars:true});c.fillStyle=COL.mute;c.font='11px Barlow,sans-serif';c.textAlign='left';c.fillText('the strongest bridge of each length (components across)',62,12);});
+function show(){gf.redraw();if(!D)return;const k=P.k,i=BR[k],[a,b]=D.parts[i],s=BR.slice(0,k+1).reduce((t,j)=>t+D.parts[j][0]+D.parts[j][1],0);
+  $('status').innerHTML=`<h2>Component ${k+1} of ${BR.length}: ${a}/${b}</h2><p>The free end ${ENDS[k]} matches; the new free end is ${ENDS[k+1]}. Strength so far: <b>${fmt(s)}</b>.</p><p>The search builds ${fmt(D.count.reduce((x,y)=>x+y,0))} bridges in all, the longest ${D.count.length-1} components long.</p>`+
+   (view==='p2'?`<p>Only ${fmt(D.count.at(-1))} bridge${D.count.at(-1)===1?'':'s'} reach${D.count.at(-1)===1?'es':''} ${D.count.length-1} components; the strongest of them is <b>${fmt(D.answers[1])}</b>.</p>`:D.strongest.length<D.longest.length?`<p>The strongest bridge is ${D.strongest.length} components long, ${D.longest.length-D.strongest.length} short of the longest: high-valued ports beat length.</p>`:'');
+  $('chain').innerHTML=BR.map((j,m)=>`<span${m===k?' class="cur"':''}>${D.parts[j].join('/')}</span>`).join('--');}
+const P=Player(show,{delay:()=>D&&D.parts.length>20?350:900});
+function setView(){BR=view==='p1'?D.strongest:D.longest;ENDS=walk(BR);const s=BR.reduce((t,j)=>t+D.parts[j][0]+D.parts[j][1],0);console.assert(s===D.answers[view==='p1'?0:1],'strength');
+  $('leg').innerHTML=`<span><i class="ln" style="background:${mix(COL.surf,PAL[0],.45)}"></i>a component not in the bridge</span><span><i class="ln" style="background:${vcol()}"></i>the ${view==='p1'?'strongest':'longest'} bridge</span><span><i class="ln" style="background:${PAL[1]}"></i>its latest component and free end</span>`;P.reset(BR.length-1,BR.length-1);bf.redraw();}
+function pick(k){D=ALL[k];PORTS=[...new Set(D.parts.flat())].sort((a,b)=>a-b);
+  $('title').innerHTML=`Strongest bridge <b>${fmt(D.answers[0])}</b>; the longest bridge, <b>${fmt(D.answers[1])}</b>`;$('a1').textContent=fmt(D.answers[0]);$('a2').textContent=fmt(D.answers[1]);setView();}
+view=HASH.endsWith('p2')?'p2':'p1';
+seg('vSeg',[['p1','Strongest'],['p2','Longest']],view,v=>{view=v;if(D)setView();});
+const opts=[['example','Example']];if(ALL.input)opts.push(['input','Your input']);
+const k0=ALL[HASH.split('-')[0]]?HASH.split('-')[0]:ALL.input?'input':'example';
+seg('dSeg',opts,k0,pick);
+pick(k0);
+}
+</script>
+</body>
+</html>

@@ -15,10 +15,12 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2017</a> / Day 4</p>
 <h1><span class="mute">2017 Day 4:</span> High-Entropy Passphrases</h1>
 <p><a href="https://adventofcode.com/2017/day/4">The puzzle on adventofcode.com</a> &middot; Kotlin</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#hashing">Hashing (MD5, knot hash)</a><a class="chip" href="../../algorithms.html#sets">Sets and set algebra</a><a class="chip" href="../../algorithms.html#sorting">Custom sorting</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">337</div></div><div class="card"><p>Part 2</p><div class="big">231</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
+<section class="notes"><h2>Approach</h2><p>Written in Kotlin. Each passphrase's words go into a set one by one; a word already in the set makes the passphrase invalid.</p>
+<ul><li><b>Part 1:</b> no word may repeat: 337 of the 512 passphrases are valid.</li><li><b>Part 2:</b> no two words may be anagrams. Sorting each word's letters before it goes in the set turns anagrams into the same word, so this is part 1's check on the sorted words: 231 are valid.</li></ul>
+<p><code>Day4Test.kt</code> checks the puzzle's part 1 example (<code>test.txt</code>: 2 valid) and both answers; its file paths still point at the old <code>main/aoc2017/...</code> layout. The part 2 examples are now in <code>test2.txt</code> (3 valid). There is no Kotlin compiler on the machine that builds the page, so the page's build repeats the check in Python, and checks both examples and the answers.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="high-entropy-passphrases.html">Open it full size</a>.</p><iframe class="viz" src="high-entropy-passphrases.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>Day4.kt <span>Kotlin, 45 lines</span></summary><pre><code class="language-kotlin">package aoc2017.day04
 
 import java.io.File

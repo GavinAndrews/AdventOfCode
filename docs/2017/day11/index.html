@@ -15,13 +15,13 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2017</a> / Day 11</p>
 <h1><span class="mute">2017 Day 11:</span> Hex Ed</h1>
 <p><a href="https://adventofcode.com/2017/day/11">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#hex-grid">Hexagonal grid</a><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">808</div></div><div class="card"><p>Part 2</p><div class="big">1556</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
-<section><h2>Solution</h2><details class="code" open><summary>day11.py <span>Python, 22 lines</span></summary><pre><code class="language-python">import fileinput
-
-moves = &quot;&quot;.join(fileinput.input(&quot;input.txt&quot;)).strip().split(&quot;,&quot;)
+<section class="notes"><h2>Approach</h2><p>The hex grid uses cube coordinates: three numbers x, y, z with x + y + z = 0, where each of the six directions adds 1 to one coordinate and takes 1 from another. The distance from the origin is then max(|x|, |y|, |z|), so no path-finding is needed.</p>
+<ul><li><b>Part 1:</b> walk all the moves; the child process ends 808 steps away.</li><li><b>Part 2:</b> the largest distance seen along the way: 1,556, at step 6,877 of 8,223. The path curls out in a spiral, then doubles back.</li></ul>
+<p>The solution used to run at module level. It now has <code>read_moves</code> and <code>walk</code> functions (with a trace hook for the page), and the main checks the puzzle's four examples (<code>test.txt</code>–<code>test4.txt</code>: 3, 0, 2, 3) first.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="hex-ed.html">Open it full size</a>.</p><iframe class="viz" src="hex-ed.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day11.py <span>Python, 34 lines</span></summary><pre><code class="language-python">import fileinput
 
 # Part 1: how many steps away (on the hex grid) the child process ends up.
 #
@@ -33,13 +33,27 @@ moves = &quot;&quot;.join(fileinput.input(&quot;input.txt&quot;)).strip().split(
 
 STEP = {&quot;n&quot;: (0, 1, -1), &quot;s&quot;: (0, -1, 1), &quot;ne&quot;: (1, 0, -1), &quot;sw&quot;: (-1, 0, 1), &quot;nw&quot;: (-1, 1, 0), &quot;se&quot;: (1, -1, 0)}
 
-x = y = z = furthest = 0
-for m in moves:
-    dx, dy, dz = STEP[m]
-    x, y, z = x + dx, y + dy, z + dz
-    furthest = max(furthest, abs(x), abs(y), abs(z))  # step 2
-print(&quot;Part 1:&quot;, max(abs(x), abs(y), abs(z)))
-print(&quot;Part 2:&quot;, furthest)
+def read_moves(path):
+    return &quot;&quot;.join(fileinput.input(path)).strip().split(&quot;,&quot;)
+
+
+def walk(moves, trace=None):
+    x = y = z = furthest = 0
+    for m in moves:
+        dx, dy, dz = STEP[m]
+        x, y, z = x + dx, y + dy, z + dz
+        furthest = max(furthest, abs(x), abs(y), abs(z))  # step 2
+        if trace is not None:
+            trace(x, y, z)
+    return max(abs(x), abs(y), abs(z)), furthest
+
+
+if __name__ == &#x27;__main__&#x27;:
+    for name, steps in ((&quot;test.txt&quot;, 3), (&quot;test2.txt&quot;, 0), (&quot;test3.txt&quot;, 2), (&quot;test4.txt&quot;, 3)):
+        assert walk(read_moves(name))[0] == steps, name
+    part1, part2 = walk(read_moves(&quot;input.txt&quot;))
+    print(&quot;Part 1:&quot;, part1)
+    print(&quot;Part 2:&quot;, part2)
 </code></pre></details></section>
 <nav class="pager"><a href="../day10/index.html">&larr; Day 10</a><a href="../day12/index.html">Day 12 &rarr;</a></nav>
 </main>

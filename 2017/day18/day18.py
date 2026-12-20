@@ -1,8 +1,6 @@
 import fileinput
 from collections import deque
 
-program = [line.split() for line in fileinput.input("input.txt") if line.strip()]
-
 # Part 1: the first frequency recovered (rcv with a non-zero register gives
 # back the last sound played).
 #
@@ -17,8 +15,13 @@ program = [line.split() for line in fileinput.input("input.txt") if line.strip()
 #    between them; when both are waiting (or finished), it's deadlock.
 
 
+def read_program(path):
+    return [line.split() for line in fileinput.input(path) if line.strip()]
+
+
 class Machine:
-    def __init__(self, pid):
+    def __init__(self, program, pid):
+        self.program = program
         self.reg = {"p": pid}
         self.pc, self.inbox, self.sent, self.waiting = 0, deque(), 0, False
 
@@ -28,6 +31,7 @@ class Machine:
     def run(self, other=None):
         """Run until blocked on rcv or finished. With other=None, part 1 rules: return the recovered sound."""
         last_sound = None
+        program = self.program
         while 0 <= self.pc < len(program):
             op, x, *rest = program[self.pc]
             y = self.val(rest[0]) if rest else None
@@ -62,12 +66,24 @@ class Machine:
         return None
 
 
-print("Part 1:", Machine(0).run())
+def part1(program):
+    return Machine(program, 0).run()
 
-a, b = Machine(0), Machine(1)  # step 2
-while True:
-    a.run(b)
-    b.run(a)
-    if not a.inbox and not b.inbox:
-        break
-print("Part 2:", b.sent)
+
+def part2(program, trace=None):
+    a, b = Machine(program, 0), Machine(program, 1)  # step 2
+    while True:
+        a.run(b)
+        b.run(a)
+        if trace is not None:
+            trace(a, b)
+        if not a.inbox and not b.inbox:
+            break
+    return b.sent
+
+
+if __name__ == '__main__':
+    assert part1(read_program("test.txt")) == 4 and part2(read_program("test2.txt")) == 3
+    program = read_program("input.txt")
+    print("Part 1:", part1(program))
+    print("Part 2:", part2(program))

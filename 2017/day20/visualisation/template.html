@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Particle Swarm</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--surf:#181412;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--teal:#38b39b;--orange:#f0602f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1440px;margin:0 auto;display:grid;gap:14px}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+h1 b{color:var(--teal);white-space:nowrap}
+.lede{color:var(--mute);margin:0;max-width:100ch}
+.lede b{color:var(--ink);font-weight:600}
+code{font:14px ui-monospace,Consolas,monospace;color:var(--ink)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.top input[type=range]{flex:1 1 260px}
+.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:minmax(92px,auto);border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;padding:0 14px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+.btn{min-height:44px;min-width:84px;padding:0 16px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+.btn:hover{background:#28221f}
+select{min-height:44px;padding:0 10px;border:1px solid var(--edge);border-radius:6px;background:var(--panel)}
+input[type=range]{min-height:44px;margin:0;accent-color:var(--teal)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:16px;align-items:start}
+.col{display:grid;gap:12px}
+.fig{position:relative;border:1px solid var(--edge);border-radius:6px;background:var(--surf);overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.tall{height:clamp(420px,calc(100vh - 330px),760px)}
+.mid{height:300px}.short{height:220px}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:6px}
+.card p b{color:var(--ink);font-weight:600}
+.status{min-height:150px;font-variant-numeric:tabular-nums}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{font:700 28px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:14px}
+.legend span{display:inline-flex;gap:7px;align-items:center}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:2px}
+.legend i.ln{height:2px;width:22px;border-radius:0}
+.tip{position:fixed;pointer-events:none;z-index:9;background:#0d0b0a;border:1px solid var(--edge);border-radius:6px;padding:8px 10px;font-size:14px;line-height:1.4;max-width:340px;display:none;font-variant-numeric:tabular-nums}
+.tip b{font-weight:600}
+table.t{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;width:100%}
+table.t th,table.t td{padding:3px 8px;border-bottom:1px solid #2b2420;text-align:right}
+table.t th{color:var(--mute);font-weight:500}
+table.t td:first-child,table.t th:first-child{text-align:left}
+.scroll{max-height:340px;overflow:auto}
+@media(max-width:1100px){.main{grid-template-columns:minmax(0,1fr)}}
+
+#gFig{height:clamp(380px,calc(100vh - 340px),720px)}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1 id="title"></h1>
+  <p class="lede">Each particle has a position, velocity and acceleration in 3D. Every tick its velocity gains its acceleration, then its position gains its velocity. <b>Part 1</b> asks which particle stays closest to the origin in the long run. Acceleration wins in the end, so your solution simply takes the particle with the smallest acceleration (Manhattan size). <b>Part 2</b> destroys particles that land on the same position on the same tick. Your solution runs the swarm until no collision has happened for 1,000 ticks.</p>
+  <div class="top"><div class="seg" id="dSeg" role="group" aria-label="Puzzle input"></div><div class="seg" id="vSeg" role="group" aria-label="Part"></div><button type="button" class="btn" id="play">Play</button><input type="range" id="step" min="0" max="5" value="0" aria-label="Tick"></div>
+  <div class="main">
+    <div class="col">
+      <div class="fig" id="gFig"><canvas role="img" aria-label="The particles"></canvas></div>
+      <div class="legend" id="leg"></div>
+    </div>
+    <div class="col">
+      <div class="card status" id="status" aria-live="polite"></div>
+      <div class="answers"><div class="card"><p>Part 1: nearest particle</p><div class="big" id="a1"></div></div><div class="card"><p>Part 2: particles left</p><div class="big" id="a2"></div></div></div>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const ALL=/*DATA*/null;
+// ---- kit: shared helpers (same in every day's page)
+const $=id=>document.getElementById(id);
+const fmt=n=>typeof n==='number'?n.toLocaleString('en-GB'):String(n);
+const PAL=['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23'];
+const COL={bg:'#141110',surf:'#181412',edge:'#3a322e',ink:'#f0ebe7',mute:'#a89d95',grid:'#2b2420',teal:'#38b39b',orange:'#f0602f'};
+const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>{const A=hex2rgb(a),B=hex2rgb(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+// A canvas filling a .fig element, redrawn when its size changes.
+function Fig(id,draw){
+  const el=$(id),cv=el.querySelector('canvas')||el.appendChild(document.createElement('canvas')),ctx=cv.getContext('2d');
+  const f={el,cv,ctx,w:0,h:0,dpr:1,draw,key:''};
+  f.size=()=>{const k=[el.clientWidth,el.clientHeight,devicePixelRatio].join();if(k===f.key)return false;f.key=k;
+    f.dpr=devicePixelRatio||1;f.w=el.clientWidth;f.h=el.clientHeight;cv.width=Math.round(f.w*f.dpr);cv.height=Math.round(f.h*f.dpr);return true;};
+  f.redraw=()=>{if(!f.w)f.size();ctx.setTransform(f.dpr,0,0,f.dpr,0,0);ctx.fillStyle=COL.surf;ctx.fillRect(0,0,f.w,f.h);f.draw&&f.draw(ctx,f.w,f.h);};
+  new ResizeObserver(()=>requestAnimationFrame(()=>{if(f.size())f.redraw();})).observe(el);
+  f.size();return f;
+}
+// Segmented buttons: seg('dataSeg',[['example','Example'],...],key,onpick)
+function seg(id,opts,initial,onpick){
+  const el=$(id);el.innerHTML='';const bs={};
+  for(const [k,label] of opts){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{pick(k);onpick(k);};el.appendChild(b);bs[k]=b;}
+  const pick=k=>{for(const j in bs)bs[j].setAttribute('aria-pressed',j===String(k));};pick(initial);return pick;
+}
+// Play button + range slider over frames 0..n.
+function Player(onset,{play='play',step='step',delay=()=>60,stride=()=>1}={}){
+  const P={n:0,k:0,on:false,t:0};
+  P.set=k=>{P.k=Math.max(0,Math.min(P.n,k));$(step).value=P.k;onset(P.k);};
+  P.reset=(n,k=0)=>{P.stop();P.n=n;$(step).max=n;P.set(k);};
+  const tick=()=>{if(P.k>=P.n){P.stop();return;}P.set(P.k+stride(P.k));P.t=setTimeout(tick,delay(P.k));};
+  P.start=()=>{if(P.k>=P.n)P.set(0);P.on=true;$(play).textContent='Pause';P.t=setTimeout(tick,200);};
+  P.stop=()=>{P.on=false;clearTimeout(P.t);$(play).textContent='Play';};
+  $(play).onclick=()=>P.on?P.stop():P.start();
+  $(step).oninput=e=>{P.stop();P.set(+e.target.value);};
+  return P;
+}
+// Tooltip.
+const TIP=(()=>{const d=document.createElement('div');d.className='tip';document.body.appendChild(d);
+  return {show(e,html){d.innerHTML=html;d.style.display='block';const r=d.getBoundingClientRect();
+    let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;d.style.left=x+'px';d.style.top=y+'px';},
+    hide(){d.style.display='none';}};})();
+// Fit a W x H grid of cells into a w x h box; returns {cell,x0,y0}.
+function fitGrid(w,h,W,H,pad=8,dpr=1){const cell=Math.max(.2,Math.min((w-2*pad)/W,(h-2*pad)/H));const c=cell>=2?Math.floor(cell*dpr)/dpr:cell;
+  return {cell:c,x0:Math.floor((w-W*c)/2),y0:Math.floor((h-H*c)/2)};}
+// Paint a W x H grid with rgb(i) -> [r,g,b] (or null for background), crisp.
+const _off=document.createElement('canvas');
+function paintGrid(ctx,W,H,rgb,g){const o=_off;o.width=W;o.height=H;const ox=o.getContext('2d'),img=ox.createImageData(W,H),bg=hex2rgb(COL.surf);
+  for(let i=0;i<W*H;i++){const c=rgb(i)||bg;img.data[i*4]=c[0];img.data[i*4+1]=c[1];img.data[i*4+2]=c[2];img.data[i*4+3]=255;}
+  ox.putImageData(img,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(o,g.x0,g.y0,W*(g.cw||g.cell),H*(g.ch||g.cell));}
+// Line chart. series: [{v:[...],color,label}] ; opts {x0:1, mark:k, ylab, xlab, log, bars}
+function chart(ctx,w,h,series,o={}){
+  const L=o.L||56,R=12,T=12,B=28,n=Math.max(...series.map(s=>s.v.length)),x0=o.x0??0;
+  let lo=o.min??0,hi=o.max??series.reduce((m,s)=>s.v.reduce((a,b)=>b>a?b:a,m),-Infinity);
+  if(o.min===undefined){lo=Math.min(0,series.reduce((m,s)=>s.v.reduce((a,b)=>b<a?b:a,m),Infinity));}
+  if(hi===lo)hi=lo+1;
+  const tr=o.log?v=>Math.log10(Math.max(1,v)):v=>v,TL=tr(o.log?1:lo),TH=tr(hi);
+  const X=k=>L+(w-L-R)*(n<=1?.5:(o.bars?(k+.5)/n:k/(n-1))),Y=v=>h-B-(h-T-B)*(tr(v)-TL)/(TH-TL);
+  ctx.font='12px Barlow,sans-serif';ctx.fillStyle=COL.mute;ctx.textAlign='right';ctx.textBaseline='middle';ctx.lineWidth=1;
+  const ticks=o.log?Array.from({length:Math.floor(TH/Math.ceil(TH/5))+1},(_,i)=>10**(i*Math.ceil(TH/5))):[lo,hi-lo>20?Math.round((lo+hi)/2):(lo+hi)/2,hi];
+  for(const t of ticks){ctx.strokeStyle=COL.grid;ctx.beginPath();ctx.moveTo(L,Y(t));ctx.lineTo(w-R,Y(t));ctx.stroke();ctx.fillText(short(t),L-6,Y(t));}
+  ctx.textAlign='center';const every=niceEvery(n);for(let k=0;k<n;k+=every)ctx.fillText(fmt(k+x0),X(k),h-B+14);
+  if(o.xlab){ctx.textAlign='right';const tw=ctx.measureText(o.xlab).width;ctx.fillStyle=COL.surf;ctx.fillRect(w-R-tw-4,T-2,tw+6,16);ctx.fillStyle=COL.mute;ctx.fillText(o.xlab,w-R,T+6);}
+  if(o.ylab){ctx.textAlign='left';ctx.fillText(o.ylab,L+4,T+6);}
+  for(const s of series){ctx.strokeStyle=s.color;ctx.fillStyle=s.color;ctx.lineWidth=2;
+    if(o.bars){const bw=Math.max(1,(w-L-R)/n-(n<80?2:0));s.v.forEach((v,k)=>{const y=Y(v),y0=Y(Math.max(lo,0));ctx.fillStyle=s.colors?s.colors[k]:s.color;ctx.fillRect(X(k)-bw/2,Math.min(y,y0),bw,Math.max(1,Math.abs(y0-y)));});}
+    else{ctx.beginPath();s.v.forEach((v,k)=>k?ctx.lineTo(X(k),Y(v)):ctx.moveTo(X(k),Y(v)));ctx.stroke();}}
+  if(o.mark!=null&&o.mark>=0&&o.mark<n){ctx.strokeStyle=COL.ink;ctx.setLineDash([3,3]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(o.mark),T);ctx.lineTo(X(o.mark),h-B);ctx.stroke();ctx.setLineDash([]);
+    if(!o.bars)for(const s of series)if(o.mark<s.v.length){ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(X(o.mark),Y(s.v[o.mark]),4.5,0,7);ctx.fill();ctx.strokeStyle=COL.surf;ctx.lineWidth=2;ctx.stroke();}}
+  return {X,Y,L,R,T,B};
+}
+function niceEvery(n){for(const e of [1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,1e5,2e5,5e5,1e6])if(n/e<=10)return e;return 1e7;}
+function short(v){const a=Math.abs(v);if(a>=1e12)return (v/1e12).toFixed(a>=1e13?0:1)+'T';if(a>=1e9)return (v/1e9).toFixed(a>=1e10?0:1)+'B';if(a>=1e6)return (v/1e6).toFixed(a>=1e7?0:1)+'M';if(a>=1e4)return (v/1e3).toFixed(0)+'k';return fmt(Math.round(v*100)/100);}
+// Which dataset to start with: #example / #input / #anything
+const HASH=location.hash.slice(1);
+// ---- end kit
+
+let D,view,FR,LAST,DIST,T1,WIN,SC;
+const at=(p,t)=>[0,1,2].map(k=>p[k]+p[3+k]*t+p[6+k]*t*(t+1)/2),man=v=>Math.abs(v[0])+Math.abs(v[1])+Math.abs(v[2]);
+function sim(){const n=D.particles.length,alive=new Set([...Array(n).keys()]),ps=D.particles.map(p=>p.slice()),frames=[{pos:ps.map(p=>p.slice(0,3)),dead:[],alive:n}],died=Array(n).fill(-1);
+  for(let t=1;t<=LAST;t++){for(const i of alive){const p=ps[i];for(let k=0;k<3;k++){p[3+k]+=p[6+k];p[k]+=p[3+k];}}
+    const where=new Map();for(const i of alive){const key=ps[i].slice(0,3).join();where.set(key,(where.get(key)||0)+1);}
+    const dead=[...alive].filter(i=>where.get(ps[i].slice(0,3).join())>1);dead.forEach(i=>{alive.delete(i);died[i]=t;});frames.push({pos:ps.map(p=>p.slice(0,3)),dead,alive:alive.size});}
+  console.assert(died.every((d,i)=>d===D.died[i]),'collision ticks');return frames;}
+const gf=Fig('gFig',(c,w,h)=>{if(!D)return;c.font='11px Barlow,sans-serif';
+  if(view==='p1'){const L=60,B=26,T=DIST[0].length-1,lmax=Math.log10(Math.max(...DIST.map(d=>d[T]))+1),X=t=>L+t/T*(w-L-14),Y=v=>h-B-(h-B-16)*Math.log10(v+1)/lmax;
+    c.fillStyle=COL.mute;c.textAlign='right';for(let e=0;e<=lmax;e+=Math.max(1,Math.round(lmax/5))){c.fillText(short(10**e),L-6,Y(10**e)+4);c.strokeStyle=COL.grid;c.beginPath();c.moveTo(L,Y(10**e));c.lineTo(w-14,Y(10**e));c.stroke();}
+    c.textAlign='center';for(let t=0;t<=T;t+=T/5)c.fillText(fmt(t),X(t),h-8);c.textAlign='left';c.fillText('Manhattan distance from the origin (log scale), by tick',L+4,10);
+    const step=Math.max(1,Math.floor(DIST.length/300));c.strokeStyle=mix(COL.surf,PAL[0],.3);c.lineWidth=1;for(let i=0;i<DIST.length;i+=step){if(i===WIN)continue;c.beginPath();DIST[i].forEach((v,t)=>t?c.lineTo(X(t),Y(v)):c.moveTo(X(t),Y(v)));c.stroke();}
+    c.strokeStyle=PAL[2];c.lineWidth=2.5;c.beginPath();DIST[WIN].forEach((v,t)=>t?c.lineTo(X(t),Y(v)):c.moveTo(X(t),Y(v)));c.stroke();c.lineWidth=1;
+    if(T1!==null){c.strokeStyle=COL.mute;c.setLineDash([3,3]);c.beginPath();c.moveTo(X(T1),16);c.lineTo(X(T1),h-B);c.stroke();c.setLineDash([]);c.fillStyle=COL.ink;c.textAlign='left';c.fillText(`nearest from tick ${fmt(T1)} on`,X(T1)+5,30);}return;}
+  const f=FR[P.k],k=P.k,cx=w/2,cy=h/2,R=Math.min(w,h)/2-16,S=v=>Math.asinh(v/SC)/Math.asinh(LIM/SC);
+  c.strokeStyle=COL.grid;c.beginPath();c.moveTo(cx-R,cy);c.lineTo(cx+R,cy);c.moveTo(cx,cy-R);c.lineTo(cx,cy+R);c.stroke();c.fillStyle=COL.mute;c.textAlign='left';c.fillText('x across, y down (asinh scale, so the far-flung stay on screen)',8,12);
+  const r=D.particles.length>50?1.8:6;
+  for(let i=0;i<D.particles.length;i++){const d=D.died[i];if(d!==-1&&d<k)continue;const [x,y]=f.pos[i];const hit=d===k;c.fillStyle=hit?PAL[1]:PAL[0];c.beginPath();c.arc(cx+S(x)*R,cy+S(y)*R,hit?r*2.2:r,0,7);c.fill();if(D.particles.length<=50){c.fillStyle=COL.ink;c.textAlign='center';c.fillText(i,cx+S(x)*R,cy+S(y)*R-r-4);}}});
+let LIM=1;
+function show(){gf.redraw();if(!D)return;
+  if(view==='p1'){$('status').innerHTML=`<h2>The long run</h2><p>Particle <b>${WIN}</b> has the smallest acceleration, |a| = ${man(D.particles[WIN].slice(6))}${D.particles.length>2?`; the next smallest is ${Math.min(...D.particles.filter((p,i)=>i!==WIN).map(p=>man(p.slice(6))))}`:''}.</p><p>${T1!==null?`It is the nearest particle from tick ${fmt(T1)} on: its distance grows the slowest (green), and the others' positions grow with their acceleration &times; t&sup2;/2.`:''}</p>`;return;}
+  const f=FR[P.k],k=P.k;$('status').innerHTML=`<h2>Tick ${k}</h2><p>${fmt(f.alive)} of ${fmt(D.particles.length)} particles left.</p>`+(f.dead.length?`<p><b>${f.dead.length}</b> destroyed this tick (orange).</p>`:'')+(k===FR.length-1?`<p>${Math.max(...D.died)>0?`The last collision is on tick ${Math.max(...D.died)}`:'Nothing collides'}; your solution waits another 1,000 quiet ticks to be sure. <b>${fmt(D.answers[1])}</b> particles are left.</p>`:'');}
+const P=Player(show,{delay:()=>300});
+function setView(){if(view==='p1'&&D.answers[0]===null){document.querySelectorAll('#vSeg button')[1].click();return;}
+  $('leg').innerHTML=view==='p1'?`<span><i class="ln" style="background:${PAL[2]}"></i>particle ${D.answers[0]}, the smallest acceleration</span><span><i class="ln" style="background:${mix(COL.surf,PAL[0],.5)}"></i>the others</span>`:`<span><i style="background:${PAL[0]}"></i>a particle</span><span><i style="background:${PAL[1]}"></i>destroyed this tick</span>`;
+  if(view==='p1')P.reset(0,0);else{const f=D.died.filter(d=>d>0);P.reset(FR.length-1,f.length?Math.min(...f):0);}document.querySelector('#vSeg').querySelectorAll('button').forEach((b,i)=>{b.disabled=i===0&&D.answers[0]===null;});}
+function pick(k){D=ALL[k];LAST=Math.max(5,Math.max(...D.died)+3);FR=sim();console.assert(FR.at(-1).alive===D.answers[1],'part 2');
+  LIM=1;for(const f of FR)for(const p of f.pos)LIM=Math.max(LIM,Math.abs(p[0]),Math.abs(p[1]));LIM*=1.05;SC=Math.max(1,LIM/400);
+  if(D.answers[0]!==null){WIN=D.answers[0];const T=D.particles.length>2?1000:12;DIST=D.particles.map(p=>[...Array(T+1)].map((_,t)=>man(at(p,t))));T1=null;for(let t=T;t>=0;t--){const m=Math.min(...DIST.map(d=>d[t]));if(DIST[WIN][t]!==m)break;T1=t;}console.assert(T1!==null,'part 1 winner nearest at the end');}
+  $('title').innerHTML=(D.answers[0]!==null?`Particle <b>${D.answers[0]}</b> stays nearest; `:'')+`<b>${fmt(D.answers[1])}</b> particle${D.answers[1]===1?'':'s'} survive${D.answers[1]===1?'s':''} the collisions`;
+  $('a1').textContent=D.answers[0]===null?'n/a':D.answers[0];$('a2').textContent=fmt(D.answers[1]);setView();}
+view=HASH.endsWith('p2')?'p2':'p1';
+seg('vSeg',[['p1','Part 1'],['p2','Part 2']],view,v=>{view=v;if(D)setView();});
+const opts=[['example','Example 1'],['example2','Example 2']];if(ALL.input)opts.push(['input','Your input']);
+const k0=ALL[HASH.split('-')[0]]?HASH.split('-')[0]:ALL.input?'input':'example';
+seg('dSeg',opts,k0,pick);
+pick(k0);
+}
+</script>
+</body>
+</html>

@@ -15,16 +15,18 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2017</a> / Day 15</p>
 <h1><span class="mute">2017 Day 15:</span> Dueling Generators</h1>
 <p><a href="https://adventofcode.com/2017/day/15">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#modular-arithmetic">Modular arithmetic</a><a class="chip" href="../../algorithms.html#bit-manipulation">Bit manipulation</a><a class="chip" href="../../algorithms.html#brute-force">Brute force</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">650</div></div><div class="card"><p>Part 2</p><div class="big">336</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
-<section><h2>Solution</h2><details class="code" open><summary>day15.py <span>Python, 50 lines</span></summary><pre><code class="language-python">import fileinput
+<section class="notes"><h2>Approach</h2><p>Each generator computes value × factor mod 2,147,483,647 (16807 for A, 48271 for B), and the judge compares the lowest 16 bits of each pair.</p>
+<p>A Python loop of 80 million steps is slow, so the solution makes values a million at a time with numpy. With P[j] = factor^j mod M, the next chunk is (last value × P) mod M, and every product fits in int64 because each number is below 2³¹.</p>
+<ul><li><b>Part 1:</b> 650 matches in the first 40 million pairs, close to the 610 that chance (1 in 65,536) predicts.</li><li><b>Part 2:</b> A hands over only multiples of 4 and B only multiples of 8. Generate each stream in chunks, keep the values that pass, and compare the first 5 million: 336 matches. Their lowest 2 bits already agree, so chance gives about 1 in 16,384 here, or 305.</li></ul>
+<p>The solution used to run at module level. It now has <code>read_starts</code>, <code>part1</code> and <code>part2</code> functions around <code>stream</code> and <code>judge</code>. The main checks the puzzle's example (<code>test.txt</code>, starts 65 and 8921: the first five values, 1 match in 5 pairs, 588 and 309) first.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="dueling-generators.html">Open it full size</a>.</p><iframe class="viz" src="dueling-generators.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day15.py <span>Python, 68 lines</span></summary><pre><code class="language-python">import fileinput
 import re
 
 import numpy as np
 
-start_a, start_b = map(int, re.findall(r&quot;\d+&quot;, &quot;&quot;.join(fileinput.input(&quot;input.txt&quot;))))
 MOD = 2147483647
 FACTOR_A, FACTOR_B = 16807, 48271
 
@@ -66,8 +68,27 @@ def judge(a, b):
 
 
 N1, N2 = 40_000_000, 5_000_000
-print(&quot;Part 1:&quot;, judge(stream(start_a, FACTOR_A, N1), stream(start_b, FACTOR_B, N1)))
-print(&quot;Part 2:&quot;, judge(stream(start_a, FACTOR_A, N2, 4), stream(start_b, FACTOR_B, N2, 8)))  # step 2
+
+
+def read_starts(path):
+    return tuple(map(int, re.findall(r&quot;\d+&quot;, &quot;&quot;.join(fileinput.input(path)))))
+
+
+def part1(start_a, start_b, n=N1):
+    return judge(stream(start_a, FACTOR_A, n), stream(start_b, FACTOR_B, n))
+
+
+def part2(start_a, start_b, n=N2):
+    return judge(stream(start_a, FACTOR_A, n, 4), stream(start_b, FACTOR_B, n, 8))  # step 2
+
+
+if __name__ == &#x27;__main__&#x27;:
+    example = read_starts(&quot;test.txt&quot;)
+    assert list(stream(example[0], FACTOR_A, 5)) == [1092455, 1181022009, 245556042, 1744312007, 1352636452]
+    assert (part1(*example, 5), part1(*example), part2(*example)) == (1, 588, 309)
+    starts = read_starts(&quot;input.txt&quot;)
+    print(&quot;Part 1:&quot;, part1(*starts))
+    print(&quot;Part 2:&quot;, part2(*starts))
 </code></pre></details></section>
 <nav class="pager"><a href="../day14/index.html">&larr; Day 14</a><a href="../day16/index.html">Day 16 &rarr;</a></nav>
 </main>

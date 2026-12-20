@@ -7,14 +7,17 @@ def to_grid(text):
     return np.array([[ch == "#" for ch in row] for row in text.split("/")], dtype=bool)
 
 
-rules = {}
-for line in fileinput.input("input.txt"):
-    if line.strip():
-        src, dst = map(to_grid, line.strip().split(" => "))
-        # step 2: every rotation and flip of a pattern uses the same rule
-        for g in (src, np.fliplr(src)):
-            for k in range(4):
-                rules[np.rot90(g, k).tobytes() + bytes([len(src)])] = dst
+def read_rules(path):
+    rules = {}
+    for line in fileinput.input(path):
+        if line.strip():
+            src, dst = map(to_grid, line.strip().split(" => "))
+            # step 2: every rotation and flip of a pattern uses the same rule
+            for g in (src, np.fliplr(src)):
+                for k in range(4):
+                    rules[np.rot90(g, k).tobytes() + bytes([len(src)])] = dst
+    return rules
+
 
 START = to_grid(".#./..#/###")
 
@@ -30,7 +33,7 @@ START = to_grid(".#./..#/###")
 # Part 2: after 18 iterations (a grid of 2,187 x 2,187: fine with numpy).
 
 
-def enhance(g):
+def enhance(g, rules):
     n = len(g)
     k = 2 if n % 2 == 0 else 3
     blocks = n // k
@@ -38,9 +41,15 @@ def enhance(g):
     return np.block(out)
 
 
-g = START
-for i in range(1, 19):
-    g = enhance(g)
-    if i == 5:
-        print("Part 1:", int(g.sum()))
-print("Part 2:", int(g.sum()))
+def pixels_on(rules, iterations):
+    g = START
+    for _ in range(iterations):
+        g = enhance(g, rules)
+    return int(g.sum())
+
+
+if __name__ == '__main__':
+    assert pixels_on(read_rules("test.txt"), 2) == 12
+    rules = read_rules("input.txt")
+    print("Part 1:", pixels_on(rules, 5))
+    print("Part 2:", pixels_on(rules, 18))

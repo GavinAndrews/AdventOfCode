@@ -15,16 +15,15 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2017</a> / Day 14</p>
 <h1><span class="mute">2017 Day 14:</span> Disk Defragmentation</h1>
 <p><a href="https://adventofcode.com/2017/day/14">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#hashing">Hashing (MD5, knot hash)</a><a class="chip" href="../../algorithms.html#bit-manipulation">Bit manipulation</a><a class="chip" href="../../algorithms.html#grid">Grid walking</a><a class="chip" href="../../algorithms.html#networkx">networkx library</a><a class="chip" href="../../algorithms.html#connected-components">Connected components</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">8140</div></div><div class="card"><p>Part 2</p><div class="big">1182</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
-<section><h2>Solution</h2><details class="code" open><summary>day14.py <span>Python, 44 lines</span></summary><pre><code class="language-python">import fileinput
-from functools import reduce
+<section class="notes"><h2>Approach</h2><p>Row r of the 128 × 128 disk is the knot hash (day 10) of the key followed by <code>-r</code>, read as 128 bits, with 1 meaning used. The knot hash uses the key's character codes plus 17, 31, 73, 47, 23 as lengths. It runs 64 rounds of reversing sections of a 256-element circular list, then XORs each block of 16 numbers into one of 16 bytes.</p>
+<ul><li><b>Part 1:</b> the total of the rows' <code>bit_count()</code>: 8,140 used squares, almost exactly half.</li><li><b>Part 2:</b> the used squares as a subgraph of <code>nx.grid_2d_graph(128, 128)</code>, whose connected components are the regions: 1,182. The largest has 218 squares, and 554 are single squares.</li></ul>
+<p>The solution used to run at module level. It now has <code>read_key</code>, <code>disk_rows</code>, <code>part1</code> and <code>regions</code> functions, and the main checks the puzzle's example (<code>test.txt</code>, key flqrgnkx: 8108 and 1242) first.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="disk-defragmentation.html">Open it full size</a>.</p><iframe class="viz" src="disk-defragmentation.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day14.py <span>Python, 60 lines</span></summary><pre><code class="language-python">from functools import reduce
 
 import networkx as nx
-
-key = next(line.strip() for line in fileinput.input(&quot;input.txt&quot;) if line.strip())
 
 # Part 1: how many squares of the 128 x 128 disk are used?
 #
@@ -56,12 +55,31 @@ def knot_hash(text):  # step 2
     return int.from_bytes(bytes(dense))
 
 
-rows = [knot_hash(f&quot;{key}-{r}&quot;) for r in range(128)]  # step 1
-print(&quot;Part 1:&quot;, sum(row.bit_count() for row in rows))
+def read_key(path):
+    with open(path) as f:
+        return f.read().strip()
 
-used = {(r, c) for r, row in enumerate(rows) for c in range(128) if row &gt;&gt; (127 - c) &amp; 1}
-disk = nx.grid_2d_graph(128, 128).subgraph(used)  # step 3
-print(&quot;Part 2:&quot;, nx.number_connected_components(disk))
+
+def disk_rows(key):
+    return [knot_hash(f&quot;{key}-{r}&quot;) for r in range(128)]  # step 1
+
+
+def part1(rows):
+    return sum(row.bit_count() for row in rows)
+
+
+def regions(rows):
+    used = {(r, c) for r, row in enumerate(rows) for c in range(128) if row &gt;&gt; (127 - c) &amp; 1}
+    disk = nx.grid_2d_graph(128, 128).subgraph(used)  # step 3
+    return list(nx.connected_components(disk))
+
+
+if __name__ == &#x27;__main__&#x27;:
+    example = disk_rows(read_key(&quot;test.txt&quot;))
+    assert (part1(example), len(regions(example))) == (8108, 1242)
+    rows = disk_rows(read_key(&quot;input.txt&quot;))
+    print(&quot;Part 1:&quot;, part1(rows))
+    print(&quot;Part 2:&quot;, len(regions(rows)))
 </code></pre></details></section>
 <nav class="pager"><a href="../day13/index.html">&larr; Day 13</a><a href="../day15/index.html">Day 15 &rarr;</a></nav>
 </main>

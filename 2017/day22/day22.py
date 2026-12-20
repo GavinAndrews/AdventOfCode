@@ -1,9 +1,5 @@
 import fileinput
 
-rows = [line.strip() for line in fileinput.input("input.txt") if line.strip()]
-start = {(r, c): "#" for r, row in enumerate(rows) for c, ch in enumerate(row) if ch == "#"}
-middle = (len(rows) // 2, len(rows[0]) // 2)
-
 # Part 1: of 10,000 bursts, how many cause an infection?
 #
 # 1. The carrier starts in the middle facing up. Each burst: on an infected
@@ -20,9 +16,22 @@ middle = (len(rows) // 2, len(rows[0]) // 2)
 TURN = {".": lambda d: (-d[1], d[0]), "W": lambda d: d, "#": lambda d: (d[1], -d[0]), "F": lambda d: (-d[0], -d[1])}
 
 
-def bursts(n, cycle):
+PART1 = {".": "#", "#": "."}
+PART2 = {".": "W", "W": "#", "#": "F", "F": "."}
+
+
+def read_grid(path):
+    rows = [line.strip() for line in fileinput.input(path) if line.strip()]
+    start = {(r, c): "#" for r, row in enumerate(rows) for c, ch in enumerate(row) if ch == "#"}
+    return start, (len(rows) // 2, len(rows[0]) // 2)
+
+
+def bursts(grid, n, cycle, trace=None):
+    start, middle = grid
     nodes, pos, d, infections = dict(start), middle, (-1, 0), 0
     for _ in range(n):
+        if trace is not None:
+            trace(pos, nodes)
         state = nodes.get(pos, ".")
         d = TURN[state](d)  # step 2
         new = cycle[state]
@@ -35,5 +44,10 @@ def bursts(n, cycle):
     return infections
 
 
-print("Part 1:", bursts(10_000, {".": "#", "#": "."}))
-print("Part 2:", bursts(10_000_000, {".": "W", "W": "#", "#": "F", "F": "."}))
+if __name__ == '__main__':
+    example = read_grid("test.txt")
+    assert bursts(example, 70, PART1) == 41 and bursts(example, 10_000, PART1) == 5587
+    assert bursts(example, 100, PART2) == 26
+    grid = read_grid("input.txt")
+    print("Part 1:", bursts(grid, 10_000, PART1))
+    print("Part 2:", bursts(grid, 10_000_000, PART2))

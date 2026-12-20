@@ -14,11 +14,13 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2017</a> / Day 13</p>
 <h1><span class="mute">2017 Day 13:</span> Packet Scanners</h1>
-<p><a href="https://adventofcode.com/2017/day/13">The puzzle on adventofcode.com</a> &middot; Kotlin</p>
-<div class="chips"></div>
+<p><a href="https://adventofcode.com/2017/day/13">The puzzle on adventofcode.com</a> &middot; Kotlin, Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#modular-arithmetic">Modular arithmetic</a><a class="chip" href="../../algorithms.html#brute-force">Brute force</a><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">1904</div></div><div class="card"><p>Part 2</p><div class="big">3833504</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
+<section class="notes"><h2>Approach</h2><p>A scanner with range r sweeps down and back up, so it is at the top every 2(r − 1) picoseconds. The packet reaches depth d at picosecond delay + d. So the scanner there catches it exactly when (delay + d) is a multiple of 2(r − 1), and no scanner ever needs moving.</p>
+<ul><li><b>Part 1:</b> leaving at once, the sum of depth × range over the layers that catch the packet: 1,904. Depth 0 always catches it at delay 0, but costs nothing.</li><li><b>Part 2:</b> the shortest delay that no layer catches. The solution tests a million delays at a time with numpy, striking out the delays each layer catches. The first survivor is 3,833,504, found in under 4 seconds.</li></ul>
+<p>The original Kotlin (<code>Day13.kt</code>) simulates the scanners step by step. Its delay search re-runs the simulation without resetting the scanners, and its <code>main</code> only runs the example, so it can't give part 2. <code>day13.py</code> is a new solution using the formula above. Its main checks the puzzle's example (<code>test.txt</code>: 24 and 10) first.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="packet-scanners.html">Open it full size</a>.</p><iframe class="viz" src="packet-scanners.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>Day13.kt <span>Kotlin, 142 lines</span></summary><pre><code class="language-kotlin">package aoc2017.day13
 
 import java.io.File
@@ -160,7 +162,56 @@ fun solveFile(fname: String, part: Part = Part.ONE): Int {
 fun main(args: Array&lt;String&gt;) {
 //    solveFile(&quot;main/aoc2017/day13/input.txt&quot;, Part.ONE)
     solveFile(&quot;main/aoc2017/day13/test.txt&quot;, Part.ONE)
-}</code></pre></details></section>
+}</code></pre></details><details class="code" open><summary>day13.py <span>Python, 50 lines</span></summary><pre><code class="language-python">import numpy as np
+
+# Part 1: the severity of the trip leaving straight away: the sum of
+# depth * range over the layers whose scanner catches the packet.
+#
+# 1. A scanner with range r sweeps down and back up, so it is at the top
+#    every 2 * (r - 1) picoseconds. The packet reaches depth d at
+#    picosecond delay + d, so the scanner there catches it when
+#    (delay + d) % (2 * (r - 1)) == 0. No need to move any scanners.
+#
+# Part 2: the smallest delay that gets through without being caught at all.
+#
+# 2. Test delays a million at a time with numpy: start with every delay in
+#    the chunk allowed and strike out the ones each layer catches.
+
+CHUNK = 1 &lt;&lt; 20
+
+
+def read_layers(path):
+    with open(path) as f:
+        return [tuple(map(int, line.split(&quot;: &quot;))) for line in f if line.strip()]
+
+
+def caught(layers, delay=0):
+    return [(d, r) for d, r in layers if (delay + d) % (2 * (r - 1)) == 0]  # step 1
+
+
+def part1(layers):
+    return sum(d * r for d, r in caught(layers))
+
+
+def part2(layers):
+    start = 0
+    while True:  # step 2
+        delays = np.arange(start, start + CHUNK)
+        ok = np.ones(CHUNK, dtype=bool)
+        for d, r in layers:
+            ok &amp;= (delays + d) % (2 * (r - 1)) != 0
+        if ok.any():
+            return int(delays[ok.argmax()])
+        start += CHUNK
+
+
+if __name__ == &#x27;__main__&#x27;:
+    example = read_layers(&quot;test.txt&quot;)
+    assert (part1(example), part2(example)) == (24, 10)
+    layers = read_layers(&quot;input.txt&quot;)
+    print(&quot;Part 1:&quot;, part1(layers))
+    print(&quot;Part 2:&quot;, part2(layers))
+</code></pre></details></section>
 <nav class="pager"><a href="../day12/index.html">&larr; Day 12</a><a href="../day14/index.html">Day 14 &rarr;</a></nav>
 </main>
 <footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;

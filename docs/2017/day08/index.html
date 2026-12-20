@@ -15,15 +15,15 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2017</a> / Day 8</p>
 <h1><span class="mute">2017 Day 8:</span> I Heard You Like Registers</h1>
 <p><a href="https://adventofcode.com/2017/day/8">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a><a class="chip" href="../../algorithms.html#parsing">Parsing</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">6611</div></div><div class="card"><p>Part 2</p><div class="big">6619</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
-<section><h2>Solution</h2><details class="code" open><summary>day08.py <span>Python, 25 lines</span></summary><pre><code class="language-python">import fileinput
+<section class="notes"><h2>Approach</h2><p>Each line is <code>reg inc|dec amount if other cmp value</code>. The registers live in a <code>defaultdict(int)</code>, so every one starts at 0, and the six comparisons map onto Python's <code>operator</code> functions.</p>
+<ul><li><b>Part 1:</b> run the program once; the largest register at the end holds 6,611.</li><li><b>Part 2:</b> keep the highest value any register reaches along the way: 6,619, reached about halfway through the 1,000 instructions.</li></ul>
+<p>The solution used to run at module level. It now has <code>read_program</code> and <code>run</code> functions (with a trace hook for the page), and the main checks the puzzle's example (<code>test.txt</code>: 1 and 10) first.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="i-heard-you-like-registers.html">Open it full size</a>.</p><iframe class="viz" src="i-heard-you-like-registers.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day08.py <span>Python, 37 lines</span></summary><pre><code class="language-python">import fileinput
 import operator
 from collections import defaultdict
-
-program = [line.split() for line in fileinput.input(&quot;input.txt&quot;) if line.strip()]
 
 # Part 1: the largest value in any register after the program runs.
 #
@@ -35,14 +35,28 @@ program = [line.split() for line in fileinput.input(&quot;input.txt&quot;) if li
 
 COMPARE = {&quot;&lt;&quot;: operator.lt, &quot;&gt;&quot;: operator.gt, &quot;&lt;=&quot;: operator.le, &quot;&gt;=&quot;: operator.ge, &quot;==&quot;: operator.eq, &quot;!=&quot;: operator.ne}
 
-reg = defaultdict(int)
-highest = 0
-for target, op, amount, _, other, cmp, value in program:
-    if COMPARE[cmp](reg[other], int(value)):
-        reg[target] += int(amount) * (1 if op == &quot;inc&quot; else -1)
-        highest = max(highest, reg[target])
-print(&quot;Part 1:&quot;, max(reg.values()))
-print(&quot;Part 2:&quot;, highest)
+def read_program(path):
+    return [line.split() for line in fileinput.input(path) if line.strip()]
+
+
+def run(program, trace=None):
+    reg = defaultdict(int)
+    highest = 0
+    for target, op, amount, _, other, cmp, value in program:
+        applied = COMPARE[cmp](reg[other], int(value))
+        if applied:
+            reg[target] += int(amount) * (1 if op == &quot;inc&quot; else -1)
+            highest = max(highest, reg[target])
+        if trace is not None:
+            trace(target, reg[target], applied)
+    return max(reg.values()), highest
+
+
+if __name__ == &#x27;__main__&#x27;:
+    assert run(read_program(&quot;test.txt&quot;)) == (1, 10)
+    part1, part2 = run(read_program(&quot;input.txt&quot;))
+    print(&quot;Part 1:&quot;, part1)
+    print(&quot;Part 2:&quot;, part2)
 </code></pre></details></section>
 <nav class="pager"><a href="../day07/index.html">&larr; Day 7</a><a href="../day09/index.html">Day 9 &rarr;</a></nav>
 </main>

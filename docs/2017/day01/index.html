@@ -15,10 +15,12 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2017</a> / Day 1</p>
 <h1><span class="mute">2017 Day 1:</span> Inverse Captcha</h1>
 <p><a href="https://adventofcode.com/2017/day/1">The puzzle on adventofcode.com</a> &middot; Kotlin</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#parsing">Parsing</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">1343</div></div><div class="card"><p>Part 2</p><div class="big">1274</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
+<section class="notes"><h2>Approach</h2><p>Written in Kotlin: one loop over the digits, treating the string as a circle. A function chosen per part picks the digit to compare with, and every digit that matches it is added up.</p>
+<ul><li><b>Part 1:</b> compare with the next digit (wrapping from the last back to the first): 1,343.</li><li><b>Part 2:</b> compare with the digit halfway round: 1,274. Matches come in pairs across the circle, so the total is always even, twice the sum over one half.</li></ul>
+<p><code>Day1Test.kt</code> checks all nine of the puzzle's examples and both answers; its file path still points at the old <code>main/aoc2017/...</code> layout. There is no Kotlin compiler on the machine that builds the page, so the page's build repeats both parts in Python and checks them against the tests' values.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="inverse-captcha.html">Open it full size</a>.</p><iframe class="viz" src="inverse-captcha.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>Day1.kt <span>Kotlin, 38 lines</span></summary><pre><code class="language-kotlin">package aoc2017.day01
 
 import java.io.File

@@ -1,6 +1,5 @@
 import fileinput
 
-moves = "".join(fileinput.input("input.txt")).strip().split(",")
 START = "abcdefghijklmnop"
 
 # Part 1: the order of the programs after one dance.
@@ -16,7 +15,11 @@ START = "abcdefghijklmnop"
 #    matter.
 
 
-def dance(s):
+def read_moves(path):
+    return "".join(fileinput.input(path)).strip().split(",")
+
+
+def dance(s, moves):
     s = list(s)
     for m in moves:
         if m[0] == "s":
@@ -31,9 +34,22 @@ def dance(s):
     return "".join(s)
 
 
-print("Part 1:", dance(START))
+def orders(moves, start=START):
+    """Every order the dances pass through before the start comes back."""
+    seen = [start]  # step 2
+    while (nxt := dance(seen[-1], moves)) != start:
+        seen.append(nxt)
+    return seen
 
-seen = [START]  # step 2
-while (nxt := dance(seen[-1])) != START:
-    seen.append(nxt)
-print("Part 2:", seen[1_000_000_000 % len(seen)])
+
+def part2(moves, start=START, dances=1_000_000_000):
+    seen = orders(moves, start)
+    return seen[dances % len(seen)]
+
+
+if __name__ == '__main__':
+    example = read_moves("test.txt")
+    assert dance("abcde", example) == "baedc" and part2(example, "abcde", 2) == "ceadb"
+    moves = read_moves("input.txt")
+    print("Part 1:", dance(START, moves))
+    print("Part 2:", part2(moves))

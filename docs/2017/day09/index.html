@@ -15,15 +15,13 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2017</a> / Day 9</p>
 <h1><span class="mute">2017 Day 9:</span> Stream Processing</h1>
 <p><a href="https://adventofcode.com/2017/day/9">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#parsing">Parsing</a><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">10050</div></div><div class="card"><p>Part 2</p><div class="big">4482</div></div></div>
-<section class="notes"><h2>Approach</h2><p class="mute">No write-up yet.</p></section>
-
-<section><h2>Solution</h2><details class="code" open><summary>day09.py <span>Python, 37 lines</span></summary><pre><code class="language-python">import fileinput
-
-stream = &quot;&quot;.join(fileinput.input(&quot;input.txt&quot;)).strip()
-
-# Part 1: the total score of the groups.
+<section class="notes"><h2>Approach</h2><p>One pass over the stream, character by character, with a depth counter and two flags: inside garbage (between <code>&lt;</code> and <code>&gt;</code>), and skip the next character (after <code>!</code>, which only appears inside garbage).</p>
+<ul><li><b>Part 1:</b> outside garbage, <code>{</code> opens a group one deeper than the one around it, and scores its depth; <code>}</code> closes it. The input's 1,077 groups, at most 22 deep, score 10,050.</li><li><b>Part 2:</b> count the characters inside garbage, leaving out the <code>&lt;</code> <code>&gt;</code> and anything cancelled: 4,482. Garbage makes up most of the 13,689-character stream, and 2,715 <code>!</code> cancel a character.</li></ul>
+<p>The solution used to run at module level. It now has <code>read_stream</code> and <code>process</code> functions (with a trace hook for the page). The main checks all 15 of the puzzle's examples: <code>test.txt</code>–<code>test8.txt</code> for the score, <code>test9.txt</code>–<code>test15.txt</code> for the garbage count.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="stream-processing.html">Open it full size</a>.</p><iframe class="viz" src="stream-processing.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day09.py <span>Python, 60 lines</span></summary><pre><code class="language-python"># Part 1: the total score of the groups.
 #
 # 1. Read the stream one character at a time with two flags: inside garbage
 #    (between &lt; and &gt;) and &quot;skip the next character&quot; (after !, which works
@@ -34,27 +32,54 @@ stream = &quot;&quot;.join(fileinput.input(&quot;input.txt&quot;)).strip()
 # Part 2: the number of characters inside garbage, not counting the &lt; &gt; or
 # anything cancelled by !.
 
-score = depth = garbage_chars = 0
-in_garbage = skip = False
-for ch in stream:
-    if skip:
-        skip = False
-    elif in_garbage:
-        if ch == &quot;!&quot;:
-            skip = True
-        elif ch == &quot;&gt;&quot;:
-            in_garbage = False
+SCORES = [1, 6, 5, 16, 1, 9, 9, 3]  # test.txt .. test8.txt
+GARBAGE = [0, 17, 3, 2, 0, 0, 10]  # test9.txt .. test15.txt
+
+
+def read_stream(path):
+    with open(path) as f:
+        return f.read().strip()
+
+
+def process(stream, trace=None):
+    &quot;&quot;&quot;(total score, garbage characters); trace(i, kind, depth) sees each character&#x27;s role.&quot;&quot;&quot;
+    score = depth = garbage_chars = 0
+    in_garbage = skip = False
+    for i, ch in enumerate(stream):
+        if skip:
+            skip, kind = False, &quot;cancelled&quot;
+        elif in_garbage:
+            if ch == &quot;!&quot;:
+                skip, kind = True, &quot;bang&quot;
+            elif ch == &quot;&gt;&quot;:
+                in_garbage, kind = False, &quot;garbage-end&quot;
+            else:
+                garbage_chars += 1
+                kind = &quot;garbage&quot;
+        elif ch == &quot;&lt;&quot;:
+            in_garbage, kind = True, &quot;garbage-start&quot;
+        elif ch == &quot;{&quot;:  # step 2
+            depth += 1
+            score += depth
+            kind = &quot;open&quot;
+        elif ch == &quot;}&quot;:
+            depth -= 1
+            kind = &quot;close&quot;
         else:
-            garbage_chars += 1
-    elif ch == &quot;&lt;&quot;:
-        in_garbage = True
-    elif ch == &quot;{&quot;:  # step 2
-        depth += 1
-        score += depth
-    elif ch == &quot;}&quot;:
-        depth -= 1
-print(&quot;Part 1:&quot;, score)
-print(&quot;Part 2:&quot;, garbage_chars)
+            kind = &quot;comma&quot;
+        if trace is not None:
+            trace(i, kind, depth)
+    return score, garbage_chars
+
+
+if __name__ == &#x27;__main__&#x27;:
+    for k, want in enumerate(SCORES):
+        assert process(read_stream(&quot;test.txt&quot; if k == 0 else f&quot;test{k + 1}.txt&quot;))[0] == want
+    for k, want in enumerate(GARBAGE):
+        assert process(read_stream(f&quot;test{k + 9}.txt&quot;))[1] == want
+    score, garbage = process(read_stream(&quot;input.txt&quot;))
+    print(&quot;Part 1:&quot;, score)
+    print(&quot;Part 2:&quot;, garbage)
 </code></pre></details></section>
 <nav class="pager"><a href="../day08/index.html">&larr; Day 8</a><a href="../day10/index.html">Day 10 &rarr;</a></nav>
 </main>

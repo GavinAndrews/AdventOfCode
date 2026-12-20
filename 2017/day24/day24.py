@@ -1,7 +1,5 @@
 import fileinput
 
-parts = [tuple(map(int, line.strip().split("/"))) for line in fileinput.input("input.txt") if line.strip()]
-
 # Part 1: the strength of the strongest bridge.
 #
 # 1. A bridge starts from a 0 port; each component joins on by a port
@@ -12,17 +10,39 @@ parts = [tuple(map(int, line.strip().split("/"))) for line in fileinput.input("i
 #
 # Part 2: the strength of the longest bridge (strongest among the longest).
 #
-# 3. Collect (length, strength) for every bridge; part 1 takes the best
-#    strength, part 2 the best (length, strength) pair.
+# 3. Collect (length, strength, path) for every bridge; part 1 takes the
+#    best strength, part 2 the best (length, strength) pair. The path, a
+#    linked pair (last component, rest of the path), is kept for the
+#    visualisation; unwind() turns it into a list.
 
 
-def bridges(end, used, length, strength):
-    yield length, strength
+def read_parts(path):
+    return [tuple(map(int, line.strip().split("/"))) for line in fileinput.input(path) if line.strip()]
+
+
+def bridges(parts, end=0, used=frozenset(), length=0, strength=0, path=None):
+    yield length, strength, path
     for i, (a, b) in enumerate(parts):
-        if i not in used and end in (a, b):
-            yield from bridges(b if a == end else a, used | {i}, length + 1, strength + a + b)
+        if i not in used and end in (a, b):  # step 1
+            yield from bridges(parts, b if a == end else a, used | {i}, length + 1, strength + a + b, (i, path))
 
 
-found = list(bridges(0, frozenset(), 0, 0))
-print("Part 1:", max(s for _, s in found))
-print("Part 2:", max(found)[1])  # step 3
+def unwind(path):
+    """The components of a bridge in order, from its (last, (previous, ...)) path."""
+    out = []
+    while path:
+        i, path = path
+        out.append(i)
+    return out[::-1]
+
+
+def solve(parts):
+    found = list(bridges(parts))  # step 2
+    return max(s for _, s, _ in found), max(found, key=lambda f: f[:2])[1]  # step 3
+
+
+if __name__ == '__main__':
+    assert solve(read_parts("test.txt")) == (31, 19)
+    part1, part2 = solve(read_parts("input.txt"))
+    print("Part 1:", part1)
+    print("Part 2:", part2)
