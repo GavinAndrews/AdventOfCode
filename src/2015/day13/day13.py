@@ -1,0 +1,37 @@
+import fileinput
+import itertools
+import re
+from collections import defaultdict
+
+happiness = defaultdict(int)
+for line in fileinput.input("input.txt"):
+    m = re.match(r"(\w+) would (gain|lose) (\d+) happiness units by sitting next to (\w+)\.", line)
+    if m:
+        happiness[m[1], m[4]] = int(m[3]) * (1 if m[2] == "gain" else -1)
+
+# Part 1: the best total change in happiness for seating everyone at one
+# round table.
+#
+# 1. A seat pair a-b is worth happiness[a, b] + happiness[b, a].
+# 2. Rotating a round table changes nothing, so fix the first person and try
+#    every order of the rest (7! = 5,040 for 8 people), wrapping round from
+#    the last seat to the first.
+#
+# Part 2: add yourself, worth 0 to and from everyone.
+#
+# 3. The defaultdict gives 0 for any pair involving "me", so just add the
+#    name to the list.
+
+
+def best(people):
+    first, *rest = people
+    scores = []
+    for order in itertools.permutations(rest):  # step 2
+        table = (first, *order)
+        scores.append(sum(happiness[a, b] + happiness[b, a] for a, b in zip(table, table[1:] + table[:1])))
+    return max(scores)
+
+
+people = sorted({a for a, _ in happiness})
+print("Part 1:", best(people))
+print("Part 2:", best(people + ["me"]))  # step 3
