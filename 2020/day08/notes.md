@@ -1,5 +1,6 @@
 ---
 algorithms: virtual-machine, cycle-detection, brute-force
+puzzle: Boot code of acc, jmp and nop instructions runs into an endless loop. Part 1 wants the accumulator just before any instruction runs twice; part 2 fixes the one corrupt jmp or nop so it ends, and wants the accumulator then.
 ---
 
 A three-instruction machine: `acc`, `jmp` and `nop`. The solution builds it in the style of its Intcode machine from 2019, with an instruction class per opcode and a table from opcode to instruction.

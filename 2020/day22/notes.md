@@ -1,5 +1,6 @@
 ---
 algorithms: simulation, recursive-descent, sets, deque
+puzzle: Two players play a card game, the higher card winning each round. Part 1 plays Combat and scores the winner's deck; part 2 plays Recursive Combat, where some rounds are settled by sub-games.
 ---
 
 Part 1 plays Combat directly with two lists: pop each player's top card, and the higher card's owner appends both.

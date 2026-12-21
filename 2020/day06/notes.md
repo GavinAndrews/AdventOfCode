@@ -1,5 +1,6 @@
 ---
 algorithms: sets, hash-map, parsing
+puzzle: Groups of people list the questions they answered yes to. Part 1 sums, per group, the questions anyone answered; part 2 those everyone answered.
 ---
 
 The groups are separated by blank lines, and each person's answers sit on one line.

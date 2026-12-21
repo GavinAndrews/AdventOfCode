@@ -1,5 +1,6 @@
 ---
 algorithms: chinese-remainder, modular-arithmetic, number-theory
+puzzle: Buses with IDs leave at multiples of their IDs. Part 1 wants the earliest bus after a given time; part 2 the earliest time at which each bus leaves at its offset in the list.
 ---
 
 **Part 1:** bus `b` leaves at every multiple of `b`, so after arriving at `T` the wait for it is `(-T) mod b`. The answer is the shortest wait times its bus.

@@ -1,5 +1,6 @@
 ---
 algorithms: networkx, parsing, dfs, memoisation, trees
+puzzle: Rules say which bags each colour of bag must contain, and how many. Part 1 counts the colours that can eventually hold a shiny gold bag; part 2 counts the bags inside one.
 ---
 
 Each rule says what one colour of bag must hold, so the rules form a directed acyclic graph. The solution parses them with string splits into a `networkx` `DiGraph`, with an edge from each bag to every bag it holds and the count on the edge.

@@ -1,5 +1,6 @@
 ---
 algorithms: parsing, regex, hash-map
+puzzle: Passports are sets of key:value fields separated by blank lines. Part 1 counts those with all seven required fields; part 2 also checks each field's value.
 ---
 
 Passports are separated by blank lines, and a generator joins each one's lines into a single string. Each passport is read into a dictionary of `key:value` fields.

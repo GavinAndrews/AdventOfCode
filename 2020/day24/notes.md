@@ -1,5 +1,6 @@
 ---
 algorithms: hex-grid, cellular-automaton, sets, regex
+puzzle: Hexagonal floor tiles are flipped by walks from a reference tile. Part 1 counts the black tiles; part 2 runs the floor as a Game of Life for 100 days.
 ---
 
 A regular expression splits each line into the moves `e`, `se`, `sw`, `w`, `nw` and `ne`. They step through axial hex coordinates, where `e` is one along x, `sw` one along y, and `se` both. Walking a line gives a tile. A set of black tiles makes a second flip of the same tile undo the first, and part 1 is the size of the set.

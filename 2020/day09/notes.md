@@ -1,5 +1,6 @@
 ---
 algorithms: sliding-window, brute-force, deque
+puzzle: After a preamble of 25 numbers, every number should be the sum of two of the 25 before it. Part 1 finds the first that is not; part 2 finds a run of numbers adding up to it and adds its smallest and largest.
 ---
 
 **Part 1** keeps the last 25 numbers in a `deque` and tests each new number against every pair in it, with `itertools.permutations`. The first number with no pair that sums to it is the answer. The window then slides on: `popleft` the oldest number, `append` the newest.

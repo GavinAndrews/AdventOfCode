@@ -1,5 +1,6 @@
 ---
 algorithms: bit-manipulation, hash-map, parsing
+puzzle: A program sets 36-bit masks and writes values to memory. Part 1 masks the values; part 2 masks the addresses, with floating bits writing to every combination; both sum the memory.
 ---
 
 The program sets 36-bit masks and writes values to a sparse memory, kept as a dict.

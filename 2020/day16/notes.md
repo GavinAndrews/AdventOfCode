@@ -1,5 +1,6 @@
 ---
 algorithms: parsing, constraint-propagation, intervals
+puzzle: Ticket fields have rules of two ranges each, and nearby tickets are listed without field names. Part 1 sums the values that fit no rule; part 2 works out which position is which field and multiplies the six departure fields on your ticket.
 ---
 
 The input has three sections, parsed with a small state machine: the rules (each two ranges), your ticket, and the nearby tickets.

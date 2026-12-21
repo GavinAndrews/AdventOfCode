@@ -1,5 +1,6 @@
 ---
 algorithms: brute-force, permutations
+puzzle: An expense report is a list of numbers. Part 1 finds the two entries that add up to 2020 and multiplies them; part 2 does the same for three entries.
 ---
 
 Find the two entries, then three, that add up to 2020, and multiply them. The solution tries every combination in turn with `itertools.combinations` and stops at the first that fits: 17,439 pairs and about a million triples for 200 entries, which is instant.

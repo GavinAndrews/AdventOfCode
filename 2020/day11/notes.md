@@ -1,5 +1,6 @@
 ---
 algorithms: cellular-automaton, grid, simulation
+puzzle: Seats in a waiting area fill and empty by rules on the occupied seats around them, until nothing changes. Part 1 looks at the eight adjacent seats; part 2 at the first seat visible in each direction; both count the occupied seats.
 ---
 
 The seats form a cellular automaton. Each round, an empty seat with no occupied neighbours fills, and an occupied seat with too many occupied neighbours empties. The grid is kept as a flat list, and each round writes into a copy until a round changes nothing.

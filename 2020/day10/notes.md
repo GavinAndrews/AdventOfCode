@@ -1,5 +1,6 @@
 ---
 algorithms: sorting, counting-not-listing, dynamic-programming, regex
+puzzle: A bag of joltage adapters chains from the outlet to the device in steps of 1 to 3 jolts. Part 1 multiplies the counts of 1- and 3-jolt steps using them all; part 2 counts every valid arrangement.
 ---
 
 Sort the adapters and add the outlet (0) and the device (3 above the largest). Every gap in the chain is then 1 or 3.

@@ -1,5 +1,6 @@
 ---
 algorithms: simulation, grid, manhattan-geometry
+puzzle: Navigation instructions move a ferry north, south, east or west, turn it, or move it forward. Part 2 reads them as moving a waypoint around the ship instead; both want the ship's Manhattan distance from the start.
 ---
 
 A direct simulation with x and y, where north is `-y`.

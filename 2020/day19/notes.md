@@ -1,5 +1,6 @@
 ---
 algorithms: regex, grammar, recursive-descent, input-structure
+puzzle: Rules for valid messages refer to one another, and a list of messages is checked against rule 0. Part 1 counts the matches; part 2 changes two rules so they loop, and counts again.
 ---
 
 The rules are a grammar, and the solution compiles it into one regular expression: recursively substitute each rule into rule 0, turning alternatives into `|` groups.

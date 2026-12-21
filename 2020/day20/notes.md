@@ -1,5 +1,6 @@
 ---
 algorithms: networkx, bfs, hash-map, grid, brute-force
+puzzle: Square image tiles have been rotated and flipped at random, and edges match between neighbours. Part 1 multiplies the corner tiles' IDs; part 2 assembles the image, finds the sea monsters in it and counts the rough water left.
 ---
 
 Every tile's four edges go into a dict, each edge stored both ways round, mapping to the tiles that have it. A networkx graph joins tiles that share an edge.
