@@ -10,4 +10,4 @@ Written in Kotlin. A marker `(AxB)` repeats the next A characters B times, and `
 
 In the input, markers nest up to 6 deep and never reach past the end of the marker that holds them. That is what makes the recursion on a substring work. One top-level marker makes almost all of the expanded file.
 
-`Day9Test.kt` checks the puzzle's 8 example lines (in `test.txt`) under both versions, and both answers. The two input tests have swapped names: `solveDay9Part2` checks version 1. There is no Kotlin compiler on the machine that builds the page, so the page's build repeats the counting in Python, and checks every example and both answers.
+`Day9Test.kt` checks the puzzle's 8 example lines (in `test.txt`) under both versions, and both answers. There is no Kotlin compiler on the machine that builds the page, so the page's build repeats the counting in Python, and checks every example and both answers.
