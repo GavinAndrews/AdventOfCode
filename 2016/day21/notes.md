@@ -1,5 +1,6 @@
 ---
 algorithms: simulation, permutations, brute-force
+puzzle: A password is scrambled by a list of operations: swapping positions or letters, rotating, rotating by a letter's position, reversing a span and moving a letter. Part 1 scrambles abcdefgh; part 2 wants the password that scrambles to fbgdceah.
 ---
 
 The password is a list of letters, and each operation acts on it: swapping two positions or two letters, rotating left or right, rotating right by a letter's position (1 + its index, plus 1 more if the index was at least 4), reversing a span, or moving a letter to another position.

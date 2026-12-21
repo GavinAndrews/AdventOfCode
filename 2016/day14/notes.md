@@ -1,5 +1,6 @@
 ---
 algorithms: hashing, memoisation, brute-force
+puzzle: Keys come from MD5 hashes of a salt followed by 0, 1, 2, ...: an index is a key if its hash has a character three times in a row and one of the next 1,000 hashes has it five times in a row. Part 1 wants the index of the 64th key; part 2 hashes every hash 2,016 more times first.
 ---
 
 Written in Kotlin. It hashes the salt followed by 0, 1, 2, ... with MD5. A hash is a key if it contains a character three times in a row (only the first such triple counts) and one of the next 1,000 hashes has that character five times in a row. The answer is the index of the 64th key.

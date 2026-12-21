@@ -1,5 +1,6 @@
 ---
 algorithms: bfs, bit-manipulation, grid
+puzzle: The office is an infinite grid where a formula of x, y and a favourite number decides which squares are walls. Starting at (1, 1), part 1 wants the fewest steps to (31, 39) and part 2 how many squares can be reached in at most 50 steps.
 ---
 
 Written in Kotlin. A square (x, y) is open when x² + 3x + 2xy + y + y² plus the favourite number (1,362) has an even number of 1 bits. Otherwise it is a wall, and negative coordinates are off limits. Neighbours are worked out on the fly, so the maze needs no fixed size.

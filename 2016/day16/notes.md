@@ -1,5 +1,6 @@
 ---
 algorithms: bit-manipulation, simulation
+puzzle: Data for a disk is grown with a dragon curve, a then 0 then a reversed and flipped, until the disk is full, and cut to size. Its checksum pairs up bits (1 if they match) over and over until the length is odd; part 1 fills a 272-bit disk, part 2 one of 35,651,584 bits.
 ---
 
 Written in Kotlin, working on a `java.util.BitSet` in place.

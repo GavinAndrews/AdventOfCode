@@ -1,5 +1,6 @@
 ---
 algorithms: closed-form, deque, simulation, number-theory
+puzzle: Elves sit in a circle with a present each, and in turn each elf still playing takes all the presents of another, who leaves. Part 1 steals from the elf on the left, part 2 from the elf straight across; both want the elf left with everything.
 ---
 
 - **Part 1:** each elf steals from the next one round, which is the Josephus problem with every second elf removed. Writing n = 2^m + l with l < 2^m: after l thefts there are 2^m elves left, and the next to steal, elf 2l + 1, wins. For 3,001,330 = 2^21 + 904,178 that is elf 1,808,357.

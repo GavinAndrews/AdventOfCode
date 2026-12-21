@@ -1,5 +1,6 @@
 ---
 algorithms: simulation, grid
+puzzle: A 50 × 6 screen starts dark, and instructions light rectangles and rotate rows and columns. Part 1 counts the lit pixels; part 2 reads the letters the screen ends up showing.
 ---
 
 Written in Kotlin: a 50 × 6 grid of booleans. `rect AxB` lights the top-left corner, and the rotations shift a row right or a column down one pixel at a time, as many times as asked, wrapping round.

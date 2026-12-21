@@ -1,5 +1,6 @@
 ---
 algorithms: recursion, parsing
+puzzle: A file is compressed with markers: (AxB) means the next A characters appear B times. Part 1 treats what a marker repeats as plain text and wants the decompressed length; part 2 also expands markers inside the repeated text, so the file grows to billions of characters.
 ---
 
 Written in Kotlin. A marker `(AxB)` repeats the next A characters B times, and `expand` only counts lengths; it never builds the text.

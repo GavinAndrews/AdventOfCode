@@ -1,5 +1,6 @@
 ---
 algorithms: simulation, manhattan-geometry, sets
+puzzle: A list of turns (L or R) and distances leads through a city grid. Part 1 wants how far the end is from the start in blocks along the streets; part 2 wants the distance of the first block visited twice.
 ---
 
 Written in Kotlin. The position holds a facing (0 north, 1 east, 2 south, 3 west). Each instruction turns it left or right, then walks one block at a time, adding each block to a set of visited positions.

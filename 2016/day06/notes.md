@@ -1,5 +1,6 @@
 ---
 algorithms: hash-map, sorting
+puzzle: The same message arrives many times, garbled. Part 1 takes the most common letter in each column; part 2 the least common.
 ---
 
 Written in Kotlin: a map of letter counts for each column, then each column's counts sorted to pick a letter.

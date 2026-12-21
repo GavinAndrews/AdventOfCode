@@ -1,5 +1,6 @@
 ---
 algorithms: virtual-machine, reverse-engineering
+puzzle: A program in assembunny, a tiny language with four instructions over registers a to d. Part 1 runs it and reads register a; part 2 does the same with c starting at 1.
 ---
 
 Written in Kotlin: an interpreter for assembunny, with one class per instruction (`cpy`, `inc`, `dec`, `jnz`), run until the program counter leaves the program.

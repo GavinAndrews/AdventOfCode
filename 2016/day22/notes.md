@@ -1,5 +1,6 @@
 ---
 algorithms: grid, bfs, networkx, input-structure, closed-form
+puzzle: A grid of storage nodes, each with a size and an amount used; data moves only whole, to a neighbour with room for it. Part 1 counts the viable pairs of nodes; part 2 wants the fewest moves to bring the top-right node's data to the top left.
 ---
 
 - **Part 1:** a straight double loop over the 961 nodes counts pairs where A's data fits in B's free space: 934. Every one of them has the single empty node as B: no other node has room for any node's data.

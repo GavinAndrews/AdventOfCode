@@ -1,5 +1,6 @@
 ---
 algorithms: parsing, brute-force
+puzzle: Each IPv7 address mixes ordinary text with [bracketed] hypernet text. It supports TLS (part 1) if its ordinary text has an ABBA such as xyyx and no hypernet part has one; it supports SSL (part 2) if its ordinary text has an ABA such as xyx and some hypernet part has the matching BAB, yxy.
 ---
 
 Written in Kotlin. Each address is split at the brackets, so the parts alternate between ordinary (supernet) text and [hypernet] text. Each part is scanned for ABBAs (`xyyx`, x ≠ y) and ABAs (`xyx`, x ≠ y).

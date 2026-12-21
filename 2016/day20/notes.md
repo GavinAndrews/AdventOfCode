@@ -1,5 +1,6 @@
 ---
 algorithms: intervals, sorting
+puzzle: A blacklist of ranges blocks IP addresses from 0 to 4,294,967,295. Part 1 wants the lowest address no range blocks; part 2 counts the allowed addresses.
 ---
 
 Sort the blocked ranges by start, then merge: a range that starts at most one past the last merged block's end joins it (extending the end if it reaches further); otherwise it starts a new block. The gaps between merged blocks, plus any before the first and after the last up to 4,294,967,295, are exactly the allowed addresses.

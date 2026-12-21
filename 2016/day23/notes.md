@@ -1,5 +1,6 @@
 ---
 algorithms: virtual-machine, reverse-engineering, simulation
+puzzle: Assembunny gains tgl x, which rewrites the instruction x lines away (inc ↔ dec, jnz ↔ cpy, and so on). Part 1 runs the safe's program with a = 7 and part 2 with a = 12, both wanting the final a; run step by step, part 2 takes billions of steps.
 ---
 
 Assembunny again (from day 12), now with `tgl x`, which rewrites the instruction x lines away: inc ↔ dec, jnz ↔ cpy, and any other one-argument instruction becomes inc. An instruction that toggling has made invalid, such as a cpy into a number, is skipped.

@@ -1,5 +1,6 @@
 ---
 algorithms: bfs, state-space-search, hashing
+puzzle: Generators and microchips for several elements are spread over four floors and must all reach the top, by an elevator that carries one or two items a floor at a time. A chip is fried if it shares a floor with another element's generator without its own; part 1 wants the fewest moves, and part 2 adds two more elements on the first floor.
 ---
 
 Written in Kotlin: a breadth-first search over buildings. Each move takes the elevator up or down one floor with one or two items from its floor, and a building is kept only if no floor has a chip without its own generator alongside another element's generator.

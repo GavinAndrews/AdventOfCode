@@ -1,5 +1,6 @@
 ---
 algorithms: cellular-automaton, bit-manipulation
+puzzle: Each row of floor tiles is made from the row above by rules about the three tiles above it, which decide whether a tile is a trap. Part 1 counts the safe tiles in 40 rows, part 2 in 400,000.
 ---
 
 The puzzle gives four trap rules, but they all come down to one: a tile is a trap when exactly one of the tiles above-left and above-right is a trap. The tile straight above doesn't matter, and off the edge counts as safe. That is the cellular automaton rule 90, which is why the rows draw Sierpinski triangles.

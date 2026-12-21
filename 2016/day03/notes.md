@@ -1,5 +1,6 @@
 ---
 algorithms: sorting, parsing
+puzzle: Each set of three numbers might be the sides of a triangle, which needs the longest side shorter than the other two together. Part 1 reads each row as a triangle; part 2 reads down the columns instead, three rows at a time.
 ---
 
 Written in Kotlin. Three sides make a triangle when the longest is shorter than the other two together, so the solution sorts each triple and checks one inequality.

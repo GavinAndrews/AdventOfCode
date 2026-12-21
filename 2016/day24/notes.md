@@ -1,5 +1,6 @@
 ---
 algorithms: bfs, travelling-salesman, permutations, grid
+puzzle: A robot in the air ducts starts at location 0 and must visit every other numbered location on the map. Part 1 wants the fewest steps to do it; part 2 also returns to 0 at the end.
 ---
 
 Written in Kotlin. A breadth-first search from each numbered location over the open squares of the map gives the distance from it to every other location. With only eight locations, every order of visiting 1–7 from 0 can be tried.

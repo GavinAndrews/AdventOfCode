@@ -1,5 +1,6 @@
 ---
 algorithms: chinese-remainder, brute-force, modular-arithmetic
+puzzle: Discs with slots spin one position a second, and a capsule dropped at time t reaches disc k at t + k, passing only if that disc's slot is at position 0. Part 1 wants the first time to drop it so it falls through every disc; part 2 adds one more disc.
 ---
 
 Written in Kotlin. The capsule dropped at time t reaches disc d at time t + d, and gets through when that disc's position, (start + t + d) mod size, is 0. The solution tries t = 0, 1, 2, ... until every disc passes.

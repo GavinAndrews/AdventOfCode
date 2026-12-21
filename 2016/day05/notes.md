@@ -1,5 +1,6 @@
 ---
 algorithms: hashing, brute-force
+puzzle: A door's password comes from MD5 hashes of the door ID followed by 0, 1, 2, ..., counting only hashes that start with five zeros. Part 1 takes the sixth hex digit of each of the first eight; part 2 reads the sixth digit as a position (0–7, first come first served) and the seventh as the character to put there.
 ---
 
 Written in Kotlin. It MD5s the door ID followed by 0, 1, 2, ..., and a hash is interesting when its hex starts with five zeros.

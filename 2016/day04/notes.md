@@ -1,5 +1,6 @@
 ---
 algorithms: hash-map, sorting, parsing
+puzzle: Each room is an encrypted name, a sector ID and a checksum, and is real if the checksum is its five most common letters (ties alphabetical). Part 1 adds up the real rooms' sector IDs; part 2 decrypts the names by shifting each letter forward by the sector ID, to find where North Pole objects are stored.
 ---
 
 Written in Kotlin. For each room it counts the letters of the name, sorts them by count (most first) and then alphabetically, and compares the first five with the checksum.

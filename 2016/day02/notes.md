@@ -1,5 +1,6 @@
 ---
 algorithms: simulation, grid, linked-list
+puzzle: Instructions (U, D, L, R) move a finger over a keypad from 5, one line per button of the bathroom code; moves off the keypad are ignored. Part 1 uses an ordinary 3 × 3 keypad, part 2 a diamond-shaped one with keys 1 to D.
 ---
 
 Written in Kotlin. Each key is an object that knows its up, down, left and right neighbours, or null where the keypad ends, so a move off the edge just keeps the current key. Both keypads are wired up by hand.

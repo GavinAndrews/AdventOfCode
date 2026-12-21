@@ -1,5 +1,6 @@
 ---
 algorithms: virtual-machine, cycle-detection, reverse-engineering, brute-force
+puzzle: An assembunny program should send the clock signal 0, 1, 0, 1, ... for ever. The single part wants the lowest positive starting value of register a that makes it do so.
 ---
 
 `Day25.kt` is an assembunny interpreter with `out` added. As left it runs `bonus.txt` (a program that prints text), not the puzzle input, and the line that sets `a` to 175 is commented out, so it doesn't search for the answer. `day25.py` is a new solution that does.
