@@ -3,12 +3,14 @@
 My solutions to the [Advent of Code](https://adventofcode.com/) puzzles, 2015 onwards, with a write-up and a
 visualisation for each day. 2015 to 2017 were first written in Kotlin; everything since is Python.
 
+**The site: https://gavinandrews.github.io/AdventOfCode/**
+
 ## Layout
 
 ```
 YYYY/dayNN/            one folder per puzzle
     dayNN.py           the solution (or DayN.kt, or a notebook); reads input.txt from its own folder
-    input.txt          my puzzle input            } kept here, never published
+    input.txt          my puzzle input            } kept here, not copied to the site
     dayNN.txt          the puzzle text            }
     test.txt, testN.txt  the puzzle's examples
     notes.md           how it was approached, with algorithm tags (front matter)
