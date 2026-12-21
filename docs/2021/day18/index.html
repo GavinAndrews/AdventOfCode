@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2021/day/18">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#trees">Trees</a><a class="chip" href="../../algorithms.html#recursive-descent">Recursive descent</a><a class="chip" href="../../algorithms.html#stack">Stack</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">4433</div></div><div class="card"><p>Part 2</p><div class="big">4559</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Snailfish numbers are nested pairs that are added and then reduced by explodes and splits. Part 1 wants the magnitude of the sum of the whole list; part 2 the largest magnitude from adding any two.</p></section>
 <section class="notes"><h2>Approach</h2><p>Snailfish numbers are kept as a flat list of <code>[value, depth]</code>, which makes "the nearest number to the left or right" a neighbour in the list.</p>
 <p>To reduce a number, repeat until nothing changes:</p>
 <ul><li>explode the first pair nested four deep;</li><li>otherwise split the first number of 10 or more.</li></ul>

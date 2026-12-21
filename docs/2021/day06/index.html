@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2021/day/6">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#counting-not-listing">Count, don&#x27;t list</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">396210</div></div><div class="card"><p>Part 2</p><div class="big">1770823541496</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Lanternfish timers count down, and a fish at 0 resets to 6 and spawns a new one at 8. Part 1 counts the fish after 80 days, part 2 after 256.</p></section>
 <section class="notes"><h2>Approach</h2><p>Fish with the same timer behave alike, so keep nine counts, one per timer value, instead of a list of fish. Each day the counts shift down one; the fish at 0 go back to 6 and add as many new fish at 8. 256 days is just 256 shifts.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="lanternfish.html">Open it full size</a>.</p><iframe class="viz" src="lanternfish.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day06.py <span>Python, 31 lines</span></summary><pre><code class="language-python">import fileinput

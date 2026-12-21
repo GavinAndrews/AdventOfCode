@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2016/day/12">The puzzle on adventofcode.com</a> &middot; Kotlin</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#virtual-machine">Virtual machine</a><a class="chip" href="../../algorithms.html#reverse-engineering">Reverse engineering</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">318007</div></div><div class="card"><p>Part 2</p><div class="big">9227661</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A program in assembunny, a tiny language with four instructions over registers a to d. Part 1 runs it and reads register a; part 2 does the same with c starting at 1.</p></section>
 <section class="notes"><h2>Approach</h2><p>Written in Kotlin: an interpreter for assembunny, with one class per instruction (<code>cpy</code>, <code>inc</code>, <code>dec</code>, <code>jnz</code>), run until the program counter leaves the program.</p>
 <ul><li><b>Part 1:</b> a = 318,007, after about 950,000 steps.</li><li><b>Part 2:</b> with c = 1 at the start, a = 9,227,661, after about 27.7 million steps.</li></ul>
 <p>The program computes Fibonacci numbers. Its outer loop runs d times (26, or 33 when c = 1). Each pass sets a to a + b and b to the old a by counting b down to 0 one <code>inc</code> at a time. Then 14 × 14 = 196 is added. So the answers are F(28) + 196 and F(35) + 196. The interpreter doesn't need to know any of this: 27 million steps is fast enough.</p>

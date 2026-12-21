@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2015/day/12">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#parsing">Parsing</a><a class="chip" href="../../algorithms.html#recursion">Recursion</a><a class="chip" href="../../algorithms.html#trees">Trees</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">191164</div></div><div class="card"><p>Part 2</p><div class="big">87842</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>The elves' books are one large JSON document. Part 1 adds up every number in it; part 2 does the same but ignores any object (and everything inside it) that has "red" as a value.</p></section>
 <section class="notes"><h2>Approach</h2><p>Written in Python with the <code>json</code> module.</p>
 <ol><li>Walk the parsed document recursively: a number counts itself, lists and objects add up what they hold (for objects, the values, since keys are strings), and strings count 0.</li><li>Part 2 has one flag: when it's set, an object with "red" among its values adds 0. A list holding "red" still counts.</li></ol>
 <ul><li><b>Part 1:</b> every number adds up to 191,164.</li><li><b>Part 2:</b> without red objects, 87,842. 92 red objects sit outside any other (77 more are nested inside those), and between them they hold 103,322.</li></ul>

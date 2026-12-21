@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2015/day/8">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#parsing">Parsing</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">1350</div></div><div class="card"><p>Part 2</p><div class="big">2085</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A file holds string literals with escape sequences. Part 1 compares the characters of code with the characters they stand for in memory; part 2 escapes each literal again and asks how much longer the result is.</p></section>
 <section class="notes"><h2>Approach</h2><p>Written in Python. Each line is a double-quoted string literal using <code>\\</code>, <code>\"</code> and <code>\x</code> with two hex digits.</p>
 <ol><li>Those are Python's own escapes, so <code>ast.literal_eval</code> decodes each literal exactly. A <code>\xHH</code> becomes one character, which is all that matters for a count.</li><li>Re-encoding wraps the string in two new quotes and puts a backslash before every <code>"</code> and <code>\</code>, so it grows by 2 plus their count. No encoding is actually done.</li></ol>
 <ul><li><b>Part 1:</b> characters of code minus characters in memory: 1,350.</li><li><b>Part 2:</b> re-encoding adds 2,085 characters.</li></ul>

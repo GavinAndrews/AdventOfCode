@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2024/day/6">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#grid">Grid walking</a><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a><a class="chip" href="../../algorithms.html#cycle-detection">Cycle detection</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">5404</div></div><div class="card"><p>Part 2</p><div class="big">1984</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A guard walks a lab map, turning right at every obstacle, until she leaves. Part 1 counts the squares she visits; part 2 counts the places a new obstacle would trap her in a loop.</p></section>
 <section class="notes"><h2>Approach</h2><p>Walk the guard: step forward, or turn right when blocked, until she leaves the map. The squares she visits are part 1.</p>
 <p>A new obstacle can only matter on a square she visits, so part 2 tries just those. With the obstacle in place, walk her again: it is a loop if she is ever on the same square facing the same way twice.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="guard-patrol.html">Open it full size</a>.</p><iframe class="viz" src="guard-patrol.html" loading="lazy" title="Visualisation"></iframe></section>

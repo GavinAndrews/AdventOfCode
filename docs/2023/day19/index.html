@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2023/day/19">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#intervals">Interval arithmetic</a><a class="chip" href="../../algorithms.html#recursive-descent">Recursive descent</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">418498</div></div><div class="card"><p>Part 2</p><div class="big">123331556462603</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Workflows of rules sort parts with ratings x, m, a and s. Part 1 sums the ratings of accepted parts; part 2 counts every combination of ratings from 1 to 4000 that would be accepted.</p></section>
 <section class="notes"><h2>Approach</h2><p>Part 1 sends each part through the workflows from <code>in</code>: the first rule that passes says where to go next, until A or R.</p>
 <p>Part 2 sends a whole box of ratings instead, 1 to 4000 in each of <code>x</code>, <code>m</code>, <code>a</code> and <code>s</code>. Each rule cuts the box in two: the part that passes goes to the rule's target, and the rest goes on to the next rule. The answer is the sum of the volumes of the boxes that reach A.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="workflows.html">Open it full size</a>.</p><iframe class="viz" src="workflows.html" loading="lazy" title="Visualisation"></iframe></section>

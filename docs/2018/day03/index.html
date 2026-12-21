@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2018/day/3">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#grid">Grid walking</a><a class="chip" href="../../algorithms.html#brute-force">Brute force</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">107043</div></div><div class="card"><p>Part 2</p><div class="big">346</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Each elf claims a rectangle of the fabric. Part 1 counts the square inches inside two or more claims; part 2 finds the one claim that overlaps no other.</p></section>
 <section class="notes"><h2>Approach</h2><p>Each claim is a rectangle on a 1000 × 1000 sheet of fabric. The solution paints them all onto a numpy array of counts, each claim one slice <code>+= 1</code>.</p>
 <ul><li><b>Part 1:</b> the number of cells with a count above 1, here 107,043 square inches.</li><li><b>Part 2:</b> the one claim whose whole rectangle still reads 1: it overlaps no other claim.</li></ul>
 <p>The solution used to run at module level. It now has <code>read_claims</code>, <code>paint</code> and <code>solve</code> functions, and the main checks the puzzle's example (<code>test.txt</code>: 4 and claim #3) first.</p></section>

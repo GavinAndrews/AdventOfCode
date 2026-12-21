@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2021/day/24">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#reverse-engineering">Reverse engineering</a><a class="chip" href="../../algorithms.html#input-structure">Exploiting the input&#x27;s structure</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">74929995999389</div></div><div class="card"><p>Part 2</p><div class="big">11118151637112</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>The ALU program MONAD checks 14-digit model numbers. Part 1 wants the largest number it accepts, part 2 the smallest.</p></section>
 <section class="notes"><h2>Approach</h2><p>MONAD is 14 near-identical blocks, one per digit. Each block either pushes a digit plus a constant onto a base-26 stack held in <code>z</code>, or must pop with a matching digit. Seven pushes paired with seven pops give seven rules of the form <code>digit j = digit i + d</code>.</p>
 <p>The largest model number maximises each pair, and the smallest minimises it. The answer is checked by running the real ALU program.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="monad.html">Open it full size</a>.</p><iframe class="viz" src="monad.html" loading="lazy" title="Visualisation"></iframe></section>

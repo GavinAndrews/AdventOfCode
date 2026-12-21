@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2020/day/16">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#parsing">Parsing</a><a class="chip" href="../../algorithms.html#constraint-propagation">Constraint propagation</a><a class="chip" href="../../algorithms.html#intervals">Interval arithmetic</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">23122</div></div><div class="card"><p>Part 2</p><div class="big">362974212989</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Ticket fields have rules of two ranges each, and nearby tickets are listed without field names. Part 1 sums the values that fit no rule; part 2 works out which position is which field and multiplies the six departure fields on your ticket.</p></section>
 <section class="notes"><h2>Approach</h2><p>The input has three sections, parsed with a small state machine: the rules (each two ranges), your ticket, and the nearby tickets.</p>
 <p><b>Part 1</b> adds up the nearby values that fit no rule, and drops any ticket that holds one.</p>
 <p><b>Part 2</b> works out which rule goes with which position. The solution states it as a constraint problem for <b>z3</b>: an integer position per rule, all distinct, and an implication that if rule <code>r</code> is at position <code>i</code>, every valid ticket's value at <code>i</code> fits <code>r</code>. z3 finds the assignment, and the answer multiplies your ticket's six <code>departure</code> fields.</p>

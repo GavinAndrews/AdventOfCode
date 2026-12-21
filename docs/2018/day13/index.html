@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2018 Day 13: Mine Cart Madness</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2018</a> / Day 13</p>
+<h1><span class="mute">2018 Day 13:</span> Mine Cart Madness</h1>
+<p><a href="https://adventofcode.com/2018/day/13">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a><a class="chip" href="../../algorithms.html#grid">Grid walking</a><a class="chip" href="../../algorithms.html#sorting">Custom sorting</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">40,90</div></div><div class="card"><p>Part 2</p><div class="big">65,81</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Carts run on a track of straights, curves and intersections, turning left, straight, then right at intersections in turn. Part 1 wants the first crash; part 2 removes crashed carts and wants where the last cart ends up.</p></section>
+<section class="notes"><h2>Approach</h2><p>Carts run on a track of straights, curves (<code>/</code> and <code>\</code>) and intersections (<code>+</code>). At intersections each cart turns left, then goes straight, then turns right, and repeats. Each tick, the carts move one at a time in reading order, and a cart that moves onto another crashes, along with that cart.</p>
+<p>Each cart's position and heading are complex numbers, with y growing downwards. Turning left multiplies the heading by −i and turning right by i. A curve swaps the heading's two parts: <code>/</code> sends (dx, dy) to (−dy, −dx), and <code>\</code> sends it to (dy, dx). Cart symbols are replaced by the track under them when the map is read.</p>
+<ul><li><b>Part 1:</b> the location of the first crash.</li><li><b>Part 2:</b> crashed carts leave the track at once, and a cart hit earlier in the tick does not move. Where is the last cart when its tick ends? Here that takes 11,241 ticks and 8 crashes.</li></ul>
+<p><code>run</code> returns both answers and can record a trace for the page. The main checks both examples (<code>test.txt</code>: 7,3; <code>test2.txt</code>: 6,4).</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="mine-cart-madness.html">Open it full size</a>.</p><iframe class="viz" src="mine-cart-madness.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day13.py <span>Python, 86 lines</span></summary><pre><code class="language-python">import fileinput
+
+# Part 1: carts run round a track of straights, curves (/ and \) and
+# intersections (+). Where is the first crash?
+#
+# 1. Hold each cart&#x27;s position and heading as complex numbers, x + y*1j with
+#    y growing downwards. Turning left is then multiplying the heading by -1j
+#    and turning right by 1j.
+# 2. A curve swaps the heading&#x27;s parts: &quot;/&quot; sends (dx, dy) to (-dy, -dx) and
+#    &quot;\&quot; sends it to (dy, dx).
+# 3. At an intersection a cart turns left, goes straight, then turns right,
+#    in that order round and round, so each cart keeps a count of the
+#    intersections it has crossed.
+# 4. Each tick moves the carts one at a time in reading order (top row first,
+#    left to right). A cart that moves onto another crashes, and both leave
+#    the track at once, so a cart that has crashed earlier in the tick does
+#    not move.
+#
+# Part 2: keep running, removing crashed carts, until one cart is left.
+# Where is it at the end of that tick?
+
+HEADINGS = {&quot;^&quot;: -1j, &quot;v&quot;: 1j, &quot;&lt;&quot;: -1, &quot;&gt;&quot;: 1}
+TURNS = (-1j, 1, 1j)  # step 3: left, straight, right
+
+
+def read_track(lines):
+    track, carts = {}, []
+    for y, line in enumerate(lines):
+        for x, c in enumerate(line.rstrip(&quot;\n&quot;)):
+            if c in HEADINGS:
+                carts.append([complex(x, y), HEADINGS[c], 0])
+                c = &quot;|&quot; if c in &quot;^v&quot; else &quot;-&quot;
+            if c != &quot; &quot;:
+                track[complex(x, y)] = c
+    return track, carts
+
+
+def snapshot(carts):
+    return [[int(p.real), int(p.imag), int(h.real), int(h.imag)] for p, h, _ in carts]
+
+
+# run returns the first crash and where the last cart ends up (None if no cart
+# is left); if trace is a list, each tick&#x27;s carts [x, y, dx, dy] and crash
+# sites are appended to it
+def run(lines, trace=None):
+    track, carts = read_track(lines)
+    first = None
+    while len(carts) &gt; 1:
+        carts.sort(key=lambda cart: (cart[0].imag, cart[0].real))  # step 4
+        if trace is not None:
+            trace.append({&quot;carts&quot;: snapshot(carts), &quot;crashes&quot;: []})
+        crashed = set()
+        for i, cart in enumerate(carts):
+            if i in crashed:
+                continue
+            pos, head, crossings = cart
+            pos += head
+            piece = track[pos]
+            if piece == &quot;/&quot;:  # step 2
+                head = complex(-head.imag, -head.real)
+            elif piece == &quot;\\&quot;:
+                head = complex(head.imag, head.real)
+            elif piece == &quot;+&quot;:  # step 3
+                head *= TURNS[crossings % 3]
+                crossings += 1
+            cart[:] = [pos, head, crossings]
+            hit = [j for j, other in enumerate(carts) if j != i and j not in crashed and other[0] == pos]
+            if hit:
+                crashed |= {i, *hit}
+                first = first or (int(pos.real), int(pos.imag))
+                if trace is not None:
+                    trace[-1][&quot;crashes&quot;].append([int(pos.real), int(pos.imag)])
+        carts = [cart for i, cart in enumerate(carts) if i not in crashed]
+    if trace is not None:
+        trace.append({&quot;carts&quot;: snapshot(carts), &quot;crashes&quot;: []})
+    last = (int(carts[0][0].real), int(carts[0][0].imag)) if carts else None
+    return first, last
+
+
+if __name__ == &#x27;__main__&#x27;:
+    assert run(open(&quot;test.txt&quot;))[0] == (7, 3)
+    assert run(open(&quot;test2.txt&quot;))[1] == (6, 4)
+    part1, part2 = run(fileinput.input(files=&quot;input.txt&quot;))
+    print(&quot;Part 1: %d,%d&quot; % part1)
+    print(&quot;Part 2: %d,%d&quot; % part2)
+</code></pre></details></section>
+<nav class="pager"><a href="../day12/index.html">&larr; Day 12</a><a href="../day14/index.html">Day 14 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
+</body>
+</html>

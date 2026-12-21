@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2020/day/18">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#expression-evaluation">Expression evaluation</a><a class="chip" href="../../algorithms.html#parsing">Parsing</a><a class="chip" href="../../algorithms.html#recursive-descent">Recursive descent</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">31142189909908</div></div><div class="card"><p>Part 2</p><div class="big">323912478287549</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Homework of expressions with new precedence rules. Part 1 evaluates + and * left to right; part 2 puts + before *; both sum the results.</p></section>
 <section class="notes"><h2>Approach</h2><p>The expressions are ordinary arithmetic with unusual precedence. The solution builds a real lexer and parser with <b>ply</b> (Python lex/yacc): tokens for numbers, brackets, <code>+</code> and <code>*</code>, and a grammar of four rules. Only yacc's precedence table changes between the parts:</p>
 <ul><li><b>Part 1:</b> <code>('left', 'PLUS', 'TIMES')</code>, one level, so strictly left to right.</li><li><b>Part 2:</b> <code>TIMES</code> declared below <code>PLUS</code>, so addition binds tighter.</li></ul>
 <p>The answer is the sum of every line's value. Without a parser generator the same works by rewriting: take an innermost bracket, apply the operation the rules pick, replace it by its value, and repeat. The visualisation steps through that.</p></section>

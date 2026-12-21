@@ -13,13 +13,15 @@ What goes in, for every YYYY/dayNN folder:
 
 What never goes in: input.txt itself, dayNN.txt or any other puzzle text, or a
 code file with the input written into it. Advent of Code's author asks that inputs
-and puzzle text are not republished, so they stay in the repository only and
-the site links to adventofcode.com instead.
+and puzzle text are not republished, so they stay in the repository only. Each
+day page links to adventofcode.com and gives a short synopsis of the puzzle in
+my own words instead.
 
 notes_format: notes.md starts with a front-matter block
 
     ---
     algorithms: bfs, memoisation
+    puzzle: A short synopsis of the puzzle, in my own words, on one line.
     ---
 
 whose slugs must be keys of algorithms.ALGORITHMS, then a short Markdown body
@@ -97,7 +99,7 @@ def markdown(text):
 
 def read_notes(path):
     text = open(path, encoding="utf-8").read()
-    algos, body = [], text
+    algos, body, puzzle = [], text, ""
     m = re.match(r"---\s*\n(.*?)\n---\s*\n(.*)", text, re.S)
     if m:
         body = m.group(2)
@@ -105,10 +107,12 @@ def read_notes(path):
             k, _, v = line.partition(":")
             if k.strip() == "algorithms":
                 algos = [a.strip() for a in v.split(",") if a.strip()]
+            elif k.strip() == "puzzle":
+                puzzle = v.strip()
     for a in algos:
         if a not in ALGORITHMS:
             raise SystemExit(f"{path}: unknown algorithm slug {a!r} (add it to tools/site/algorithms.py)")
-    return algos, body.strip()
+    return algos, body.strip(), puzzle
 
 
 # ---------------------------------------------------------------- discovery
@@ -122,10 +126,10 @@ def day_info(year, day_dir):
     answers = re.findall(r"Your puzzle answer was\s*(.*?)\.?\s*$", text, re.M)
     sources = sorted(f for f in os.listdir(day_dir) if os.path.splitext(f)[1] in LANG and not f.startswith("other_"))
     notes = os.path.join(day_dir, "notes.md")
-    algos, body = read_notes(notes) if os.path.exists(notes) else ([], "")
+    algos, body, puzzle = read_notes(notes) if os.path.exists(notes) else ([], "", "")
     viz = [f for f in glob.glob(os.path.join(day_dir, "visualisation", "*.html")) if not f.endswith("template.html")]
     return {"year": year, "day": n, "dir": day_dir, "title": title, "answers": answers, "sources": sources,
-            "algorithms": algos, "notes": body, "viz": viz[0] if len(viz) == 1 else None,
+            "algorithms": algos, "notes": body, "puzzle": puzzle, "viz": viz[0] if len(viz) == 1 else None,
             "languages": sorted({LANG[os.path.splitext(f)[1]] for f in sources})}
 
 
@@ -334,6 +338,7 @@ def day_page(info, prev, nxt, viz_name, viz_note, viz_mode=None):
           (f'<a href="../day{nxt["day"]:02d}/index.html">Day {nxt["day"]} &rarr;</a>' if nxt else "<span></span>")
     ans = "".join(f'<div class="card"><p>Part {k + 1}</p><div class="big">{esc(a)}</div></div>' for k, a in enumerate(info["answers"]))
     notes = markdown(info["notes"]) if info["notes"] else '<p class="mute">No write-up yet.</p>'
+    puzzle = f'<section class="notes"><h2>The puzzle</h2>{markdown(info["puzzle"])}</section>\n' if info["puzzle"] else ""
     if viz_name:
         runs = ("On the puzzle's example and on my own input." if viz_mode == "full" else "Running on the puzzle's example.")
         viz = (f'<section><h2>Visualisation</h2><p class="mute">{runs} '
@@ -347,7 +352,7 @@ def day_page(info, prev, nxt, viz_name, viz_note, viz_mode=None):
 <p><a href="https://adventofcode.com/{y}/day/{n}">The puzzle on adventofcode.com</a> &middot; {', '.join(info['languages']) or 'no code'}</p>
 <div class="chips">{chips(info['algorithms'], 2)}</div>
 <div class="answers">{ans}</div>
-<section class="notes"><h2>Approach</h2>{notes}</section>
+{puzzle}<section class="notes"><h2>Approach</h2>{notes}</section>
 {viz}
 <section><h2>Solution</h2>{code or '<p class="mute">No code.</p>'}</section>
 <nav class="pager">{nav}</nav>"""
@@ -450,7 +455,8 @@ def main():
     print(f"built {n} days in {len(years)} years into {OUT}")
     print(f"{sum(1 for ds in years.values() for d in ds if d.get('public_viz'))} visualisations published "
           f"({sum(1 for ds in years.values() for d in ds if d.get('public_viz') == 'full')} with my input), "
-          f"{sum(1 for ds in years.values() for d in ds if d['notes'])} notes")
+          f"{sum(1 for ds in years.values() for d in ds if d['notes'])} notes, "
+          f"{sum(1 for ds in years.values() for d in ds if d['puzzle'])} synopses")
     for s in skipped:
         print("  not published:", s)
     for ds in years.values():

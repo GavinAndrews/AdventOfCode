@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2023/day/2">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#parsing">Parsing</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">2795</div></div><div class="card"><p>Part 2</p><div class="big">75561</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>An elf draws handfuls of coloured cubes from a bag in each game. Part 1 sums the IDs of games possible with 12 red, 13 green and 14 blue cubes; part 2 sums the powers of the fewest cubes each game needs.</p></section>
 <section class="notes"><h2>Approach</h2><p>Parse each game's draws into colour counts. Part 1 keeps the games whose draws never exceed 12 red, 13 green and 14 blue. Part 2 multiplies each game's largest count of each colour, the fewest cubes it could have used.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="cube-game.html">Open it full size</a>.</p><iframe class="viz" src="cube-game.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day02.py <span>Python, 77 lines</span></summary><pre><code class="language-python">import fileinput

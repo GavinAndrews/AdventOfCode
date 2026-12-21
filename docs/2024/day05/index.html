@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2024/day/5">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#sorting">Custom sorting</a><a class="chip" href="../../algorithms.html#topological-sort">Topological sort</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">4774</div></div><div class="card"><p>Part 2</p><div class="big">6004</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Rules say which pages must be printed before others, and updates list pages. Part 1 sums the middle pages of the updates already in order; part 2 puts the others in order and sums theirs.</p></section>
 <section class="notes"><h2>Approach</h2><p>The rules give an order for every pair of pages that share an update, so they work as a comparison function. Sort each update with <code>functools.cmp_to_key</code>.</p>
 <p>An update is already in order if sorting leaves it unchanged. Part 1 adds the middle pages of those, and part 2 the middle pages of the others once sorted.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="print-queue.html">Open it full size</a>.</p><iframe class="viz" src="print-queue.html" loading="lazy" title="Visualisation"></iframe></section>

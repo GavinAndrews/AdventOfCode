@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2024/day/8">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#grid">Grid walking</a><a class="chip" href="../../algorithms.html#sets">Sets and set algebra</a><a class="chip" href="../../algorithms.html#number-theory">Number theory</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">247</div></div><div class="card"><p>Part 2</p><div class="big">861</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Antennas on the same frequency create antinodes in line with each pair. Part 1 counts the antinodes at twice the distance from one antenna; part 2 every position in line with a pair.</p></section>
 <section class="notes"><h2>Approach</h2><p>For each pair of antennas on the same frequency, the antinodes are the points in line with them, the same distance again beyond each one. They go in a set to count.</p>
 <p>Part 2 takes every grid point in line with a pair: step by the difference vector in both directions until the step leaves the map.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="antinodes.html">Open it full size</a>.</p><iframe class="viz" src="antinodes.html" loading="lazy" title="Visualisation"></iframe></section>

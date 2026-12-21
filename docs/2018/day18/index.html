@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2018 Day 18: Settlers of The North Pole</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2018</a> / Day 18</p>
+<h1><span class="mute">2018 Day 18:</span> Settlers of The North Pole</h1>
+<p><a href="https://adventofcode.com/2018/day/18">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#cellular-automaton">Cellular automaton</a><a class="chip" href="../../algorithms.html#cycle-detection">Cycle detection</a><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a><a class="chip" href="../../algorithms.html#grid">Grid walking</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">466312</div></div><div class="card"><p>Part 2</p><div class="big">176782</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A 50 × 50 area of open ground, trees and lumberyards changes each minute by rules on each acre's eight neighbours. Part 1 wants trees × lumberyards after 10 minutes; part 2 after a billion.</p></section>
+<section class="notes"><h2>Approach</h2><p>A cellular automaton with three states, all updated at once from each acre's eight neighbours. Each minute builds a new grid from the old one:</p>
+<ul><li>Open ground becomes trees when at least three neighbours are trees.</li><li>Trees become a lumberyard when at least three neighbours are lumberyards.</li><li>A lumberyard stays only if it has at least one lumberyard neighbour and at least one tree neighbour.</li></ul>
+<p>The resource value is trees × lumberyards.</p>
+<ul><li><b>Part 1:</b> the value after 10 minutes.</li><li><b>Part 2:</b> the value after a billion minutes. The area settles into a loop, so every whole grid is remembered, as a string, with the minute it appeared. When one comes round again, the gap is the loop's length, and a billion minutes lands on the grid the same distance into the loop. Here, from minute 478 the area repeats every 28 minutes.</li></ul>
+<p>The main checks the puzzle's example (<code>test.txt</code>: 1147 after 10 minutes) before printing the answers. The example dies out completely by minute 18.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="settlers-of-the-north-pole.html">Open it full size</a>.</p><iframe class="viz" src="settlers-of-the-north-pole.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day18.py <span>Python, 77 lines</span></summary><pre><code class="language-python">import fileinput
+
+# Part 1: a 50 x 50 area of open ground (.), trees (|) and lumberyards (#)
+# changes every minute, each acre by its eight neighbours:
+#   open ground grows trees if 3 or more neighbours are trees;
+#   trees become a lumberyard if 3 or more neighbours are lumberyards;
+#   a lumberyard stays only if it has a lumberyard and trees beside it,
+#   otherwise it becomes open ground.
+# After 10 minutes, what is trees x lumberyards?
+#
+# 1. Keep the area as a dict from (x, y) to its character. Each minute builds
+#    a new dict from the old one, so no acre sees a half-updated neighbour.
+#
+# Part 2: the same after 1,000,000,000 minutes.
+#
+# 2. The area soon settles into a loop. Remember every whole area seen (as
+#    one string) with the minute it appeared. When one comes round again, the
+#    loop length is the gap, and minute 1,000,000,000 shows the same area as
+#    the minute in the loop that is the same distance from its start.
+
+AROUND = [(dx, dy) for dy in (-1, 0, 1) for dx in (-1, 0, 1) if dx or dy]
+
+
+def make_grid(lines):
+    lines = [line.strip() for line in lines if line.strip()]
+    grid = {(x, y): c for y, line in enumerate(lines) for x, c in enumerate(line)}
+    return len(lines[0]), len(lines), grid
+
+
+def step(w, h, grid):  # step 1
+    new = {}
+    for (x, y), c in grid.items():
+        near = [grid.get((x + dx, y + dy)) for dx, dy in AROUND]
+        trees, yards = near.count(&quot;|&quot;), near.count(&quot;#&quot;)
+        if c == &quot;.&quot;:
+            new[x, y] = &quot;|&quot; if trees &gt;= 3 else &quot;.&quot;
+        elif c == &quot;|&quot;:
+            new[x, y] = &quot;#&quot; if yards &gt;= 3 else &quot;|&quot;
+        else:
+            new[x, y] = &quot;#&quot; if yards and trees else &quot;.&quot;
+    return new
+
+
+def value(grid):
+    chars = list(grid.values())
+    return chars.count(&quot;|&quot;) * chars.count(&quot;#&quot;)
+
+
+def after(lines, minutes):
+    w, h, grid = make_grid(lines)
+    seen, history = {}, []
+    for minute in range(minutes + 1):
+        key = &quot;&quot;.join(grid[x, y] for y in range(h) for x in range(w))
+        if key in seen:  # step 2
+            start = seen[key]
+            return value(history[start + (minutes - start) % (minute - start)])
+        seen[key] = minute
+        history.append(grid)
+        if minute &lt; minutes:
+            grid = step(w, h, grid)
+    return value(grid)
+
+
+def part1(lines):
+    return after(lines, 10)
+
+
+def part2(lines):
+    return after(lines, 1_000_000_000)
+
+
+if __name__ == &#x27;__main__&#x27;:
+    assert part1(list(open(&quot;test.txt&quot;))) == 1147
+    lines = list(fileinput.input(files=&quot;input.txt&quot;))
+    print(&quot;Part 1:&quot;, part1(lines))
+    print(&quot;Part 2:&quot;, part2(lines))
+</code></pre></details></section>
+<nav class="pager"><a href="../day17/index.html">&larr; Day 17</a><a href="../day19/index.html">Day 19 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
+</body>
+</html>

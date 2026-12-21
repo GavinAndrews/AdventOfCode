@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2015/day/2">The puzzle on adventofcode.com</a> &middot; Kotlin</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#parsing">Parsing</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">1606483</div></div><div class="card"><p>Part 2</p><div class="big">3842356</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Each present is a box given as length × width × height. Part 1 totals the wrapping paper: each box's surface area plus a spare piece the size of its smallest face. Part 2 totals the ribbon: each box's smallest perimeter plus a bow as long as its volume.</p></section>
 <section class="notes"><h2>Approach</h2><p>Written in Kotlin. Each present is a <code>Prism</code>, and sorting its three sides puts the two smallest first.</p>
 <ul><li><b>Part 1:</b> paper is the surface, 2lw + 2wh + 2hl, plus the smallest side: 1,606,483 square feet in all.</li><li><b>Part 2:</b> ribbon is the smallest perimeter, twice the two smallest sides, plus a bow as long as the volume: 3,842,356 feet.</li></ul>
 <p><code>Day2Test.kt</code> checks the puzzle's two examples together (<code>test.txt</code>: 101 and 48) and both answers. There is no Kotlin compiler on the machine that builds the page, so the page's build repeats the sums in Python, and checks each example on its own as well as the same totals.</p></section>

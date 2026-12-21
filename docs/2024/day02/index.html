@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2024/day/2">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#brute-force">Brute force</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">332</div></div><div class="card"><p>Part 2</p><div class="big">398</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Reports of levels are safe when they only rise, or only fall, by 1 to 3 each step. Part 1 counts the safe reports; part 2 also allows removing a single level.</p></section>
 <section class="notes"><h2>Approach</h2><p>A report is safe when every step goes the same way by 1 to 3. For the Problem Dampener, try removing each level in turn: the reports are short, so that is cheap.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="reports.html">Open it full size</a>.</p><iframe class="viz" src="reports.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day02.py <span>Python, 20 lines</span></summary><pre><code class="language-python">import fileinput

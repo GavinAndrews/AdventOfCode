@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2015/day/15">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#brute-force">Brute force</a><a class="chip" href="../../algorithms.html#recursion">Recursion</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">18965440</div></div><div class="card"><p>Part 2</p><div class="big">15862900</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A cookie recipe uses 100 teaspoons split between a few ingredients, each adding to capacity, durability, flavour, texture and calories. A recipe scores the product of the first four totals (negatives count as zero). Part 1 wants the best score; part 2 the best with exactly 500 calories.</p></section>
 <section class="notes"><h2>Approach</h2><p>Written in Python. A recipe is 100 teaspoons split among the ingredients; its score multiplies the capacity, durability, flavor and texture totals, with a negative total counting as 0.</p>
 <ol><li>With 4 ingredients there are only C(103, 3) = 176,851 ways to split 100 teaspoons. A recursive generator yields them all.</li><li>Score each one, and keep the best overall and the best with exactly 500 calories.</li></ol>
 <ul><li><b>Part 1:</b> 24 Frosting, 29 Candy, 31 Butterscotch and 16 Sugar score 18,965,440.</li><li><b>Part 2:</b> at 500 calories, 21 Frosting, 23 Candy, 31 Butterscotch and 25 Sugar score 15,862,900.</li></ul>

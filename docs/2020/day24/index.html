@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2020/day/24">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#hex-grid">Hexagonal grid</a><a class="chip" href="../../algorithms.html#cellular-automaton">Cellular automaton</a><a class="chip" href="../../algorithms.html#sets">Sets and set algebra</a><a class="chip" href="../../algorithms.html#regex">Regular expressions</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">427</div></div><div class="card"><p>Part 2</p><div class="big">3837</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Hexagonal floor tiles are flipped by walks from a reference tile. Part 1 counts the black tiles; part 2 runs the floor as a Game of Life for 100 days.</p></section>
 <section class="notes"><h2>Approach</h2><p>A regular expression splits each line into the moves <code>e</code>, <code>se</code>, <code>sw</code>, <code>w</code>, <code>nw</code> and <code>ne</code>. They step through axial hex coordinates, where <code>e</code> is one along x, <code>sw</code> one along y, and <code>se</code> both. Walking a line gives a tile. A set of black tiles makes a second flip of the same tile undo the first, and part 1 is the size of the set.</p>
 <p>Part 2 runs a hex Game of Life for 100 days:</p>
 <ul><li>a black tile with 0 or more than 2 black neighbours turns white;</li><li>a white tile with exactly 2 turns black.</li></ul>

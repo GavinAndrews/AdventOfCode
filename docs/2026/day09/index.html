@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2026/day/9">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#constraint-propagation">Constraint propagation</a><a class="chip" href="../../algorithms.html#bit-manipulation">Bit manipulation</a><a class="chip" href="../../algorithms.html#backtracking">Backtracking</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">7948364570</div></div><div class="card"><p>Part 2</p><div class="big">8651487363</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A damaged circuit board's traces must be deduced so that they form a single closed loop round the obstructions. Part 1 times a print of the traces that can be deduced so far; part 2 times the fully repaired board.</p></section>
 <section class="notes"><h2>Approach</h2><p>Each tile is a 6-bit mask of the pipe shapes it could still be. Part 1 is local deduction:</p>
 <ul><li>A connection has to be matched by the neighbour.</li><li>So shapes that point at a wall, or at a neighbour that can't point back, are dropped.</li><li>Shapes that don't point at a neighbour that must point back are dropped too.</li><li>A queue repeats this until nothing changes.</li></ul>
 <p>The deduction is deliberately local: a full search would deduce more than the puzzle counts.</p>

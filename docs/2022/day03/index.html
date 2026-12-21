@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2022/day/3">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#sets">Sets and set algebra</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">7821</div></div><div class="card"><p>Part 2</p><div class="big">2752</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Rucksacks hold items whose letters have priorities. Part 1 finds the one item in both halves of each rucksack; part 2 the badge common to each group of three; both sum the priorities.</p></section>
 <section class="notes"><h2>Approach</h2><p>Priorities run a to z as 1 to 26 and A to Z as 27 to 52. Part 1 splits each rucksack in half and takes the one item in both halves, a set intersection. Part 2 intersects each group of three rucksacks to find the badge.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="rucksacks.html">Open it full size</a>.</p><iframe class="viz" src="rucksacks.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day03.py <span>Python, 47 lines</span></summary><pre><code class="language-python">import fileinput

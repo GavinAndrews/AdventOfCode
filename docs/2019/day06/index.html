@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2019/day/6">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#trees">Trees</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">162816</div></div><div class="card"><p>Part 2</p><div class="big">304</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A map of orbits, A)B meaning B orbits A, forms a tree around COM. Part 1 counts every direct and indirect orbit; part 2 wants the fewest orbital transfers from YOU to the object SAN orbits.</p></section>
 <section class="notes"><h2>Approach</h2><p>Each line of the map, <code>A)B</code>, says B orbits A, so the map is a tree with COM at the root. The solution builds it with <code>treelib</code>, level by level from the root.</p>
 <ul><li><b>Part 1:</b> every object orbits everything on its path up to COM, directly or indirectly. So the checksum is the sum of every node's depth.</li><li><b>Part 2:</b> walk up from YOU (<code>rsearch</code>) to the first ancestor that SAN is also under: the nearest object both orbit. The transfers are the two depths below it, less one each, because the route runs between the objects YOU and SAN orbit, not YOU and SAN themselves.</li></ul>
 <p>The map is 1,070 objects, up to 282 orbits deep. The page draws it as a radial tree, with COM in the middle and each ring one orbit further out. On it the route climbs 219 steps to the common ancestor, then goes down 85.</p>

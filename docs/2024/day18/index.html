@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2024/day/18">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#bfs">Breadth-first search</a><a class="chip" href="../../algorithms.html#networkx">networkx library</a><a class="chip" href="../../algorithms.html#binary-search">Binary search</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">506</div></div><div class="card"><p>Part 2</p><div class="big">62,6</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Bytes fall onto a 71 × 71 memory grid and corrupt their squares. Part 1 wants the fewest steps across after 1024 bytes; part 2 the first byte that cuts the way off.</p></section>
 <section class="notes"><h2>Approach</h2><p>Part 1: the memory is a grid graph with the corrupted cells removed, and the answer is its shortest path length.</p>
 <p>Part 2: more fallen bytes can only make things worse. Binary search on the number of fallen bytes finds the first count that leaves no path.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="falling-bytes.html">Open it full size</a>.</p><iframe class="viz" src="falling-bytes.html" loading="lazy" title="Visualisation"></iframe></section>

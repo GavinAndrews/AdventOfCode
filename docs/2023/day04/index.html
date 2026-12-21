@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2023/day/4">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#sets">Sets and set algebra</a><a class="chip" href="../../algorithms.html#dynamic-programming">Dynamic programming</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">25174</div></div><div class="card"><p>Part 2</p><div class="big">6420979</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Scratchcards list winning numbers and the numbers you have. Part 1 scores points that double with each match; part 2 lets each card win copies of the cards after it, and counts all the cards.</p></section>
 <section class="notes"><h2>Approach</h2><p>A card's matches are the size of the intersection of its two sets of numbers. Part 1 scores <code>2^(matches-1)</code>.</p>
 <p>In part 2, winning cards win copies of the cards after them. Go through the cards in order, adding each card's copy count to the next <code>matches</code> cards. A single pass does it.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="scratchcards.html">Open it full size</a>.</p><iframe class="viz" src="scratchcards.html" loading="lazy" title="Visualisation"></iframe></section>

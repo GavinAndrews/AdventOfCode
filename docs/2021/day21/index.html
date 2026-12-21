@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2021/day/21">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#memoisation">Memoisation</a><a class="chip" href="../../algorithms.html#dynamic-programming">Dynamic programming</a><a class="chip" href="../../algorithms.html#counting-not-listing">Count, don&#x27;t list</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">512442</div></div><div class="card"><p>Part 2</p><div class="big">346642902541848</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Two players move pawns round a circular track of ten spaces by dice rolls, scoring the space they land on. Part 1 plays to 1000 with a deterministic 100-sided die; part 2 plays to 21 with a three-sided Dirac die that splits the universe on every roll, and counts the universes the better player wins in.</p></section>
 <section class="notes"><h2>Approach</h2><p>Part 1 plays the practice game with the deterministic die.</p>
 <p>In part 2, each turn splits the universe 27 ways, but there are only 7 distinct totals of three rolls, each with a count. <code>wins(mover, other)</code>, memoised on the two players' positions and scores, returns how many universes each player wins. It covers all 44,100 states once.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="dirac-dice.html">Open it full size</a>.</p><iframe class="viz" src="dirac-dice.html" loading="lazy" title="Visualisation"></iframe></section>

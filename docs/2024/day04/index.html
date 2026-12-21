@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2024/day/4">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#grid">Grid walking</a><a class="chip" href="../../algorithms.html#brute-force">Brute force</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">2370</div></div><div class="card"><p>Part 2</p><div class="big">1908</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A word search. Part 1 counts every XMAS in all eight directions; part 2 counts the places where two MASes cross in an X.</p></section>
 <section class="notes"><h2>Approach</h2><p>From every <code>X</code>, read four letters in each of the eight directions and count the <code>XMAS</code>es. For part 2, from every <code>A</code>, check that both diagonals read <code>MAS</code> one way or the other.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="word-search.html">Open it full size</a>.</p><iframe class="viz" src="word-search.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day04.py <span>Python, 27 lines</span></summary><pre><code class="language-python">import fileinput

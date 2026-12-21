@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2026/day/10">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#bfs">Breadth-first search</a><a class="chip" href="../../algorithms.html#a-star">A* search</a><a class="chip" href="../../algorithms.html#state-space-search">State-space search</a><a class="chip" href="../../algorithms.html#input-structure">Exploiting the input&#x27;s structure</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">63951003648</div></div><div class="card"><p>Part 2</p><div class="big">1214024760</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Regions of a frozen lake hold robots, crystals and shelters, and every robot must reach a shelter. Part 1 multiplies the fewest moves for each region when robots are steered one at a time; part 2 when every instruction is broadcast to all the robots in a region.</p></section>
 <section class="notes"><h2>Approach</h2><p>The input's walls split every region into sealed, tree-shaped pockets, each holding one robot and one shelter.</p>
 <p>Part 1: the robots are independent, so the answer is the sum of each robot's BFS distance to its shelter.</p>
 <p>Part 2: every instruction moves all the robots at once, so the search is over joint states, the tuple of every robot's tile. Plain BFS is too slow. A* with the heuristic "the furthest robot's distance" is admissible, because one instruction moves each robot at most one step closer, and it finishes quickly.</p></section>

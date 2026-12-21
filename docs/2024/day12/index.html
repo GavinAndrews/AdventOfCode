@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2024/day/12">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#networkx">networkx library</a><a class="chip" href="../../algorithms.html#connected-components">Connected components</a><a class="chip" href="../../algorithms.html#flood-fill">Flood fill</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">1483212</div></div><div class="card"><p>Part 2</p><div class="big">897062</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A garden map of plant regions needs fencing. Part 1 prices each region by area × perimeter; part 2 by area × number of sides.</p></section>
 <section class="notes"><h2>Approach</h2><p>A region is a connected component of same-letter plots. Its perimeter counts each plot side that faces another region or the edge of the map.</p>
 <p>For part 2, a region's number of sides equals its number of corners. Each plot checks its four diagonal corners for the convex and concave patterns.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="garden-fences.html">Open it full size</a>.</p><iframe class="viz" src="garden-fences.html" loading="lazy" title="Visualisation"></iframe></section>

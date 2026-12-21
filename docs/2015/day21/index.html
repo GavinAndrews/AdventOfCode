@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2015/day/21">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#brute-force">Brute force</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">121</div></div><div class="card"><p>Part 2</p><div class="big">201</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>You fight a boss in a simple role-playing game after buying one weapon, optional armour and up to two rings from a shop. Part 1 asks for the least gold that still wins the fight; part 2 for the most gold that still loses.</p></section>
 <section class="notes"><h2>Approach</h2><p>Written in Python. One weapon, at most one suit of armour and up to two different rings give 5 × 6 × 22 = 660 loadouts, few enough to try them all.</p>
 <ol><li>A loadout's items add up to a cost, a damage and an armour score.</li><li>A fight needs no playing out. Each hit does max(1, damage − armour), so you need ⌈boss hp ÷ your hit⌉ hits and the boss needs ⌈100 ÷ its hit⌉. You strike first, so you win if you need no more hits than the boss does.</li></ol>
 <ul><li><b>Part 1:</b> the cheapest win costs 121 gold (Longsword, Chainmail and Damage +2).</li><li><b>Part 2:</b> the dearest loss costs 201 gold.</li></ul>

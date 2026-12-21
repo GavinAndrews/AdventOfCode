@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2021/day/1">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#sliding-window">Sliding window</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">1791</div></div><div class="card"><p>Part 2</p><div class="big">1822</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A list of sonar depth readings. Part 1 counts the readings deeper than the one before; part 2 does the same for sums over a sliding window of three.</p></section>
 <section class="notes"><h2>Approach</h2><p>Count the depths that are larger than the one before. Part 2 compares sums of three-measurement windows. Two neighbouring windows share two depths, so comparing the windows is the same as comparing depths three apart.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="sonar-sweep.html">Open it full size</a>.</p><iframe class="viz" src="sonar-sweep.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day01.py <span>Python, 33 lines</span></summary><pre><code class="language-python">import fileinput

@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2025/day/1">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#modular-arithmetic">Modular arithmetic</a><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">989</div></div><div class="card"><p>Part 2</p><div class="big">5941</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A safe's dial shows 0 to 99 and starts at 50, and a list of left and right rotations turns it. Part 1 counts the rotations that end on 0; part 2 counts every click that passes 0.</p></section>
 <section class="notes"><h2>Approach</h2><p>The dial has 100 positions, so a position is a number mod 100. Python's <code>%</code> always gives 0..99, even for negative numbers, so left and right turns are handled the same way.</p>
 <p>Part 1 counts the rotations that end on 0.</p>
 <p>Part 2 also counts every pass through 0 during a turn. To do that, stop wrapping and track an unbounded position. The zeros crossed by a move are then the multiples of 100 between its start and end, a difference of two floor divisions. The start is never counted (it was counted as the end of the last move), and the end is.</p></section>

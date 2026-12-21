@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2020/day/15">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a><a class="chip" href="../../algorithms.html#hash-map">Hash maps and counters</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">206</div></div><div class="card"><p>Part 2</p><div class="big">955</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A memory game: after the starting numbers, each number said is 0 if the last was new, or how long ago it was last said. Part 1 wants the 2020th number; part 2 the 30,000,000th.</p></section>
 <section class="notes"><h2>Approach</h2><p>This is the Van Eck sequence. After the starting numbers, each turn says 0 if the last number was new, and otherwise how many turns ago it was last said. The sequence never settles into a cycle, so there is no shortcut: the solution plays every turn. Two dictionaries record each number's last turn and the turn before that, so each turn is a couple of lookups.</p>
 <p>Part 1 stops at turn 2,020 and part 2 at 30,000,000. Part 2 takes Python a while, and a preallocated list or array indexed by number would be several times faster than the dictionaries.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="memory-game.html">Open it full size</a>.</p><iframe class="viz" src="memory-game.html" loading="lazy" title="Visualisation"></iframe></section>

@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2024/day/24">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#reverse-engineering">Reverse engineering</a><a class="chip" href="../../algorithms.html#recursive-descent">Recursive descent</a><a class="chip" href="../../algorithms.html#permutations">Permutations and combinations</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">51715173446832</div></div><div class="card"><p>Part 2</p><div class="big">dpg,kmb,mmf,tvp,vdk,z10,z15,z25</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A circuit of logic gates adds two binary numbers. Part 1 simulates it and reads the output; part 2 finds the eight wires whose outputs were swapped.</p></section>
 <section class="notes"><h2>Approach</h2><p>Part 1 evaluates each wire recursively from its gate.</p>
 <p>Part 2: the circuit should be a ripple-carry adder, and in one every gate fits a pattern:</p>
 <ul><li>a <code>z</code> output comes from an XOR (except the last <code>z</code>, which comes from an OR);</li><li>an XOR that doesn't read <code>x</code> and <code>y</code> directly must output a <code>z</code>;</li><li>an AND (beyond bit 0) must feed an OR.</li></ul>

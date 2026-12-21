@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2023/day/12">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#memoisation">Memoisation</a><a class="chip" href="../../algorithms.html#dynamic-programming">Dynamic programming</a><a class="chip" href="../../algorithms.html#recursive-descent">Recursive descent</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">8022</div></div><div class="card"><p>Part 2</p><div class="big">4968620679637</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Rows of springs, some unknown, with the sizes of the runs of damaged ones. Part 1 counts the possible arrangements per row; part 2 unfolds each row to five copies first.</p></section>
 <section class="notes"><h2>Approach</h2><p><code>arrangements(springs, groups)</code> looks at the first spring:</p>
 <ul><li><code>.</code> skips it.</li><li><code>#</code> must start the next group: the next <code>n</code> springs must not include a <code>.</code>, and the one after must not be <code>#</code>.</li><li><code>?</code> tries both.</li></ul>
 <p>With <code>lru_cache</code>, part 2's five-fold unfolded records are quick.</p></section>

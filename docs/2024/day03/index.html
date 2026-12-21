@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2024/day/3">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#regex">Regular expressions</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">171183089</div></div><div class="card"><p>Part 2</p><div class="big">63866497</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Corrupted memory hides genuine mul(X,Y) instructions among junk. Part 1 adds up their products; part 2 obeys do() and don't() switches that turn them on and off.</p></section>
 <section class="notes"><h2>Approach</h2><p>One regular expression finds every <code>mul(X,Y)</code> with 1 to 3 digit numbers, and every <code>do()</code> and <code>don't()</code>, in the order they appear. Part 1 adds every product. Part 2 walks the matches with a switch that <code>do()</code> turns on and <code>don't()</code> turns off.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="corrupted-memory.html">Open it full size</a>.</p><iframe class="viz" src="corrupted-memory.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day03.py <span>Python, 18 lines</span></summary><pre><code class="language-python">import re

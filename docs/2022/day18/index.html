@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2022/day/18">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#networkx">networkx library</a><a class="chip" href="../../algorithms.html#flood-fill">Flood fill</a><a class="chip" href="../../algorithms.html#3d">3D geometry</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">3542</div></div><div class="card"><p>Part 2</p><div class="big">2080</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A lava droplet is scanned as unit cubes. Part 1 counts the exposed faces; part 2 only those on the outside, not facing trapped air.</p></section>
 <section class="notes"><h2>Approach</h2><p>Make a networkx 3D grid graph one cube larger than the droplet on each side.</p>
 <ul><li>Part 1, the surface area, is the number of edges between lava and everything else (<code>edge_boundary</code>).</li><li>Part 2 removes the lava, takes the connected component of a corner (the steam that can reach the outside), and counts the edges between lava and steam.</li></ul></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="lava-droplet.html">Open it full size</a>.</p><iframe class="viz" src="lava-droplet.html" loading="lazy" title="Visualisation"></iframe></section>

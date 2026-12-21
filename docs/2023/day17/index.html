@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2023/day/17">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#dijkstra">Dijkstra&#x27;s algorithm</a><a class="chip" href="../../algorithms.html#state-space-search">State-space search</a><a class="chip" href="../../algorithms.html#priority-queue">Priority queue</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">959</div></div><div class="card"><p>Part 2</p><div class="big">1135</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A crucible carries lava across a city of blocks, losing heat in each one, and must turn after at most three blocks in a line. Part 1 wants the least heat loss; part 2 uses ultra crucibles that go at least 4 and at most 10 blocks between turns.</p></section>
 <section class="notes"><h2>Approach</h2><p>A state is <code>(cell, direction, steps in a straight line)</code>, and Dijkstra with a heap finds the least heat loss. Part 1 allows at most 3 steps straight. The ultra crucible in part 2 must go 4 to 10 before it can turn or stop.</p>
 <p>A smaller state space: only turns matter. From a block, turn and go 1 to 3 (or 4 to 10) blocks at once, and the state is just the block and whether the last move was across or along.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="crucible.html">Open it full size</a>.</p><iframe class="viz" src="crucible.html" loading="lazy" title="Visualisation"></iframe></section>

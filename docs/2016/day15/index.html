@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2016/day/15">The puzzle on adventofcode.com</a> &middot; Kotlin</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#chinese-remainder">Chinese remainder theorem</a><a class="chip" href="../../algorithms.html#brute-force">Brute force</a><a class="chip" href="../../algorithms.html#modular-arithmetic">Modular arithmetic</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">121834</div></div><div class="card"><p>Part 2</p><div class="big">3208099</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Discs with slots spin one position a second, and a capsule dropped at time t reaches disc k at t + k, passing only if that disc's slot is at position 0. Part 1 wants the first time to drop it so it falls through every disc; part 2 adds one more disc.</p></section>
 <section class="notes"><h2>Approach</h2><p>Written in Kotlin. The capsule dropped at time t reaches disc d at time t + d, and gets through when that disc's position, (start + t + d) mod size, is 0. The solution tries t = 0, 1, 2, ... until every disc passes.</p>
 <ul><li><b>Part 1:</b> t = 121,834.</li><li><b>Part 2:</b> with an extra disc of 11 positions below the rest, t = 3,208,099. Counting up to 3 million is quick.</li></ul>
 <p>The disc sizes are all prime, so this is the Chinese remainder theorem. The times that pass discs 1 to k repeat every product of their sizes, so the discs can be added one at a time, stepping in those strides. The page's table shows that sieve, but the Kotlin doesn't need it.</p>

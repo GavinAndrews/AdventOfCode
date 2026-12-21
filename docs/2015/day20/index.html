@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2015/day/20">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#number-theory">Number theory</a><a class="chip" href="../../algorithms.html#brute-force">Brute force</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">776160</div></div><div class="card"><p>Part 2</p><div class="big">786240</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Infinitely many elves deliver presents along an infinite street: elf n visits every nth house and leaves 10 × n presents. Part 1 asks for the first house to receive at least a target number; in part 2 each elf stops after 50 houses but leaves 11 × n.</p></section>
 <section class="notes"><h2>Approach</h2><p>Written in Python. Elf n visits every nth house with 10n presents, so house h gets 10 × (the sum of h's divisors).</p>
 <ol><li>House h gets at least 10h from elf h alone, so the answer is no further than house target ÷ 10. That bounds a sieve.</li><li>Every elf adds its presents to all of its houses at once, with a numpy slice <code>presents[elf::elf]</code>. Then the first house at or over the target is the answer.</li><li>Part 2 stops each elf after 50 houses, <code>presents[elf:50 * elf + 1:elf]</code>, with 11n presents each.</li></ol>
 <ul><li><b>Part 1:</b> house 776,160 = 2⁵ × 3² × 5 × 7² × 11.</li><li><b>Part 2:</b> house 786,240 = 2⁶ × 3³ × 5 × 7 × 13.</li></ul>

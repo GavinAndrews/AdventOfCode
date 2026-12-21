@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2022/day/7">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#trees">Trees</a><a class="chip" href="../../algorithms.html#parsing">Parsing</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">1390824</div></div><div class="card"><p>Part 2</p><div class="big">7490863</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A terminal session of cd and ls commands explores a filesystem. Part 1 sums the sizes of directories of at most 100,000; part 2 finds the smallest directory to delete to free enough space.</p></section>
 <section class="notes"><h2>Approach</h2><p>Replay the terminal session to build the directory tree: <code>cd</code> moves a current-path pointer, and <code>ls</code> output adds files and directories. The original uses treelib for the tree. A directory's size is its own files plus its subdirectories, worked out recursively.</p>
 <ul><li>Part 1 adds the sizes of every directory up to 100,000.</li><li>Part 2 deletes the smallest directory that frees enough space for the update.</li></ul></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="filesystem.html">Open it full size</a>.</p><iframe class="viz" src="filesystem.html" loading="lazy" title="Visualisation"></iframe></section>

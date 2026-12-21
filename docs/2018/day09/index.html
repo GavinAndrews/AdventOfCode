@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2018/day/9">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#deque">Deque</a><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a><a class="chip" href="../../algorithms.html#linked-list">Linked list / circular buffer</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">439341</div></div><div class="card"><p>Part 2</p><div class="big">3566801385</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Elves take turns placing numbered marbles in a circle, and each multiple of 23 instead scores itself and the marble seven places back. Part 1 wants the winning score; part 2 plays on to a last marble 100 times larger.</p></section>
 <section class="notes"><h2>Approach</h2><p>The marble circle is a deque with the current marble at its right end, so moving round the circle is a rotation and inserting or removing is an append or a pop at the end.</p>
 <ul><li>A normal marble goes between the marbles one and two clockwise of the current one: rotate left by 1, then append.</li><li>A multiple of 23 is kept. The player also takes the marble seven counter-clockwise (rotate right by 7, pop), and the marble clockwise of it becomes current (rotate left by 1).</li></ul>
 <ul><li><b>Part 1:</b> the winning score.</li><li><b>Part 2:</b> the same with the last marble 100 times larger: 7.2 million moves, each one O(1) in the deque. It runs in about a second.</li></ul>

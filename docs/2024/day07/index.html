@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2024/day/7">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#backtracking">Backtracking</a><a class="chip" href="../../algorithms.html#recursive-descent">Recursive descent</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">28730327770375</div></div><div class="card"><p>Part 2</p><div class="big">424977609625985</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Equations have a test value and numbers to be combined left to right. Part 1 allows + and ×; part 2 also allows joining digits with ||; both sum the test values that can be made.</p></section>
 <section class="notes"><h2>Approach</h2><p>Each equation asks whether some choice of operators between the numbers, evaluated left to right, makes the test value.</p>
 <p>The visualisation's solver works backwards from the test value: the last operator must undo the last number.</p>
 <ul><li>It could be <code>||</code> only if the target ends in that number's digits.</li><li>It could be <code>*</code> only if the number divides the target.</li><li>It could always be <code>+</code>, if the target is big enough.</li></ul>

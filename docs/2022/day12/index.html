@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2022/day/12">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#bfs">Breadth-first search</a><a class="chip" href="../../algorithms.html#networkx">networkx library</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">420</div></div><div class="card"><p>Part 2</p><div class="big">414</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A heightmap of letters, where each step may climb at most one level. Part 1 wants the fewest steps from S to E; part 2 from any lowest square.</p></section>
 <section class="notes"><h2>Approach</h2><p>Heights run from a to z, and a step may climb at most one. A networkx directed graph has an edge wherever a step is allowed, and the shortest path from S to E is part 1. Part 2 takes the shortest from any <code>a</code>.</p>
 <p>Searching backwards from E gives every square's distance in one BFS.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="hill-climbing.html">Open it full size</a>.</p><iframe class="viz" src="hill-climbing.html" loading="lazy" title="Visualisation"></iframe></section>

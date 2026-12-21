@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2021/day/2">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">1484118</div></div><div class="card"><p>Part 2</p><div class="big">1463827010</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Commands steer the submarine: forward, down and up. Part 1 reads down and up as changing the depth; part 2 as changing the aim, which forward then follows; both multiply the final position and depth.</p></section>
 <section class="notes"><h2>Approach</h2><p>Steer the submarine with <code>forward</code>, <code>up</code> and <code>down</code>. In part 2, <code>up</code> and <code>down</code> change the aim, and <code>forward</code> moves you by the aim times the distance.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="dive.html">Open it full size</a>.</p><iframe class="viz" src="dive.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day02.py <span>Python, 38 lines</span></summary><pre><code class="language-python">import fileinput

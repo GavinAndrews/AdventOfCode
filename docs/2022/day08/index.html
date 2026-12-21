@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2022/day/8">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#grid">Grid walking</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">1809</div></div><div class="card"><p>Part 2</p><div class="big">479400</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A grid of tree heights. Part 1 counts the trees visible from outside the grid; part 2 wants the best scenic score, how far a tree can see in all four directions multiplied.</p></section>
 <section class="notes"><h2>Approach</h2><p>Part 1: a tree is visible if it is taller than every tree between it and some edge. Sweep in from each side, keeping the tallest seen so far.</p>
 <p>Part 2: from each tree, look in each direction up to the first tree at least as tall, and multiply the four viewing distances.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="treetop.html">Open it full size</a>.</p><iframe class="viz" src="treetop.html" loading="lazy" title="Visualisation"></iframe></section>

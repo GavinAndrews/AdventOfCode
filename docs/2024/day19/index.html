@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2024/day/19">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#memoisation">Memoisation</a><a class="chip" href="../../algorithms.html#dynamic-programming">Dynamic programming</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">255</div></div><div class="card"><p>Part 2</p><div class="big">621820080273474</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Towel patterns of coloured stripes are laid end to end to make designs. Part 1 counts the designs that can be made; part 2 sums the number of ways to make each.</p></section>
 <section class="notes"><h2>Approach</h2><p><code>ways(design)</code> is the sum, over the towels the design begins with, of <code>ways(the rest)</code>, with an empty design counting 1. Cached, it is quick, because the same endings keep recurring. Part 1 counts the designs with at least one way; part 2 adds the ways.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="towels.html">Open it full size</a>.</p><iframe class="viz" src="towels.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day19.py <span>Python, 28 lines</span></summary><pre><code class="language-python">import fileinput

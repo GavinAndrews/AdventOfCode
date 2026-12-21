@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2023/day/6">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#brute-force">Brute force</a><a class="chip" href="../../algorithms.html#closed-form">Closed-form formula</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">1083852</div></div><div class="card"><p>Part 2</p><div class="big">23501589</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Boat races: holding the button longer makes the boat faster but leaves less time to move. Part 1 multiplies the number of ways to beat the record in each race; part 2 reads the races as one long race.</p></section>
 <section class="notes"><h2>Approach</h2><p>Holding the button for <code>p</code> of <code>t</code> milliseconds travels <code>p * (t - p)</code>. The original solution simply tries every <code>p</code>. Even part 2's single long race is only tens of millions of tries, entered as a hand-joined second input file.</p>
 <p>The quick way: <code>p(t - p) &gt; d</code> holds strictly between the roots of a quadratic, so <code>isqrt</code> counts the whole numbers between them exactly.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="boat-races.html">Open it full size</a>.</p><iframe class="viz" src="boat-races.html" loading="lazy" title="Visualisation"></iframe></section>

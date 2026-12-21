@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2018 Day 20: A Regular Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2018</a> / Day 20</p>
+<h1><span class="mute">2018 Day 20:</span> A Regular Map</h1>
+<p><a href="https://adventofcode.com/2018/day/20">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#parsing">Parsing</a><a class="chip" href="../../algorithms.html#stack">Stack</a><a class="chip" href="../../algorithms.html#sets">Sets and set algebra</a><a class="chip" href="../../algorithms.html#bfs">Breadth-first search</a><a class="chip" href="../../algorithms.html#trees">Trees</a><a class="chip" href="../../algorithms.html#grid">Grid walking</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">3656</div></div><div class="card"><p>Part 2</p><div class="big">8430</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A regex describes every route through a facility of rooms and doors, with branches in brackets. Part 1 wants the most doors needed to reach any room; part 2 counts the rooms at least 1000 doors away.</p></section>
+<section class="notes"><h2>Approach</h2><p>The regex describes every route through the facility. The solution walks it once, left to right, holding the <i>set</i> of rooms the routes so far could have reached:</p>
+<ul><li>A direction moves every room in the set and records the door it went through, both ways round.</li><li><code>(</code> pushes the current set, with an empty set to collect the branches' ends, onto a stack.</li><li><code>|</code> adds the branch just finished to the collected ends and starts the next branch from the pushed set.</li><li><code>)</code> adds the last branch and carries on from all the ends together.</li></ul>
+<p>A breadth-first search from the start then counts the doors to every room.</p>
+<ul><li><b>Part 1:</b> the largest count.</li><li><b>Part 2:</b> the rooms whose count is 1000 or more.</li></ul>
+<p>The input describes a tree: 10,000 rooms and 9,999 doors, so every room has exactly one route from the start.</p>
+<p>The main checks the puzzle's five examples (<code>test.txt</code>–<code>test5.txt</code>: 3, 10, 18, 23 and 31 doors) before printing the answers.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="a-regular-map.html">Open it full size</a>.</p><iframe class="viz" src="a-regular-map.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day20.py <span>Python, 78 lines</span></summary><pre><code class="language-python">from collections import deque
+
+# Part 1: the regex ^...$ describes every route through a grid of rooms:
+# letters are steps N, E, S or W through a door, and (a|b|c) offers a choice
+# of branches, one of which may be empty. Which room needs the most doors to
+# reach from the start, and how many doors is that?
+#
+# 1. Walk the regex once, left to right, keeping the set of rooms the routes
+#    could have reached so far (starting with just the start room). A letter
+#    moves every room in the set one step and records the door it went
+#    through, both ways round.
+# 2. &quot;(&quot; pushes the current set, and a fresh set to collect each branch&#x27;s
+#    ends, onto a stack. &quot;|&quot; adds the branch just finished to the collected
+#    ends and starts the next branch from the pushed set again. &quot;)&quot; adds the
+#    last branch and carries on from all the ends together.
+# 3. Then a breadth-first search through the doors gives every room&#x27;s
+#    distance from the start.
+#
+# Part 2: how many rooms are at least 1000 doors away?
+
+STEPS = {&quot;N&quot;: (0, -1), &quot;S&quot;: (0, 1), &quot;E&quot;: (1, 0), &quot;W&quot;: (-1, 0)}
+
+
+def locate_doors(text):
+    &quot;&quot;&quot;Every door as (x, y, x2, y2), once each way round.&quot;&quot;&quot;
+    doors = set()
+    here = {(0, 0)}
+    stack = []  # (rooms at the &quot;(&quot;, ends collected so far)
+    for ch in text.strip().strip(&quot;^$&quot;):
+        if ch in STEPS:  # step 1
+            dx, dy = STEPS[ch]
+            moved = set()
+            for x, y in here:
+                doors.add((x, y, x + dx, y + dy))
+                doors.add((x + dx, y + dy, x, y))
+                moved.add((x + dx, y + dy))
+            here = moved
+        elif ch == &quot;(&quot;:  # step 2
+            stack.append((here, set()))
+        elif ch == &quot;|&quot;:
+            start, ends = stack[-1]
+            ends |= here
+            here = start
+        elif ch == &quot;)&quot;:
+            start, ends = stack.pop()
+            here = ends | here
+    return doors
+
+
+def search(doors):  # step 3
+    exits = {}
+    for x, y, x2, y2 in doors:
+        exits.setdefault((x, y), []).append((x2, y2))
+    distances = {(0, 0): 0}
+    queue = deque([(0, 0)])
+    while queue:
+        room = queue.popleft()
+        for nxt in exits.get(room, []):
+            if nxt not in distances:
+                distances[nxt] = distances[room] + 1
+                queue.append(nxt)
+    return distances
+
+
+def solve(path):
+    &quot;&quot;&quot;The furthest room&#x27;s door count, and how many rooms are at least 1000 doors away.&quot;&quot;&quot;
+    with open(path) as f:
+        distances = search(locate_doors(f.readline()))
+    return max(distances.values()), sum(d &gt;= 1000 for d in distances.values())
+
+
+if __name__ == &#x27;__main__&#x27;:
+    for name, furthest in ((&quot;test.txt&quot;, 3), (&quot;test2.txt&quot;, 10), (&quot;test3.txt&quot;, 18), (&quot;test4.txt&quot;, 23), (&quot;test5.txt&quot;, 31)):
+        assert solve(name)[0] == furthest, name
+    part1, part2 = solve(&quot;input.txt&quot;)
+    print(&quot;Part 1:&quot;, part1)
+    print(&quot;Part 2:&quot;, part2)
+</code></pre></details></section>
+<nav class="pager"><a href="../day19/index.html">&larr; Day 19</a><a href="../day21/index.html">Day 21 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
+</body>
+</html>

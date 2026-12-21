@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2025/day/7">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a><a class="chip" href="../../algorithms.html#dynamic-programming">Dynamic programming</a><a class="chip" href="../../algorithms.html#counting-not-listing">Count, don&#x27;t list</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">1640</div></div><div class="card"><p>Part 2</p><div class="big">40999072541589</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A tachyon beam falls through a manifold and splits at each ^ into beams on either side. Part 1 counts the splits; part 2 counts the timelines a single particle could take.</p></section>
 <section class="notes"><h2>Approach</h2><p>The beams only move down, so sweep the rows keeping the set of columns that hold a beam. A splitter turns column <code>c</code> into <code>c-1</code> and <code>c+1</code>, and the set merges beams that land together. Part 1 counts the splits.</p>
 <p>Part 2 counts timelines, and every split doubles them. Instead of a set, keep a count of timelines per column, adding counts where paths merge: the same sweep as a dynamic programme.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="tachyon-beams.html">Open it full size</a>.</p><iframe class="viz" src="tachyon-beams.html" loading="lazy" title="Visualisation"></iframe></section>

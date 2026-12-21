@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2024/day/17">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#virtual-machine">Virtual machine</a><a class="chip" href="../../algorithms.html#reverse-engineering">Reverse engineering</a><a class="chip" href="../../algorithms.html#bit-manipulation">Bit manipulation</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">2,1,0,1,7,2,5,0,3</div></div><div class="card"><p>Part 2</p><div class="big">267265166222235</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A 3-bit computer runs a program and prints its output. Part 1 runs it; part 2 finds the lowest starting value of register A that makes it print its own program.</p></section>
 <section class="notes"><h2>Approach</h2><p>Part 1 is a small 3-bit computer: 8 opcodes, with combo operands that may name registers.</p>
 <p>Part 2 needs the starting <code>A</code> that makes the program print itself. The program is one loop: it prints a digit worked out from the low bits of <code>A</code>, shifts <code>A</code> right by 3, and repeats. So the last digit printed depends only on <code>A</code>'s top 3 bits, the one before on the top 6, and so on.</p>
 <p>Build <code>A</code> three bits at a time from the top. Keep every candidate that prints the last <code>k</code> digits, extend each by 0 to 7, and keep those that print <code>k + 1</code>. The smallest survivor is the answer.</p></section>

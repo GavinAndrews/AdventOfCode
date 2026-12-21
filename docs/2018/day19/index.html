@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2018 Day 19: Go With The Flow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2018</a> / Day 19</p>
+<h1><span class="mute">2018 Day 19:</span> Go With The Flow</h1>
+<p><a href="https://adventofcode.com/2018/day/19">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#virtual-machine">Virtual machine</a><a class="chip" href="../../algorithms.html#reverse-engineering">Reverse engineering</a><a class="chip" href="../../algorithms.html#number-theory">Number theory</a><a class="chip" href="../../algorithms.html#input-structure">Exploiting the input&#x27;s structure</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">1374</div></div><div class="card"><p>Part 2</p><div class="big">15826974</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Day 16's device runs a program with one register bound to the instruction pointer, so writing it is a jump. Part 1 wants register 0 when it halts; part 2 starts register 0 at 1, which makes the run take years.</p></section>
+<section class="notes"><h2>Approach</h2><p>Day 16's sixteen opcodes again, built from a table of operation and modes, with one register bound to the instruction pointer: before each instruction the pointer is copied into it, and afterwards copied back and incremented, so writing that register is a jump.</p>
+<ul><li><b>Part 1:</b> run the program. It jumps to a setup block at the end that builds a number <i>n</i> (914 here), jumps back to instruction 1, and sums <i>n</i>'s divisors with two nested loops over 1…<i>n</i>. That takes 6,686,836 instructions.</li><li><b>Part 2:</b> register 0 starts at 1, which makes the setup build a far bigger <i>n</i> (10,551,314). At about 8 instructions for each of the *n*² pairs, the run would take years. So the solution runs only the setup, stopping when the pointer comes back to instruction 1, takes <i>n</i> as the largest register, and sums its divisors directly, pairing each divisor up to √<i>n</i> with its partner.</li></ul>
+<p>The main checks the puzzle's example (<code>test.txt</code>: it halts with registers 6, 5, 6, 0, 0, 9), and checks that the shortcut gives part 1's answer too.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="go-with-the-flow.html">Open it full size</a>.</p><iframe class="viz" src="go-with-the-flow.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day19.py <span>Python, 84 lines</span></summary><pre><code class="language-python">import fileinput
+import operator
+
+# Part 1: the device from Day 16 runs a program whose instruction pointer is
+# bound to one register (#ip). What is register 0 when it halts?
+#
+# 1. Each instruction is an operation whose A and B are read either as
+#    registers (r) or as values (i). Look the name&#x27;s ending up in a table
+#    instead of writing out all 16.
+# 2. Before each instruction the pointer is copied into its register, and
+#    after it the register (plus one) becomes the pointer, so a program can
+#    jump by writing to that register. It halts when the pointer leaves the
+#    program.
+#
+# Part 2: the same with register 0 starting at 1. It would run for ever.
+#
+# 3. Reading the program: it starts by jumping to a set-up block at the end
+#    that builds a large number in one register, jumps back to instruction 1,
+#    and then, in two nested loops, adds up every divisor of that number into
+#    register 0. Starting with register 0 at 1 only makes the number larger.
+# 4. So run just the set-up (until instruction 1 is about to run), take the
+#    largest register as the number, and add its divisors directly, pairing
+#    each divisor up to the square root with its partner.
+
+OPS = {&quot;add&quot;: operator.add, &quot;mul&quot;: operator.mul, &quot;ban&quot;: operator.and_, &quot;bor&quot;: operator.or_,
+       &quot;set&quot;: lambda a, b: a, &quot;gt&quot;: lambda a, b: int(a &gt; b), &quot;eq&quot;: lambda a, b: int(a == b)}
+
+
+def make(name):  # step 1
+    if name[:3] == &quot;set&quot;:  # setr / seti: copy A; B is ignored
+        a_reg, b_reg, op = name[3] == &quot;r&quot;, False, OPS[&quot;set&quot;]
+    elif name[:2] in (&quot;gt&quot;, &quot;eq&quot;):  # the two letters after give A&#x27;s and B&#x27;s modes
+        a_reg, b_reg, op = name[2] == &quot;r&quot;, name[3] == &quot;r&quot;, OPS[name[:2]]
+    else:  # add / mul / ban / bor: A is a register, the last letter gives B&#x27;s mode
+        a_reg, b_reg, op = True, name[3] == &quot;r&quot;, OPS[name[:3]]
+    return lambda r, a, b: op(r[a] if a_reg else a, r[b] if b_reg else b)
+
+
+def load_program(lines):
+    ip_register, program = None, []
+    for line in lines:
+        words = line.split()
+        if not words:
+            continue
+        if words[0] == &quot;#ip&quot;:
+            ip_register = int(words[1])
+        else:
+            program.append((make(words[0]), *map(int, words[1:])))
+    return ip_register, program
+
+
+def run_program(ip_register, program, registers, stop_at=None):  # step 2
+    ip = 0
+    while 0 &lt;= ip &lt; len(program):
+        registers[ip_register] = ip
+        f, a, b, c = program[ip]
+        registers[c] = f(registers, a, b)
+        ip = registers[ip_register] + 1
+        if ip == stop_at:
+            break
+    return registers
+
+
+def sum_of_divisors_target(ip_register, program, r0):  # step 4
+    return max(run_program(ip_register, program, [r0, 0, 0, 0, 0, 0], stop_at=1))
+
+
+def divisor_sum(n):
+    total, d = 0, 1
+    while d * d &lt;= n:
+        if n % d == 0:
+            total += d + (n // d if d * d != n else 0)
+        d += 1
+    return total
+
+
+if __name__ == &#x27;__main__&#x27;:
+    assert run_program(*load_program(open(&quot;test.txt&quot;)), [0, 0, 0, 0, 0, 0]) == [6, 5, 6, 0, 0, 9]
+    ip_register, program = load_program(fileinput.input(files=&quot;input.txt&quot;))
+    part1 = run_program(ip_register, program, [0] * 6)[0]
+    assert part1 == divisor_sum(sum_of_divisors_target(ip_register, program, 0))  # step 3 holds for part 1
+    print(&quot;Part 1:&quot;, part1)
+    print(&quot;Part 2:&quot;, divisor_sum(sum_of_divisors_target(ip_register, program, 1)))
+</code></pre></details></section>
+<nav class="pager"><a href="../day18/index.html">&larr; Day 18</a><a href="../day20/index.html">Day 20 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
+</body>
+</html>

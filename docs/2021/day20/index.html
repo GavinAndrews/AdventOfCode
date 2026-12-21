@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2021/day/20">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#cellular-automaton">Cellular automaton</a><a class="chip" href="../../algorithms.html#sets">Sets and set algebra</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">5597</div></div><div class="card"><p>Part 2</p><div class="big">18723</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>An image is enhanced by looking up each pixel's 3 × 3 neighbourhood in a 512-character algorithm, on an infinite canvas. Part 1 counts the lit pixels after 2 enhancements, part 2 after 50.</p></section>
 <section class="notes"><h2>Approach</h2><p>Each pixel's 3x3 neighbourhood forms a 9-bit index into the enhancement string. The image is infinite, and in the real input, index 0 is lit. So the whole background flips every step, and it has to be tracked as a separate value alongside the finite rectangle.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="trench-map.html">Open it full size</a>.</p><iframe class="viz" src="trench-map.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day20.py <span>Python, 84 lines</span></summary><pre><code class="language-python">import fileinput

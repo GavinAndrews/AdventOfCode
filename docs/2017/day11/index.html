@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2017/day/11">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#hex-grid">Hexagonal grid</a><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">808</div></div><div class="card"><p>Part 2</p><div class="big">1556</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A child process wandered across a hex grid in six directions. Part 1 wants the fewest steps from the start to where it ended; part 2 the furthest it ever got.</p></section>
 <section class="notes"><h2>Approach</h2><p>The hex grid uses cube coordinates: three numbers x, y, z with x + y + z = 0, where each of the six directions adds 1 to one coordinate and takes 1 from another. The distance from the origin is then max(|x|, |y|, |z|), so no path-finding is needed.</p>
 <ul><li><b>Part 1:</b> walk all the moves; the child process ends 808 steps away.</li><li><b>Part 2:</b> the largest distance seen along the way: 1,556, at step 6,877 of 8,223. The path curls out in a spiral, then doubles back.</li></ul>
 <p>The solution used to run at module level. It now has <code>read_moves</code> and <code>walk</code> functions (with a trace hook for the page), and the main checks the puzzle's four examples (<code>test.txt</code>–<code>test4.txt</code>: 3, 0, 2, 3) first.</p></section>

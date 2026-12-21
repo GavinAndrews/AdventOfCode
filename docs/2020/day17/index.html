@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2020/day/17">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#cellular-automaton">Cellular automaton</a><a class="chip" href="../../algorithms.html#3d">3D geometry</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">298</div></div><div class="card"><p>Part 2</p><div class="big">1792</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Conway cubes: a Game of Life in three dimensions, then four. Both parts count the active cubes after six cycles.</p></section>
 <section class="notes"><h2>Approach</h2><p>Conway's Game of Life in three and then four dimensions. The pocket is a numpy array with one axis per dimension: the input slice plus length-1 axes for z (and w). Each cycle pads the array by one on every side and counts every cell's neighbours at once, with a scipy <code>convolve</code> against a hollow 3x3x3 (or 3x3x3x3) kernel of ones. The rules are then two vectorised comparisons. The same <code>evolve</code> function serves both parts, because nothing in it depends on the number of dimensions.</p>
 <p><code>scipy</code> isn't installed here, so the visualisation's build sums the shifted arrays instead, which is the same convolution done by hand.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="conway-cubes.html">Open it full size</a>.</p><iframe class="viz" src="conway-cubes.html" loading="lazy" title="Visualisation"></iframe></section>

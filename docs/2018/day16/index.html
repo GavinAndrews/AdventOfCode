@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2018 Day 16: Chronal Classification</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2018</a> / Day 16</p>
+<h1><span class="mute">2018 Day 16:</span> Chronal Classification</h1>
+<p><a href="https://adventofcode.com/2018/day/16">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#virtual-machine">Virtual machine</a><a class="chip" href="../../algorithms.html#constraint-propagation">Constraint propagation</a><a class="chip" href="../../algorithms.html#sets">Sets and set algebra</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">560</div></div><div class="card"><p>Part 2</p><div class="big">622</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A device has sixteen opcodes on four registers, but which number is which is unknown; samples show registers before and after one instruction. Part 1 counts the samples that fit three or more opcodes; part 2 works out the numbering and runs the test program.</p></section>
+<section class="notes"><h2>Approach</h2><p>Sixteen opcodes act on four registers. Each is one of eight operations (add, multiply, and, or, set, greater-than, equals), with A and B read either as registers or as values: the <code>r</code> and <code>i</code> in <code>addr</code> and <code>addi</code>. The solution builds all sixteen from a table of operation and modes instead of writing each one out. Each sample gives the registers before, an instruction with an unknown opcode number, and the registers after.</p>
+<ul><li><b>Part 1:</b> try all sixteen on every sample and count the samples that three or more of them fit. Here it's 560 of 811.</li><li><b>Part 2:</b> each opcode number keeps only the instructions that fit all of its samples. Then, in rounds, a number with a single candidate left is settled, and that instruction is struck from the others. All sixteen are known after nine rounds here. Then the test program runs, and register 0 holds the answer.</li></ul>
+<p>The main checks the puzzle's example sample (<code>test.txt</code>: it fits addi, mulr and seti) first.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="chronal-classification.html">Open it full size</a>.</p><iframe class="viz" src="chronal-classification.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day16.py <span>Python, 115 lines</span></summary><pre><code class="language-python">import fileinput
+import operator
+import re
+
+# Part 1: the device has 4 registers and 16 instructions, each taking A, B
+# and an output register C. The manual&#x27;s samples show registers before and
+# after one instruction, but not which opcode number is which instruction.
+# How many samples fit three or more instructions?
+#
+# 1. Every instruction is one of eight operations, with A and B each read
+#    either as a register (&quot;r&quot;) or as the value itself (&quot;i&quot;). Build the 16
+#    instructions from a table of (name, operation, how A is read, how B is
+#    read) rather than writing each one out.
+# 2. A sample fits an instruction if running it on a copy of the &quot;before&quot;
+#    registers gives the &quot;after&quot; registers.
+#
+# Part 2: work out every opcode&#x27;s number, then run the test program from
+# all-zero registers. What is register 0 at the end?
+#
+# 3. Each opcode starts with the instructions that fit every one of its
+#    samples. In rounds, any opcode left with a single candidate is fixed,
+#    and that instruction is struck from every other opcode&#x27;s list, until
+#    all 16 are known.
+
+TABLE = [  # step 1: name, operation, A is a register?, B is a register?
+    (&quot;addr&quot;, operator.add, True, True), (&quot;addi&quot;, operator.add, True, False),
+    (&quot;mulr&quot;, operator.mul, True, True), (&quot;muli&quot;, operator.mul, True, False),
+    (&quot;banr&quot;, operator.and_, True, True), (&quot;bani&quot;, operator.and_, True, False),
+    (&quot;borr&quot;, operator.or_, True, True), (&quot;bori&quot;, operator.or_, True, False),
+    (&quot;setr&quot;, lambda a, b: a, True, False), (&quot;seti&quot;, lambda a, b: a, False, False),
+    (&quot;gtir&quot;, lambda a, b: int(a &gt; b), False, True), (&quot;gtri&quot;, lambda a, b: int(a &gt; b), True, False),
+    (&quot;gtrr&quot;, lambda a, b: int(a &gt; b), True, True), (&quot;eqir&quot;, lambda a, b: int(a == b), False, True),
+    (&quot;eqri&quot;, lambda a, b: int(a == b), True, False), (&quot;eqrr&quot;, lambda a, b: int(a == b), True, True),
+]
+
+
+def instruction(name, op, a_reg, b_reg):
+    def run(r, a, b, c):
+        r[c] = op(r[a] if a_reg else a, r[b] if b_reg else b)
+    run.__name__ = name
+    return run
+
+
+functions = [instruction(*row) for row in TABLE]
+
+
+def parse(line):
+    &quot;&quot;&quot;The integers on a line: an instruction is opcode, A, B, C.&quot;&quot;&quot;
+    return [int(x) for x in re.findall(r&quot;\d+&quot;, line)]
+
+
+def fits(f, ins, before, after):  # step 2
+    r = list(before)
+    f(r, *ins[1:])
+    return r == after
+
+
+def behaves_like(ins, before, after):
+    return sum(fits(f, ins, before, after) for f in functions)
+
+
+def read_samples(lines):
+    &quot;&quot;&quot;The manual&#x27;s samples as (instruction, before, after).&quot;&quot;&quot;
+    out, before, ins = [], None, None
+    for line in lines:
+        if &quot;Before&quot; in line:
+            before = parse(line)
+        elif &quot;After&quot; in line:
+            out.append((ins, before, parse(line)))
+            before = None
+        elif before is not None and line.strip():
+            ins = parse(line)
+    return out
+
+
+def part1(lines):
+    return sum(behaves_like(*s) &gt;= 3 for s in read_samples(lines))
+
+
+# find_opcodes maps each opcode number to its instruction; if rounds is a
+# list, each round&#x27;s remaining candidates (opcode -&gt; set) are appended to it
+def find_opcodes(lines, rounds=None):
+    possible = {op: set(functions) for op in range(16)}
+    for ins, before, after in read_samples(lines):
+        possible[ins[0]] = {f for f in possible[ins[0]] if fits(f, ins, before, after)}
+    opcodes = {}
+    while len(opcodes) &lt; 16:  # step 3
+        taken = set(opcodes.values())
+        candidates = {op: possible[op] - taken for op in range(16)}
+        if rounds is not None:
+            rounds.append({op: set(c) for op, c in candidates.items()})
+        for op, c in candidates.items():
+            if len(c) == 1:
+                opcodes[op] = next(iter(c))
+    return opcodes
+
+
+def part2(lines):
+    opcodes = find_opcodes(lines)
+    start = max(i for i, x in enumerate(lines) if not x.strip()) + 1
+    r = [0] * 4
+    for line in lines[start:]:
+        if line.strip():
+            op, a, b, c = parse(line)
+            opcodes[op](r, a, b, c)
+    return r[0]
+
+
+if __name__ == &#x27;__main__&#x27;:
+    example = list(open(&quot;test.txt&quot;))
+    assert behaves_like(parse(example[1]), parse(example[0]), parse(example[2])) == 3 and part1(example) == 1
+    lines = list(fileinput.input(files=&quot;input.txt&quot;))
+    print(&quot;Part 1:&quot;, part1(lines))
+    print(&quot;Part 2:&quot;, part2(lines))
+</code></pre></details></section>
+<nav class="pager"><a href="../day15/index.html">&larr; Day 15</a><a href="../day17/index.html">Day 17 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
+</body>
+</html>

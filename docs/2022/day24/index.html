@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2022/day/24">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#bfs">Breadth-first search</a><a class="chip" href="../../algorithms.html#networkx">networkx library</a><a class="chip" href="../../algorithms.html#modular-arithmetic">Modular arithmetic</a><a class="chip" href="../../algorithms.html#state-space-search">State-space search</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">279</div></div><div class="card"><p>Part 2</p><div class="big">762</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A valley full of blizzards that move and wrap each minute. Part 1 wants the fewest minutes to cross it; part 2 to cross, go back for snacks, and cross again.</p></section>
 <section class="notes"><h2>Approach</h2><p>A blizzard's position at minute <code>t</code> is its start plus <code>t</code> steps, mod the valley's width or height, so whether a square is clear at minute <code>t</code> is a lookup.</p>
 <p>The original builds a networkx graph over <code>(minute, square)</code> for 1000 minutes and takes shortest paths. The lighter way keeps the set of squares the expedition could be on after <code>t</code> minutes, and expands it minute by minute.</p>
 <p>Part 2 makes the trip there, back, and there again.</p></section>

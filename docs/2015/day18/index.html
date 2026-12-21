@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2015/day/18">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#cellular-automaton">Cellular automaton</a><a class="chip" href="../../algorithms.html#grid">Grid walking</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">768</div></div><div class="card"><p>Part 2</p><div class="big">781</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A 100 × 100 grid of lights animates by Conway's Game of Life rules. Part 1 counts the lights on after 100 steps; in part 2 the four corner lights are stuck on.</p></section>
 <section class="notes"><h2>Approach</h2><p>Written in Python with numpy: Conway's Game of Life on a 100 × 100 grid with dead edges.</p>
 <ol><li>A light on stays on with 2 or 3 neighbours on; a light off turns on with exactly 3.</li><li>Pad the grid with a ring of zeros and add up the 8 shifted copies, which gives every light's neighbour count in one array operation.</li><li>Part 2 switches the four corners on at the start and after every step.</li></ol>
 <ul><li><b>Part 1:</b> 768 lights on after 100 steps.</li><li><b>Part 2:</b> with the corners stuck on, 781.</li></ul>

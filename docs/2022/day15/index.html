@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2022/day/15">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#manhattan-geometry">Manhattan geometry</a><a class="chip" href="../../algorithms.html#intervals">Interval arithmetic</a><a class="chip" href="../../algorithms.html#line-intersection">Line intersection</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">6275922</div></div><div class="card"><p>Part 2</p><div class="big">11747175442119</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Sensors each report their nearest beacon. Part 1 counts the positions on one row where a beacon cannot be; part 2 finds the one position in a large square that no sensor covers.</p></section>
 <section class="notes"><h2>Approach</h2><p>Each sensor rules out a diamond: every point within its Manhattan distance of its beacon.</p>
 <p>Part 1 cuts each diamond with the row into an interval, merges the intervals, and counts the points covered, less any beacons on the row.</p>
 <p>Part 2 wants the one uncovered point in the square. The original solution unions the diamonds as shapely polygons and takes the hole. Without shapely: the gap must sit just outside two diamonds' edges, so intersect the diagonal lines one step beyond each diamond and test those few candidates.</p></section>

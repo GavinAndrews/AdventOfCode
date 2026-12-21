@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2023/day/11">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#manhattan-geometry">Manhattan geometry</a><a class="chip" href="../../algorithms.html#closed-form">Closed-form formula</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">9509330</div></div><div class="card"><p>Part 2</p><div class="big">635832237682</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>An image of galaxies, in which empty rows and columns have expanded. Part 1 sums the distances between all pairs when each empty line is doubled; part 2 when it is a million times wider.</p></section>
 <section class="notes"><h2>Approach</h2><p>Every empty row and column grows. A galaxy's new coordinate is its old one, plus the growth for each empty line before it.</p>
 <p>The sum of Manhattan distances over all pairs splits into an x sum and a y sum. With the coordinates sorted, each sum is a single pass. Part 2 is the same with a growth factor of a million.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="cosmic-expansion.html">Open it full size</a>.</p><iframe class="viz" src="cosmic-expansion.html" loading="lazy" title="Visualisation"></iframe></section>

@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2025/day/8">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#union-find">Union-find</a><a class="chip" href="../../algorithms.html#networkx">networkx library</a><a class="chip" href="../../algorithms.html#connected-components">Connected components</a><a class="chip" href="../../algorithms.html#sorting">Custom sorting</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">32103</div></div><div class="card"><p>Part 2</p><div class="big">8133642976</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Junction boxes in 3D are joined by string lights, closest pairs first, into circuits. Part 1 multiplies the three largest circuits after 1000 connections; part 2 multiplies the X coordinates of the last pair needed to make one circuit.</p></section>
 <section class="notes"><h2>Approach</h2><p>Every pair of junction boxes is a candidate connection, about 500,000 pairs, sorted by squared distance (exact integers, so there are no ties from rounding).</p>
 <p>Part 1 joins the 1000 closest pairs and multiplies the three largest connected components.</p>
 <p>Part 2 keeps joining, closest first, until everything is one circuit. That is Kruskal's algorithm, and the answer comes from the last pair that merged two circuits.</p></section>

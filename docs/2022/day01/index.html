@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2022/day/1">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#sorting">Custom sorting</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">70296</div></div><div class="card"><p>Part 2</p><div class="big">205381</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Each elf's snacks are listed as calories, with a blank line between elves. Part 1 wants the most calories any elf carries; part 2 the total of the top three.</p></section>
 <section class="notes"><h2>Approach</h2><p>Split the input on blank lines, total each elf's calories, and sort. Part 1 is the largest total and part 2 the sum of the top three.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="calorie-counting.html">Open it full size</a>.</p><iframe class="viz" src="calorie-counting.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day01.py <span>Python, 52 lines</span></summary><pre><code class="language-python">import fileinput

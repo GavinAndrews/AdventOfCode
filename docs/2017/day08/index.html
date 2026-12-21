@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2017/day/8">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a><a class="chip" href="../../algorithms.html#parsing">Parsing</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">6611</div></div><div class="card"><p>Part 2</p><div class="big">6619</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Each instruction changes a register only if a condition on another register holds, as in b inc 5 if a &gt; 1. Part 1 wants the largest register at the end; part 2 the highest value any register held along the way.</p></section>
 <section class="notes"><h2>Approach</h2><p>Each line is <code>reg inc|dec amount if other cmp value</code>. The registers live in a <code>defaultdict(int)</code>, so every one starts at 0, and the six comparisons map onto Python's <code>operator</code> functions.</p>
 <ul><li><b>Part 1:</b> run the program once; the largest register at the end holds 6,611.</li><li><b>Part 2:</b> keep the highest value any register reaches along the way: 6,619, reached about halfway through the 1,000 instructions.</li></ul>
 <p>The solution used to run at module level. It now has <code>read_program</code> and <code>run</code> functions (with a trace hook for the page), and the main checks the puzzle's example (<code>test.txt</code>: 1 and 10) first.</p></section>

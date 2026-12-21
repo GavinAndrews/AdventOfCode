@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2024/day/9">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a><a class="chip" href="../../algorithms.html#intervals">Interval arithmetic</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">6258319840548</div></div><div class="card"><p>Part 2</p><div class="big">6286182965311</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A disk map alternates file and free-space lengths. Part 1 compacts it block by block; part 2 moves whole files; both want a checksum of the result.</p></section>
 <section class="notes"><h2>Approach</h2><p>Part 1 expands the disk into blocks and compacts it with two pointers: the first gap from the left and the last file block from the right.</p>
 <p>Part 2 moves whole files, highest ID first, into the leftmost gap that fits. Files and gaps are kept as <code>(start, length)</code> spans. The space a file leaves behind can be ignored, because every file still to move starts to its left.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="disk-compactor.html">Open it full size</a>.</p><iframe class="viz" src="disk-compactor.html" loading="lazy" title="Visualisation"></iframe></section>

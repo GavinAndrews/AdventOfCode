@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2021/day/15">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#dijkstra">Dijkstra&#x27;s algorithm</a><a class="chip" href="../../algorithms.html#networkx">networkx library</a><a class="chip" href="../../algorithms.html#grid">Grid walking</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">540</div></div><div class="card"><p>Part 2</p><div class="big">2879</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A grid of risk levels; moving into a square costs its risk. Part 1 wants the lowest total risk from the top left to the bottom right; part 2 tiles the map five times each way, with risks rising.</p></section>
 <section class="notes"><h2>Approach</h2><p>The risk of entering a cell is the weight of each edge into it, in a networkx directed grid graph, and <code>dijkstra_path_length</code> gives the lowest total risk. Part 2 tiles the map 5 by 5 with the risks raised and wrapped from 9 back to 1.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="chiton.html">Open it full size</a>.</p><iframe class="viz" src="chiton.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day15.py <span>Python, 67 lines</span></summary><pre><code class="language-python">import fileinput

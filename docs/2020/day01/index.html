@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2020/day/1">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#brute-force">Brute force</a><a class="chip" href="../../algorithms.html#permutations">Permutations and combinations</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">898299</div></div><div class="card"><p>Part 2</p><div class="big">143933922</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>An expense report is a list of numbers. Part 1 finds the two entries that add up to 2020 and multiplies them; part 2 does the same for three entries.</p></section>
 <section class="notes"><h2>Approach</h2><p>Find the two entries, then three, that add up to 2020, and multiply them. The solution tries every combination in turn with <code>itertools.combinations</code> and stops at the first that fits: 17,439 pairs and about a million triples for 200 entries, which is instant.</p>
 <p>With the entries sorted, a two-pointer walk (smallest plus largest, moving one end inwards) finds the pair in one pass. Fixing each third number and walking the rest finds the triple in <code>n²</code>. The visualisation's grid shows why that works: the pairs below and above 2020 meet along a staircase.</p>
 <p><code>test.txt</code> holds the puzzle's six-number example.</p></section>

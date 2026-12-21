@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2021/day/7">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#brute-force">Brute force</a><a class="chip" href="../../algorithms.html#closed-form">Closed-form formula</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">340987</div></div><div class="card"><p>Part 2</p><div class="big">96987874</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Crab submarines must all move to one horizontal position. Part 1 has each step cost 1 fuel; part 2 has the nth step cost n; both want the least total fuel.</p></section>
 <section class="notes"><h2>Approach</h2><p>Try every alignment position and add up the fuel.</p>
 <ul><li>In part 1 a move of <code>d</code> costs <code>d</code>, so the best position is the median.</li><li>In part 2 it costs the triangle number <code>d(d+1)/2</code>, which puts the best position within a step of the mean.</li></ul></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="crab-alignment.html">Open it full size</a>.</p><iframe class="viz" src="crab-alignment.html" loading="lazy" title="Visualisation"></iframe></section>

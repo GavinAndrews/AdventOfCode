@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2019/day/4">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#brute-force">Brute force</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">889</div></div><div class="card"><p>Part 2</p><div class="big">589</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A six-digit password in a range has digits that never decrease and two adjacent digits the same. Part 1 counts such numbers; part 2 also needs a pair that is not part of a longer run.</p></section>
 <section class="notes"><h2>Approach</h2><p>A password is a six-digit number in the range. Its digits never decrease from left to right, and two adjacent digits are the same.</p>
 <ul><li><b>Part 1:</b> check every number in the range. <code>check()</code> compares each digit with the next, then groups the digits into runs with <code>itertools.groupby</code>. It needs a run of at least 2.</li><li><b>Part 2:</b> some run must be exactly 2 long, a pair that isn't part of a larger group. So 111122 passes, but 123444 fails.</li></ul>
 <p>Hardly any numbers have digits that never decrease. Of the 461,822 numbers in this range only 896 do, and 889 of those have a pair. The page shows that funnel, where the candidates fall in the range, and how they split by their run lengths. It also has a box to check any number against the rules. On the site it uses the whole six-digit range, from 100,000 to 999,999, instead of the puzzle input.</p>

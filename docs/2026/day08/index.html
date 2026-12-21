@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2026/day/8">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#closed-form">Closed-form formula</a><a class="chip" href="../../algorithms.html#number-theory">Number theory</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">nscnkhscmqkhsjsc</div></div><div class="card"><p>Part 2</p><div class="big">hcsjnmqkkncmqkhs</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A string grows by copying ever longer reversed stretches of itself onto its end, from a seed. Part 1 reads a password from given positions; part 2 reads one so far along that the string cannot be written out.</p></section>
 <section class="notes"><h2>Approach</h2><p>Every step appends a reversed copy of an earlier stretch of the string. Part 2 asks about position about 10^14, so the string can't be built. Instead, trace a position back to the letter it was copied from.</p>
 <ol><li>Before step N, the string has <code>L + N(N-1)/2</code> letters.</li><li>The step that wrote position <code>p</code> comes straight from <code>isqrt</code>. It is exact, so there is no floating-point error at 10^14.</li><li>Step N copies positions <code>N .. 2N-1</code> in reverse, so the <code>i</code>-th new letter came from position <code>2N-1-i</code>.</li></ol>
 <p>Each move takes <code>p</code> down to about <code>2*sqrt(2p)</code>, so only a handful are needed to land in the seed.</p></section>

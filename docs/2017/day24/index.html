@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2017/day/24">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#dfs">Depth-first search</a><a class="chip" href="../../algorithms.html#backtracking">Backtracking</a><a class="chip" href="../../algorithms.html#recursion">Recursion</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">2006</div></div><div class="card"><p>Part 2</p><div class="big">1994</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Components with two ports join into bridges starting from a 0 port, each port matching the next. Part 1 wants the strongest bridge; part 2 the strongest of the longest bridges.</p></section>
 <section class="notes"><h2>Approach</h2><p>A bridge starts at a 0 port. Each next component must have a port matching the free end, and its other port becomes the new free end. Each component can be used once.</p>
 <p>A recursive generator builds every possible bridge depth-first, yielding (length, strength, path) for each, and the parts are two <code>max</code> calls over the list:</p>
 <ul><li><b>Part 1:</b> the highest strength, here 2,006 from a bridge of 33 components.</li><li><b>Part 2:</b> the highest (length, strength), strength 1,994 from one of the bridges of 34 components.</li></ul>

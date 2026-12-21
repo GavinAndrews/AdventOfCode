@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2015/day/25">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#modular-arithmetic">Modular arithmetic</a><a class="chip" href="../../algorithms.html#closed-form">Closed-form formula</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">2650453</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A weather machine's codes fill an infinite grid diagonal by diagonal, each code derived from the last by multiplying and taking a remainder. The puzzle asks for the code at a given row and column.</p></section>
 <section class="notes"><h2>Approach</h2><p>Written in Python. Rather than fill the grid code by code, it works out where the target sits and jumps straight there.</p>
 <ol><li>The grid fills along diagonals, and diagonal d holds d codes. So (row, column) is on diagonal d = row + column − 1, and is code number (d − 1)d / 2 + column. For row 2,978, column 3,083 that is code 18,361,853.</li><li>Each code is the last times 252533 mod 33554393, so code n is 20151125 × 252533^(n − 1) mod 33554393. Python's three-argument <code>pow</code> computes that by repeated squaring, in 25 steps rather than 18 million multiplications.</li></ol>
 <p><b>Answer:</b> 2,650,453. The puzzle's corner of the grid (6 × 6 codes) is now in <code>test.txt</code>, and <code>day25.py</code> checks all 36 of them and the two fill-order examples.</p></section>

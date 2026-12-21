@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2015/day/3">The puzzle on adventofcode.com</a> &middot; Kotlin</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#grid">Grid walking</a><a class="chip" href="../../algorithms.html#hash-map">Hash maps and counters</a><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">2572</div></div><div class="card"><p>Part 2</p><div class="big">2631</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Santa moves house to house on an endless grid following arrows (^ v &lt; &gt;), leaving a present at every house he reaches. Part 1 counts the houses that get at least one present; in part 2 Santa and Robo-Santa take alternate arrows from the same start.</p></section>
 <section class="notes"><h2>Approach</h2><p>Written in Kotlin. Each sleigh walks its share of the moves (every move for part 1, alternate moves for part 2), and a map keyed by <code>Position</code> counts the visits to every house, the start included.</p>
 <ul><li><b>Part 1:</b> Santa alone leaves presents at 2,572 houses.</li><li><b>Part 2:</b> with Robo-Santa taking every other move, 2,631.</li></ul>
 <p><code>Day3Test.kt</code> checks the puzzle's three part 1 examples and both answers. There is no Kotlin compiler on the machine that builds the page, so the page's build repeats the walk in Python, and checks the same examples, the three part 2 examples and both answers.</p></section>

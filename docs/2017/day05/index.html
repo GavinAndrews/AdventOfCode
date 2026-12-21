@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2017/day/5">The puzzle on adventofcode.com</a> &middot; Kotlin</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">358309</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A list of jump offsets: the program jumps by the offset under it and then changes that offset, until it leaves the list. Part 1 adds 1 to each offset used; part 2 takes 1 away instead from offsets of 3 or more; both count the jumps.</p></section>
 <section class="notes"><h2>Approach</h2><p>Written in Kotlin: a while loop over a mutable list of offsets. Jump by the offset under the pointer, then change that offset, and count the jumps until the pointer leaves the list.</p>
 <ul><li><b>Part 1:</b> every offset goes up by 1 after use: 358,309 jumps.</li><li><b>Part 2:</b> an offset of 3 or more goes down by 1 instead. Offsets the pointer has passed settle into 2s and 3s, so it creeps forward and the run takes 28,178,177 jumps. The middle of the list is visited most.</li></ul>
 <p><code>Day5Test.kt</code> checks the puzzle's example (<code>test.txt</code>: 5 and 10) and both answers; its file paths still point at the old <code>main/aoc2017/...</code> layout. There is no Kotlin compiler on the machine that builds the page, so the page's build repeats the loop in Python and checks it against the test's values.</p></section>

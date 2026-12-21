@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2015/day/24">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#brute-force">Brute force</a><a class="chip" href="../../algorithms.html#recursion">Recursion</a><a class="chip" href="../../algorithms.html#backtracking">Backtracking</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">11846773891</div></div><div class="card"><p>Part 2</p><div class="big">80393059</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Santa's packages must be split into three groups of equal weight (four in part 2). The group in the passenger compartment should have the fewest packages, and among those the smallest product of weights; that product is the answer.</p></section>
 <section class="notes"><h2>Approach</h2><p>Written in Python. Every group must weigh a third of the total (a quarter in part 2), so the target is known before searching.</p>
 <ol><li>Try front groups by size, smallest first. For the first size with any group of exactly the target weight, sort those groups by quantum entanglement, the product of their weights.</li><li>Take the first that leaves packages which can still be split into the other equal groups. <code>split</code> checks that recursively, and returns the split it found so the page can draw it.</li></ol>
 <ul><li><b>Part 1:</b> 3 groups of 520: 6 packages in front, entanglement 11,846,773,891.</li><li><b>Part 2:</b> 4 groups of 390: 4 packages in front, entanglement 80,393,059.</li></ul>

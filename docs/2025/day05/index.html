@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2025/day/5">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#intervals">Interval arithmetic</a><a class="chip" href="../../algorithms.html#binary-search">Binary search</a><a class="chip" href="../../algorithms.html#sorting">Custom sorting</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">638</div></div><div class="card"><p>Part 2</p><div class="big">352946349407338</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A list of fresh ingredient ID ranges, some overlapping, and a list of IDs. Part 1 counts the fresh IDs on the list; part 2 counts every ID the ranges cover.</p></section>
 <section class="notes"><h2>Approach</h2><p>Sort the fresh ranges and merge the overlapping or touching ones in one sweep. Part 1 checks each ID with <code>bisect</code> against the merged starts. Part 2 is just the total length of the merged ranges.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="fresh-ranges.html">Open it full size</a>.</p><iframe class="viz" src="fresh-ranges.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day05.py <span>Python, 58 lines</span></summary><pre><code class="language-python">import fileinput

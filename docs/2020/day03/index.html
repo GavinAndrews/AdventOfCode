@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2020/day/3">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#grid">Grid walking</a><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a><a class="chip" href="../../algorithms.html#modular-arithmetic">Modular arithmetic</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">262</div></div><div class="card"><p>Part 2</p><div class="big">2698900776</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A map of open squares and trees repeats endlessly to the right. Part 1 counts the trees hit going right 3, down 1 from the top left; part 2 multiplies the counts for five slopes.</p></section>
 <section class="notes"><h2>Approach</h2><p>The map repeats to the right without end, so it is never copied: square <code>(x, y)</code> is <code>rows[y][x % width]</code>. Each slope starts at the top left and steps right and down until it passes the bottom row, counting the trees it lands on.</p>
 <ul><li><b>Part 1:</b> the slope right 3, down 1.</li><li><b>Part 2:</b> multiplies the tree counts for five slopes. The <code>(1, 2)</code> slope steps <code>y</code> two at a time with <code>range(0, height, y_step)</code>.</li></ul></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="toboggan-trajectory.html">Open it full size</a>.</p><iframe class="viz" src="toboggan-trajectory.html" loading="lazy" title="Visualisation"></iframe></section>

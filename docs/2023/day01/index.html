@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2023/day/1">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#parsing">Parsing</a><a class="chip" href="../../algorithms.html#regex">Regular expressions</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">55108</div></div><div class="card"><p>Part 2</p><div class="big">56324</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Each line of a calibration document hides a value made from its first and last digits. Part 1 uses only numerals; part 2 also counts the spelled-out words one to nine; both sum the values.</p></section>
 <section class="notes"><h2>Approach</h2><p>Find the first digit from the left and the last from the right, and read them as a two-digit number.</p>
 <p>In part 2 the words <code>one</code> to <code>nine</code> count as digits too. Scanning from each end separately keeps overlapping words right: <code>eightwo</code> starts with eight and ends with two. Replacing the words in place would get that wrong.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="trebuchet.html">Open it full size</a>.</p><iframe class="viz" src="trebuchet.html" loading="lazy" title="Visualisation"></iframe></section>

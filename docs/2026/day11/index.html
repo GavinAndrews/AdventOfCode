@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2026/day/11">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#intervals">Interval arithmetic</a><a class="chip" href="../../algorithms.html#reverse-engineering">Reverse engineering</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">5227723</div></div><div class="card"><p>Part 2</p><div class="big">165854596323440</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A program for a computer with one accumulator uses two kinds of instruction, each with an optional condition. Part 1 runs it on item number 2026 to get a location; part 2 reads the program the other way round and counts the locations that give item 2026.</p></section>
 <section class="notes"><h2>Approach</h2><p>The program is a straight list of <code>acc = acc + X</code> or <code>acc = X - acc</code> lines, some guarded by <code>if acc &lt; Y</code>. Part 1 just runs it.</p>
 <p>Part 2 counts every starting value that ends at 2026, and the constants are about 10^14. Running the number line forwards splits it into pieces that double at every guarded fold.</p>
 <p>Running backwards works instead. Keep the set of values that will end at 2026 as merged intervals. Undo each line: shift for <code>+ X</code>, flip for <code>X - acc</code>. For a guarded line, the set before it is <code>(undo(T) &amp; guard) | (T - guard)</code>. Touching intervals merge, so the set stays small (at most about 100k intervals), and the answer is its total size.</p></section>

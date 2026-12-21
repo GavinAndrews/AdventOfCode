@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2024/day/16">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#dijkstra">Dijkstra&#x27;s algorithm</a><a class="chip" href="../../algorithms.html#networkx">networkx library</a><a class="chip" href="../../algorithms.html#state-space-search">State-space search</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">102504</div></div><div class="card"><p>Part 2</p><div class="big">535</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A reindeer races through a maze, where a step costs 1 and a quarter turn 1000. Part 1 wants the lowest score; part 2 counts the tiles on any best path.</p></section>
 <section class="notes"><h2>Approach</h2><p>A state is <code>(cell, facing)</code>. A step forward costs 1 and a quarter turn costs 1000, and networkx's Dijkstra gives the best score.</p>
 <p>For part 2, a tile is on some best path when its distance from the start plus its distance to the end, run backwards, equals the best score. That takes two Dijkstra runs.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="reindeer-maze.html">Open it full size</a>.</p><iframe class="viz" src="reindeer-maze.html" loading="lazy" title="Visualisation"></iframe></section>

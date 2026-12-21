@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2022/day/20">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#linked-list">Linked list / circular buffer</a><a class="chip" href="../../algorithms.html#modular-arithmetic">Modular arithmetic</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">5962</div></div><div class="card"><p>Part 2</p><div class="big">9862431387256</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A list of numbers is mixed by moving each one round the circle by its own value. Part 1 sums three numbers after zero; part 2 multiplies by a decryption key and mixes ten times.</p></section>
 <section class="notes"><h2>Approach</h2><p>Keep the numbers as <code>(original index, value)</code> pairs in a list. Moving a number means finding it, popping it, and inserting it at <code>(position + value) mod (n - 1)</code>. The modulus is <code>n - 1</code> because the moving number isn't in the ring while it moves.</p>
 <p>Part 2 multiplies every value by a large key and mixes 10 times, and the modulus keeps each move cheap.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="mixing.html">Open it full size</a>.</p><iframe class="viz" src="mixing.html" loading="lazy" title="Visualisation"></iframe></section>

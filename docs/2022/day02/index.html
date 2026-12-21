@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2022/day/2">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#modular-arithmetic">Modular arithmetic</a><a class="chip" href="../../algorithms.html#hash-map">Hash maps and counters</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">13268</div></div><div class="card"><p>Part 2</p><div class="big">15508</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A strategy guide for rock, paper, scissors gives the elf's move and a second letter. Part 1 reads the letter as your move, part 2 as the result you need; both want your total score.</p></section>
 <section class="notes"><h2>Approach</h2><p>Each round scores the shape played plus 0, 3 or 6 for the outcome. Rock, paper and scissors form a cycle, so who wins is a difference mod 3.</p>
 <p>Part 2 reads the second column as the outcome needed instead, and works backwards to the shape to play.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="rock-paper-scissors.html">Open it full size</a>.</p><iframe class="viz" src="rock-paper-scissors.html" loading="lazy" title="Visualisation"></iframe></section>

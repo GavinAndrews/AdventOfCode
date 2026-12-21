@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2015/day/4">The puzzle on adventofcode.com</a> &middot; Kotlin</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#hashing">Hashing (MD5, knot hash)</a><a class="chip" href="../../algorithms.html#brute-force">Brute force</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">117946</div></div><div class="card"><p>Part 2</p><div class="big">3938038</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>An AdventCoin is a number that, appended to a secret key, gives an MD5 hash whose hex form starts with five zeros. Part 1 asks for the smallest such number; part 2 for the smallest giving six zeros.</p></section>
 <section class="notes"><h2>Approach</h2><p>Written in Kotlin: try n = 0, 1, 2 … and hash the secret key followed by n with Java's <code>MessageDigest</code> MD5, until the hex digest starts with enough zeros. There's no shortcut; each extra zero makes a hash 16 times rarer.</p>
 <ul><li><b>Part 1:</b> 117,946 gives the first hash with five zeros.</li><li><b>Part 2:</b> 3,938,038 gives the first with six.</li></ul>
 <p><code>Day4Test.kt</code> checks the puzzle's two examples (abcdef, 609,043; pqrstuv, 1,048,970) and both answers. There is no Kotlin compiler on the machine that builds the page, so the page's build repeats the search in Python with <code>hashlib</code>, and checks the same values.</p></section>

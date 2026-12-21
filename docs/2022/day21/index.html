@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2022/day/21">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#expression-evaluation">Expression evaluation</a><a class="chip" href="../../algorithms.html#trees">Trees</a><a class="chip" href="../../algorithms.html#recursive-descent">Recursive descent</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">75147370123646</div></div><div class="card"><p>Part 2</p><div class="big">3423279932937</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Monkeys yell numbers or the results of sums on other monkeys' numbers. Part 1 wants the root monkey's number; part 2 finds what you, humn, must yell so that root's two numbers are equal.</p></section>
 <section class="notes"><h2>Approach</h2><p>The monkeys form an expression tree. Part 1 evaluates it from <code>root</code>. The original solutions hand the whole system to z3 as integer constraints, for both parts.</p>
 <p>Without a solver, part 2 works like this: <code>humn</code> is a leaf on exactly one path down from <code>root</code>, and every other branch is a fixed number. Start at <code>root</code> with "both sides must be equal" and walk down that path, undoing each operation in turn.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="monkey-math.html">Open it full size</a>.</p><iframe class="viz" src="monkey-math.html" loading="lazy" title="Visualisation"></iframe></section>

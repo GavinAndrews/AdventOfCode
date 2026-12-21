@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2017/day/12">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#networkx">networkx library</a><a class="chip" href="../../algorithms.html#connected-components">Connected components</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">283</div></div><div class="card"><p>Part 2</p><div class="big">195</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Each program lists the programs it has two-way pipes to. Part 1 counts the programs in program 0's group; part 2 counts the groups.</p></section>
 <section class="notes"><h2>Approach</h2><p>The pipes work both ways, so they make an undirected graph, and a group is a connected component of it.</p>
 <ul><li><b>Part 1:</b> the size of <code>nx.node_connected_component(pipes, 0)</code>: 283 programs, at most 41 pipes from program 0.</li><li><b>Part 2:</b> <code>nx.number_connected_components(pipes)</code>: 195 groups among the 2,000 programs, 68 of them a lone program piped only to itself.</li></ul>
 <p>The solution used to run at module level. It now has <code>read_pipes</code>, <code>part1</code> and <code>part2</code> functions, and the main checks the puzzle's example (<code>test.txt</code>: 6 and 2) first.</p></section>

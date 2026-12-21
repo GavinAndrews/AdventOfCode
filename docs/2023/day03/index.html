@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2023/day/3">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#grid">Grid walking</a><a class="chip" href="../../algorithms.html#parsing">Parsing</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">527364</div></div><div class="card"><p>Part 2</p><div class="big">79026871</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>An engine schematic of numbers and symbols. Part 1 sums the numbers next to a symbol; part 2 sums the gear ratios of the * symbols next to exactly two numbers.</p></section>
 <section class="notes"><h2>Approach</h2><p>Find every number in the schematic with its row and column span. A number counts in part 1 if a symbol touches any cell around it.</p>
 <p>For part 2, a gear is a <code><i></code> touching exactly two numbers. Group the numbers by the <code></i></code> cells they touch, and multiply each pair.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="engine-schematic.html">Open it full size</a>.</p><iframe class="viz" src="engine-schematic.html" loading="lazy" title="Visualisation"></iframe></section>

@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2015/day/11">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#brute-force">Brute force</a><a class="chip" href="../../algorithms.html#parsing">Parsing</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">cqjxxyzz</div></div><div class="card"><p>Part 2</p><div class="big">cqkaabcc</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Santa's new password is found by incrementing the old one like an odometer of letters until it passes the rules: an increasing straight of three letters, two different doubled pairs, and no i, o or l. Part 1 wants the next valid password; part 2 the one after that.</p></section>
 <section class="notes"><h2>Approach</h2><p>Written in Python. Incrementing a password counts in base 26, a to z, carrying from the right.</p>
 <ol><li>A valid password has a straight of three letters, two different pairs, and none of i, o and l.</li><li>Count upwards until one is valid.</li><li>A speed-up: once a password has i, o or l, every password until that letter changes is invalid too. So bump that letter and set everything after it to a.</li></ol>
 <ul><li><b>Part 1:</b> after cqjxjnds comes cqjxxyzz, 172,429 candidates later.</li><li><b>Part 2:</b> after that comes cqkaabcc, another 664,911 candidates on.</li></ul>

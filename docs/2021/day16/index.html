@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2021/day/16">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#recursive-descent">Recursive descent</a><a class="chip" href="../../algorithms.html#bit-manipulation">Bit manipulation</a><a class="chip" href="../../algorithms.html#parsing">Parsing</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">886</div></div><div class="card"><p>Part 2</p><div class="big">184487454837</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A transmission in hex holds nested packets: literals and operators. Part 1 sums the version numbers of every packet; part 2 evaluates the expression the packets describe.</p></section>
 <section class="notes"><h2>Approach</h2><p>Expand the hex into bits and parse packets recursively.</p>
 <ul><li>Every packet starts with a version and a type.</li><li>Type 4 is a literal, read in 5-bit groups.</li><li>Any other type is an operator, whose sub-packets are given by a total length in bits or by a count.</li></ul>
 <p>Part 1 adds the versions. Part 2 evaluates the tree: sum, product, min, max, and the comparisons.</p></section>

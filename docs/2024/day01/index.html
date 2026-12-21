@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2024/day/1">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#sorting">Custom sorting</a><a class="chip" href="../../algorithms.html#hash-map">Hash maps and counters</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">3569916</div></div><div class="card"><p>Part 2</p><div class="big">26407426</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Two lists of location IDs. Part 1 pairs them off smallest with smallest and adds up the differences; part 2 adds up each left number times how often it appears in the right list.</p></section>
 <section class="notes"><h2>Approach</h2><p>Sort both lists and pair them in order. Part 1 adds the differences. Part 2 multiplies each left number by how often it appears on the right, using a <code>Counter</code>.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="two-lists.html">Open it full size</a>.</p><iframe class="viz" src="two-lists.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day01.py <span>Python, 48 lines</span></summary><pre><code class="language-python">import fileinput

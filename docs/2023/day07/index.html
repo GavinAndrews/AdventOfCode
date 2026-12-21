@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2023/day/7">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#sorting">Custom sorting</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">250957639</div></div><div class="card"><p>Part 2</p><div class="big">251515496</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Camel Cards: hands of five cards are ranked by type and then card by card, and each wins its bid times its rank. Part 2 makes J a joker that stands in for any card.</p></section>
 <section class="notes"><h2>Approach</h2><p>A hand's type comes from its card counts sorted largest first: <code>[5]</code>, <code>[4,1]</code>, <code>[3,2]</code> and so on. Comparing those lists orders the types, and ties are broken card by card, so each hand gets a sort key.</p>
 <p>In part 2, <code>J</code> is a joker. It joins whichever other card is most common, and it is the weakest card when breaking ties.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="camel-cards.html">Open it full size</a>.</p><iframe class="viz" src="camel-cards.html" loading="lazy" title="Visualisation"></iframe></section>

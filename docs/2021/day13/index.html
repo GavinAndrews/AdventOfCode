@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2021/day/13">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#sets">Sets and set algebra</a><a class="chip" href="../../algorithms.html#grid">Grid walking</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">731</div></div><div class="card"><p>Part 2</p><div class="big">ZKAUCFUC</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Transparent paper with dots is folded along given lines. Part 1 counts the dots after the first fold; part 2 makes every fold and reads the code the dots spell.</p></section>
 <section class="notes"><h2>Approach</h2><p>The dots go in a set. A fold along <code>x = k</code> maps <code>x</code> to <code>2k - x</code> for every dot beyond the line, and the set merges the dots that land together. After all the folds, the dots spell eight capital letters.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="origami.html">Open it full size</a>.</p><iframe class="viz" src="origami.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day13.py <span>Python, 47 lines</span></summary><pre><code class="language-python">import fileinput

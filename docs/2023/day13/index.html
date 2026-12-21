@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2023/day/13">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#brute-force">Brute force</a><a class="chip" href="../../algorithms.html#grid">Grid walking</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">36015</div></div><div class="card"><p>Part 2</p><div class="big">35335</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Patterns of ash and rocks each have a line of reflection. Part 1 summarises the lines; part 2 fixes exactly one smudge per pattern, which gives a new line.</p></section>
 <section class="notes"><h2>Approach</h2><p>For each possible mirror line, count the cells that differ between each row and its reflection, as far as both sides go. Part 1 wants the line with no differences, and part 2 (the smudge) the line with exactly one. Columns are handled as rows of the transposed pattern.</p>
 <p>The <code>day13.py</code> here prints a total that matches neither recorded answer. The visualisation's build re-solves the day.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="mirrors.html">Open it full size</a>.</p><iframe class="viz" src="mirrors.html" loading="lazy" title="Visualisation"></iframe></section>

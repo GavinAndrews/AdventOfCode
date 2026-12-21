@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2021/day/14">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#counting-not-listing">Count, don&#x27;t list</a><a class="chip" href="../../algorithms.html#hash-map">Hash maps and counters</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">3009</div></div><div class="card"><p>Part 2</p><div class="big">3459822539451</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A polymer grows by inserting an element between every adjacent pair by given rules. Part 1 subtracts the least common element's count from the most common's after 10 steps; part 2 after 40.</p></section>
 <section class="notes"><h2>Approach</h2><p>The polymer doubles in length every step, so keep a <code>Counter</code> of adjacent pairs instead. Each rule <code>AB -&gt; C</code> turns every <code>AB</code> into an <code>AC</code> and a <code>CB</code>.</p>
 <p>Letter counts come from the pairs' first letters, plus the template's last letter. Part 2's 40 steps are as cheap as part 1's 10.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="polymer.html">Open it full size</a>.</p><iframe class="viz" src="polymer.html" loading="lazy" title="Visualisation"></iframe></section>

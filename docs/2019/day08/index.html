@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2019/day/8">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#grid">Grid walking</a><a class="chip" href="../../algorithms.html#parsing">Parsing</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">2806</div></div><div class="card"><p>Part 2</p><div class="big">ZBJAB</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>An image arrives as layers of 25 × 6 digits. Part 1 checks it by multiplying the 1s and 2s on the layer with fewest 0s; part 2 stacks the layers, with 2 transparent, to show a message.</p></section>
 <section class="notes"><h2>Approach</h2><p>The image is one long run of digits: layer after layer of 25 × 6 pixels.</p>
 <ul><li><b>Part 1:</b> slice the digits into layers. On the layer with the fewest 0s, multiply the count of 1s by the count of 2s.</li><li><b>Part 2:</b> stack the layers with the first in front. Each pixel takes the first digit along its column of layers that isn't 2 (transparent): 0 black, 1 white. The letters are 4 pixels wide and 5 columns apart. The solution reads them from a small table of their shapes; the table holds only the letters this input uses.</li></ul>
 <p>The page shows the picture filling in layer by layer: 150 pixels, all decided well before the hundredth layer. Below it are the layers themselves, and a chart of how many 0s each has. It also runs the puzzle's two small examples.</p></section>

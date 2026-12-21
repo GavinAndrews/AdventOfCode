@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2021/day/8">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#permutations">Permutations and combinations</a><a class="chip" href="../../algorithms.html#brute-force">Brute force</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">381</div></div><div class="card"><p>Part 2</p><div class="big">1023686</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Seven-segment displays have their wires scrambled. Part 1 counts the output digits 1, 4, 7 and 8, recognisable by length; part 2 decodes every display and adds up the outputs.</p></section>
 <section class="notes"><h2>Approach</h2><p>Part 1 only counts the digits with unique segment counts: 1, 4, 7 and 8.</p>
 <p>Part 2 tries all 5,040 wirings of the seven segments. Each wiring is keyed by the ten patterns it would produce, so every display's patterns look up their wiring directly, and decoding the output is then a table lookup.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="seven-segment.html">Open it full size</a>.</p><iframe class="viz" src="seven-segment.html" loading="lazy" title="Visualisation"></iframe></section>

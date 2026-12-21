@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2025/day/6">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#parsing">Parsing</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">4405895212738</div></div><div class="card"><p>Part 2</p><div class="big">7450962489289</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A worksheet of maths problems laid out in columns, each a stack of numbers with + or * below. Part 1 reads the numbers by rows; part 2 reads cephalopod-style, digits down the columns from the right; both sum the answers.</p></section>
 <section class="notes"><h2>Approach</h2><p>The worksheet is a grid of characters, padded to an equal width. A column that is blank in every row separates two problems.</p>
 <p>Part 1 reads each problem's rows as numbers. Part 2 reads its columns instead, right to left. Either way, the operator in the bottom row is applied with <code>sum</code> or <code>prod</code>.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="worksheet.html">Open it full size</a>.</p><iframe class="viz" src="worksheet.html" loading="lazy" title="Visualisation"></iframe></section>

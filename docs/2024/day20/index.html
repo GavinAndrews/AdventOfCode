@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2024/day/20">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#bfs">Breadth-first search</a><a class="chip" href="../../algorithms.html#manhattan-geometry">Manhattan geometry</a><a class="chip" href="../../algorithms.html#input-structure">Exploiting the input&#x27;s structure</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">1402</div></div><div class="card"><p>Part 2</p><div class="big">1020244</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A racetrack with a single path, where a program may cheat by passing through walls once. Part 1 counts cheats of up to 2 picoseconds that save at least 100; part 2 cheats of up to 20.</p></section>
 <section class="notes"><h2>Approach</h2><p>The racetrack is a single path with no branches (an assert checks), so walk it once and number its cells in order.</p>
 <p>A cheat jumps from track cell <code>i</code> to a later cell <code>j</code>, through walls, in Manhattan distance <code>d</code>. It saves <code>(j - i) - d</code>.</p>
 <ul><li>Part 1 allows <code>d &lt;= 2</code>.</li><li>Part 2 allows <code>d &lt;= 20</code>.</li></ul>

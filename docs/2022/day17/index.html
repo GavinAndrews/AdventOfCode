@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2022/day/17">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a><a class="chip" href="../../algorithms.html#cycle-detection">Cycle detection</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">3157</div></div><div class="card"><p>Part 2</p><div class="big">1581449275319</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Rocks of five shapes fall into a narrow chamber, pushed left and right by jets of gas. Part 1 wants the tower's height after 2,022 rocks; part 2 after a trillion.</p></section>
 <section class="notes"><h2>Approach</h2><p>Drop the rocks with the jets pushing them, in a set of occupied cells. Part 1 is 2022 rocks.</p>
 <p>Part 2 is a trillion rocks. Cache the rock count and height under the key (which rock, position in the jet pattern). When a key comes round again and the rocks still to drop are a whole number of those repeats, the height grows by the same amount each repeat. So multiply it out, with no remainder to simulate.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="tetris-tower.html">Open it full size</a>.</p><iframe class="viz" src="tetris-tower.html" loading="lazy" title="Visualisation"></iframe></section>

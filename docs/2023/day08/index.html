@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2023/day/8">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#lcm-of-cycles">LCM of cycles</a><a class="chip" href="../../algorithms.html#input-structure">Exploiting the input&#x27;s structure</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">24253</div></div><div class="card"><p>Part 2</p><div class="big">12357789728873</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A network of nodes with left and right exits, and a list of left/right instructions. Part 1 counts the steps from AAA to ZZZ; part 2 starts a ghost on every node ending in A, and wants the step when all are on nodes ending in Z.</p></section>
 <section class="notes"><h2>Approach</h2><p>Part 1 follows the left/right instructions from <code>AAA</code> to <code>ZZZ</code>.</p>
 <p>Part 2 runs a ghost from every <code>..A</code> node at once, which would take far too long to simulate. But each ghost loops: it first reaches a <code>Z</code> after <code>T</code> steps, and then again every <code>T</code> steps. That is a property of the input, not the rules. So all the ghosts stand on <code>Z</code> together at the LCM of their <code>T</code>s.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="haunted-wasteland.html">Open it full size</a>.</p><iframe class="viz" src="haunted-wasteland.html" loading="lazy" title="Visualisation"></iframe></section>

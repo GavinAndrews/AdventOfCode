@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2021/day/9">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#grid">Grid walking</a><a class="chip" href="../../algorithms.html#flood-fill">Flood fill</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">545</div></div><div class="card"><p>Part 2</p><div class="big">950600</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A heightmap of the sea floor. Part 1 sums the risk levels of the low points; part 2 multiplies the sizes of the three largest basins walled off by 9s.</p></section>
 <section class="notes"><h2>Approach</h2><p>The low points are lower than all four neighbours. A basin is the flood fill from a low point that stops at height 9. Multiply the three largest basins' sizes.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="smoke-basin.html">Open it full size</a>.</p><iframe class="viz" src="smoke-basin.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day09.py <span>Python, 54 lines</span></summary><pre><code class="language-python">import fileinput

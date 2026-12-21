@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2015/day/1">The puzzle on adventofcode.com</a> &middot; Kotlin</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a><a class="chip" href="../../algorithms.html#parsing">Parsing</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">138</div></div><div class="card"><p>Part 2</p><div class="big">1771</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Santa follows a string of brackets through a tall building: ( takes him up a floor and ) down one, starting from floor 0. Part 1 asks which floor he finishes on; part 2 asks how many brackets it takes before he first steps into the basement (floor −1).</p></section>
 <section class="notes"><h2>Approach</h2><p>Written in Kotlin: one pass over the brackets, going up a floor for <code>(</code> and down for <code>)</code>, and remembering the first position where the floor is −1.</p>
 <ul><li><b>Part 1:</b> Santa ends on floor 138.</li><li><b>Part 2:</b> bracket 1,771 first takes him into the basement.</li></ul>
 <p><code>Day1Test.kt</code> checks the puzzle's nine part 1 examples and both answers. There is no Kotlin compiler on the machine that builds the page, so the page's build repeats the walk in Python, and checks the same examples, the part 2 examples and both answers.</p></section>

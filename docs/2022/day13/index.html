@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2022/day/13">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#recursive-descent">Recursive descent</a><a class="chip" href="../../algorithms.html#parsing">Parsing</a><a class="chip" href="../../algorithms.html#sorting">Custom sorting</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">5808</div></div><div class="card"><p>Part 2</p><div class="big">22713</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Pairs of packets are nested lists, compared by set rules. Part 1 sums the indices of pairs already in order; part 2 sorts every packet with two dividers and multiplies their positions.</p></section>
 <section class="notes"><h2>Approach</h2><p>Packets are nested lists of integers, read by a small recursive-descent parser rather than <code>eval</code>. <code>order(a, b)</code> returns -1, 0 or 1 and recurses:</p>
 <ul><li>two integers compare as numbers;</li><li>two lists compare item by item, and the first item that decides wins; if one list runs out first, the shorter comes first;</li><li>an integer against a list is first wrapped as <code>[n]</code>.</li></ul>
 <p><b>Part 1:</b> adds the 1-based numbers of the pairs already in order.</p>

@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2023/day/18">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#shoelace-pick">Shoelace formula and Pick&#x27;s theorem</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">62500</div></div><div class="card"><p>Part 2</p><div class="big">122109860712709</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A dig plan gives the trench's edge as directions and lengths. Part 1 wants the lagoon's area; part 2 reads much larger instructions from the hex colour codes.</p></section>
 <section class="notes"><h2>Approach</h2><p>Walk the dig plan to get the polygon's corners. The shoelace formula gives the area, and Pick's theorem adds the boundary: area + border / 2 + 1 cells.</p>
 <p>Part 2 reads huge lengths out of the hex colours. The formula doesn't care, while a flood fill would be hopeless.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="lagoon.html">Open it full size</a>.</p><iframe class="viz" src="lagoon.html" loading="lazy" title="Visualisation"></iframe></section>

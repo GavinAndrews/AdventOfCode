@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2021/day/19">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#3d">3D geometry</a><a class="chip" href="../../algorithms.html#hash-map">Hash maps and counters</a><a class="chip" href="../../algorithms.html#bfs">Breadth-first search</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">390</div></div><div class="card"><p>Part 2</p><div class="big">13327</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Scanners each report the beacons near them in their own position and orientation. Part 1 matches them up to count the beacons; part 2 wants the largest Manhattan distance between two scanners.</p></section>
 <section class="notes"><h2>Approach</h2><p>Each scanner sees its beacons in its own unknown orientation.</p>
 <ol><li>A fingerprint for each scanner is the multiset of squared distances between its beacons, which no rotation changes. Scanners that share many distances probably overlap.</li><li>To match two scanners, try the 24 rotations. For each, vote with a <code>Counter</code> on the offset between every pair of beacons. 12 votes for one offset place the scanner.</li><li>A BFS from scanner 0 places them all.</li></ol>
 <p>Part 2 is the largest Manhattan distance between two scanners.</p></section>

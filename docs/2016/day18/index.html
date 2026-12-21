@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2016/day/18">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#cellular-automaton">Cellular automaton</a><a class="chip" href="../../algorithms.html#bit-manipulation">Bit manipulation</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">1951</div></div><div class="card"><p>Part 2</p><div class="big">20002936</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Each row of floor tiles is made from the row above by rules about the three tiles above it, which decide whether a tile is a trap. Part 1 counts the safe tiles in 40 rows, part 2 in 400,000.</p></section>
 <section class="notes"><h2>Approach</h2><p>The puzzle gives four trap rules, but they all come down to one: a tile is a trap when exactly one of the tiles above-left and above-right is a trap. The tile straight above doesn't matter, and off the edge counts as safe. That is the cellular automaton rule 90, which is why the rows draw Sierpinski triangles.</p>
 <p>The solution holds a row as an integer, bit i set for a trap at tile i. The next row is then <code>(row &lt;&lt; 1) ^ (row &gt;&gt; 1)</code>, trimmed to the width: one operation per row, however wide.</p>
 <ul><li><b>Part 1:</b> 40 rows of 100 tiles hold 1,951 safe tiles.</li><li><b>Part 2:</b> 400,000 rows hold 20,002,936, a little over half, steady all the way down.</li></ul>

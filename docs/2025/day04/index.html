@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2025/day/4">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#networkx">networkx library</a><a class="chip" href="../../algorithms.html#grid">Grid walking</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">1409</div></div><div class="card"><p>Part 2</p><div class="big">8366</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Rolls of paper fill a grid, and a forklift can reach a roll with fewer than four rolls around it. Part 1 counts those; part 2 keeps removing reachable rolls and counts them all.</p></section>
 <section class="notes"><h2>Approach</h2><p>Rolls of paper are nodes, joined when they touch, diagonals included. Part 1 counts the rolls with fewer than four neighbours: their degree.</p>
 <p>Part 2 keeps removing accessible rolls until none are left. What survives is exactly the graph's 4-core, which <code>nx.k_core</code> gives directly, so the answer is the total minus the core.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="paper-rolls.html">Open it full size</a>.</p><iframe class="viz" src="paper-rolls.html" loading="lazy" title="Visualisation"></iframe></section>

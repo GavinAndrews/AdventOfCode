@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2020/day/4">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#parsing">Parsing</a><a class="chip" href="../../algorithms.html#regex">Regular expressions</a><a class="chip" href="../../algorithms.html#hash-map">Hash maps and counters</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">226</div></div><div class="card"><p>Part 2</p><div class="big">160</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Passports are sets of key:value fields separated by blank lines. Part 1 counts those with all seven required fields; part 2 also checks each field's value.</p></section>
 <section class="notes"><h2>Approach</h2><p>Passports are separated by blank lines, and a generator joins each one's lines into a single string. Each passport is read into a dictionary of <code>key:value</code> fields.</p>
 <ul><li><b>Part 1:</b> counts the passports with all seven required fields (<code>cid</code> is optional).</li><li><b>Part 2:</b> also checks every value. The three years must be four digits within their ranges, and the height must be in cm or in, each with its own range. The hair colour is matched with <code>^#[0-9a-f]{6}$</code>, the eye colour must be one of seven, and the passport ID with <code>^[0-9]{9}$</code>.</li></ul>
 <p><code>solve(part)</code> runs the same checks for both parts and, for part 1, ignores the invalid values.</p>

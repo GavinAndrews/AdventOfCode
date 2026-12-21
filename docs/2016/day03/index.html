@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2016/day/3">The puzzle on adventofcode.com</a> &middot; Kotlin</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#sorting">Custom sorting</a><a class="chip" href="../../algorithms.html#parsing">Parsing</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">983</div></div><div class="card"><p>Part 2</p><div class="big">1836</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Each set of three numbers might be the sides of a triangle, which needs the longest side shorter than the other two together. Part 1 reads each row as a triangle; part 2 reads down the columns instead, three rows at a time.</p></section>
 <section class="notes"><h2>Approach</h2><p>Written in Kotlin. Three sides make a triangle when the longest is shorter than the other two together, so the solution sorts each triple and checks one inequality.</p>
 <ul><li><b>Part 1:</b> reading each row as a triangle, 983 are possible.</li><li><b>Part 2:</b> reading down the columns, three rows at a time, 1,836 are possible. The solution builds the numbers as one sequence, and a second sequence regroups it nine at a time into the column triangles.</li></ul>
 <p>The page places each triangle by its shape. With sides a ≤ b ≤ c it plots (a/c, b/c), so every triangle lands above the diagonal, and the possible ones are exactly those beyond the line a/c + b/c = 1.</p>

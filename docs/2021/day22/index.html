@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2021/day/22">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#inclusion-exclusion">Inclusion-exclusion</a><a class="chip" href="../../algorithms.html#3d">3D geometry</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">606484</div></div><div class="card"><p>Part 2</p><div class="big">1162571910364852</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Reboot steps switch cuboids of a reactor on or off. Part 1 counts the cubes on within the region −50 to 50; part 2 counts every cube on.</p></section>
 <section class="notes"><h2>Approach</h2><p>Keep a signed tally of cuboids. For each new step, add a cancelling cuboid for its overlap with every cuboid already in the tally. Then, if the step turns cubes on, add the cuboid itself.</p>
 <p>The cubes that are on are the signed sum of the volumes. Part 1 just clips the steps to the -50..50 region.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="reactor.html">Open it full size</a>.</p><iframe class="viz" src="reactor.html" loading="lazy" title="Visualisation"></iframe></section>

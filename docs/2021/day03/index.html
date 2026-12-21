@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2021/day/3">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#bit-manipulation">Bit manipulation</a><a class="chip" href="../../algorithms.html#brute-force">Brute force</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">4001724</div></div><div class="card"><p>Part 2</p><div class="big">587895</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A diagnostic report of binary numbers. Part 1 builds gamma and epsilon from the commonest and rarest bit of each column; part 2 filters the numbers bit by bit down to the oxygen and CO₂ ratings.</p></section>
 <section class="notes"><h2>Approach</h2><p>Part 1: gamma takes the most common bit in each column, and epsilon is its complement.</p>
 <p>Part 2 filters the numbers bit by bit: keep those matching the most (or least) common bit in the current column, until one remains. Do that once for the oxygen rating and once for the CO2 rating.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="diagnostic.html">Open it full size</a>.</p><iframe class="viz" src="diagnostic.html" loading="lazy" title="Visualisation"></iframe></section>

@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2022/day/5">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#stack">Stack</a><a class="chip" href="../../algorithms.html#parsing">Parsing</a><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">CNSZFDVLJ</div></div><div class="card"><p>Part 2</p><div class="big">QNDWLMGNS</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Crates are moved between stacks by a list of moves. Part 1's crane moves them one at a time, part 2's several at once; both want the crates on top at the end.</p></section>
 <section class="notes"><h2>Approach</h2><p>Parse the drawing into a list of stacks, reading the crate letters at fixed column offsets.</p>
 <ul><li>Part 1, the CrateMover 9000, moves crates one at a time, so they arrive reversed.</li><li>Part 2, the CrateMover 9001, moves the slice in one go.</li></ul></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="supply-stacks.html">Open it full size</a>.</p><iframe class="viz" src="supply-stacks.html" loading="lazy" title="Visualisation"></iframe></section>

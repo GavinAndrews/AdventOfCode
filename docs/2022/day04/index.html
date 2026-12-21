@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2022/day/4">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#intervals">Interval arithmetic</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">490</div></div><div class="card"><p>Part 2</p><div class="big">921</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Pairs of elves are each given a range of sections. Part 1 counts the pairs where one range contains the other; part 2 those that overlap at all.</p></section>
 <section class="notes"><h2>Approach</h2><p>Each line is a pair of ranges. Part 1 counts the pairs where one range contains the other, and part 2 the pairs that overlap at all. Both are a couple of comparisons of the ends.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="camp-cleanup.html">Open it full size</a>.</p><iframe class="viz" src="camp-cleanup.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day04.py <span>Python, 67 lines</span></summary><pre><code class="language-python">import fileinput

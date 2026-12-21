@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2026/day/1">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#hash-map">Hash maps and counters</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">392977760</div></div><div class="card"><p>Part 2</p><div class="big">93999312</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A list of container IDs, many repeated. Part 1 multiplies the three IDs that appear most often; part 2 the three that appear least often.</p></section>
 <section class="notes"><h2>Approach</h2><p>A <code>Counter</code> of the numbers. Part 1 multiplies the three most common, part 2 the three least common: <code>most_common()</code> does all the work.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="id-tally.html">Open it full size</a>.</p><iframe class="viz" src="id-tally.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day01.py <span>Python, 14 lines</span></summary><pre><code class="language-python">import fileinput

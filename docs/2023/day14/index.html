@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2023/day/14">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a><a class="chip" href="../../algorithms.html#cycle-detection">Cycle detection</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">105003</div></div><div class="card"><p>Part 2</p><div class="big">93742</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Round rocks roll on a platform when it is tilted, stopping at square rocks. Part 1 tilts north and weighs the load; part 2 spins north, west, south and east a billion times first.</p></section>
 <section class="notes"><h2>Approach</h2><p>Tilting rolls every round rock as far as it goes: between square rocks, a column just sorts its round rocks to one end. A spin cycle tilts north, west, south and east, done as tilt-and-rotate four times.</p>
 <p>A billion cycles is too many, but the platform soon repeats. Remember each state's first cycle, find the period, and skip ahead to the equivalent cycle.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="tilting-platform.html">Open it full size</a>.</p><iframe class="viz" src="tilting-platform.html" loading="lazy" title="Visualisation"></iframe></section>

@@ -17,6 +17,7 @@
 <p><a href="https://adventofcode.com/2022/day/25">The puzzle on adventofcode.com</a> &middot; Python</p>
 <div class="chips"><a class="chip" href="../../algorithms.html#number-theory">Number theory</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">2=000=22-0-102=-1001</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Fuel requirements are written in SNAFU, a base 5 with digits from −2 to 2. The single part sums them and writes the total in SNAFU.</p></section>
 <section class="notes"><h2>Approach</h2><p>SNAFU is base 5 with the digits -2 to 2. Converting to decimal is a positional sum. Converting back takes <code>n % 5</code>: a remainder of 3 or 4 becomes <code>=</code> or <code>-</code> and carries one into the next digit.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="snafu.html">Open it full size</a>.</p><iframe class="viz" src="snafu.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day25.py <span>Python, 58 lines</span></summary><pre><code class="language-python">def read_input(path: str = &#x27;input.txt&#x27;):
