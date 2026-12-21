@@ -389,9 +389,10 @@ def home_page(years):
         cards.append(f"""<a class="year" href="{y}/index.html"><h2>{y}</h2><p>{len(days)} days &middot; {', '.join(langs)}</p>
 <p class="mute">{sum(1 for d in days if d.get('public_viz'))} visualised</p><div class="chips">{''.join(f'<span class="chip">{esc(ALGORITHMS[a][0])}</span>' for a in best)}</div></a>""")
     total = sum(len(d) for d in years.values())
-    body = f"""<h1>Advent of Code, {min(years)} to {max(years)}</h1>
-<p class="lede">Every puzzle from {len(years)} years of <a href="https://adventofcode.com/">Advent of Code</a>, {total} days in all: how each was approached,
-the algorithms behind it, the code, and an interactive visualisation running on the puzzle's example and on my own input. The first three years were written in Kotlin,
+    body = f"""<h1>Advent of Code, {min(years)} to {max(years)}: my solutions</h1>
+<p class="lede">My own solutions to every puzzle from {len(years)} years of <a href="https://adventofcode.com/">Advent of Code</a>, {total} days in all, by Gavin Andrews.
+They are one way to solve each puzzle, not the only or the best one. For each day: how I approached it,
+the algorithms behind it, my code, and an interactive visualisation running on the puzzle's example and on my own input. The first three years were written in Kotlin,
 the rest in Python. The <a href="algorithms.html">algorithms page</a> collects every technique across all the years.</p>
 <div class="years">{''.join(cards)}</div>"""
     return page("Advent of Code: a journey", body, 0)
