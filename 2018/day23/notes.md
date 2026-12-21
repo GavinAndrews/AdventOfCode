@@ -1,5 +1,5 @@
 ---
-algorithms: manhattan-geometry, priority-queue, branch-and-bound
+algorithms: manhattan-geometry, space-partitioning, priority-queue, branch-and-bound
 puzzle: Nanobots each have a position and a signal radius. Part 1 counts the bots in range of the strongest; part 2 wants the point in range of the most bots, nearest the origin.
 ---
 

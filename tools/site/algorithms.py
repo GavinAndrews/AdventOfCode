@@ -99,6 +99,8 @@ ALGORITHMS = {
              "Moves on a 2D grid with directions, turning and bounds."),
     "hex-grid": ("Hexagonal grid", "Geometry and grids",
                  "Hex coordinates (cube or axial) so moves and distances are simple sums."),
+    "space-partitioning": ("Space partitioning", "Geometry and grids",
+                           "Split space into smaller boxes (halves, quadrants, octants) and only look inside the ones that can still matter."),
     "manhattan-geometry": ("Manhattan geometry", "Geometry and grids",
                            "Distances |dx| + |dy|: diamonds, rotated 45 degrees to make them squares, and boundary reasoning."),
     "shoelace-pick": ("Shoelace formula and Pick's theorem", "Geometry and grids",
