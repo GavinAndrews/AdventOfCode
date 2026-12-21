@@ -7,3 +7,7 @@ work/
 transcript
 *.wlf
 modelsim.ini
+# CPU benchmark builds
+cpu_naive
+cpu_bits
+*.exe
