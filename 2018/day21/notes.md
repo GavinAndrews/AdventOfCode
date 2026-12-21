@@ -1,5 +1,6 @@
 ---
 algorithms: reverse-engineering, virtual-machine, cycle-detection, bit-manipulation, input-structure
+puzzle: A short program on Day 16's device halts when register 0 equals a value its loop computes. Part 1 wants the value of register 0 that halts it soonest; part 2 the one that halts it latest.
 ---
 
 The activation system is Elfcode, the six-register machine from Days 16 and 19. Only one line reads register 0: an `eqrr` that halts the program when register 0 equals a value the outer loop has just computed.

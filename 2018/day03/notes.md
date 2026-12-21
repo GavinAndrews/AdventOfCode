@@ -1,5 +1,6 @@
 ---
 algorithms: grid, brute-force
+puzzle: Each elf claims a rectangle of the fabric. Part 1 counts the square inches inside two or more claims; part 2 finds the one claim that overlaps no other.
 ---
 
 Each claim is a rectangle on a 1000 × 1000 sheet of fabric. The solution paints them all onto a numpy array of counts, each claim one slice `+= 1`.

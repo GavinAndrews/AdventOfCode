@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Go With The Flow</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--surf:#181412;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--teal:#38b39b;--orange:#f0602f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1440px;margin:0 auto;display:grid;gap:14px}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+h1 b{color:var(--teal);white-space:nowrap}
+.lede{color:var(--mute);margin:0;max-width:100ch}
+.lede b{color:var(--ink);font-weight:600}
+code{font:14px ui-monospace,Consolas,monospace;color:var(--ink)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.top input[type=range]{flex:1 1 260px}
+.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:minmax(92px,auto);border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;padding:0 14px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+.btn{min-height:44px;min-width:84px;padding:0 16px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+.btn:hover{background:#28221f}
+select{min-height:44px;padding:0 10px;border:1px solid var(--edge);border-radius:6px;background:var(--panel)}
+input[type=range]{min-height:44px;margin:0;accent-color:var(--teal)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:16px;align-items:start}
+.col{display:grid;gap:12px}
+.fig{position:relative;border:1px solid var(--edge);border-radius:6px;background:var(--surf);overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.tall{height:clamp(420px,calc(100vh - 330px),760px)}
+.mid{height:300px}.short{height:220px}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:6px}
+.card p b{color:var(--ink);font-weight:600}
+.status{min-height:150px;font-variant-numeric:tabular-nums}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{font:700 28px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:14px}
+.legend span{display:inline-flex;gap:7px;align-items:center}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:2px}
+.legend i.ln{height:2px;width:22px;border-radius:0}
+.tip{position:fixed;pointer-events:none;z-index:9;background:#0d0b0a;border:1px solid var(--edge);border-radius:6px;padding:8px 10px;font-size:14px;line-height:1.4;max-width:340px;display:none;font-variant-numeric:tabular-nums}
+.tip b{font-weight:600}
+table.t{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;width:100%}
+table.t th,table.t td{padding:3px 8px;border-bottom:1px solid #2b2420;text-align:right}
+table.t th{color:var(--mute);font-weight:500}
+table.t td:first-child,table.t th:first-child{text-align:left}
+.scroll{max-height:340px;overflow:auto}
+@media(max-width:1100px){.main{grid-template-columns:minmax(0,1fr)}}
+
+#fFig{height:clamp(300px,calc(100vh - 520px),460px)}
+.lst{font-family:ui-monospace,Consolas,monospace;font-size:.8rem;line-height:1.45;margin:0}
+.lst div{display:flex;gap:10px;white-space:pre;border-radius:3px}
+.lst .n{color:var(--mute,#9b928b);width:2em;text-align:right}
+.lst .bar{display:inline-block;height:.7em;background:#338ced;border-radius:2px;align-self:center}
+.lst .cur{background:rgba(240,235,231,.16)}
+.lst .hot{background:rgba(231,102,36,.16)}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1 id="title"></h1>
+  <p class="lede">Elfcode again, but now one register is bound to the instruction pointer, so writing to it is a jump. The program first builds a number <i>n</i>. Then it sums every divisor of <i>n</i> the slow way, trying every pair <i>a</i>, <i>b</i> from 1 to <i>n</i> and adding <i>a</i> whenever <i>a</i> &times; <i>b</i> = <i>n</i>. <b>Part 1</b> just runs it. In <b>part 2</b>, register 0 starts at 1, which makes <i>n</i> over ten million, and n&sup2; steps would take years. Your solution runs only the setup, until the program jumps back to instruction 1, takes <i>n</i> from the largest register, and sums its divisors directly.</p>
+  <div class="top"><div class="seg" id="dSeg" role="group" aria-label="Puzzle input"></div><button type="button" class="btn" id="play">Play</button><input type="range" id="step" min="0" max="5" value="0" aria-label="Step"></div>
+  <div class="main">
+    <div class="col">
+      <div class="fig" id="fFig"><canvas role="img" aria-label="The program's state"></canvas></div>
+      <div class="legend" id="leg"></div>
+      <div class="card" style="margin-top:14px"><h2>The program</h2><p id="lcap"></p><div class="lst" id="lst"></div></div>
+    </div>
+    <div class="col">
+      <div class="card status" id="status" aria-live="polite"></div>
+      <div class="answers"><div class="card"><p>Part 1: register 0</p><div class="big" id="a1"></div></div><div class="card"><p>Part 2: register 0</p><div class="big" id="a2"></div></div></div>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const ALL=/*DATA*/null;
+// ---- kit: shared helpers (same in every day's page)
+const $=id=>document.getElementById(id);
+const fmt=n=>typeof n==='number'?n.toLocaleString('en-GB'):String(n);
+const PAL=['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23'];
+const COL={bg:'#141110',surf:'#181412',edge:'#3a322e',ink:'#f0ebe7',mute:'#a89d95',grid:'#2b2420',teal:'#38b39b',orange:'#f0602f'};
+const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>{const A=hex2rgb(a),B=hex2rgb(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+// A canvas filling a .fig element, redrawn when its size changes.
+function Fig(id,draw){
+  const el=$(id),cv=el.querySelector('canvas')||el.appendChild(document.createElement('canvas')),ctx=cv.getContext('2d');
+  const f={el,cv,ctx,w:0,h:0,dpr:1,draw,key:''};
+  f.size=()=>{const k=[el.clientWidth,el.clientHeight,devicePixelRatio].join();if(k===f.key)return false;f.key=k;
+    f.dpr=devicePixelRatio||1;f.w=el.clientWidth;f.h=el.clientHeight;cv.width=Math.round(f.w*f.dpr);cv.height=Math.round(f.h*f.dpr);return true;};
+  f.redraw=()=>{if(!f.w)f.size();ctx.setTransform(f.dpr,0,0,f.dpr,0,0);ctx.fillStyle=COL.surf;ctx.fillRect(0,0,f.w,f.h);f.draw&&f.draw(ctx,f.w,f.h);};
+  new ResizeObserver(()=>requestAnimationFrame(()=>{if(f.size())f.redraw();})).observe(el);
+  f.size();return f;
+}
+// Segmented buttons: seg('dataSeg',[['example','Example'],...],key,onpick)
+function seg(id,opts,initial,onpick){
+  const el=$(id);el.innerHTML='';const bs={};
+  for(const [k,label] of opts){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{pick(k);onpick(k);};el.appendChild(b);bs[k]=b;}
+  const pick=k=>{for(const j in bs)bs[j].setAttribute('aria-pressed',j===String(k));};pick(initial);return pick;
+}
+// Play button + range slider over frames 0..n.
+function Player(onset,{play='play',step='step',delay=()=>60,stride=()=>1}={}){
+  const P={n:0,k:0,on:false,t:0};
+  P.set=k=>{P.k=Math.max(0,Math.min(P.n,k));$(step).value=P.k;onset(P.k);};
+  P.reset=(n,k=0)=>{P.stop();P.n=n;$(step).max=n;P.set(k);};
+  const tick=()=>{if(P.k>=P.n){P.stop();return;}P.set(P.k+stride(P.k));P.t=setTimeout(tick,delay(P.k));};
+  P.start=()=>{if(P.k>=P.n)P.set(0);P.on=true;$(play).textContent='Pause';P.t=setTimeout(tick,200);};
+  P.stop=()=>{P.on=false;clearTimeout(P.t);$(play).textContent='Play';};
+  $(play).onclick=()=>P.on?P.stop():P.start();
+  $(step).oninput=e=>{P.stop();P.set(+e.target.value);};
+  return P;
+}
+// Tooltip.
+const TIP=(()=>{const d=document.createElement('div');d.className='tip';document.body.appendChild(d);
+  return {show(e,html){d.innerHTML=html;d.style.display='block';const r=d.getBoundingClientRect();
+    let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;d.style.left=x+'px';d.style.top=y+'px';},
+    hide(){d.style.display='none';}};})();
+// Fit a W x H grid of cells into a w x h box; returns {cell,x0,y0}.
+function fitGrid(w,h,W,H,pad=8,dpr=1){const cell=Math.max(.2,Math.min((w-2*pad)/W,(h-2*pad)/H));const c=cell>=2?Math.floor(cell*dpr)/dpr:cell;
+  return {cell:c,x0:Math.floor((w-W*c)/2),y0:Math.floor((h-H*c)/2)};}
+// Paint a W x H grid with rgb(i) -> [r,g,b] (or null for background), crisp.
+const _off=document.createElement('canvas');
+function paintGrid(ctx,W,H,rgb,g){const o=_off;o.width=W;o.height=H;const ox=o.getContext('2d'),img=ox.createImageData(W,H),bg=hex2rgb(COL.surf);
+  for(let i=0;i<W*H;i++){const c=rgb(i)||bg;img.data[i*4]=c[0];img.data[i*4+1]=c[1];img.data[i*4+2]=c[2];img.data[i*4+3]=255;}
+  ox.putImageData(img,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(o,g.x0,g.y0,W*(g.cw||g.cell),H*(g.ch||g.cell));}
+// Line chart. series: [{v:[...],color,label}] ; opts {x0:1, mark:k, ylab, xlab, log, bars}
+function chart(ctx,w,h,series,o={}){
+  const L=o.L||56,R=12,T=12,B=28,n=Math.max(...series.map(s=>s.v.length)),x0=o.x0??0;
+  let lo=o.min??0,hi=o.max??series.reduce((m,s)=>s.v.reduce((a,b)=>b>a?b:a,m),-Infinity);
+  if(o.min===undefined){lo=Math.min(0,series.reduce((m,s)=>s.v.reduce((a,b)=>b<a?b:a,m),Infinity));}
+  if(hi===lo)hi=lo+1;
+  const tr=o.log?v=>Math.log10(Math.max(1,v)):v=>v,TL=tr(o.log?1:lo),TH=tr(hi);
+  const X=k=>L+(w-L-R)*(n<=1?.5:(o.bars?(k+.5)/n:k/(n-1))),Y=v=>h-B-(h-T-B)*(tr(v)-TL)/(TH-TL);
+  ctx.font='12px Barlow,sans-serif';ctx.fillStyle=COL.mute;ctx.textAlign='right';ctx.textBaseline='middle';ctx.lineWidth=1;
+  const ticks=o.log?Array.from({length:Math.floor(TH/Math.ceil(TH/5))+1},(_,i)=>10**(i*Math.ceil(TH/5))):[lo,hi-lo>20?Math.round((lo+hi)/2):(lo+hi)/2,hi];
+  for(const t of ticks){ctx.strokeStyle=COL.grid;ctx.beginPath();ctx.moveTo(L,Y(t));ctx.lineTo(w-R,Y(t));ctx.stroke();ctx.fillText(short(t),L-6,Y(t));}
+  ctx.textAlign='center';const every=niceEvery(n);for(let k=0;k<n;k+=every)ctx.fillText(fmt(k+x0),X(k),h-B+14);
+  if(o.xlab){ctx.textAlign='right';const tw=ctx.measureText(o.xlab).width;ctx.fillStyle=COL.surf;ctx.fillRect(w-R-tw-4,T-2,tw+6,16);ctx.fillStyle=COL.mute;ctx.fillText(o.xlab,w-R,T+6);}
+  if(o.ylab){ctx.textAlign='left';ctx.fillText(o.ylab,L+4,T+6);}
+  for(const s of series){ctx.strokeStyle=s.color;ctx.fillStyle=s.color;ctx.lineWidth=2;
+    if(o.bars){const bw=Math.max(1,(w-L-R)/n-(n<80?2:0));s.v.forEach((v,k)=>{const y=Y(v),y0=Y(Math.max(lo,0));ctx.fillStyle=s.colors?s.colors[k]:s.color;ctx.fillRect(X(k)-bw/2,Math.min(y,y0),bw,Math.max(1,Math.abs(y0-y)));});}
+    else{ctx.beginPath();s.v.forEach((v,k)=>k?ctx.lineTo(X(k),Y(v)):ctx.moveTo(X(k),Y(v)));ctx.stroke();}}
+  if(o.mark!=null&&o.mark>=0&&o.mark<n){ctx.strokeStyle=COL.ink;ctx.setLineDash([3,3]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(o.mark),T);ctx.lineTo(X(o.mark),h-B);ctx.stroke();ctx.setLineDash([]);
+    if(!o.bars)for(const s of series)if(o.mark<s.v.length){ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(X(o.mark),Y(s.v[o.mark]),4.5,0,7);ctx.fill();ctx.strokeStyle=COL.surf;ctx.lineWidth=2;ctx.stroke();}}
+  return {X,Y,L,R,T,B};
+}
+function niceEvery(n){for(const e of [1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,1e5,2e5,5e5,1e6])if(n/e<=10)return e;return 1e7;}
+function short(v){const a=Math.abs(v);if(a>=1e12)return (v/1e12).toFixed(a>=1e13?0:1)+'T';if(a>=1e9)return (v/1e9).toFixed(a>=1e10?0:1)+'B';if(a>=1e6)return (v/1e6).toFixed(a>=1e7?0:1)+'M';if(a>=1e4)return (v/1e3).toFixed(0)+'k';return fmt(Math.round(v*100)/100);}
+// Which dataset to start with: #example / #input / #anything
+const HASH=location.hash.slice(1);
+// ---- end kit
+
+let D,ex;
+const ff=Fig('fFig',(c,w,h)=>{if(!D)return;c.font='12px Barlow,sans-serif';
+  if(ex){const s=D.steps[Math.min(P.k,D.steps.length-1)],done=P.k>=D.steps.length,r=done?D.final:s.slice(1),bw=Math.min(110,(w-40)/6);
+    r.forEach((v,i)=>{const x=20+i*(bw+8),y=h/2-40;c.fillStyle=i===D.ip?mix(COL.surf,PAL[1],.35):COL.edge;c.fillRect(x,y,bw,70);c.fillStyle=COL.mute;c.textAlign='center';c.fillText(i===D.ip?`register ${i} (ip)`:`register ${i}`,x+bw/2,y-8);c.fillStyle=COL.ink;c.font='600 26px Barlow,sans-serif';c.fillText(v,x+bw/2,y+46);c.font='12px Barlow,sans-serif';});
+    c.fillStyle=COL.mute;c.textAlign='left';c.fillText(done?'halted: the instruction pointer has left the program':`about to run line ${s[0]}: ${D.lines[s[0]+1]}`,20,h/2+70);return;}
+  // input: the a x b grid on log scales, the hyperbola a*b = n, and the divisor hits
+  const n=D.n[0],L=46,B=h-30,X=v=>L+Math.log(v)/Math.log(n)*(w-L-14),Y=v=>B-Math.log(v)/Math.log(n)*(B-12);
+  c.strokeStyle=COL.edge;c.strokeRect(L,12,w-L-14,B-12);c.fillStyle=mix(COL.surf,PAL[0],.25);c.fillRect(L,12,w-L-14,B-12);
+  c.strokeStyle=PAL[1];c.lineWidth=2;c.beginPath();for(let i=0;i<=200;i++){const a=Math.pow(n,i/200);const b=n/a;i?c.lineTo(X(a),Y(b)):c.moveTo(X(a),Y(b));}c.stroke();c.lineWidth=1;
+  c.fillStyle=COL.mute;c.textAlign='center';c.fillText('a (log scale, 1 to n)',L+(w-L)/2,h-6);c.save();c.translate(14,(B+12)/2);c.rotate(-Math.PI/2);c.fillText('b (log scale)',0,0);c.restore();
+  for(const d of D.divisors[0]){const x=X(d),y=Y(n/d);c.fillStyle=PAL[2];c.strokeStyle=COL.surf;c.lineWidth=2;c.beginPath();c.arc(x,y,7,0,7);c.fill();c.stroke();c.lineWidth=1;c.fillStyle=COL.ink;c.textAlign=d===n?'right':'left';c.fillText(`${fmt(d)} × ${fmt(n/d)}`,x+(d===n?-12:12),y+(d===1?14:-8));}});
+function listing(cur){const mx=Math.max(...D.counts),hot=ex?-1:D.counts.indexOf(mx);$('lst').innerHTML=D.lines.map((l,i)=>i===0?`<div><span class="n"></span><span>${esc(l)}</span></div>`:`<div class="${i-1===cur?'cur':D.counts[i-1]===mx&&!ex?'hot':''}"><span class="n">${i-1}</span><span style="width:12em">${esc(l)}</span><span class="bar" style="width:${Math.max(1,140*D.counts[i-1]/mx)}px"></span><span class="n" style="width:auto">${fmt(D.counts[i-1])}</span></div>`).join('');}
+function show(){ff.redraw();if(!D)return;if(ex){const k=P.k,done=k>=D.steps.length;listing(done?-1:D.steps[k][0]);$('status').innerHTML=`<h2>${done?'Halted':`Step ${k+1} of ${D.steps.length}`}</h2><p>Each step writes the instruction pointer into register ${D.ip}, runs the line, then reads it back and adds one. A line that writes register ${D.ip} is a jump.</p>`+(done?`<p>Register 0 ends at <b>${D.final[0]}</b>.</p>`:'');return;}
+  const tot=D.counts.reduce((a,b)=>a+b,0),n1=D.n[0],n2=D.n[1],per=tot/(n1*n1),yrs=per*n2*n2/2e6/3.15e7;
+  $('status').innerHTML=`<h2>Part 1: n = ${fmt(n1)}</h2><p>The loops try all ${fmt(n1*n1)} pairs, and the run takes ${fmt(tot)} instructions. The hits are the ${D.divisors[0].length} points where the curve a &times; b = n crosses whole numbers: ${D.divisors[0].map(fmt).join(' + ')} = <b>${fmt(D.answers[0])}</b>.</p>`+
+    `<h2>Part 2: n = ${fmt(n2)}</h2><p>At about ${per.toFixed(1)} instructions per pair, the program would need around ${fmt(Math.round(per*n2*n2/1e12))} trillion instructions: roughly ${fmt(Math.round(yrs))} years at the 2 million a second this interpreter manages. Summing the divisors directly gives ${D.divisors[1].map(fmt).join(' + ')} = <b>${fmt(D.answers[1])}</b>.</p>`;}
+const P=Player(show,{delay:()=>700});
+function pick(k){D=ALL[k];ex=!!D.steps;$('play').style.display=$('step').style.display=ex?'':'none';
+  $('lcap').textContent=ex?'The bars count how often each line runs.':`The bars count how often each line ran in part 1. The busiest lines (orange) are the inner loop.`;
+  $('leg').innerHTML=ex?`<span><i style="background:${mix(COL.surf,PAL[1],.35)}"></i>the register bound to the instruction pointer</span>`:`<span><i style="background:${mix(COL.surf,PAL[0],.25)}"></i>every pair a, b the loops try</span><span><i class="ln" style="background:#e76624"></i>a &times; b = n</span><span><i style="background:#00a888"></i>a divisor pair: a is added to the sum</span>`;
+  if(!ex){console.assert(D.divisors[0].reduce((a,b)=>a+b,0)===D.answers[0]&&D.final[0]===D.answers[0],'part 1');console.assert(D.divisors[1].reduce((a,b)=>a+b,0)===D.answers[1]&&D.divisors[1].every(d=>D.n[1]%d===0),'part 2');}
+  else console.assert(D.final[0]===6,'example');
+  $('title').innerHTML=ex?`The example halts with register 0 at <b>${D.final[0]}</b>`:`The divisors of ${fmt(D.n[0])} sum to <b>${fmt(D.answers[0])}</b>; those of ${fmt(D.n[1])} to <b>${fmt(D.answers[1])}</b>`;
+  $('a1').textContent=fmt(D.answers[0]);$('a2').textContent=D.answers[1]==null?'n/a':fmt(D.answers[1]);
+  if(ex)P.reset(D.steps.length,0);else{listing(-1);show();}}
+const opts=[['example','Example']];if(ALL.input)opts.push(['input','Your input']);
+const k0=ALL[HASH]?HASH:ALL.input?'input':'example';
+seg('dSeg',opts,k0,pick);
+pick(k0);
+}
+</script>
+</body>
+</html>

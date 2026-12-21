@@ -1,5 +1,6 @@
 ---
 algorithms: stack, brute-force
+puzzle: A polymer is a string of units, and two neighbours of the same letter but opposite case react and vanish. Part 1 wants the length once nothing more reacts; part 2 removes every unit of one letter first and wants the shortest result.
 ---
 
 Two neighbouring units react when they are the same letter in opposite cases, and both vanish, which can bring two new units together.

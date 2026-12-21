@@ -1,5 +1,6 @@
 ---
 algorithms: sets, cycle-detection
+puzzle: A list of frequency changes is applied in order, starting from 0. Part 1 wants the frequency after one pass; part 2 keeps going round the list and wants the first frequency reached twice.
 ---
 
 - **Part 1:** the frequency after applying every change once is just their sum.

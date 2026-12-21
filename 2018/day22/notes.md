@@ -1,5 +1,6 @@
 ---
 algorithms: dynamic-programming, dijkstra, state-space-search, networkx
+puzzle: A cave's regions are rocky, wet or narrow, worked out from its depth and each region's neighbours. Part 1 adds up the risk levels from the mouth to the target; part 2 wants the fastest way there, where moving takes a minute and switching between torch, climbing gear and neither takes seven.
 ---
 
 Each region's geologic index is built from its neighbours, row by row: x × 16807 on the top edge, y × 48271 on the left edge, and elsewhere the product of the erosion levels to the left and above. Erosion is (index + depth) mod 20183, and erosion mod 3 is the type: rocky, wet or narrow.

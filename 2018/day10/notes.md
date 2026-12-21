@@ -1,5 +1,6 @@
 ---
 algorithms: simulation, input-structure
+puzzle: Points of light each move in a straight line, and at one moment they spell a message. Part 1 is the message; part 2 is how many seconds it took to appear.
 ---
 
 Each point moves in a straight line: at time *t* it is at position + *t* × velocity. The message appears when the points are packed tightest. The solution measures that as the smallest height (top row to bottom row). The height falls steadily until the message and rises after it, so it steps *t* forward until the next second would be taller.

@@ -1,5 +1,6 @@
 ---
 algorithms: topological-sort, networkx, priority-queue, simulation, event-ordering
+puzzle: Instructions say which steps must finish before others begin. Part 1 wants the order when one worker always does the alphabetically first ready step; part 2 has five workers and steps that take 60 seconds plus their letter's position, and wants the total time.
 ---
 
 The instructions are a directed graph of steps, an edge running from each step to the steps that must wait for it.

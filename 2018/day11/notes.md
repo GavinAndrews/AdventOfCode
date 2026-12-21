@@ -1,5 +1,6 @@
 ---
 algorithms: dynamic-programming, grid, brute-force
+puzzle: Each fuel cell in a 300 × 300 grid has a power level made from its coordinates and the grid serial number. Part 1 finds the 3 × 3 square with the most power; part 2 allows any square size.
 ---
 
 Every cell of the 300 × 300 grid gets a power level from its coordinates and the serial number. Take rack ID *x* + 10, multiply by *y*, add the serial, multiply by the rack ID again, and keep the hundreds digit minus 5.

@@ -1,5 +1,6 @@
 ---
 algorithms: hash-map, brute-force
+puzzle: A list of box IDs. Part 1's checksum multiplies the number of IDs with some letter exactly twice by those with some letter exactly three times; part 2 finds the two IDs that differ at one position and keeps their shared letters.
 ---
 
 - **Part 1:** count each ID's letters. The checksum is the number of IDs with some letter exactly twice, times the number with some letter exactly three times. An ID can count towards both.

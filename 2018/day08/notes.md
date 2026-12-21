@@ -1,5 +1,6 @@
 ---
 algorithms: recursion, recursive-descent, trees, parsing
+puzzle: A licence file is a list of numbers encoding a tree: each node gives its child and metadata counts, then its children, then its metadata. Part 1 adds up all the metadata; part 2 wants the root's value, where metadata entries pick out children.
 ---
 
 The licence is a tree written out depth-first. Each node is a header (child count, metadata count), then its children, then its metadata. One recursive function reads a node starting at index *i* and returns where it ends, together with the node's metadata total and its value.

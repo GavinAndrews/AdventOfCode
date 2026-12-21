@@ -1,5 +1,6 @@
 ---
 algorithms: simulation, sliding-window
+puzzle: Two elves make recipes on a scoreboard that starts with 3 and 7, adding the digits of their scores' sum each step and moving on. Part 1 wants the ten scores after the input's number of recipes; part 2 counts the recipes before the input's digits first appear.
 ---
 
 The scoreboard starts with 3 and 7, and two elves stand on recipes 0 and 1. Each step adds their two scores and appends the digits of the sum to the board, one recipe or two. Then each elf moves forward 1 plus its current recipe's score, wrapping round the board.

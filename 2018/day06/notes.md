@@ -1,5 +1,6 @@
 ---
 algorithms: manhattan-geometry, grid, brute-force
+puzzle: Each grid cell belongs to the coordinate nearest to it by Manhattan distance. Part 1 wants the largest area that doesn't go on for ever; part 2 counts the cells whose distances to all the coordinates total less than 10,000.
 ---
 
 Each cell belongs to the coordinate nearest to it by Manhattan distance; a cell tied between two belongs to neither. The solution checks every cell of the coordinates' bounding box.

@@ -1,5 +1,6 @@
 ---
 algorithms: cellular-automaton, bit-manipulation, sets, cycle-detection, closed-form
+puzzle: A row of pots, endless both ways, changes each generation by rules on each pot and its two neighbours on each side. Part 1 adds up the numbers of the pots with plants after 20 generations; part 2 after fifty billion.
 ---
 
 A one-dimensional cellular automaton. Each pot's next state depends on the five pots centred on it.

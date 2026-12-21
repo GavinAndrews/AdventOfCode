@@ -1,5 +1,6 @@
 ---
 algorithms: deque, simulation, linked-list
+puzzle: Elves take turns placing numbered marbles in a circle, and each multiple of 23 instead scores itself and the marble seven places back. Part 1 wants the winning score; part 2 plays on to a last marble 100 times larger.
 ---
 
 The marble circle is a deque with the current marble at its right end, so moving round the circle is a rotation and inserting or removing is an append or a pop at the end.
