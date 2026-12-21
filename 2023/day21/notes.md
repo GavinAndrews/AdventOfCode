@@ -1,5 +1,6 @@
 ---
 algorithms: bfs, polynomial, input-structure
+puzzle: An elf walks one step at a time on a garden map of plots and rocks. Part 1 counts the plots reachable in exactly 64 steps; part 2 tiles the map endlessly and asks the same for 26,501,365 steps.
 ---
 
 Part 1: BFS from `S`. A plot is reachable in exactly 64 steps when its distance is at most 64 and even.

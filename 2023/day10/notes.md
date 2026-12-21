@@ -1,5 +1,6 @@
 ---
 algorithms: grid, shoelace-pick, simulation
+puzzle: A grid of pipes holds one loop through the start tile S. Part 1 wants the furthest point along the loop; part 2 counts the tiles enclosed by it.
 ---
 
 S hides a pipe: it must join the two neighbours whose pipes open back towards it, which fixes what S is. From there the loop is a plain walk, since every tile has exactly two openings. Leave by the side you didn't come in by until you are back at S.

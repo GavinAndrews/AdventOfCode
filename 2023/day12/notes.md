@@ -1,5 +1,6 @@
 ---
 algorithms: memoisation, dynamic-programming, recursive-descent
+puzzle: Rows of springs, some unknown, with the sizes of the runs of damaged ones. Part 1 counts the possible arrangements per row; part 2 unfolds each row to five copies first.
 ---
 
 `arrangements(springs, groups)` looks at the first spring:

@@ -1,5 +1,6 @@
 ---
 algorithms: lcm-of-cycles, input-structure
+puzzle: A network of nodes with left and right exits, and a list of left/right instructions. Part 1 counts the steps from AAA to ZZZ; part 2 starts a ghost on every node ending in A, and wants the step when all are on nodes ending in Z.
 ---
 
 Part 1 follows the left/right instructions from `AAA` to `ZZZ`.

@@ -1,5 +1,6 @@
 ---
 algorithms: intervals, recursive-descent
+puzzle: Workflows of rules sort parts with ratings x, m, a and s. Part 1 sums the ratings of accepted parts; part 2 counts every combination of ratings from 1 to 4000 that would be accepted.
 ---
 
 Part 1 sends each part through the workflows from `in`: the first rule that passes says where to go next, until A or R.

@@ -1,5 +1,6 @@
 ---
 algorithms: line-intersection, linear-algebra
+puzzle: Hailstones each have a position and velocity in 3D. Part 1 counts the pairs whose paths cross, ignoring z, inside a test area; part 2 finds where to throw a rock so that it hits every hailstone, and sums its starting coordinates.
 ---
 
 Everything is done in exact arithmetic, because the positions are around 10^14.
