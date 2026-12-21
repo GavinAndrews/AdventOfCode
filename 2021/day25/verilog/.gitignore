@@ -1,0 +1,9 @@
+# generated from the puzzle input by make_mem.py: never commit
+e.mem
+s.mem
+params.vh
+# Questa
+work/
+transcript
+*.wlf
+modelsim.ini

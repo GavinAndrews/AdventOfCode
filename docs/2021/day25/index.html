@@ -15,10 +15,11 @@
 <p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2021</a> / Day 25</p>
 <h1><span class="mute">2021 Day 25:</span> Sea Cucumber</h1>
 <p><a href="https://adventofcode.com/2021/day/25">The puzzle on adventofcode.com</a> &middot; Python</p>
-<div class="chips"><a class="chip" href="../../algorithms.html#cellular-automaton">Cellular automaton</a><a class="chip" href="../../algorithms.html#sets">Sets and set algebra</a></div>
+<div class="chips"><a class="chip" href="../../algorithms.html#cellular-automaton">Cellular automaton</a><a class="chip" href="../../algorithms.html#sets">Sets and set algebra</a><a class="chip" href="../../algorithms.html#bit-manipulation">Bit manipulation</a></div>
 <div class="answers"><div class="card"><p>Part 1</p><div class="big">492</div></div></div>
 <section class="notes"><h2>The puzzle</h2><p>Herds of sea cucumbers move east and south on a wrapping grid, each moving only into an empty space. The single part wants the first step on which nothing moves.</p></section>
-<section class="notes"><h2>Approach</h2><p>Two herds move in turn: first all the east-facing sea cucumbers that have room, then all the south-facing ones, wrapping at the edges. Each herd's moves are decided from the map before any of them move. Count the steps until no sea cucumber moves.</p></section>
+<section class="notes"><h2>Approach</h2><p>Two herds move in turn: first all the east-facing sea cucumbers that have room, then all the south-facing ones, wrapping at the edges. Each herd's moves are decided from the map before any of them move. Count the steps until no sea cucumber moves.</p>
+<p><b>As a circuit:</b> <code>verilog/</code> solves the same puzzle in hardware. Each row is two 139-bit registers, one for each herd, and a whole step is bitwise logic done in one clock cycle: east movers are <code>E &amp; (empty rotated by one)</code>, and the south herd then looks at the rows below after the east moves. The testbench clocks it until nothing moves; Questa gives 58 for the example and 492 for my input, in 492 cycles. <code>model.py</code> mirrors the circuit bit for bit in Python, and <code>make_mem.py</code> turns a map into the <code>$readmemb</code> files (which stay out of the repo).</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="sea-cucumbers.html">Open it full size</a>.</p><iframe class="viz" src="sea-cucumbers.html" loading="lazy" title="Visualisation"></iframe></section>
 <section><h2>Solution</h2><details class="code" open><summary>day25.py <span>Python, 50 lines</span></summary><pre><code class="language-python">import fileinput
 
