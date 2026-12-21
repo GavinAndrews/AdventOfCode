@@ -1,5 +1,6 @@
 ---
 algorithms: number-theory, brute-force
+puzzle: Infinitely many elves deliver presents along an infinite street: elf n visits every nth house and leaves 10 × n presents. Part 1 asks for the first house to receive at least a target number; in part 2 each elf stops after 50 houses but leaves 11 × n.
 ---
 
 Written in Python. Elf n visits every nth house with 10n presents, so house h gets 10 × (the sum of h's divisors).

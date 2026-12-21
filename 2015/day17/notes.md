@@ -1,5 +1,6 @@
 ---
 algorithms: brute-force
+puzzle: Eggnog must be stored exactly in a set of containers, each filled to the brim. Part 1 counts the combinations of containers that hold exactly 150 litres; part 2 counts those that use the fewest containers.
 ---
 
 Written in Python. Containers of the same size count as different containers, so it chooses by position: 20 containers make 2²⁰, about a million, subsets. `itertools.combinations` walks them size by size, counting those that hold exactly 150 litres.

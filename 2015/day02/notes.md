@@ -1,5 +1,6 @@
 ---
 algorithms: parsing
+puzzle: Each present is a box given as length × width × height. Part 1 totals the wrapping paper: each box's surface area plus a spare piece the size of its smallest face. Part 2 totals the ribbon: each box's smallest perimeter plus a bow as long as its volume.
 ---
 
 Written in Kotlin. Each present is a `Prism`, and sorting its three sides puts the two smallest first.

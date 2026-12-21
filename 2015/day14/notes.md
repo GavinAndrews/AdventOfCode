@@ -1,5 +1,6 @@
 ---
 algorithms: simulation, closed-form
+puzzle: Reindeer race for 2,503 seconds, each alternating between flying at its own speed and resting for a set time. Part 1 asks how far the winner has gone; part 2 awards a point each second to whoever is in the lead and asks for the winner's points.
 ---
 
 Written in Python. Each reindeer repeats a cycle: fly at its speed for some seconds, then rest for some seconds.

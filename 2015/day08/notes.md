@@ -1,5 +1,6 @@
 ---
 algorithms: parsing
+puzzle: A file holds string literals with escape sequences. Part 1 compares the characters of code with the characters they stand for in memory; part 2 escapes each literal again and asks how much longer the result is.
 ---
 
 Written in Python. Each line is a double-quoted string literal using `\\`, `\"` and `\x` with two hex digits.

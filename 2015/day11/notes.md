@@ -1,5 +1,6 @@
 ---
 algorithms: brute-force, parsing
+puzzle: Santa's new password is found by incrementing the old one like an odometer of letters until it passes the rules: an increasing straight of three letters, two different doubled pairs, and no i, o or l. Part 1 wants the next valid password; part 2 the one after that.
 ---
 
 Written in Python. Incrementing a password counts in base 26, a to z, carrying from the right.

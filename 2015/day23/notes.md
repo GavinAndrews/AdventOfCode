@@ -1,5 +1,6 @@
 ---
 algorithms: virtual-machine, reverse-engineering
+puzzle: A tiny computer has two registers and six instructions, including conditional jumps. Part 1 asks for register b when the program finishes; part 2 runs it again with a starting at 1.
 ---
 
 Written in Python: an interpreter for the six instructions. `jio` means jump if one, not jump if odd, which is the puzzle's trap.

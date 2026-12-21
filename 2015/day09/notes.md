@@ -1,5 +1,6 @@
 ---
 algorithms: travelling-salesman, permutations, brute-force, networkx
+puzzle: Santa must visit every one of a handful of locations exactly once, starting and ending anywhere, given the distance between each pair. Part 1 asks for the shortest such route; part 2 for the longest.
 ---
 
 Written in Python, with networkx holding the distances. This is a travelling salesman path (start and finish anywhere), but there are only 8 places.

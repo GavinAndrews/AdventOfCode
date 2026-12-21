@@ -1,5 +1,6 @@
 ---
 algorithms: dijkstra, state-space-search, priority-queue, simulation
+puzzle: A wizard's duel: each turn you cast one of five spells, some of them effects that last several turns, while paying mana. Part 1 asks for the least mana that still wins; part 2 is a hard mode that costs you a hit point every turn.
 ---
 
 Written in Python: Dijkstra's search over fight states, ordered by mana spent.

@@ -1,5 +1,6 @@
 ---
 algorithms: modular-arithmetic, closed-form
+puzzle: A weather machine's codes fill an infinite grid diagonal by diagonal, each code derived from the last by multiplying and taking a remainder. The puzzle asks for the code at a given row and column.
 ---
 
 Written in Python. Rather than fill the grid code by code, it works out where the target sits and jumps straight there.

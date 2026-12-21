@@ -1,5 +1,6 @@
 ---
 algorithms: recursion, memoisation, topological-sort, bit-manipulation
+puzzle: A circuit of wires carries 16-bit signals through AND, OR, NOT and shift gates, each wire defined in terms of others. Part 1 asks for the signal on wire a; part 2 feeds that value into wire b, resets everything else, and asks for a again.
 ---
 
 Written in Python. Each line defines one wire as a number, another wire, or a 16-bit gate on wires: AND, OR, NOT, LSHIFT and RSHIFT.

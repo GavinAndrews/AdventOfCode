@@ -1,5 +1,6 @@
 ---
 algorithms: grammar, parsing, input-structure, bfs
+puzzle: A machine transforms a molecule by replacement rules, each swapping one element for several. Part 1 counts the different molecules one replacement can make; part 2 asks for the fewest replacements that build the medicine molecule from a single electron.
 ---
 
 Written in Python.

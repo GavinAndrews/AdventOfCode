@@ -1,5 +1,6 @@
 ---
 algorithms: cellular-automaton, grid
+puzzle: A 100 × 100 grid of lights animates by Conway's Game of Life rules. Part 1 counts the lights on after 100 steps; in part 2 the four corner lights are stuck on.
 ---
 
 Written in Python with numpy: Conway's Game of Life on a 100 × 100 grid with dead edges.

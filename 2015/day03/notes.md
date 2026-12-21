@@ -1,5 +1,6 @@
 ---
 algorithms: grid, hash-map, simulation
+puzzle: Santa moves house to house on an endless grid following arrows (^ v < >), leaving a present at every house he reaches. Part 1 counts the houses that get at least one present; in part 2 Santa and Robo-Santa take alternate arrows from the same start.
 ---
 
 Written in Kotlin. Each sleigh walks its share of the moves (every move for part 1, alternate moves for part 2), and a map keyed by `Position` counts the visits to every house, the start included.

@@ -1,5 +1,6 @@
 ---
 algorithms: grid, bit-manipulation, simulation
+puzzle: A 1000 × 1000 grid of lights follows instructions that turn on, turn off or toggle rectangles. Part 1 counts the lights left on; in part 2 the same instructions raise and lower each light's brightness instead, and the total brightness is wanted.
 ---
 
 Written in Python, replaying 300 rectangle instructions on a 1000 × 1000 grid.

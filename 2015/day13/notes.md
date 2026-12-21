@@ -1,5 +1,6 @@
 ---
 algorithms: permutations, travelling-salesman, brute-force
+puzzle: A group of guests sits around one round table, and each person gains or loses happiness depending on who sits beside them. Part 1 asks for the best total change in happiness; part 2 adds you to the table, indifferent to everyone.
 ---
 
 Written in Python. A round-table version of the travelling salesman problem, small enough to try every order.

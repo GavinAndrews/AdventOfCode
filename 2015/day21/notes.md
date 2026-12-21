@@ -1,5 +1,6 @@
 ---
 algorithms: brute-force
+puzzle: You fight a boss in a simple role-playing game after buying one weapon, optional armour and up to two rings from a shop. Part 1 asks for the least gold that still wins the fight; part 2 for the most gold that still loses.
 ---
 
 Written in Python. One weapon, at most one suit of armour and up to two different rings give 5 × 6 × 22 = 660 loadouts, few enough to try them all.

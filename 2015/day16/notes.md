@@ -1,5 +1,6 @@
 ---
 algorithms: parsing, brute-force
+puzzle: One of 500 Aunt Sues sent a gift, and an analyser reads ten compounds from its wrapping; for each Sue you remember only three facts. Part 1 finds the Sue whose facts all match; in part 2 some readings are really lower or upper bounds.
 ---
 
 Written in Python. Each of the 500 Sues lists only 3 of the 10 compounds; the other 7 are unknown, so they can't rule her out.

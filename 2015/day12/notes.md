@@ -1,5 +1,6 @@
 ---
 algorithms: parsing, recursion, trees
+puzzle: The elves' books are one large JSON document. Part 1 adds up every number in it; part 2 does the same but ignores any object (and everything inside it) that has "red" as a value.
 ---
 
 Written in Python with the `json` module.

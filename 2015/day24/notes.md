@@ -1,5 +1,6 @@
 ---
 algorithms: brute-force, recursion, backtracking
+puzzle: Santa's packages must be split into three groups of equal weight (four in part 2). The group in the passenger compartment should have the fewest packages, and among those the smallest product of weights; that product is the answer.
 ---
 
 Written in Python. Every group must weigh a third of the total (a quarter in part 2), so the target is known before searching.

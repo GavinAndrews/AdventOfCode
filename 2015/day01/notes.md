@@ -1,5 +1,6 @@
 ---
 algorithms: simulation, parsing
+puzzle: Santa follows a string of brackets through a tall building: ( takes him up a floor and ) down one, starting from floor 0. Part 1 asks which floor he finishes on; part 2 asks how many brackets it takes before he first steps into the basement (floor −1).
 ---
 
 Written in Kotlin: one pass over the brackets, going up a floor for `(` and down for `)`, and remembering the first position where the floor is −1.

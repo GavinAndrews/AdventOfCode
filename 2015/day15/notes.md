@@ -1,5 +1,6 @@
 ---
 algorithms: brute-force, recursion
+puzzle: A cookie recipe uses 100 teaspoons split between a few ingredients, each adding to capacity, durability, flavour, texture and calories. A recipe scores the product of the first four totals (negatives count as zero). Part 1 wants the best score; part 2 the best with exactly 500 calories.
 ---
 
 Written in Python. A recipe is 100 teaspoons split among the ingredients; its score multiplies the capacity, durability, flavor and texture totals, with a negative total counting as 0.
