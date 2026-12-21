@@ -1,5 +1,5 @@
-"""Build tuning-trouble.html: run ../day06.py on each worked example in day06.txt (test.txt here holds Day 5's crates, so the
-examples are read from the puzzle text) and on the real input, and inject each stream with its two
+"""Build tuning-trouble.html: run ../day06.py on each worked example in day06.txt (the streams are also in test.txt; the puzzle
+text gives their answers) and on the real input, and inject each stream with its two
 printed answers. The page slides the window along the stream and checks both markers.
 
 Run from anywhere:  python build.py

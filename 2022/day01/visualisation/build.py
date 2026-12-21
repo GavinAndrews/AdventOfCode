@@ -56,13 +56,7 @@ def dataset(name, path, want=None):
     return {"name": name, "elves": ns["sets"], "answers": got}
 
 
-# test.txt here holds 2021 Day 1's example, so take this day's from the puzzle text (lines 14-27).
-import tempfile
-puzzle = open(os.path.join(DAY_DIR, "day01.txt"), encoding="utf-8").read().splitlines()
-with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False) as f:
-    f.write("\n".join(puzzle[13:27]) + "\n")
-ex = dataset("example", f.name, [24000, 45000])
-os.unlink(f.name)
+ex = dataset("example", os.path.join(DAY_DIR, "test.txt"), [24000, 45000])
 inp = dataset("input", os.path.join(DAY_DIR, "input.txt"))
 recorded = [int(x) for x in re.findall(r"Your puzzle answer was (\d+)", open(os.path.join(DAY_DIR, "day01.txt"), encoding="utf-8").read())]
 assert inp["answers"] == recorded, (inp["answers"], recorded)
