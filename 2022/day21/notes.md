@@ -1,5 +1,6 @@
 ---
 algorithms: expression-evaluation, trees, recursive-descent
+puzzle: Monkeys yell numbers or the results of sums on other monkeys' numbers. Part 1 wants the root monkey's number; part 2 finds what you, humn, must yell so that root's two numbers are equal.
 ---
 
 The monkeys form an expression tree. Part 1 evaluates it from `root`. The original solutions hand the whole system to z3 as integer constraints, for both parts.

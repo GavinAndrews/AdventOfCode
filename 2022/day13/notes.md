@@ -1,5 +1,6 @@
 ---
 algorithms: recursive-descent, parsing, sorting
+puzzle: Pairs of packets are nested lists, compared by set rules. Part 1 sums the indices of pairs already in order; part 2 sorts every packet with two dividers and multiplies their positions.
 ---
 
 Packets are nested lists of integers, read by a small recursive-descent parser rather than `eval`. `order(a, b)` returns -1, 0 or 1 and recurses:

@@ -1,5 +1,6 @@
 ---
 algorithms: simulation, cycle-detection
+puzzle: Rocks of five shapes fall into a narrow chamber, pushed left and right by jets of gas. Part 1 wants the tower's height after 2,022 rocks; part 2 after a trillion.
 ---
 
 Drop the rocks with the jets pushing them, in a set of occupied cells. Part 1 is 2022 rocks.

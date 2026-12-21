@@ -1,5 +1,6 @@
 ---
 algorithms: branch-and-bound, dfs
+puzzle: Blueprints give the costs of robots that mine ore, clay, obsidian and geodes. Part 1 sums quality levels from the most geodes in 24 minutes; part 2 multiplies the best for the first three blueprints in 32 minutes.
 ---
 
 Each blueprint is a depth-first search for the most geodes in the time. Three ideas keep it small:

@@ -1,5 +1,6 @@
 ---
 algorithms: cellular-automaton, hash-map, sets
+puzzle: Elves spread out on a grid, each proposing a move by rules that rotate each round. Part 1 counts the empty ground in their bounding box after 10 rounds; part 2 wants the first round in which no elf moves.
 ---
 
 Each round:

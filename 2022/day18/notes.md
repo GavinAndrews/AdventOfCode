@@ -1,5 +1,6 @@
 ---
 algorithms: networkx, flood-fill, 3d
+puzzle: A lava droplet is scanned as unit cubes. Part 1 counts the exposed faces; part 2 only those on the outside, not facing trapped air.
 ---
 
 Make a networkx 3D grid graph one cube larger than the droplet on each side.

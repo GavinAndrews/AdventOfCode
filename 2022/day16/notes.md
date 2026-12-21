@@ -1,5 +1,6 @@
 ---
 algorithms: bfs, dfs, bit-manipulation, state-space-search
+puzzle: Valves with flow rates are joined by tunnels, and opening one takes a minute. Part 1 wants the most pressure released in 30 minutes; part 2 works with an elephant for 26 minutes.
 ---
 
 Only about 15 of the valves have any flow; the rest are corridors. A breadth-first search from `AA` and from each flowing valve gives the minutes between every pair that matters.

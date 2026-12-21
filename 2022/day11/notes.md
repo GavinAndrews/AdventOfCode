@@ -1,5 +1,6 @@
 ---
 algorithms: simulation, modular-arithmetic, parsing
+puzzle: Monkeys pass items around, changing worry levels and choosing whom to throw to by divisibility tests. Part 1 multiplies the two busiest monkeys' inspection counts after 20 rounds with relief; part 2 after 10,000 rounds without it.
 ---
 
 Each monkey is a class with its items, operation, divisibility test and targets.

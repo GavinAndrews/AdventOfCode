@@ -1,5 +1,6 @@
 ---
 algorithms: manhattan-geometry, intervals, line-intersection
+puzzle: Sensors each report their nearest beacon. Part 1 counts the positions on one row where a beacon cannot be; part 2 finds the one position in a large square that no sensor covers.
 ---
 
 Each sensor rules out a diamond: every point within its Manhattan distance of its beacon.

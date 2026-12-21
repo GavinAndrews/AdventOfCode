@@ -1,5 +1,6 @@
 ---
 algorithms: simulation, grid, stack, flood-fill
+puzzle: Sand falls from a source into a cave of rock paths and comes to rest. Part 1 counts the grains that rest before sand falls into the abyss; part 2 adds a floor and counts until the source is blocked.
 ---
 
 Draw the rock paths into a set of squares. Each grain falls from `(500, 0)`: down if it can, else down-left, else down-right, and otherwise it comes to rest.
