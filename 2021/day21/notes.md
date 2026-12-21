@@ -1,5 +1,6 @@
 ---
 algorithms: memoisation, dynamic-programming, counting-not-listing
+puzzle: Two players move pawns round a circular track of ten spaces by dice rolls, scoring the space they land on. Part 1 plays to 1000 with a deterministic 100-sided die; part 2 plays to 21 with a three-sided Dirac die that splits the universe on every roll, and counts the universes the better player wins in.
 ---
 
 Part 1 plays the practice game with the deterministic die.

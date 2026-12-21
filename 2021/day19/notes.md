@@ -1,5 +1,6 @@
 ---
 algorithms: 3d, hash-map, bfs
+puzzle: Scanners each report the beacons near them in their own position and orientation. Part 1 matches them up to count the beacons; part 2 wants the largest Manhattan distance between two scanners.
 ---
 
 Each scanner sees its beacons in its own unknown orientation.

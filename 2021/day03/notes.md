@@ -1,5 +1,6 @@
 ---
 algorithms: bit-manipulation, brute-force
+puzzle: A diagnostic report of binary numbers. Part 1 builds gamma and epsilon from the commonest and rarest bit of each column; part 2 filters the numbers bit by bit down to the oxygen and CO₂ ratings.
 ---
 
 Part 1: gamma takes the most common bit in each column, and epsilon is its complement.

@@ -1,5 +1,6 @@
 ---
 algorithms: trees, recursive-descent, stack
+puzzle: Snailfish numbers are nested pairs that are added and then reduced by explodes and splits. Part 1 wants the magnitude of the sum of the whole list; part 2 the largest magnitude from adding any two.
 ---
 
 Snailfish numbers are kept as a flat list of `[value, depth]`, which makes "the nearest number to the left or right" a neighbour in the list.

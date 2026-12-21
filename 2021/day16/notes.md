@@ -1,5 +1,6 @@
 ---
 algorithms: recursive-descent, bit-manipulation, parsing
+puzzle: A transmission in hex holds nested packets: literals and operators. Part 1 sums the version numbers of every packet; part 2 evaluates the expression the packets describe.
 ---
 
 Expand the hex into bits and parse packets recursively.

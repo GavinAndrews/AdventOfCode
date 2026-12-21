@@ -1,5 +1,6 @@
 ---
 algorithms: permutations, brute-force
+puzzle: Seven-segment displays have their wires scrambled. Part 1 counts the output digits 1, 4, 7 and 8, recognisable by length; part 2 decodes every display and adds up the outputs.
 ---
 
 Part 1 only counts the digits with unique segment counts: 1, 4, 7 and 8.
