@@ -20,7 +20,7 @@
 <section class="notes"><h2>The puzzle</h2><p>Each elf's snacks are listed as calories, with a blank line between elves. Part 1 wants the most calories any elf carries; part 2 the total of the top three.</p></section>
 <section class="notes"><h2>Approach</h2><p>Split the input on blank lines, total each elf's calories, and sort. Part 1 is the largest total and part 2 the sum of the top three.</p></section>
 <section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="calorie-counting.html">Open it full size</a>.</p><iframe class="viz" src="calorie-counting.html" loading="lazy" title="Visualisation"></iframe></section>
-<section><h2>Solution</h2><details class="code" open><summary>day01.py <span>Python, 52 lines</span></summary><pre><code class="language-python">import fileinput
+<section><h2>Solution</h2><details class="code" open><summary>day01.py <span>Python, 24 lines</span></summary><pre><code class="language-python">import fileinput
 
 lines = list(fileinput.input(files=&quot;input.txt&quot;))
 
@@ -43,34 +43,6 @@ print(max(sum_sets))
 
 sum_sets.sort(reverse=True)
 print(sum(sum_sets[0:3]))
-
-# last = None
-#
-# increasing = 0
-#
-# for n in numbers:
-#     if last is not None and n &gt; last:
-#         increasing += 1
-#     last = n
-#
-# print(increasing)
-#
-#
-# def get_window(numbers):
-#     for index2 in range(1, len(numbers) - 1):
-#         yield numbers[index2 - 1] + numbers[index2] + numbers[index2 + 1]
-#
-#
-# window = list(get_window(numbers))
-# increasing = 0
-# last = None
-#
-# for n in window:
-#     if last is not None and n &gt; last:
-#         increasing += 1
-#     last = n
-#
-# print(increasing)
 </code></pre></details></section>
 <nav class="pager"><span></span><a href="../day02/index.html">Day 2 &rarr;</a></nav>
 </main>
