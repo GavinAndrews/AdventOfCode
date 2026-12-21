@@ -1,5 +1,6 @@
 ---
 algorithms: union-find, networkx, connected-components, sorting
+puzzle: Junction boxes in 3D are joined by string lights, closest pairs first, into circuits. Part 1 multiplies the three largest circuits after 1000 connections; part 2 multiplies the X coordinates of the last pair needed to make one circuit.
 ---
 
 Every pair of junction boxes is a candidate connection, about 500,000 pairs, sorted by squared distance (exact integers, so there are no ties from rounding).

@@ -1,5 +1,6 @@
 ---
 algorithms: networkx, grid
+puzzle: Rolls of paper fill a grid, and a forklift can reach a roll with fewer than four rolls around it. Part 1 counts those; part 2 keeps removing reachable rolls and counts them all.
 ---
 
 Rolls of paper are nodes, joined when they touch, diagonals included. Part 1 counts the rolls with fewer than four neighbours: their degree.

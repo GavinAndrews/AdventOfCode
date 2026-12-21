@@ -1,5 +1,6 @@
 ---
 algorithms: parsing
+puzzle: A worksheet of maths problems laid out in columns, each a stack of numbers with + or * below. Part 1 reads the numbers by rows; part 2 reads cephalopod-style, digits down the columns from the right; both sum the answers.
 ---
 
 The worksheet is a grid of characters, padded to an equal width. A column that is blank in every row separates two problems.

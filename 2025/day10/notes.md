@@ -1,5 +1,6 @@
 ---
 algorithms: bit-manipulation, brute-force, linear-algebra, memoisation
+puzzle: Machines have indicator lights, buttons that each toggle or add to several of them, and joltage counters. Part 1 wants the fewest presses to set the lights; part 2 the fewest to bring every counter to its exact joltage.
 ---
 
 Part 1: pressing a button twice undoes it, so each button is pressed 0 or 1 times. Lights are bits and buttons are XOR masks. Try sets of buttons in increasing size until one matches.

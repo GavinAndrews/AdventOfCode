@@ -1,5 +1,6 @@
 ---
 algorithms: input-structure, backtracking, brute-force
+puzzle: Presents of odd shapes must be packed into regions under trees, turned and flipped as needed. The single part counts the regions that can fit all their presents.
 ---
 
 Packing presents into a region is hard in general, but two cheap bounds settle every region of the real input:

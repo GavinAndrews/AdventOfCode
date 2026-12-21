@@ -1,5 +1,6 @@
 ---
 algorithms: brute-force, coordinate-compression, flood-fill, dynamic-programming
+puzzle: Red tiles listed in order form a closed loop, which with its inside is green. Part 1 wants the largest rectangle with red tiles at opposite corners; part 2 one that also covers only red or green tiles.
 ---
 
 Part 1 tries every pair of red tiles as opposite corners. The sides count tiles, so `|dx| + 1` by `|dy| + 1`.
