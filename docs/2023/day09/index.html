@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2023 Day 9: Mirage Maintenance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2023</a> / Day 9</p>
+<h1><span class="mute">2023 Day 9:</span> Mirage Maintenance</h1>
+<p><a href="https://adventofcode.com/2023/day/9">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#polynomial">Polynomial fitting</a><a class="chip" href="../../algorithms.html#recursion">Recursion</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">1681758908</div></div><div class="card"><p>Part 2</p><div class="big">803</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Each line is a sequence of readings, extrapolated by taking differences until they are all zero. Part 1 sums the next values; part 2 the values before the first.</p></section>
+<section class="notes"><h2>Approach</h2><p>Take differences repeatedly until a row is all zeros. Working back up, each row's next value is its last value plus the next value of the row below, so <code>next_value</code> is a short recursion: the last reading plus the next value of the differences.</p>
+<p>Part 2 wants the value before the first, which is the next value of the history reversed.</p>
+<p>The main checks the puzzle's example (<code>test.txt</code>: 114 and 2). The page also shows the same answer as a binomial-weighted sum of the readings: the next value of a polynomial sampled at equal steps.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="oasis.html">Open it full size</a>.</p><iframe class="viz" src="oasis.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day09.py <span>Python, 41 lines</span></summary><pre><code class="language-python"># Part 1: each line is a history of readings. Predict the next value of each
+# and add them up.
+#
+# 1. Take the differences between neighbouring values, then the differences of
+#    those, until a row is all zeros.
+# 2. Working back up, each row&#x27;s next value is its last value plus the next
+#    value of the row below. That is the same as adding up the last value of
+#    every row, so next(h) = h[-1] + next(differences(h)), with an all-zero
+#    row predicting 0.
+#
+# Part 2: predict the value before the first instead.
+#
+# 3. Reversing a history turns &quot;the value before the first&quot; into &quot;the next
+#    value&quot;, so part 2 is part 1 on each history reversed.
+
+
+def differences(h):
+    return [b - a for a, b in zip(h, h[1:])]
+
+
+def next_value(h):  # steps 1 and 2
+    if not any(h):
+        return 0
+    return h[-1] + next_value(differences(h))
+
+
+def read(path):
+    return [[int(x) for x in line.split()] for line in open(path) if line.strip()]
+
+
+def solve(path):
+    histories = read(path)
+    return sum(next_value(h) for h in histories), sum(next_value(h[::-1]) for h in histories)  # step 3
+
+
+if __name__ == &#x27;__main__&#x27;:
+    assert solve(&quot;test.txt&quot;) == (114, 2)
+    part1, part2 = solve(&quot;input.txt&quot;)
+    print(&quot;Part 1:&quot;, part1)
+    print(&quot;Part 2:&quot;, part2)
+</code></pre></details></section>
+<nav class="pager"><a href="../day08/index.html">&larr; Day 8</a><a href="../day10/index.html">Day 10 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
+</body>
+</html>

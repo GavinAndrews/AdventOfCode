@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2023 Day 22: Sand Slabs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2023</a> / Day 22</p>
+<h1><span class="mute">2023 Day 22:</span> Sand Slabs</h1>
+<p><a href="https://adventofcode.com/2023/day/22">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a><a class="chip" href="../../algorithms.html#sorting">Custom sorting</a><a class="chip" href="../../algorithms.html#bfs">Breadth-first search</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">517</div></div><div class="card"><p>Part 2</p><div class="big">61276</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Bricks of sand fall and settle on top of one another. Part 1 counts the bricks that could be removed without others falling; part 2 sums, for each brick, how many would fall if it went.</p></section>
+<section class="notes"><h2>Approach</h2><p>Drop the bricks lowest first, keeping the top height over every <code>(x, y)</code> column and the brick it belongs to. A brick comes to rest one above the highest top under its footprint, and the bricks that reach that height under it are its supports.</p>
+<p>Part 1 counts the bricks that can go, because everything resting on them has another support. Part 2 removes each brick in turn and spreads the chain reaction with a queue: a brick falls once all its supports have fallen.</p>
+<p>The main checks the puzzle's example (<code>test.txt</code>: 5 and 7).</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="sand-slabs.html">Open it full size</a>.</p><iframe class="viz" src="sand-slabs.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day22.py <span>Python, 68 lines</span></summary><pre><code class="language-python">from collections import deque
+
+# Part 1: bricks of sand, each a line of cubes, hang in the air. Let them fall
+# until they rest. How many could be removed without any other brick falling?
+#
+# 1. Settle the bricks lowest first. Keep, for every (x, y) column, the height
+#    of the top of the pile there and which brick it belongs to. A brick comes
+#    to rest one above the highest point under its footprint, and the bricks
+#    that reach that height under it are its supports.
+# 2. A brick is safe to remove if every brick it holds up has another support
+#    as well.
+#
+# Part 2: for each brick, how many others would fall if it alone were removed?
+# Add those up.
+#
+# 3. Remove the brick and walk upwards through the bricks it holds, in order of
+#    height: a brick falls once all of its supports have fallen. Count them.
+
+
+def read(path):
+    bricks = []
+    for line in open(path):
+        if line.strip():
+            a, b = line.strip().split(&quot;~&quot;)
+            bricks.append((tuple(map(int, a.split(&quot;,&quot;))), tuple(map(int, b.split(&quot;,&quot;)))))
+    return sorted(bricks, key=lambda br: min(br[0][2], br[1][2]))
+
+
+def settle(bricks):  # step 1
+    top = {}  # (x, y) -&gt; (height, brick index)
+    below = []  # below[i]: the bricks brick i rests on
+    for i, ((x1, y1, z1), (x2, y2, z2)) in enumerate(bricks):
+        cells = [(x, y) for x in range(min(x1, x2), max(x1, x2) + 1) for y in range(min(y1, y2), max(y1, y2) + 1)]
+        rest = max((top[c][0] for c in cells if c in top), default=0)
+        below.append({top[c][1] for c in cells if c in top and top[c][0] == rest})
+        height = abs(z2 - z1) + 1
+        for c in cells:
+            top[c] = (rest + height, i)
+    above = [set() for _ in bricks]
+    for i, supports in enumerate(below):
+        for s in supports:
+            above[s].add(i)
+    return below, above
+
+
+def would_fall(i, below, above):  # step 3
+    fallen = {i}
+    queue = deque(sorted(above[i]))
+    while queue:
+        j = queue.popleft()
+        if j not in fallen and below[j] &lt;= fallen:
+            fallen.add(j)
+            queue.extend(above[j])
+    return len(fallen) - 1
+
+
+def solve(path):
+    below, above = settle(read(path))
+    safe = sum(all(len(below[j]) &gt; 1 for j in above[i]) for i in range(len(below)))  # step 2
+    return safe, sum(would_fall(i, below, above) for i in range(len(below)))
+
+
+if __name__ == &#x27;__main__&#x27;:
+    assert solve(&quot;test.txt&quot;) == (5, 7)
+    part1, part2 = solve(&quot;input.txt&quot;)
+    print(&quot;Part 1:&quot;, part1)
+    print(&quot;Part 2:&quot;, part2)
+</code></pre></details></section>
+<nav class="pager"><a href="../day21/index.html">&larr; Day 21</a><a href="../day23/index.html">Day 23 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2023 Day 23: A Long Walk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2023</a> / Day 23</p>
+<h1><span class="mute">2023 Day 23:</span> A Long Walk</h1>
+<p><a href="https://adventofcode.com/2023/day/23">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#dfs">Depth-first search</a><a class="chip" href="../../algorithms.html#longest-path">Longest path</a><a class="chip" href="../../algorithms.html#bit-manipulation">Bit manipulation</a><a class="chip" href="../../algorithms.html#grid">Grid walking</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">1998</div></div><div class="card"><p>Part 2</p><div class="big">6434</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A map of forest paths with slopes. Part 1 wants the longest walk that never repeats a square, obeying the slopes; part 2 ignores the slopes.</p></section>
+<section class="notes"><h2>Approach</h2><p>The trails are one-wide corridors that meet at a few junctions. Compress the map to those junctions (about 36 nodes), with each corridor as one weighted edge; in part 1 a corridor can only be walked the way its slopes point.</p>
+<p>The longest walk is then the longest simple path in that small graph: a depth-first search over every route, with the visited junctions kept as bits in an integer. The end has only one neighbouring junction, and once a route reaches it the only sensible move is straight to the end, so the search stops there. Part 2 makes the slopes ordinary path; its search takes about 20 seconds.</p>
+<p>The main checks the puzzle's example (<code>test.txt</code>: 94 and 154).</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="long-walk.html">Open it full size</a>.</p><iframe class="viz" src="long-walk.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day23.py <span>Python, 84 lines</span></summary><pre><code class="language-python"># Part 1: a map of forest paths (.), trees (#) and steep slopes (^ &gt; v &lt;) that
+# can only be walked downhill. What is the longest hike from the gap in the top
+# row to the gap in the bottom row that never visits a square twice?
+#
+# 1. The paths are corridors one square wide that meet only at a few
+#    junctions. Make the junctions (plus start and end) the nodes of a small
+#    graph, and walk each corridor once to find the junction it leads to and
+#    its length. In part 1 a corridor can only be walked in the direction its
+#    slopes allow.
+# 2. Then try every route through that graph depth first, never revisiting a
+#    junction, and keep the longest. Visited junctions are bits in an integer.
+# 3. The end has only one neighbouring junction, and reaching that junction
+#    means going straight to the end (anything else would trap the hike), so
+#    the search stops there.
+#
+# Part 2: the slopes are ordinary paths. What is the longest hike now?
+
+STEPS = {&quot;^&quot;: (0, -1), &quot;v&quot;: (0, 1), &quot;&lt;&quot;: (-1, 0), &quot;&gt;&quot;: (1, 0)}
+
+
+def read(path):
+    return [line.rstrip(&quot;\n&quot;) for line in open(path) if line.strip()]
+
+
+def graph(grid, slopes):  # step 1
+    h, w = len(grid), len(grid[0])
+    start, end = (grid[0].index(&quot;.&quot;), 0), (grid[-1].index(&quot;.&quot;), h - 1)
+
+    def open_(x, y):
+        return 0 &lt;= x &lt; w and 0 &lt;= y &lt; h and grid[y][x] != &quot;#&quot;
+
+    def exits(x, y):
+        c = grid[y][x]
+        moves = [STEPS[c]] if slopes and c in STEPS else STEPS.values()
+        return [(x + dx, y + dy) for dx, dy in moves if open_(x + dx, y + dy)]
+
+    nodes = {start, end} | {(x, y) for y in range(h) for x in range(w)
+                            if grid[y][x] != &quot;#&quot; and sum(open_(x + dx, y + dy) for dx, dy in STEPS.values()) &gt; 2}
+    edges = {n: {} for n in nodes}
+    for n in nodes:
+        for first in exits(*n):
+            prev, here, length = n, first, 1
+            while here not in nodes:
+                ahead = [p for p in exits(*here) if p != prev]
+                if not ahead:
+                    break
+                prev, here, length = here, ahead[0], length + 1
+            else:
+                edges[n][here] = max(edges[n].get(here, 0), length)
+    return start, end, edges
+
+
+def longest(grid, slopes):
+    start, end, edges = graph(grid, slopes)
+    index = {n: i for i, n in enumerate(edges)}
+    into_end = [n for n in edges if end in edges[n]]
+    last = into_end[0] if len(into_end) == 1 else None
+    best = 0
+
+    def walk(node, seen, length):  # step 2
+        nonlocal best
+        if node == end or node == last:  # step 3
+            best = max(best, length + (edges[node][end] if node == last else 0))
+            return
+        for nxt, d in edges[node].items():
+            bit = 1 &lt;&lt; index[nxt]
+            if not seen &amp; bit:
+                walk(nxt, seen | bit, length + d)
+
+    walk(start, 1 &lt;&lt; index[start], 0)
+    return best
+
+
+def solve(path):
+    grid = read(path)
+    return longest(grid, True), longest(grid, False)
+
+
+if __name__ == &#x27;__main__&#x27;:
+    assert solve(&quot;test.txt&quot;) == (94, 154)
+    part1, part2 = solve(&quot;input.txt&quot;)
+    print(&quot;Part 1:&quot;, part1)
+    print(&quot;Part 2:&quot;, part2)
+</code></pre></details></section>
+<nav class="pager"><a href="../day22/index.html">&larr; Day 22</a><a href="../day24/index.html">Day 24 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
+</body>
+</html>

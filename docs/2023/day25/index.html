@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2023 Day 25: Snowverload</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2023</a> / Day 25</p>
+<h1><span class="mute">2023 Day 25:</span> Snowverload</h1>
+<p><a href="https://adventofcode.com/2023/day/25">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#networkx">networkx library</a><a class="chip" href="../../algorithms.html#min-cut">Minimum cut</a><a class="chip" href="../../algorithms.html#connected-components">Connected components</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">559143</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Components are joined by wires into one graph. The single part finds the three wires whose cutting splits it in two, and multiplies the two groups' sizes.</p></section>
+<section class="notes"><h2>Approach</h2><p>Three wires split the components into two groups, so those three wires are a minimum edge cut of the graph: no smaller set of edges splits it. networkx's Stoer-Wagner algorithm finds a minimum cut and its two sides directly; the solution checks the cut is 3 wires, and multiplies the sides' sizes.</p>
+<p>The main checks the puzzle's example (<code>test.txt</code>: 54).</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="snowverload.html">Open it full size</a>.</p><iframe class="viz" src="snowverload.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day25.py <span>Python, 34 lines</span></summary><pre><code class="language-python">import networkx as nx
+
+# Part 1: the components and the wires between them form one graph. Cutting
+# exactly three wires splits it into two groups. What is the product of the
+# two groups&#x27; sizes?
+#
+# 1. Three wires holding two halves together are a minimum edge cut of the
+#    graph. networkx&#x27;s Stoer-Wagner algorithm finds a minimum cut directly,
+#    and returns its weight (3 here, with every wire weighing 1) and the two
+#    sides.
+#
+# Part 2 is the closing star.
+
+
+def read(path):
+    g = nx.Graph()
+    for line in open(path):
+        if line.strip():
+            name, others = line.split(&quot;:&quot;)
+            for other in others.split():
+                g.add_edge(name.strip(), other)
+    return g
+
+
+def solve(path):
+    cut, (a, b) = nx.stoer_wagner(read(path))  # step 1
+    assert cut == 3
+    return len(a) * len(b)
+
+
+if __name__ == &#x27;__main__&#x27;:
+    assert solve(&quot;test.txt&quot;) == 54
+    print(&quot;Part 1:&quot;, solve(&quot;input.txt&quot;))
+</code></pre></details></section>
+<nav class="pager"><a href="../day24/index.html">&larr; Day 24</a><span></span></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
+</body>
+</html>
