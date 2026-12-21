@@ -1,5 +1,6 @@
 ---
 algorithms: grid, simulation, flood-fill
+puzzle: A robot pushes boxes around a warehouse by a list of moves. Part 1 sums the boxes' GPS coordinates; part 2 does so in a warehouse where everything is twice as wide.
 ---
 
 A move pushes everything in a line ahead of the robot. Collect the cells that would move: from the robot, keep adding the cell ahead of each collected box. If any of them hits a wall, nothing moves.

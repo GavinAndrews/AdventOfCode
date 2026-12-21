@@ -1,5 +1,6 @@
 ---
 algorithms: grid, simulation, cycle-detection
+puzzle: A guard walks a lab map, turning right at every obstacle, until she leaves. Part 1 counts the squares she visits; part 2 counts the places a new obstacle would trap her in a loop.
 ---
 
 Walk the guard: step forward, or turn right when blocked, until she leaves the map. The squares she visits are part 1.

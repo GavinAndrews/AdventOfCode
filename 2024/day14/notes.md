@@ -1,5 +1,6 @@
 ---
 algorithms: modular-arithmetic, chinese-remainder
+puzzle: Robots move in straight lines around a wrapping 101 × 103 room. Part 1 multiplies the robots in each quadrant after 100 seconds; part 2 wants the first second when they draw a Christmas tree.
 ---
 
 After `t` seconds a robot is at `((px + t*vx) mod W, (py + t*vy) mod H)`. Part 1 counts robots per quadrant at `t = 100`.

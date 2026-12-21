@@ -1,5 +1,6 @@
 ---
 algorithms: virtual-machine, reverse-engineering, bit-manipulation
+puzzle: A 3-bit computer runs a program and prints its output. Part 1 runs it; part 2 finds the lowest starting value of register A that makes it print its own program.
 ---
 
 Part 1 is a small 3-bit computer: 8 opcodes, with combo operands that may name registers.

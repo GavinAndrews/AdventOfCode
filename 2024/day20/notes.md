@@ -1,5 +1,6 @@
 ---
 algorithms: bfs, manhattan-geometry, input-structure
+puzzle: A racetrack with a single path, where a program may cheat by passing through walls once. Part 1 counts cheats of up to 2 picoseconds that save at least 100; part 2 cheats of up to 20.
 ---
 
 The racetrack is a single path with no branches (an assert checks), so walk it once and number its cells in order.

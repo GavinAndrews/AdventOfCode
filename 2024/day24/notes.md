@@ -1,5 +1,6 @@
 ---
 algorithms: reverse-engineering, recursive-descent, permutations
+puzzle: A circuit of logic gates adds two binary numbers. Part 1 simulates it and reads the output; part 2 finds the eight wires whose outputs were swapped.
 ---
 
 Part 1 evaluates each wire recursively from its gate.

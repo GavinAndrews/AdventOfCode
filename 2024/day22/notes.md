@@ -1,5 +1,6 @@
 ---
 algorithms: bit-manipulation, hash-map, simulation
+puzzle: Each buyer's secret number changes 2000 times by a mix of shifts and XORs, and its last digit is a price. Part 1 sums the 2000th secrets; part 2 finds the sequence of four price changes that earns the most bananas.
 ---
 
 Each step mixes (XOR) and prunes (mod 2^24) three shifted copies of the secret. numpy runs every buyer at once.

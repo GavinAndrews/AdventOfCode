@@ -1,5 +1,6 @@
 ---
 algorithms: backtracking, recursive-descent
+puzzle: Equations have a test value and numbers to be combined left to right. Part 1 allows + and ×; part 2 also allows joining digits with ||; both sum the test values that can be made.
 ---
 
 Each equation asks whether some choice of operators between the numbers, evaluated left to right, makes the test value.
