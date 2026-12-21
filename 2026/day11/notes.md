@@ -1,5 +1,6 @@
 ---
 algorithms: intervals, reverse-engineering
+puzzle: A program for a computer with one accumulator uses two kinds of instruction, each with an optional condition. Part 1 runs it on item number 2026 to get a location; part 2 reads the program the other way round and counts the locations that give item 2026.
 ---
 
 The program is a straight list of `acc = acc + X` or `acc = X - acc` lines, some guarded by `if acc < Y`. Part 1 just runs it.

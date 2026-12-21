@@ -1,5 +1,6 @@
 ---
 algorithms: networkx, memoisation, linear-algebra
+puzzle: Locations are given by fixed coordinates, offsets from other locations, or midpoints between two. Part 1 wants the coordinates of the SHOVEL; part 2, with more instructions to work out, those of the X that marks the barrel.
 ---
 
 Each instruction places a location relative to others: an offset from one, or the midpoint of two. A networkx digraph links each location to the locations it needs, and a location may be described by several lines or by none.

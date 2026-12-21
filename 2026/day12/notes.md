@@ -1,5 +1,6 @@
 ---
 algorithms: dijkstra, bfs, dynamic-programming, input-structure
+puzzle: A schematic of room types, each placed either as a template of smaller rooms or as a plain room of walls, describes an endlessly recursive workshop. The puzzle wants the fewest steps across it from the leftmost column to the rightmost; part 2 is the closing star, delivering the supplies gathered over the trip.
 ---
 
 The workshop expands recursively: each room is a grid of rooms, eight levels deep, far too large to build. Describe any block, at any level, by a 4x4 table of the shortest distances between the doorways in the middle of its four sides.

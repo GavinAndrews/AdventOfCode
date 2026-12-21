@@ -1,5 +1,6 @@
 ---
 algorithms: closed-form, number-theory
+puzzle: A string grows by copying ever longer reversed stretches of itself onto its end, from a seed. Part 1 reads a password from given positions; part 2 reads one so far along that the string cannot be written out.
 ---
 
 Every step appends a reversed copy of an earlier stretch of the string. Part 2 asks about position about 10^14, so the string can't be built. Instead, trace a position back to the letter it was copied from.

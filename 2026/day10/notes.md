@@ -1,5 +1,6 @@
 ---
 algorithms: bfs, a-star, state-space-search, input-structure
+puzzle: Regions of a frozen lake hold robots, crystals and shelters, and every robot must reach a shelter. Part 1 multiplies the fewest moves for each region when robots are steered one at a time; part 2 when every instruction is broadcast to all the robots in a region.
 ---
 
 The input's walls split every region into sealed, tree-shaped pockets, each holding one robot and one shelter.

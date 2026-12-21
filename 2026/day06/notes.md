@@ -1,5 +1,6 @@
 ---
 algorithms: networkx, bfs, manhattan-geometry
+puzzle: A tangled square grid of airfield lights is described by which lights connect to which. Part 1 wants the ID of the light in the middle of the grid; part 2 fixes three lights at given coordinates and wants where light 2026 is.
 ---
 
 The wiring is a square grid of lights, with the labels scrambled. With networkx:

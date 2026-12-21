@@ -1,5 +1,6 @@
 ---
 algorithms: constraint-propagation, bit-manipulation, backtracking
+puzzle: A damaged circuit board's traces must be deduced so that they form a single closed loop round the obstructions. Part 1 times a print of the traces that can be deduced so far; part 2 times the fully repaired board.
 ---
 
 Each tile is a 6-bit mask of the pipe shapes it could still be. Part 1 is local deduction:
