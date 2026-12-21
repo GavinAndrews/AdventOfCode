@@ -39,7 +39,7 @@ How many steps does it now take to reach the exit?
 
 Although it hasn't changed, you can still get your puzzle input.
 
-Answer:
+Your puzzle answer was 28178177.
  [Submit]
 
 You can also [Share] this puzzle.
