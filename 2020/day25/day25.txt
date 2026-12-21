@@ -38,7 +38,7 @@ What encryption key is the handshake trying to establish?
 
 To begin, get your puzzle input.
 
-Answer:
+Your puzzle answer was 297257.
 
 
 You can also [Share] this puzzle.
