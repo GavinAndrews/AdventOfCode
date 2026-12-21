@@ -8,4 +8,4 @@ The Intcode program is a hull-painting robot. At each step it reads the colour o
 - **Part 1:** start on a black panel, and count the different panels painted at least once: 2,392 out of 9,790 paints.
 - **Part 2:** start on a white panel instead. The robot takes a tidy path of 248 steps and paints the registration identifier, EGBHLEUE.
 
-The solution used to run part 2 only: it always started on white and printed a fixed window of the hull. `part()` now takes the starting colour, so it answers part 1 as well. `render()` trims the drawing to the painted panels. The Machine's debug prints are commented out. `day11Test.py` is a copy of Day 9's tests (it imports `day09`).
+The solution used to run part 2 only: it always started on white and printed a fixed window of the hull. `part()` now takes the starting colour, so it answers part 1 as well. `render()` trims the drawing to the painted panels. The Machine's debug prints are commented out. `day11Test.py` used to be a copy of Day 9's Intcode tests; it now checks Day 11's own answers: 2,392 panels, and a six-row drawing of 248 paints.

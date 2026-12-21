@@ -82,7 +82,7 @@ Try every combination of the new phase settings on the amplifier feedback loop. 
 
 Although it hasn't changed, you can still get your puzzle input.
 
-Answer:
+Your puzzle answer was 63103596.
 
 
 You can also [Share] this puzzle.
