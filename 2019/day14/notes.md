@@ -1,5 +1,6 @@
 ---
 algorithms: topological-sort, simulation, binary-search
+puzzle: Reactions turn fixed amounts of chemicals into batches of others, all starting from ORE. Part 1 wants the ORE for one FUEL; part 2 how much FUEL a trillion ORE can make.
 ---
 
 Each reaction turns fixed amounts of some chemicals into a fixed batch of another, and everything comes from ORE.

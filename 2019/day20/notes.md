@@ -1,5 +1,6 @@
 ---
 algorithms: bfs, recursion, networkx
+puzzle: A donut-shaped maze has portals joining pairs of labelled tiles, from AA to ZZ. Part 1 wants the shortest walk; part 2 makes the maze recursive, inner portals leading a level down and outer ones a level up.
 ---
 
 A maze shaped like a donut. Two open tiles with the same two-letter label (written in the margins) are joined by a portal. The labels are found by looking for letters next to open tiles, reading them top to bottom or left to right.

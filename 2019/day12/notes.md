@@ -1,5 +1,6 @@
 ---
 algorithms: simulation, cycle-detection, lcm-of-cycles
+puzzle: Four moons pull on one another, changing velocity and then position each step. Part 1 wants the total energy after 1000 steps; part 2 the number of steps until the system first returns to a past state.
 ---
 
 Four moons pull on each other. Each step, every pair's velocities change by one towards each other on each axis, then every moon moves by its velocity.

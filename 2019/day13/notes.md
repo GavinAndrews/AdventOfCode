@@ -1,5 +1,6 @@
 ---
 algorithms: intcode, simulation
+puzzle: An Intcode arcade cabinet draws a breakout game as (x, y, tile) triples. Part 1 counts the blocks on the screen; part 2 plays the game to the end and wants the final score.
 ---
 
 The Intcode program is an arcade cabinet. Its output comes in threes, (x, y, tile): 0 empty, 1 wall, 2 block, 3 paddle, 4 ball. A triple starting −1, 0 gives the score instead.

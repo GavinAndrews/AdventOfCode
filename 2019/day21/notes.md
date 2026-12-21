@@ -1,5 +1,6 @@
 ---
 algorithms: intcode, reverse-engineering
+puzzle: An Intcode springdroid walks along the hull, jumping holes by a springscript of AND, OR and NOT over its sensors. Part 1 writes a WALK program that crosses safely; part 2 a RUN program with longer sensor range; both report the hull damage.
 ---
 
 The Intcode program is a springdroid crossing a hull with holes in it. It takes a springscript program: up to 15 AND, OR and NOT instructions over the sensors (A is ground 1 tile ahead, B 2 tiles, and so on) and two writable registers, T and J. The droid jumps, landing 4 tiles on, if J ends true. The answer is the hull damage the program reports once the droid gets across.

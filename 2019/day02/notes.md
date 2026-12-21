@@ -1,5 +1,6 @@
 ---
 algorithms: intcode, virtual-machine, brute-force
+puzzle: The first Intcode computer: opcodes 1 and 2 add and multiply, and 99 halts. Part 1 runs the program with noun 12 and verb 2 and reads address 0; part 2 finds the noun and verb that make it 19690720.
 ---
 
 The first Intcode computer. Opcode 1 adds the numbers at the addresses given by the next two positions and stores the sum at the address in the third. Opcode 2 multiplies the same way, and 99 halts. The pointer then moves on four. Each opcode is a small `Instruction` class.

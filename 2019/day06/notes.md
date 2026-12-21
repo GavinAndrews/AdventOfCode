@@ -1,5 +1,6 @@
 ---
 algorithms: trees
+puzzle: A map of orbits, A)B meaning B orbits A, forms a tree around COM. Part 1 counts every direct and indirect orbit; part 2 wants the fewest orbital transfers from YOU to the object SAN orbits.
 ---
 
 Each line of the map, `A)B`, says B orbits A, so the map is a tree with COM at the root. The solution builds it with `treelib`, level by level from the root.

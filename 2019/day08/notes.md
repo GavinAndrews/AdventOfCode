@@ -1,5 +1,6 @@
 ---
 algorithms: grid, parsing
+puzzle: An image arrives as layers of 25 × 6 digits. Part 1 checks it by multiplying the 1s and 2s on the layer with fewest 0s; part 2 stacks the layers, with 2 transparent, to show a message.
 ---
 
 The image is one long run of digits: layer after layer of 25 × 6 pixels.

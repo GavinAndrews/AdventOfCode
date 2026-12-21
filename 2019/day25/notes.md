@@ -1,5 +1,6 @@
 ---
 algorithms: intcode, bfs, brute-force, networkx
+puzzle: An Intcode text adventure aboard Santa's ship, with rooms, doors and items. The single part finds the items that give the droid the right weight to pass the security checkpoint, and reports the password it is given.
 ---
 
 An Intcode text adventure. The solution drives the droid by parsing what it prints: each room's name, its doors and its items. It builds a `networkx` graph of the ship as it goes and always walks the shortest path to the nearest door not yet tried. It picks up every item except the five known traps (molten lava, the escape pod, the giant electromagnet, photons and the infinite loop).

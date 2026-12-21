@@ -1,5 +1,6 @@
 ---
 algorithms: intcode, simulation, grid
+puzzle: An Intcode robot paints hull panels, reading each panel's colour and answering with a colour and a turn. Part 1 counts the panels painted at least once; part 2 starts on a white panel and paints a registration identifier.
 ---
 
 The Intcode program is a hull-painting robot. At each step it reads the colour of the panel under it (0 black, 1 white). It outputs the colour to paint the panel and a turn (0 left, 1 right), then steps forward one panel.

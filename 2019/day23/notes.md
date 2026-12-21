@@ -1,5 +1,6 @@
 ---
 algorithms: intcode, simulation, deque
+puzzle: Fifty Intcode computers send packets to one another over a network. Part 1 wants the first packet sent to address 255; part 2 adds a NAT that wakes the network when idle, and wants the first value it delivers twice in a row.
 ---
 
 Fifty copies of the Intcode program on a network, each given its address as its first input. The solution steps them in turns, one instruction each per round (`single_step=True`), so no computer can block the rest. Every three outputs make a packet (address, x, y), which joins that computer's input queue. A computer that wants input with nothing queued is given −1.

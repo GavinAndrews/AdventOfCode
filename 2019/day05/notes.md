@@ -1,5 +1,6 @@
 ---
 algorithms: intcode, virtual-machine
+puzzle: The Intcode computer gains input, output, comparisons, jumps and parameter modes. The TEST diagnostic program outputs a code for the air conditioner (part 1, input 1) and for the thermal radiators (part 2, input 5).
 ---
 
 Day 5 adds input and output, two jumps, two comparisons and **parameter modes** to the Intcode computer. An instruction's last two digits are the opcode. The digits above them give each parameter's mode, right to left: 0 means the parameter is an address (position mode), 1 that it is the value itself (immediate mode). `get_modes` reverses the digits to read them off. Each opcode is a small `Instruction` class, and `run_program` looks the opcode up in a table.

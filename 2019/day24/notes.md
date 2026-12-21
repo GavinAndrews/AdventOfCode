@@ -1,5 +1,6 @@
 ---
 algorithms: cellular-automaton, bit-manipulation, cycle-detection, sets, recursion
+puzzle: Bugs on a 5 × 5 grid live or die each minute by how many neighbours have bugs. Part 1 wants the biodiversity rating of the first layout to appear twice; part 2 makes the grid recursive, each middle tile a whole grid, and counts the bugs after 200 minutes.
 ---
 
 The bug rule: a bug dies unless exactly one neighbour has a bug, and an empty tile becomes infested when one or two neighbours do.

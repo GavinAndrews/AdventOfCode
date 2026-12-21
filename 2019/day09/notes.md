@@ -1,5 +1,6 @@
 ---
 algorithms: intcode, virtual-machine, recursion
+puzzle: The Intcode computer gains relative mode and large memory. The BOOST program outputs a keycode in test mode (part 1) and the distress signal's coordinates in sensor boost mode (part 2).
 ---
 
 Day 9 finishes the Intcode computer:

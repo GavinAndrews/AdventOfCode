@@ -1,5 +1,6 @@
 ---
 algorithms: closed-form, recursion
+puzzle: Each module's fuel is its mass divided by three, rounded down, minus two. Part 1 adds that up over all the modules; part 2 also counts the fuel needed for the fuel, and so on.
 ---
 
 Each module's fuel is its mass divided by three, rounded down, minus two.

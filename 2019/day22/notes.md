@@ -1,5 +1,6 @@
 ---
 algorithms: modular-arithmetic
+puzzle: A deck of space cards is shuffled by dealing into a new stack, cutting and dealing with an increment. Part 1 finds where card 2019 ends up in a 10,007-card deck; part 2 wants the card at position 2020 after a huge deck is shuffled an enormous number of times.
 ---
 
 Each technique moves the card at position p by a linear map, mod the deck size n:

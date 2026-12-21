@@ -1,5 +1,6 @@
 ---
 algorithms: intcode, permutations, brute-force
+puzzle: Five amplifiers run copies of an Intcode program, each reading a phase setting and a signal. Part 1 chains them in a row with phases 0 to 4; part 2 loops the last back to the first with phases 5 to 9; both want the highest signal.
 ---
 
 Five amplifiers, A to E, each run a copy of the same Intcode program. Each reads its phase setting, then an input signal, and outputs a signal.

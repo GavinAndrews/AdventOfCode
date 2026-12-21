@@ -1,5 +1,6 @@
 ---
 algorithms: brute-force
+puzzle: A six-digit password in a range has digits that never decrease and two adjacent digits the same. Part 1 counts such numbers; part 2 also needs a pair that is not part of a longer run.
 ---
 
 A password is a six-digit number in the range. Its digits never decrease from left to right, and two adjacent digits are the same.

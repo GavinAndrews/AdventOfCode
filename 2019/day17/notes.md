@@ -1,5 +1,6 @@
 ---
 algorithms: intcode, grid, backtracking, networkx
+puzzle: An Intcode camera shows the scaffolding outside the ship. Part 1 sums the alignment parameters of the scaffold intersections; part 2 steers the vacuum robot along all of it with a main routine and three short movement functions, and reads the dust collected.
 ---
 
 The Intcode program is a camera on the scaffolding, and its ASCII output is the map.

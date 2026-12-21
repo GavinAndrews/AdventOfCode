@@ -1,5 +1,6 @@
 ---
 algorithms: grid, hash-map, manhattan-geometry
+puzzle: Two wires run across a grid from a central port, each as a list of moves. Part 1 wants the crossing nearest the port by Manhattan distance; part 2 the crossing reached in the fewest combined steps.
 ---
 
 Two wires run from the central port, each a list of moves like `R75` or `D30`.
