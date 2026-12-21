@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2019 Day 18: Many-Worlds Interpretation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2019</a> / Day 18</p>
+<h1><span class="mute">2019 Day 18:</span> Many-Worlds Interpretation</h1>
+<p><a href="https://adventofcode.com/2019/day/18">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#bfs">Breadth-first search</a><a class="chip" href="../../algorithms.html#dijkstra">Dijkstra&#x27;s algorithm</a><a class="chip" href="../../algorithms.html#bit-manipulation">Bit manipulation</a><a class="chip" href="../../algorithms.html#state-space-search">State-space search</a><a class="chip" href="../../algorithms.html#networkx">networkx library</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">7048</div></div><div class="card"><p>Part 2</p><div class="big">1836</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A vault of keys and doors, where each door opens only once its key is held. Part 1 wants the fewest steps to collect every key; part 2 splits the vault into four, with a robot in each.</p></section>
+<section class="notes"><h2>Approach</h2><p>Collect every key in a vault; a door stays shut until its key is held.</p>
+<ul><li><b>Searching key to key:</b> from the start and from every key, a breadth-first search finds each other key's distance and the doors on the way. The doors are kept as a bitmask, door C being bit 2.</li><li><b>The search:</b> Dijkstra over states of (where the robots are, which keys are held). From a state, a robot may go straight to any key it doesn't hold whose doors it can open, at that key's distance. The first time the all-keys state comes off the queue, its cost is the answer.</li><li><b>Part 2:</b> the start and its four neighbours become walls, and the four diagonal tiles become robots, one per quarter, sharing their keys. The same search, with four positions in the state.</li></ul>
+<p>The first <code>part1()</code> builds the key-to-key routes with <code>networkx</code> and tries every order of keys depth-first, cutting off longer routes. That finds the part 1 answer only after a very long time, so <code>fewest_steps()</code> was added, which solves both parts in a few seconds. The old <code>part1()</code> no longer runs on import.</p>
+<p><code>test.txt</code> to <code>test5.txt</code> are the puzzle's part 1 examples (8, 86, 132, 136 and 81 steps), and <code>test6.txt</code> to <code>test9.txt</code> the part 2 examples (8, 24, 32 and 72), taken from the puzzle text.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="many-worlds.html">Open it full size</a>.</p><iframe class="viz" src="many-worlds.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>__init__.py <span>Python, 1 lines</span></summary><pre><code class="language-python"></code></pre></details><details class="code" open><summary>day18.py <span>Python, 278 lines</span></summary><pre><code class="language-python">from functools import lru_cache
+from itertools import combinations
+
+import networkx as nx
+from networkx import *
+
+#filename = &quot;test5.txt&quot;
+filename = &quot;input.txt&quot;
+
+
+def neighbours(x, y):
+    yield x - 1, y
+    yield x + 1, y
+    yield x, y - 1
+    yield x, y + 1
+
+
+@lru_cache(maxsize=200000)
+def accessible(visit_locations, current_keys):
+    # Cannot pass through a door we don&#x27;t have a key for
+    # and a route that gives us a key we don&#x27;t have on the way is undesireable since
+    # we should visit that location itself first
+    doors_and_keys = filter(lambda v: v != &quot;@&quot;, visit_locations)
+    for d_or_k in doors_and_keys:
+        if d_or_k.lower() not in current_keys:
+            return False
+    return True
+
+
+class Route:
+    def __init__(self, start_symbol, end_symbol, length, visits):
+        self.start_symbol = start_symbol
+        self.end_symbol = end_symbol
+        self.length = length
+        self.visits = visits
+
+
+def part1():
+    # filename = &quot;input.txt&quot;
+
+    lines = []
+
+    with open(filename) as fp:
+        for cnt, line in enumerate(fp):
+            line = line.strip()
+            lines.append(line)
+
+    max_x = 0
+    max_y = 0
+
+    cells = {}
+
+    y = 0
+    for l in lines:
+        x = 0
+        for c in l:
+            cells[(x, y)] = c
+            if x &gt; max_x:
+                max_x = x
+            x += 1
+        if y &gt; max_y:
+            max_y = y
+        y += 1
+
+    print(max_x, max_y)
+
+    g = nx.Graph()
+
+    coords_by_name = {}
+
+    # Build a Graph
+    for x in range(0, max_x + 1):
+        for y in range(0, max_y + 1):
+            v = cells[(x, y)]
+            if v == &#x27;#&#x27; or v == &#x27;.&#x27;:
+                continue
+            g.add_node((x, y), name=v)
+            coords_by_name[v] = (x, y)
+
+    for x in range(0, max_x + 1):
+        for y in range(0, max_y + 1):
+            v = cells[(x, y)]
+            if v == &quot;#&quot;:
+                continue
+            for x2, y2 in neighbours(x, y):
+                if (x2, y2) in cells:
+                    v2 = cells[(x2, y2)]
+                    if v2 != &quot;#&quot;:
+                        g.add_edge((x, y), (x2, y2))
+
+    print(&quot;Combos&quot;)
+
+    routes = list()
+    route_map = dict()
+
+    for start_symbol, end_symbol in combinations(
+            sorted(filter(lambda n: n == &quot;@&quot; or (&#x27;a&#x27; &lt;= n &lt;= &#x27;z&#x27;), coords_by_name)), 2):
+        # print(a,b)
+
+        start_location = coords_by_name[start_symbol]
+        end_location = coords_by_name[end_symbol]
+
+        path = nx.shortest_path(g, source=start_location, target=end_location)
+
+        visits = list()
+
+        for x, y in path:
+            if (x, y) == start_location or (x, y) == end_location:
+                continue
+            c = cells[(x, y)]
+            if c != &quot;.&quot;:
+                visits.append(c)
+
+        print(f&#x27;From {start_symbol} to {end_symbol} = Steps {len(path) - 1}, Visits:{visits}&#x27;)
+        r = Route(start_symbol, end_symbol, len(path) - 1, visits)
+        routes.append(r)
+        route_map[(start_symbol, end_symbol)] = r
+        route_map[(end_symbol, start_symbol)] = r
+
+        # display_board_with_path(cells, end_location, max_x, max_y, path, start_location)
+
+    # Routes from here
+
+    class RunningTotals:
+        def __init__(self):
+            self.best_cost = None
+            self.best_path = None
+
+        def update_best_cost(self, cost, path):
+            if self.best_cost is None or self.best_cost &gt; cost:
+                self.best_cost = cost
+                self.best_path = path
+
+    best_cost = RunningTotals()
+
+    @lru_cache(maxsize=200000)
+    def reachable_from_here(current_location, path_so_far):
+        routes_from_here = filter(lambda r: (r.start_symbol == current_location or r.end_symbol == current_location)
+                                            and accessible(tuple(r.visits), path_so_far)
+                                            and r.start_symbol not in path_so_far[:-1]
+                                            and r.end_symbol not in path_so_far[:-1], routes)
+        end_symbols = set()
+        for r in routes_from_here:
+            if r.start_symbol != &quot;@&quot; and r.start_symbol != current_location:
+                end_symbols.add(r.start_symbol)
+            if r.end_symbol != &quot;@&quot; and r.end_symbol != current_location:
+                end_symbols.add(r.end_symbol)
+        return list(sorted(end_symbols))
+
+    def visit(path_so_far, cost, running_total):
+        # No point going down longer routes if a solution already found that is shorter
+        if running_total.best_cost is not None and cost &gt; running_total.best_cost:
+            return
+
+        current_location = path_so_far[-1]
+
+        keys_from_here = reachable_from_here(current_location, tuple(path_so_far))
+        # print(f&#x27;Current {current_location}, PathSoFar {path_so_far}, KeysFromHere {keys_from_here}&#x27;)
+
+        new_routes = False
+
+        for next_symbol in keys_from_here:
+            r = route_map[(current_location, next_symbol)]
+            new_routes = True
+            # print(f&quot;Path {path_so_far},  Next Visit {next_location}&quot;)
+            visit(path_so_far + [next_symbol], cost + r.length, running_total)
+
+        if not new_routes:
+            print(f&quot;End of the Line {path_so_far}, Cost {cost}&quot;)
+            running_total.update_best_cost(cost, path_so_far)
+
+    visit([&quot;@&quot;], 0, best_cost)
+
+    print(best_cost.best_cost, best_cost.best_path)
+
+    print(&quot;Done&quot;)
+
+
+def display_board_with_path(cells, key_a, max_x, max_y, path, start):
+    # Print Board
+    for y in range(0, max_y + 1):
+        for x in range(0, max_x + 1):
+            v = cells[(x, y)]
+            if (x, y) != start and (x, y) != key_a and (x, y) in path:
+                print(&quot;*&quot;, end=&quot;&quot;)
+            else:
+                print(v, end=&quot;&quot;)
+        print(&quot;&quot;)
+
+
+# part1() above tries every order of keys depth-first, which is too slow for the real map (it
+# was left running). What follows solves both parts quickly:
+#
+# 1. Points of interest: the robots&#x27; starts (&#x27;@&#x27;) and the keys. From each one, a breadth-first
+#    search over the open tiles finds every key it can reach, how far it is, and which doors
+#    stand in the way (as a bitmask: door &#x27;C&#x27; needs key bit 2).
+# 2. The search proper is Dijkstra over states (where each robot is, which keys are held).
+#    From a state, any robot may go straight to any key it doesn&#x27;t hold whose doors it can
+#    open; the cost is that key&#x27;s distance. The first time the state with every key comes off
+#    the queue, its cost is the fewest steps.
+# 3. Part 2: the single &#x27;@&#x27; and its four neighbours become walls, and the four diagonal tiles
+#    become robots, one in each quarter of the vault. The same search, with four positions.
+import heapq
+from collections import deque
+
+
+def read_grid(name):
+    return [l.rstrip(&quot;\n&quot;) for l in open(name) if l.strip()]
+
+
+def split_vault(grid):  # step 3
+    g = [list(r) for r in grid]
+    y, x = next((y, r.index(&quot;@&quot;)) for y, r in enumerate(g) if &quot;@&quot; in r)
+    for dy, dx in [(0, 0), (0, 1), (0, -1), (1, 0), (-1, 0)]:
+        g[y + dy][x + dx] = &quot;#&quot;
+    for dy, dx in [(-1, -1), (-1, 1), (1, -1), (1, 1)]:
+        g[y + dy][x + dx] = &quot;@&quot;
+    return [&quot;&quot;.join(r) for r in g]
+
+
+def key_routes(grid):  # step 1
+    points = {}
+    for y, row in enumerate(grid):
+        for x, c in enumerate(row):
+            if c == &quot;@&quot;:
+                points[&quot;@%d&quot; % len([p for p in points if p[0] == &quot;@&quot;])] = (x, y)
+            elif c.islower():
+                points[c] = (x, y)
+    routes = {}
+    for name, start in points.items():
+        seen, todo, found = {start}, deque([(start, 0, 0)]), {}
+        while todo:
+            (x, y), dist, doors = todo.popleft()
+            c = grid[y][x]
+            if c.islower() and (x, y) != start:
+                found[c] = (dist, doors)
+            if c.isupper():
+                doors |= 1 &lt;&lt; (ord(c.lower()) - 97)
+            for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                if n not in seen and grid[n[1]][n[0]] != &quot;#&quot;:
+                    seen.add(n)
+                    todo.append((n, dist + 1, doors))
+        routes[name] = found
+    return routes
+
+
+def fewest_steps(grid):  # step 2
+    routes = key_routes(grid)
+    robots = tuple(sorted(p for p in routes if p[0] == &quot;@&quot;))
+    every = 0
+    for p in routes:
+        if not p.startswith(&quot;@&quot;):
+            every |= 1 &lt;&lt; (ord(p) - 97)
+    queue, best = [(0, robots, 0)], {}
+    while queue:
+        cost, at, held = heapq.heappop(queue)
+        if held == every:
+            return cost
+        if best.get((at, held), 1 &lt;&lt; 60) &lt; cost:
+            continue
+        for i, here in enumerate(at):
+            for key, (dist, doors) in routes[here].items():
+                bit = 1 &lt;&lt; (ord(key) - 97)
+                if held &amp; bit or doors &amp; ~held:
+                    continue
+                state = (at[:i] + (key,) + at[i + 1:], held | bit)
+                if cost + dist &lt; best.get(state, 1 &lt;&lt; 60):
+                    best[state] = cost + dist
+                    heapq.heappush(queue, (cost + dist, state[0], state[1]))
+
+
+if __name__ == &#x27;__main__&#x27;:
+    assert [fewest_steps(read_grid(f&quot;test{n}.txt&quot;)) for n in (&quot;&quot;, 2, 3, 4, 5)] == [8, 86, 132, 136, 81]
+    assert [fewest_steps(read_grid(f&quot;test{n}.txt&quot;)) for n in (6, 7, 8, 9)] == [8, 24, 32, 72]
+    grid = read_grid(filename)
+    print(f&quot;Part 1: {fewest_steps(grid)}&quot;)
+    print(f&quot;Part 2: {fewest_steps(split_vault(grid))}&quot;)
+</code></pre></details></section>
+<nav class="pager"><a href="../day17/index.html">&larr; Day 17</a><a href="../day19/index.html">Day 19 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
+</body>
+</html>

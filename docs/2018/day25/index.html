@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2018 Day 25: Four-Dimensional Adventure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2018</a> / Day 25</p>
+<h1><span class="mute">2018 Day 25:</span> Four-Dimensional Adventure</h1>
+<p><a href="https://adventofcode.com/2018/day/25">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#bfs">Breadth-first search</a><a class="chip" href="../../algorithms.html#connected-components">Connected components</a><a class="chip" href="../../algorithms.html#union-find">Union-find</a><a class="chip" href="../../algorithms.html#networkx">networkx library</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">370</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Points in four dimensions join into constellations when within Manhattan distance 3 of one another, directly or through a chain. The single part counts the constellations.</p></section>
+<section class="notes"><h2>Approach</h2><p>The fixed points have four coordinates. Two points are linked when their Manhattan distance is 3 or less, and a constellation is a connected group of linked points.</p>
+<ul><li><b>Part 1:</b> take a point not yet placed, gather everything reachable from it through links (a breadth-first search), and call that one constellation. Repeat until every point is placed. The 1,475 points form 370: 244 points are on their own, and one constellation has 699 points.</li></ul>
+<p><code>day25.py</code> is a breadth-first search, and its main checks the puzzle's four examples first (<code>test.txt</code> to <code>test4.txt</code>: 2, 4, 3 and 8). <code>day25b.py</code> gets the same answer with <code>networkx</code>'s <code>number_connected_components</code>. The page shows the points in two flat views of the four dimensions, x–y and z–t, and adds the constellations one at a time.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="four-dimensional-adventure.html">Open it full size</a>.</p><iframe class="viz" src="four-dimensional-adventure.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day25.py <span>Python, 45 lines</span></summary><pre><code class="language-python">import fileinput
+
+# How many constellations do the fixed points form? Two points join the same
+# constellation when they are within Manhattan distance 3 of each other, and
+# constellations chain: a point near any member belongs.
+#
+# 1. Read the four-dimensional points.
+# 2. Two points are linked when |dx|+|dy|+|dz|+|dt| &lt;= 3.
+# 3. A constellation is a connected group of linked points. Take any point not
+#    yet placed, and gather everything reachable from it through links (a
+#    breadth-first search over the points); that is one constellation. Repeat
+#    until every point is placed. The answer is the number of groups.
+
+
+def read_points(path):
+    return [tuple(int(v) for v in line.split(&quot;,&quot;)) for line in fileinput.input(path) if line.strip()]  # step 1
+
+
+def linked(p, q):
+    return sum(abs(a - b) for a, b in zip(p, q)) &lt;= 3  # step 2
+
+
+def constellations(points):
+    &quot;&quot;&quot;The groups of points, each a list, in the order they were found.&quot;&quot;&quot;
+    unplaced = set(range(len(points)))
+    groups = []
+    while unplaced:  # step 3
+        start = min(unplaced)
+        unplaced.remove(start)
+        group, frontier = [start], [start]
+        while frontier:
+            near = [j for j in unplaced for i in frontier if linked(points[i], points[j])]
+            near = sorted(set(near))
+            unplaced.difference_update(near)
+            group += near
+            frontier = near
+        groups.append(group)
+    return groups
+
+
+if __name__ == &#x27;__main__&#x27;:
+    for name, expected in [(&quot;test.txt&quot;, 2), (&quot;test2.txt&quot;, 4), (&quot;test3.txt&quot;, 3), (&quot;test4.txt&quot;, 8)]:
+        assert len(constellations(read_points(name))) == expected, name
+    print(&quot;Part 1:&quot;, len(constellations(read_points(&quot;input.txt&quot;))))
+</code></pre></details><details class="code" open><summary>day25b.py <span>Python, 27 lines</span></summary><pre><code class="language-python">import networkx as netx
+
+
+def get_data():
+    with open(&quot;input.txt&quot;, &quot;r&quot;) as f:
+        data = f.read().rstrip()
+
+    return [tuple(map(int, line.split(&quot;,&quot;))) for line in data.splitlines()]
+
+
+def mandist(s, t):
+    return sum(abs(x - y) for x, y in zip(s, t))
+
+
+def part1(points):
+    g = netx.Graph()
+    for point in points:
+        for otherpoint in points:
+            if mandist(point, otherpoint) &lt;= 3:
+                g.add_edge(point, otherpoint)
+
+    return netx.number_connected_components(g)
+
+
+if __name__ == &#x27;__main__&#x27;:
+    print(part1(get_data()))
+</code></pre></details></section>
+<nav class="pager"><a href="../day24/index.html">&larr; Day 24</a><span></span></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
+</body>
+</html>

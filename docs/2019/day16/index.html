@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2019 Day 16: Flawed Frequency Transmission</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2019</a> / Day 16</p>
+<h1><span class="mute">2019 Day 16:</span> Flawed Frequency Transmission</h1>
+<p><a href="https://adventofcode.com/2019/day/16">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#simulation">Direct simulation</a><a class="chip" href="../../algorithms.html#input-structure">Exploiting the input&#x27;s structure</a><a class="chip" href="../../algorithms.html#closed-form">Closed-form formula</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">40580215</div></div><div class="card"><p>Part 2</p><div class="big">22621597</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A flawed frequency transmission builds each digit of a signal from all the digits, through a repeating pattern. Part 1 runs 100 phases on the signal; part 2 repeats the signal 10,000 times and reads a message at an offset given by its first seven digits.</p></section>
+<section class="notes"><h2>Approach</h2><p>Each FFT phase makes output digit <i>i</i> from every input digit. Each digit is multiplied by the pattern 0, 1, 0, −1, with every value repeated <i>i</i> + 1 times and the first one skipped; the products are summed and only the last digit is kept.</p>
+<ul><li><b>Part 1:</b> run 100 phases exactly as described, with a generator yielding the repeated pattern. That is 650² multiplications a phase, slow in Python (about 10 s) but fine.</li><li><b>Part 2:</b> the signal is repeated 10,000 times (6.5 million digits), and the message sits at the offset given by its first seven digits. The offset is past the middle (92% of the way in here). There, the pattern for digit <i>i</i> is 0 up to <i>i</i> and then 1 to the end, so each new digit is the sum of the digits from it to the end, mod 10. Keep only the tail from the offset (520,987 digits) and, each phase, sum it once from the end backwards. The solution asserts that the offset really is in the second half.</li></ul>
+<p><code>test.txt</code> to <code>test3.txt</code> are the puzzle's part 1 examples and <code>test4.txt</code> to <code>test6.txt</code> its part 2 examples; the solution checks all six. The visualisation runs the FFT in the page, using prefix sums so that each digit is a few range sums.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="flawed-frequency.html">Open it full size</a>.</p><iframe class="viz" src="flawed-frequency.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>__init__.py <span>Python, 1 lines</span></summary><pre><code class="language-python"></code></pre></details><details class="code" open><summary>day16.py <span>Python, 70 lines</span></summary><pre><code class="language-python"># Part 1, the FFT done as the puzzle describes: in each phase, digit i of the output is the
+# sum of every input digit times the pattern 0, 1, 0, -1 with each value repeated i + 1 times
+# (skipping the very first value), keeping only the last digit.
+#
+# Part 2: the signal is repeated 10,000 times and the message starts at the offset given by
+# its first seven digits, and that offset is past the middle of the signal. There the pattern
+# for digit i is 0 for everything before i and 1 for everything from i to the end, so each
+# new digit is just the sum of the digits from it to the end, mod 10.
+# 1. Keep only the tail of the repeated signal from the offset on.
+# 2. Each phase, sum it from the end backwards: new[i] = (old[i] + new[i + 1]) % 10.
+# 3. After 100 phases the message is the first eight digits of the tail.
+
+INPUT_FILE = &quot;input.txt&quot;
+base_pattern = [0, 1, 0, -1]
+
+
+def multiplier_sequence(offset):
+    index2 = 0
+    consumed = 0
+    while True:
+        yield base_pattern[index2]
+        consumed += 1
+        if consumed &gt; offset:
+            consumed = 0
+            index2 += 1
+            if index2 &gt;= len(base_pattern):
+                index2 = 0
+
+
+def part1(signal, phases=100):
+    current = signal
+    for phase in range(0, phases):
+        ans = &quot;&quot;
+        for i in range(0, len(current)):
+            seq = multiplier_sequence(i)
+            next(seq)  # Throw away first element
+            n = 0
+            for index, d in enumerate(current):
+                m = next(seq)
+                n += int(d) * m
+            r = abs(n) % 10
+            ans += str(r)
+        current = ans
+    return current[:8]
+
+
+def part2(signal, phases=100):
+    offset = int(signal[:7])
+    total = len(signal) * 10000
+    assert offset * 2 &gt;= total, &quot;the shortcut needs the message in the second half&quot;
+    tail = [int(signal[i % len(signal)]) for i in range(offset, total)]  # step 1
+    for _ in range(phases):  # step 2
+        running = 0
+        for i in range(len(tail) - 1, -1, -1):
+            running = (running + tail[i]) % 10
+            tail[i] = running
+    return &quot;&quot;.join(map(str, tail[:8]))  # step 3
+
+
+def read(name):
+    return open(name).read().strip()
+
+
+if __name__ == &#x27;__main__&#x27;:
+    assert [part1(read(f)) for f in (&quot;test.txt&quot;, &quot;test2.txt&quot;, &quot;test3.txt&quot;)] == [&quot;24176176&quot;, &quot;73745418&quot;, &quot;52432133&quot;]
+    assert [part2(read(f)) for f in (&quot;test4.txt&quot;, &quot;test5.txt&quot;, &quot;test6.txt&quot;)] == [&quot;84462026&quot;, &quot;78725270&quot;, &quot;53553731&quot;]
+    signal = read(INPUT_FILE)
+    print(f&quot;Part 1: {part1(signal)}&quot;)
+    print(f&quot;Part 2: {part2(signal)}&quot;)
+</code></pre></details></section>
+<nav class="pager"><a href="../day15/index.html">&larr; Day 15</a><a href="../day17/index.html">Day 17 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
+</body>
+</html>

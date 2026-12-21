@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2018 Day 23: Experimental Emergency Teleportation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2018</a> / Day 23</p>
+<h1><span class="mute">2018 Day 23:</span> Experimental Emergency Teleportation</h1>
+<p><a href="https://adventofcode.com/2018/day/23">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#manhattan-geometry">Manhattan geometry</a><a class="chip" href="../../algorithms.html#priority-queue">Priority queue</a><a class="chip" href="../../algorithms.html#branch-and-bound">Branch and bound</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">491</div></div><div class="card"><p>Part 2</p><div class="big">60474080</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>Nanobots each have a position and a signal radius. Part 1 counts the bots in range of the strongest; part 2 wants the point in range of the most bots, nearest the origin.</p></section>
+<section class="notes"><h2>Approach</h2><p>Each nanobot reaches every point within its radius, measured by Manhattan distance.</p>
+<ul><li><b>Part 1:</b> count the bots within the strongest bot's range.</li><li><b>Part 2:</b> find the point in range of the most bots, nearest the origin. The coordinates run to hundreds of millions, so the search works on boxes instead of points:</li><li>Start with a power-of-two cube round every bot.</li><li>A bot reaches a box when its distance to the box's nearest point (its position clamped into the box) is within its radius. The number of bots reaching a box is an upper bound for every point inside it.</li><li>A heap holds the boxes: most bots first, then nearest the origin, then smallest. The best box is split into eight.</li><li>The first single point off the heap is the answer, after only 102 boxes. It is in range of 974 bots.</li></ul>
+<p><code>day23.py</code> is a branch-and-bound search that runs in under two seconds, with no solver library needed. The part 2 example, which was saved as <code>input2.txt</code>, is now <code>test2.txt</code>; <code>test.txt</code> holds the part 1 example. The main asserts both.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="experimental-emergency-teleportation.html">Open it full size</a>.</p><iframe class="viz" src="experimental-emergency-teleportation.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>day23.py <span>Python, 78 lines</span></summary><pre><code class="language-python">import fileinput
+import heapq
+import re
+
+# Part 1: how many nanobots are in range of the one with the largest radius?
+# Part 2: of the points in range of the most nanobots, the one nearest the
+# origin; the answer is its Manhattan distance from the origin.
+#
+# 1. Each line is a nanobot: x, y, z and a radius r. A point is in range when
+#    its Manhattan distance to the bot is at most r.
+# 2. Part 1 is a direct count.
+# 3. Part 2 cannot try every point: the coordinates run to hundreds of
+#    millions. Search boxes instead. Start with one cube, a power of two on
+#    each side, holding every bot. For any box, count the bots that reach some
+#    point in it: a bot reaches a box when its distance to the box&#x27;s nearest
+#    point is at most r (clamp the bot&#x27;s position into the box on each axis).
+#    That count is an upper bound for every point inside.
+# 4. Keep boxes in a heap ordered by most bots first, then nearest the origin
+#    (the distance from the origin to the box&#x27;s nearest point), then smallest.
+#    Pop the best box and split it into eight halves; push those. The first
+#    single point to come off the heap is the answer. Its count is exact, and
+#    nothing left in the heap could beat it: every other box&#x27;s count is an
+#    upper bound no larger, and on a tie its distance is a lower bound no
+#    smaller.
+
+
+def read_bots(path):
+    return [tuple(int(v) for v in re.findall(r&quot;-?\d+&quot;, line)) for line in fileinput.input(path) if line.strip()]  # step 1
+
+
+def dist(a, b):
+    return abs(a[0] - b[0]) + abs(a[1] - b[1]) + abs(a[2] - b[2])
+
+
+def part1(bots):
+    strongest = max(bots, key=lambda b: b[3])  # step 2
+    return sum(dist(b, strongest) &lt;= strongest[3] for b in bots)
+
+
+def box_distance(point, low, size):
+    &quot;&quot;&quot;Manhattan distance from point to the nearest point of the cube [low, low + size - 1].&quot;&quot;&quot;
+    return sum(max(lo - p, 0, p - (lo + size - 1)) for p, lo in zip(point, low))
+
+
+def reach(bots, low, size):
+    return sum(box_distance(b[:3], low, size) &lt;= b[3] for b in bots)  # step 3
+
+
+def best_point(bots, steps=None):
+    &quot;&quot;&quot;The point in range of the most bots, nearest the origin, and how many bots reach it.
+    If steps is a list, each box popped is appended to it: (low, size, count).&quot;&quot;&quot;
+    lo = [min(b[i] - b[3] for b in bots) for i in range(3)]
+    hi = max(max(b[i] + b[3] for b in bots) - lo[i] for i in range(3))
+    size = 1
+    while size &lt;= hi:
+        size *= 2
+    heap = [(-len(bots), box_distance((0, 0, 0), lo, size), size, tuple(lo))]
+    while heap:  # step 4
+        neg, d, size, low = heapq.heappop(heap)
+        if steps is not None:
+            steps.append((low, size, -neg))
+        if size == 1:
+            return low, -neg, d
+        half = size // 2
+        for dx in (0, half):
+            for dy in (0, half):
+                for dz in (0, half):
+                    child = (low[0] + dx, low[1] + dy, low[2] + dz)
+                    heapq.heappush(heap, (-reach(bots, child, half), box_distance((0, 0, 0), child, half), half, child))
+
+
+if __name__ == &#x27;__main__&#x27;:
+    assert part1(read_bots(&quot;test.txt&quot;)) == 7
+    assert best_point(read_bots(&quot;test2.txt&quot;)) == ((12, 12, 12), 5, 36)
+    bots = read_bots(&quot;input.txt&quot;)
+    print(&quot;Part 1:&quot;, part1(bots))
+    print(&quot;Part 2:&quot;, best_point(bots)[2])
+</code></pre></details></section>
+<nav class="pager"><a href="../day22/index.html">&larr; Day 22</a><a href="../day24/index.html">Day 24 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
+</body>
+</html>

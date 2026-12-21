@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2019 Day 10: Monitoring Station</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2019</a> / Day 10</p>
+<h1><span class="mute">2019 Day 10:</span> Monitoring Station</h1>
+<p><a href="https://adventofcode.com/2019/day/10">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#grid">Grid walking</a><a class="chip" href="../../algorithms.html#number-theory">Number theory</a><a class="chip" href="../../algorithms.html#sorting">Custom sorting</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">276</div></div><div class="card"><p>Part 2</p><div class="big">1321</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>A map of asteroids, one of which hosts a monitoring station. Part 1 finds the asteroid that sees the most others; part 2 sweeps a laser clockwise from the station and wants the 200th asteroid destroyed.</p></section>
+<section class="notes"><h2>Approach</h2><p>Each <code>#</code> in the map is an asteroid.</p>
+<ul><li><b>Part 1:</b> one asteroid sees another unless a third lies exactly on the line between them. The grid points on that line are the whole multiples of one small step: the offset divided by the gcd of its two parts. Count what each asteroid sees; the best place for the station sees 276.</li><li><b>Part 2:</b> a laser on the station starts pointing up and turns clockwise. Each asteroid gets an angle measured from straight up, with <code>atan2</code>. The loop repeatedly finds the next angle clockwise from the last shot, never the same angle twice in a row, and vaporises the nearest asteroid at that angle. When only one direction is left, it goes round again. The 200th is at (13, 21), so the answer is 1321.</li></ul>
+<p>Three fixes:</p>
+<ul><li><b>Sight lines:</b> <code>sightlines.py</code> steps along each line by the gcd of its offsets, which is exact: no floating-point angle comparisons.</li><li><b>Part 2's result:</b> <code>part2()</code> printed each shot and returned nothing, and the main only ran an example. It now returns the order, and the main checks the examples and then prints both parts.</li><li><b>Imports:</b> the <code>src.day10</code> imports, left from an older layout, are now local.</li></ul>
+<p>All six tests in <code>day10Test.py</code> pass. The page covers all six puzzle maps (<code>test.txt</code> to <code>test6.txt</code>).</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="monitoring-station.html">Open it full size</a>.</p><iframe class="viz" src="monitoring-station.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>__init__.py <span>Python, 1 lines</span></summary><pre><code class="language-python"></code></pre></details><details class="code" open><summary>day10.py <span>Python, 156 lines</span></summary><pre><code class="language-python">from sightlines import along_an_angle, angle_between, distance_between
+
+
+class Grid:
+
+    def __init__(self, w, h, elements):
+        self.elements = elements
+        self.w = w
+        self.h = h
+
+    def to_coords(self, index):
+        y = int(index / self.w)
+        return index - y * self.w, y
+
+    def to_index(self, x, y):
+        return y * self.w + x
+
+
+def build_grid(fname):
+    lines = []
+
+    w = -1
+    h = 0
+    with open(fname) as fp:
+        for cnt, line in enumerate(fp):
+            s = line.strip()
+            w = max(len(s), w)
+            if len(s) &gt; 0:
+                line = list(map(lambda c: 1 if c == &#x27;#&#x27; else 0, s))
+                lines.append(line)
+                h += 1
+
+    flatten = lambda l: [item for sublist in l for item in sublist]
+
+    flat_lines = flatten(lines)
+
+    g = Grid(w, h, flat_lines)
+    return g
+
+
+def part1(file_name):
+    g = build_grid(file_name)
+
+    scores = []
+
+    for index0, cell0 in enumerate(g.elements):
+        if cell0 != 1:
+            scores.append(0)
+            continue
+        x0, y0 = Grid.to_coords(g, index0)
+        score = 0
+        for index1, cell1 in enumerate(g.elements):
+            if index1 == index0:
+                continue
+            if cell1 != 1:
+                continue
+            x1, y1 = Grid.to_coords(g, index1)
+            route = along_an_angle(x0, y0, x1, y1)
+            # print(&quot;From ({0},{1}) to ({2},{3}) : {4}&quot;.format(x0, y0, x1, y1, route))
+            objects = map(lambda c: g.elements[Grid.to_index(g, c[0], c[1])], route)
+            asteroids = list(filter(lambda o: o == 1, objects))
+            if len(asteroids) == 1:
+                score += 1
+
+        scores.append(score)
+
+    # print(scores)
+
+    best_score = max(scores)
+    best_index = scores.index(best_score)
+    best_x, best_y = Grid.to_coords(g, best_index)
+    # print(best_score)
+    # print(&quot;Best ({0},{1})&quot;.format(best_x, best_y))
+    return best_x, best_y, best_score
+
+
+def part2(file_name, best_x, best_y):
+    g = build_grid(file_name)
+
+    angles = []
+    distances = []
+    kill_order = []
+    for index1, cell1 in enumerate(g.elements):
+        kill_order.append(None)
+        if cell1 != 1:
+            angles.append(None)
+            distances.append(None)
+        else:
+            x1, y1 = Grid.to_coords(g, index1)
+            angle = angle_between(best_x, best_y, x1, y1)
+            # print(&quot;From ({0},{1}) to ({2},{3}) : {4}&quot;.format(best_x, best_y, x1, y1, angle))
+            angles.append(angle)
+            distances.append(distance_between(best_x, best_y, x1, y1))
+
+    kill_number = 0
+    # Indicate HQ as not killable
+    kill_order[g.to_index(best_x, best_y)] = 0
+
+    blasted = []  # the asteroids in the order the laser vaporises them
+    current_direction = 0.0
+    last_direction = None
+
+    for i in range(0, 1000):
+
+        active_angles = list(filter(lambda a: a[1] is not None and kill_order[a[0]] is None, enumerate(angles)))
+        if len(active_angles)==0:
+            break
+
+        adjusted_angles_excluding_last_blast = list(filter(lambda a: a[1] != last_direction, active_angles))
+
+        # Synthesise another rotation
+        if len(adjusted_angles_excluding_last_blast)==0:
+            adjusted_angles_excluding_last_blast = active_angles
+
+        delta_angles = list(map(lambda a: (a[0], a[1] - current_direction), adjusted_angles_excluding_last_blast))
+        delta_angles_adjusted_positive = list(map(lambda a: (a[0], (a[1] if a[1] &gt;= 0 else a[1]+360.0)), delta_angles))
+        next_intersection = min(map(lambda a: a[1], delta_angles_adjusted_positive))
+
+
+        dsdsd = list(filter(lambda e: e[1] == next_intersection , delta_angles_adjusted_positive))
+        blast_candidates = list(map(lambda e1: (e1[0], distances[e1[0]]), dsdsd))
+
+        nearest = min(map(lambda c: c[1], blast_candidates))
+        # print(blast_candidates)
+        # print(nearest)
+        blast_victim = list(filter(lambda c: c[1] == nearest, blast_candidates))[0]
+        # print(blast_victim)
+
+        kill_number += 1
+        blast_index = blast_victim[0]
+        blast_coords = g.to_coords(blast_index)
+        # print(&quot;BLAST {0} ({1},{2})&quot;.format(kill_number, blast_coords[0], blast_coords[1]))
+        blasted.append(blast_coords)
+
+        kill_order[blast_index] = kill_number
+
+        # print(kill_order)
+        last_direction = angles[blast_index]
+
+        # print(&quot;Last Intersection: {0}&quot;.format(last_direction))
+
+        current_direction = last_direction
+
+    return blasted
+
+
+if __name__ == &quot;__main__&quot;:
+    assert part1(&quot;test5.txt&quot;) == (11, 13, 210)
+    assert part2(&quot;test5.txt&quot;, 11, 13)[199] == (8, 2)
+    assert part2(&quot;test6.txt&quot;, 8, 3)[:9] == [(8, 1), (9, 0), (9, 1), (10, 0), (9, 2), (11, 1), (12, 1), (11, 2), (15, 1)]
+
+    x, y, seen = part1(&quot;input.txt&quot;)
+    print(f&quot;Part 1: {seen}, from ({x},{y})&quot;)
+    x200, y200 = part2(&quot;input.txt&quot;, x, y)[199]
+    print(f&quot;Part 2: {x200 * 100 + y200}&quot;)
+</code></pre></details><details class="code" open><summary>day10Test.py <span>Python, 47 lines</span></summary><pre><code class="language-python">import unittest
+
+from day10 import part1
+
+
+class MyTestCase(unittest.TestCase):
+
+    def test_something1(self):
+        x, y, score = part1(&quot;test.txt&quot;)
+        self.assertEqual(3, x)
+        self.assertEqual(4, y)
+        self.assertEqual(8, score)
+
+    def test_something2(self):
+        x, y, score = part1(&quot;test2.txt&quot;)
+        self.assertEqual(5, x)
+        self.assertEqual(8, y)
+        self.assertEqual(33, score)
+
+    def test_something3(self):
+        x, y, score = part1(&quot;test3.txt&quot;)
+        self.assertEqual(1, x)
+        self.assertEqual(2, y)
+        self.assertEqual(35, score)
+
+    def test_something4(self):
+        x, y, score = part1(&quot;test4.txt&quot;)
+        self.assertEqual(6, x)
+        self.assertEqual(3, y)
+        self.assertEqual(41, score)
+
+    def test_something5(self):
+        x, y, score = part1(&quot;test5.txt&quot;)
+        self.assertEqual(11, x)
+        self.assertEqual(13, y)
+        self.assertEqual(210, score)
+
+    def test_something6(self):
+        x, y, score = part1(&quot;input.txt&quot;)
+        self.assertEqual(17, x)
+        self.assertEqual(22, y)
+        self.assertEqual(276, score)
+
+
+if __name__ == &#x27;__main__&#x27;:
+    unittest.main()
+</code></pre></details><details class="code" open><summary>sightlines.py <span>Python, 33 lines</span></summary><pre><code class="language-python">&quot;&quot;&quot;Lines of sight between asteroids on the grid.
+
+The grid points strictly between (x0, y0) and (x1, y1) are the multiples of one small step:
+divide the offset by the greatest common divisor of its two parts. (3, 6) is 3 steps of (1, 2),
+so (1, 2) and (2, 4) lie on the way; (2, 3) has a gcd of 1, so nothing lies between.
+&quot;&quot;&quot;
+from math import atan2, degrees, gcd, sqrt
+
+
+def angle_between(x0, y0, x1, y1):
+    &quot;&quot;&quot;Clockwise from straight up (y grows downwards), in degrees, 0 &lt;= angle &lt; 360.&quot;&quot;&quot;
+    dy = y1-y0
+    dx = x1-x0
+    angle = degrees(atan2(dy,dx))+90
+    return angle if angle&gt;=0 else angle+360
+
+
+def along_an_angle(x0, y0, x1, y1):
+    &quot;&quot;&quot;Every grid point after (x0, y0) up to and including (x1, y1) on the straight line.&quot;&quot;&quot;
+    dx, dy = x1 - x0, y1 - y0
+    n = gcd(dx, dy)
+    return [(x0 + k * dx // n, y0 + k * dy // n) for k in range(1, n + 1)]
+
+
+def distance_between(x0, y0, x1, y1):
+    return sqrt((x1-x0)*(x1-x0)+(y1-y0)*(y1-y0))
+
+
+if __name__ == &quot;__main__&quot;:
+    assert along_an_angle(0, 0, 3, 6) == [(1, 2), (2, 4), (3, 6)]
+    assert along_an_angle(0, 0, 2, 3) == [(2, 3)]
+    assert [angle_between(0, 0, *p) for p in [(0, -1), (1, 0), (0, 1), (-1, 0)]] == [0, 90, 180, 270]
+</code></pre></details></section>
+<nav class="pager"><a href="../day09/index.html">&larr; Day 9</a><a href="../day11/index.html">Day 11 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
+</body>
+</html>

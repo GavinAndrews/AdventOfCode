@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2019 Day 19: Tractor Beam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script><script>addEventListener("DOMContentLoaded",()=>hljs.highlightAll());</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../../index.html">Advent of Code <span>a journey</span></a>
+<nav><a href="../../index.html">Years</a><a href="../../algorithms.html">Algorithms</a></nav></div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../index.html">Years</a> / <a href="../index.html">2019</a> / Day 19</p>
+<h1><span class="mute">2019 Day 19:</span> Tractor Beam</h1>
+<p><a href="https://adventofcode.com/2019/day/19">The puzzle on adventofcode.com</a> &middot; Python</p>
+<div class="chips"><a class="chip" href="../../algorithms.html#intcode">Intcode computer</a><a class="chip" href="../../algorithms.html#sliding-window">Sliding window</a></div>
+<div class="answers"><div class="card"><p>Part 1</p><div class="big">152</div></div><div class="card"><p>Part 2</p><div class="big">10730411</div></div></div>
+<section class="notes"><h2>The puzzle</h2><p>An Intcode drone reports whether a point is in a tractor beam. Part 1 counts the points affected in the 50 × 50 area nearest the emitter; part 2 finds the closest 100 × 100 square that fits inside the beam.</p></section>
+<section class="notes"><h2>Approach</h2><p>The drone program takes a point (x, y) and outputs 1 if the tractor beam pulls there. Each query is a fresh run of the Intcode.</p>
+<ul><li><b>Part 1:</b> ask about every point of the 50×50 square nearest the emitter and count the 1s: 2,500 runs.</li><li><b>Part 2:</b> find the closest 100×100 square that fits inside the beam. The beam is a wedge, an unbroken run of points in each row, and both edges only move right as y grows. So walk down the beam's left edge, stepping x right until (x, y) is in the beam. The square with its bottom-left corner there fits exactly when the top-right corner, (x + 99, y − 99), is in the beam too: the rows in between are wider. The first row where it fits gives the answer, x·10000 + (y − 99). Here that is 1,897 runs.</li></ul>
+<p>Near the emitter some rows have no beam at all, so the left-edge search gives up on a row when x passes 10·(y + 1).</p>
+<p><code>part1()</code> draws the 50×50 corner in a <code>graphics</code> window. That package is optional: the import is skipped when it isn't installed. The edge walk asks the program itself rather than relying on a formula for the beam. <code>disassembler.py</code> and <code>disassembly.txt</code> are kept.</p></section>
+<section><h2>Visualisation</h2><p class="mute">On the puzzle's example and on my own input. <a href="tractor-beam.html">Open it full size</a>.</p><iframe class="viz" src="tractor-beam.html" loading="lazy" title="Visualisation"></iframe></section>
+<section><h2>Solution</h2><details class="code" open><summary>__init__.py <span>Python, 1 lines</span></summary><pre><code class="language-python"></code></pre></details><details class="code" open><summary>day19.py <span>Python, 406 lines</span></summary><pre><code class="language-python">from time import sleep
+
+try:
+    from graphics import *  # only part1() draws the beam in a window
+except ImportError:
+    pass
+
+INPUT_FILE = &#x27;input.txt&#x27;
+
+
+class Machine:
+    def __init__(self, memory, offset=0, return_memory=True, name=&quot;M&quot;):
+        self.last_output = -1
+        self.ip = 0
+        self.relative_base = 0
+        self.memory = memory
+        self.offset = offset
+        self.return_memory = return_memory
+        self.name = name
+        instructions = [Add(), Multiply(), Halt(), StoreInput(), Output(), Equals(), LessThan(), JumpIfTrue(),
+                        JumpIfFalse(), AdjustRelativeBase()]
+        self.opCodes = {}
+        for i in instructions:
+            self.opCodes[i.opCode()] = i
+        self.last_output = None
+        self.suspended = False
+        self.wait_for_input = False
+        self.outputs = []
+        self.halted = False
+
+    def safe_read(self, location):
+        while location &gt; (len(self.memory) - 1):
+            self.memory.append(0)
+        return self.memory[location]
+
+    def safe_write(self, location, value):
+        while location &gt; (len(self.memory) - 1):
+            self.memory.append(0)
+        self.memory[location] = value
+        # print(f&#x27;Write {location}&#x27;)
+
+    def is_halted(self):
+        return self.suspended
+
+    def is_waiting_input(self):
+        return self.wait_for_input
+
+    def get_last_output(self):
+        return self.outputs[0]
+
+    def get_last_outputs_and_clear(self):
+        old_outputs = self.outputs
+        self.outputs = []
+        return old_outputs
+
+    def append_to_outputs(self, value):
+        self.outputs.append(value)
+
+    def get_ip(self):
+        return self.ip
+
+    def set_ip(self, new_value):
+        self.ip = new_value
+
+    def advance_ip(self, increment):
+        self.ip += increment
+
+    @staticmethod
+    def get_modes(value):
+        x = (&quot;0000&quot; + str(value))[::-1]
+        x = &quot;0&quot; + x[2:]
+        return list(map(lambda x: int(x), x))
+
+    def read(self, current_ip, mode):
+        location_value = self.safe_read(current_ip)
+        if mode == 1:
+            return location_value
+        elif mode == 2:
+            return self.safe_read(location_value + self.relative_base)
+        else:
+            return self.safe_read(location_value)
+
+    def write(self, offset, mode, value):
+        if mode == 1:
+            raise ValueError
+        elif mode == 2:
+            location = self.safe_read(offset)
+            self.safe_write(location + self.relative_base, value)
+        else:
+            location = self.safe_read(offset)
+            self.safe_write(location, value)
+        return value
+
+    def run_to_halt_or_io(self, input_values, suspend_on_io=True, debug=False):
+        self.wait_for_input = False
+        while not self.suspended:
+            ip = self.get_ip()
+            next_op_code = self.safe_read(ip) % 100
+            modes = self.get_modes(self.safe_read(ip))
+            instruction = self.opCodes[next_op_code]
+            if debug:
+                print(&quot;{0} : {1} : {2}&quot;.format(self.name, ip, instruction))
+            if suspend_on_io and instruction.opCode == StoreInput.opCode and len(input_values) == 0:
+                if debug:
+                    print(&quot;Wait Input&quot;)
+                self.wait_for_input = True
+                break
+            instruction.execute(self, modes, input_values)
+            if instruction.isHalt():
+                if debug:
+                    print(&quot;Halt&quot;)
+                self.halted = True
+                break
+            if suspend_on_io and instruction.opCode == Output.opCode:
+                break
+
+        return self.safe_read(self.offset) if self.return_memory else self.get_last_output()
+
+
+class Instruction:
+    def isHalt(self):
+        return False
+
+
+class Add(Instruction):
+    @staticmethod
+    def opCode():
+        return 1
+
+    def execute(self, machine, modes, input_values):
+        arg1 = machine.read(machine.get_ip() + 1, modes[1])
+        arg2 = machine.read(machine.get_ip() + 2, modes[2])
+        machine.write(machine.get_ip() + 3, modes[3], arg1 + arg2)
+        machine.advance_ip(4)
+
+
+class Multiply(Instruction):
+    @staticmethod
+    def opCode():
+        return 2
+
+    def execute(self, machine, modes, input_values):
+        arg1 = machine.read(machine.get_ip() + 1, modes[1])
+        arg2 = machine.read(machine.get_ip() + 2, modes[2])
+        machine.write(machine.get_ip() + 3, modes[3], arg1 * arg2)
+        machine.advance_ip(4)
+
+
+class LessThan(Instruction):
+    @staticmethod
+    def opCode():
+        return 7
+
+    def execute(self, machine, modes, input_values):
+        arg1 = machine.read(machine.get_ip() + 1, modes[1])
+        arg2 = machine.read(machine.get_ip() + 2, modes[2])
+        machine.write(machine.get_ip() + 3, modes[3], 1 if arg1 &lt; arg2 else 0)
+        machine.advance_ip(4)
+
+
+class Equals(Instruction):
+    @staticmethod
+    def opCode():
+        return 8
+
+    def execute(self, machine, modes, input_values):
+        arg1 = machine.read(machine.get_ip() + 1, modes[1])
+        arg2 = machine.read(machine.get_ip() + 2, modes[2])
+        machine.write(machine.get_ip() + 3, modes[3], 1 if arg1 == arg2 else 0)
+        machine.advance_ip(4)
+
+
+class Halt(Instruction):
+    def isHalt(self):
+        return True
+
+    @staticmethod
+    def opCode():
+        return 99
+
+    def execute(self, machine, modes, input_values):
+        machine.suspended = True
+
+
+class StoreInput(Instruction):
+    @staticmethod
+    def opCode():
+        return 3
+
+    def execute(self, machine, modes, input_values):
+        input_value = input_values.pop(0)
+        machine.write(machine.get_ip() + 1, modes[1], input_value)
+        machine.advance_ip(2)
+
+
+class Output(Instruction):
+    @staticmethod
+    def opCode():
+        return 4
+
+    def execute(self, machine, modes, input_values):
+        arg1 = machine.read(machine.get_ip() + 1, modes[1])
+        # print(&quot;Output: {}&quot;.format(arg1))
+        machine.append_to_outputs(arg1)
+        machine.advance_ip(2)
+
+
+class JumpIfTrue(Instruction):
+    @staticmethod
+    def opCode():
+        return 5
+
+    def execute(self, machine, modes, input_values):
+        arg1 = machine.read(machine.get_ip() + 1, modes[1])
+        arg2 = machine.read(machine.get_ip() + 2, modes[2])
+        if arg1 != 0:
+            machine.set_ip(arg2)
+        else:
+            machine.advance_ip(3)
+
+
+class JumpIfFalse(Instruction):
+    @staticmethod
+    def opCode():
+        return 6
+
+    def execute(self, machine, modes, input_values):
+        arg1 = machine.read(machine.get_ip() + 1, modes[1])
+        arg2 = machine.read(machine.get_ip() + 2, modes[2])
+        if arg1 == 0:
+            machine.set_ip(arg2)
+        else:
+            machine.advance_ip(3)
+
+
+class AdjustRelativeBase(Instruction):
+    @staticmethod
+    def opCode():
+        return 9
+
+    def execute(self, machine, modes, input_values):
+        arg1 = machine.read(machine.get_ip() + 1, modes[1])
+        machine.relative_base += arg1
+        # print(&quot;AdjustRelativeBase: {0}&quot;.format(arg1))
+        machine.advance_ip(2)
+
+
+def build_machine(memory, offset=0, return_memory=True):
+    machine = Machine(memory=memory, offset=offset, return_memory=return_memory)
+    return machine
+
+
+def run_program(machine, input_values=[], suspend_on_io=False, debug=False):
+    return machine.run_to_halt_or_io(input_values, suspend_on_io=suspend_on_io, debug=debug)
+
+
+def part1(memory_from_file):
+
+
+    text_boxes = {}
+    offset_x = 25
+    offset_y = 25
+    size_x = 16
+    size_y = 16
+
+    start_x = 0
+    start_y = 0
+
+    loc_x = start_x
+    loc_y = start_y
+
+    win = GraphWin(&quot;Playing Area&quot;, 1000, 1000)
+
+    num = 0
+
+    for y in range(0, 50):
+        for x in range(0, 50):
+
+            input_values = [x, y]
+            machine = build_machine(memory_from_file.copy())
+
+            while True:
+                machine.run_to_halt_or_io(input_values=input_values, suspend_on_io=True, debug=False)
+                if machine.halted:
+                    break
+                if machine.is_waiting_input():
+                    break
+                else:
+                    print(machine.outputs)
+                    output = machine.outputs[0]
+                    if output == 1:
+                        num += 1
+                    machine.outputs.clear()
+                    paint_cell(start_x+x, start_y+y, offset_x, offset_y, &quot;#&quot; if output == 1 else &quot;.&quot;, size_x, size_y, text_boxes, win)
+
+
+    print(num)
+
+    print(&quot;DOne&quot;)
+
+    # for x in range(10, 1000):
+    #     y = 0
+    #
+    #     y_max, y_min = obtain_y_bounds(memory_from_file, x, y)
+    #
+    #     print (x,y_min, y_max, y_max - y_min)
+    #
+    #
+
+    sleep(30)
+
+
+def obtain_y_bounds(memory_from_file, x, y):
+    y_min = None
+    y_max = None
+    done = False
+    while not done:
+        input_values = [x, y]
+        machine = build_machine(memory_from_file.copy())
+
+        while not done:
+            machine.run_to_halt_or_io(input_values=input_values, suspend_on_io=True, debug=False)
+            if machine.halted:
+                break
+            if machine.is_waiting_input():
+                break
+            else:
+                # print(machine.outputs)
+                output = machine.outputs[0]
+                if output == 1 and y_min is None:
+                    y_min = y
+                if output == 0 and y_min is not None:
+                    y_max = y - 1
+                    done = True
+                    break
+
+                machine.outputs.clear()
+            y += 1
+    return y_max, y_min
+
+
+def paint_cell(paint_x, paint_y, offset_x, offset_y, s, size_x, size_y, text_boxes, win):
+    if (paint_x, paint_y) not in text_boxes:
+        text = Text(Point(paint_x * size_x + offset_x, paint_y * size_y + offset_y), s)
+        text.setFace(&quot;courier&quot;)
+        text_boxes[(paint_x, paint_y)] = text
+        text_boxes[(paint_x, paint_y)].draw(win)
+    else:
+        text_boxes[(paint_x, paint_y)].setText(s)
+
+
+def build_memory(filename):
+    lines = []
+    with open(filename) as fp:
+        for cnt, line in enumerate(fp):
+            line = line.strip()
+            lines.append(line)
+    original_memory = list(map(lambda x: int(x), lines[0].split(&quot;,&quot;)))
+    return original_memory
+
+
+# Part 1 and part 2, asking the Intcode program itself (one fresh run per point):
+#
+# 1. in_beam(x, y) runs the drone program with inputs x and y; it outputs 1 if the point is
+#    pulled by the tractor beam.
+# 2. Part 1: count the points of the 50x50 square nearest the emitter that are in the beam.
+# 3. Part 2: the beam is a wedge that widens away from the emitter, so in each row it is one
+#    unbroken run of points, and both its edges only move right as y grows. Walk down the
+#    beam&#x27;s left edge: for each row y, step x right until (x, y) is in the beam. A 100x100
+#    square with its bottom-left corner there fits exactly when its top-right corner,
+#    (x + 99, y - 99), is in the beam too, because the rows in between are wider. The first
+#    row where it fits gives the closest square; the answer is x * 10000 + (y - 99).
+#    That is a few thousand runs of the program, one or two per row.
+
+
+def in_beam(memory, x, y):
+    machine = build_machine(memory.copy())
+    machine.run_to_halt_or_io(input_values=[x, y], suspend_on_io=False)
+    return machine.outputs[0] == 1
+
+
+def count_beam(memory, size=50):
+    return sum(in_beam(memory, x, y) for y in range(size) for x in range(size))
+
+
+def closest_square(memory, size=100):
+    x, y = 0, size - 1
+    while True:
+        start = x
+        while not in_beam(memory, x, y):  # near the emitter some rows have no beam: give up on them
+            x += 1
+            if x &gt; 10 * (y + 1):  # the beam is nowhere near this far out
+                x = start
+                break
+        else:
+            if in_beam(memory, x + size - 1, y - size + 1):
+                return x, y - size + 1
+        y += 1
+
+
+if __name__ == &#x27;__main__&#x27;:
+    original_memory = build_memory(INPUT_FILE)
+    print(f&quot;Part 1: {count_beam(original_memory)}&quot;)
+    x, y = closest_square(original_memory)
+    print(f&quot;Part 2: {x * 10000 + y}&quot;)
+</code></pre></details><details class="code" open><summary>disassembler.py <span>Python, 100 lines</span></summary><pre><code class="language-python">OP_ADD = 1
+OP_MUL = 2
+OP_INPUT = 3
+OP_OUTPUT = 4
+OP_JIT = 5
+OP_JIF = 6
+OP_LT = 7
+OP_EQ = 8
+OP_SETREL = 9
+OP_HALT = 99
+
+INSTR_ARGS = {
+    OP_ADD: 3,
+    OP_MUL: 3,
+    OP_INPUT: 1,
+    OP_OUTPUT: 1,
+    OP_JIT: 2,
+    OP_JIF: 2,
+    OP_LT: 3,
+    OP_EQ: 3,
+    OP_SETREL: 1,
+    OP_HALT: 0,
+}
+INSTR_NM = {
+    OP_ADD: &#x27;add&#x27;,
+    OP_MUL: &#x27;mul&#x27;,
+    OP_INPUT: &#x27;input&#x27;,
+    OP_OUTPUT: &#x27;output&#x27;,
+    OP_JIT: &#x27;jit&#x27;,
+    OP_JIF: &#x27;jif&#x27;,
+    OP_LT: &#x27;lt&#x27;,
+    OP_EQ: &#x27;eq&#x27;,
+    OP_SETREL: &#x27;setrel&#x27;,
+    OP_HALT: &#x27;halt&#x27;,
+}
+
+
+def read_program(f):
+    if not hasattr(&#x27;read&#x27;, f):
+        # Hacky.  Not closed
+        f = open(f, &#x27;r&#x27;)
+
+    prog = []
+    for line in f:
+        for n in line.split(&#x27;,&#x27;):
+            try:
+                prog.append(int(n))
+            except ValueError:
+                pass # Just ignore newlines
+    return prog
+
+
+def might_be_instr(x):
+    modes = str(x // 100)
+    op = x % 100
+    if op not in INSTR_NM:
+        return False
+
+    if len(modes) &gt; INSTR_ARGS[op]:
+        return False
+
+    for d in modes:
+        if d not in &#x27;012&#x27;:
+            return False
+
+    return True
+
+
+def fmt_instr(mem, idx):
+    def fmt_arg(x, code):
+        if code == 2:  # Relative
+            return f&#x27;r[{x:+d}]&#x27;
+        elif code == 1:  # Immediate
+            return str(x)
+        else:  # Position
+            return f&#x27;[{x}]&#x27;
+        return &#x27;ARG&#x27;
+
+    modes = mem[idx] // 100
+    op = mem[idx] % 100
+
+    argstr = &#x27;, &#x27;.join(fmt_arg(mem[idx + j + 1], (modes // 10**j) % 10)
+                       for j in range(INSTR_ARGS[op]))
+    return f&#x27;{INSTR_NM[op]} {argstr:24}\t{mem[idx:idx + 1 + INSTR_ARGS[op]]}&#x27;
+
+
+def disassem(mem):
+    i = 0
+    while i &lt; len(mem):
+        if might_be_instr(mem[i]):
+            modes = mem[i] // 100
+            op = mem[i] % 100
+            print(f&#x27;[{i:8}]    {fmt_instr(mem, i)}&#x27;)
+            i += 1 + INSTR_ARGS[op]
+        else:
+            print(f&#x27;[{i:8}]    DATA    {mem[i]}&#x27;)
+            i += 1
+
+m = read_program(&quot;input.txt&quot;)
+disassem(m)</code></pre></details></section>
+<nav class="pager"><a href="../day18/index.html">&larr; Day 18</a><a href="../day20/index.html">Day 20 &rarr;</a></nav>
+</main>
+<footer class="wrap"><p>Puzzles by <a href="https://adventofcode.com/">Advent of Code</a> (Eric Wastl). Puzzle text and inputs are not reproduced here;
+every day links to the original. Visualisations show the puzzles' examples and my own input.</p></footer>
+</body>
+</html>

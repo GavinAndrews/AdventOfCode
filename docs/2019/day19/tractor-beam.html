@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Tractor Beam</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141110;--panel:#1d1917;--surf:#181412;--edge:#3a322e;--ink:#f0ebe7;--mute:#a89d95;--teal:#38b39b;--orange:#f0602f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1440px;margin:0 auto;display:grid;gap:14px}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+h1 b{color:var(--teal);white-space:nowrap}
+.lede{color:var(--mute);margin:0;max-width:100ch}
+.lede b{color:var(--ink);font-weight:600}
+code{font:14px ui-monospace,Consolas,monospace;color:var(--ink)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.top input[type=range]{flex:1 1 260px}
+.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:minmax(92px,auto);border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{font:600 18px "Barlow Condensed",sans-serif;min-height:44px;padding:0 14px;border:0;background:none;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#17110e}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink);background:#28221f}
+.btn{min-height:44px;min-width:84px;padding:0 16px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);font-weight:600}
+.btn:hover{background:#28221f}
+select{min-height:44px;padding:0 10px;border:1px solid var(--edge);border-radius:6px;background:var(--panel)}
+input[type=range]{min-height:44px;margin:0;accent-color:var(--teal)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:16px;align-items:start}
+.col{display:grid;gap:12px}
+.fig{position:relative;border:1px solid var(--edge);border-radius:6px;background:var(--surf);overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.tall{height:clamp(420px,calc(100vh - 330px),760px)}
+.mid{height:300px}.short{height:220px}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mute)}
+.card p+p{margin-top:6px}
+.card p b{color:var(--ink);font-weight:600}
+.status{min-height:150px;font-variant-numeric:tabular-nums}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{font:700 28px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:14px}
+.legend span{display:inline-flex;gap:7px;align-items:center}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:2px}
+.legend i.ln{height:2px;width:22px;border-radius:0}
+.tip{position:fixed;pointer-events:none;z-index:9;background:#0d0b0a;border:1px solid var(--edge);border-radius:6px;padding:8px 10px;font-size:14px;line-height:1.4;max-width:340px;display:none;font-variant-numeric:tabular-nums}
+.tip b{font-weight:600}
+table.t{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;width:100%}
+table.t th,table.t td{padding:3px 8px;border-bottom:1px solid #2b2420;text-align:right}
+table.t th{color:var(--mute);font-weight:500}
+table.t td:first-child,table.t th:first-child{text-align:left}
+.scroll{max-height:340px;overflow:auto}
+@media(max-width:1100px){.main{grid-template-columns:minmax(0,1fr)}}
+
+#bFig{height:clamp(460px,calc(100vh - 300px),700px)}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1><b id="h1"></b> points of the corner are in the beam; the square starts at <b id="h2"></b></h1>
+  <p class="lede">The drone program takes a point (x, y) and says whether the tractor beam pulls there; each answer is a fresh run of the Intcode. <b>Part 1</b> counts the beam in the 50&times;50 corner nearest the emitter. <b>Part 2</b> wants the closest 100&times;100 square that fits inside the beam. The beam is a wedge, one unbroken run of points per row, and both its edges only move right as it goes down. So your solution walks down the beam's left edge and tests one more point per row: the square's opposite corner, 99 right and 99 up. When that is in the beam too, the square fits.</p>
+  <div class="top"><div class="seg" id="pSeg" role="group" aria-label="Part"></div></div>
+  <div class="main">
+    <div class="col">
+      <div class="fig" id="bFig"><canvas role="img" aria-label="The tractor beam"></canvas></div>
+      <div class="legend"><span><i style="background:#338ced"></i>in the beam</span><span><i style="background:#e76624"></i>part 2: the 100&times;100 square</span><span><i class="ln" style="background:#f0ebe7"></i>part 2: the left edge the search walks down</span></div>
+    </div>
+    <div class="col">
+      <div class="card status" id="status" aria-live="polite"></div>
+      <div class="answers"><div class="card"><p>Part 1: points in the beam</p><div class="big" id="a1"></div></div><div class="card"><p>Part 2: 10000&middot;x + y</p><div class="big" id="a2"></div></div></div>
+    </div>
+  </div>
+</div></div>
+<script>
+{
+const ALL={"input":{"grid":["#.................................................","..................................................",".....#............................................",".......##.........................................",".........###......................................","...........####...................................",".............#####................................","...............#####..............................",".................######...........................","...................#######........................","......................#######.....................","........................########..................","..........................#########...............","............................##########............","..............................##########..........","................................###########.......","..................................############....","....................................#############.","......................................############","........................................##########","...........................................#######",".............................................#####","...............................................###",".................................................#","..................................................","..................................................","..................................................","..................................................","..................................................","..................................................","..................................................","..................................................","..................................................","..................................................","..................................................","..................................................","..................................................","..................................................","..................................................","..................................................","..................................................","..................................................","..................................................","..................................................","..................................................","..................................................","..................................................","..................................................","..................................................",".................................................."],"edges":[[0,0],null,[5,5],[7,8],[9,11],[11,14],[13,17],[15,19],[17,22],[19,25],[22,28],[24,31],[26,34],[28,37],[30,39],[32,42],[34,45],[36,48],[38,51],[40,54],[43,57],[45,59],[47,62],[49,65],[51,68],[53,71],[55,74],[57,77],[59,79],[61,82],[64,85],[66,88],[68,91],[70,94],[72,97],[74,99],[76,102],[78,105],[80,108],[83,111],[85,114],[87,116],[89,119],[91,122],[93,125],[95,128],[97,131],[99,134],[101,136],[104,139],[106,142],[108,145],[110,148],[112,151],[114,154],[116,156],[118,159],[120,162],[122,165],[125,168],[127,171],[129,174],[131,176],[133,179],[135,182],[137,185],[139,188],[141,191],[144,194],[146,196],[148,199],[150,202],[152,205],[154,208],[156,211],[158,213],[160,216],[162,219],[165,222],[167,225],[169,228],[171,231],[173,233],[175,236],[177,239],[179,242],[181,245],[183,248],[186,251],[188,253],[190,256],[192,259],[194,262],[196,265],[198,268],[200,271],[202,273],[204,276],[207,279],[209,282],[211,285],[213,288],[215,291],[217,293],[219,296],[221,299],[223,302],[226,305],[228,308],[230,310],[232,313],[234,316],[236,319],[238,322],[240,325],[242,328],[244,330],[247,333],[249,336],[251,339],[253,342],[255,345],[257,348],[259,350],[261,353],[263,356],[265,359],[268,362],[270,365],[272,368],[274,370],[276,373],[278,376],[280,379],[282,382],[284,385],[287,388],[289,390],[291,393],[293,396],[295,399],[297,402],[299,405],[301,407],[303,410],[305,413],[308,416],[310,419],[312,422],[314,425],[316,427],[318,430],[320,433],[322,436],[324,439],[326,442],[329,445],[331,447],[333,450],[335,453],[337,456],[339,459],[341,462],[343,465],[345,467],[347,470],[350,473],[352,476],[354,479],[356,482],[358,485],[360,487],[362,490],[364,493],[366,496],[369,499],[371,502],[373,504],[375,507],[377,510],[379,513],[381,516],[383,519],[385,522],[387,524],[390,527],[392,530],[394,533],[396,536],[398,539],[400,542],[402,544],[404,547],[406,550],[408,553],[411,556],[413,559],[415,562],[417,564],[419,567],[421,570],[423,573],[425,576],[427,579],[430,582],[432,584],[434,587],[436,590],[438,593],[440,596],[442,599],[444,601],[446,604],[448,607],[451,610],[453,613],[455,616],[457,619],[459,621],[461,624],[463,627],[465,630],[467,633],[469,636],[472,639],[474,641],[476,644],[478,647],[480,650],[482,653],[484,656],[486,659],[488,661],[491,664],[493,667],[495,670],[497,673],[499,676],[501,679],[503,681],[505,684],[507,687],[509,690],[512,693],[514,696],[516,698],[518,701],[520,704],[522,707],[524,710],[526,713],[528,716],[530,718],[533,721],[535,724],[537,727],[539,730],[541,733],[543,736],[545,738],[547,741],[549,744],[551,747],[554,750],[556,753],[558,756],[560,758],[562,761],[564,764],[566,767],[568,770],[570,773],[573,776],[575,778],[577,781],[579,784],[581,787],[583,790],[585,793],[587,795],[589,798],[591,801],[594,804],[596,807],[598,810],[600,813],[602,815],[604,818],[606,821],[608,824],[610,827],[612,830],[615,833],[617,835],[619,838],[621,841],[623,844],[625,847],[627,850],[629,853],[631,855],[634,858],[636,861],[638,864],[640,867],[642,870],[644,873],[646,875],[648,878],[650,881],[652,884],[655,887],[657,890],[659,892],[661,895],[663,898],[665,901],[667,904],[669,907],[671,910],[673,912],[676,915],[678,918],[680,921],[682,924],[684,927],[686,930],[688,932],[690,935],[692,938],[694,941],[697,944],[699,947],[701,950],[703,952],[705,955],[707,958],[709,961],[711,964],[713,967],[716,970],[718,972],[720,975],[722,978],[724,981],[726,984],[728,987],[730,990],[732,992],[734,995],[737,998],[739,1001],[741,1004],[743,1007],[745,1009],[747,1012],[749,1015],[751,1018],[753,1021],[755,1024],[758,1027],[760,1029],[762,1032],[764,1035],[766,1038],[768,1041],[770,1044],[772,1047],[774,1049],[777,1052],[779,1055],[781,1058],[783,1061],[785,1064],[787,1067],[789,1069],[791,1072],[793,1075],[795,1078],[798,1081],[800,1084],[802,1087],[804,1089],[806,1092],[808,1095],[810,1098],[812,1101],[814,1104],[816,1106],[819,1109],[821,1112],[823,1115],[825,1118],[827,1121],[829,1124],[831,1126],[833,1129],[835,1132],[838,1135],[840,1138],[842,1141],[844,1144],[846,1146],[848,1149],[850,1152],[852,1155],[854,1158],[856,1161],[859,1164],[861,1166],[863,1169],[865,1172],[867,1175],[869,1178],[871,1181],[873,1184],[875,1186],[877,1189],[880,1192],[882,1195],[884,1198],[886,1201],[888,1203],[890,1206],[892,1209],[894,1212],[896,1215],[898,1218],[901,1221],[903,1223],[905,1226],[907,1229],[909,1232],[911,1235],[913,1238],[915,1241],[917,1243],[920,1246],[922,1249],[924,1252],[926,1255],[928,1258],[930,1261],[932,1263],[934,1266],[936,1269],[938,1272],[941,1275],[943,1278],[945,1281],[947,1283],[949,1286],[951,1289],[953,1292],[955,1295],[957,1298],[959,1300],[962,1303],[964,1306],[966,1309],[968,1312],[970,1315],[972,1318],[974,1320],[976,1323],[978,1326],[981,1329],[983,1332],[985,1335],[987,1338],[989,1340],[991,1343],[993,1346],[995,1349],[997,1352],[999,1355],[1002,1358],[1004,1360],[1006,1363],[1008,1366],[1010,1369],[1012,1372],[1014,1375],[1016,1378],[1018,1380],[1020,1383],[1023,1386],[1025,1389],[1027,1392],[1029,1395],[1031,1397],[1033,1400],[1035,1403],[1037,1406],[1039,1409],[1041,1412],[1044,1415],[1046,1417],[1048,1420],[1050,1423],[1052,1426],[1054,1429],[1056,1432],[1058,1435],[1060,1437],[1063,1440],[1065,1443],[1067,1446],[1069,1449],[1071,1452],[1073,1455]],"square":[1073,411],"calls":1897,"answers":[152,10730411]}};
+// ---- kit: shared helpers (same in every day's page)
+const $=id=>document.getElementById(id);
+const fmt=n=>typeof n==='number'?n.toLocaleString('en-GB'):String(n);
+const PAL=['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23'];
+const COL={bg:'#141110',surf:'#181412',edge:'#3a322e',ink:'#f0ebe7',mute:'#a89d95',grid:'#2b2420',teal:'#38b39b',orange:'#f0602f'};
+const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>{const A=hex2rgb(a),B=hex2rgb(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+// A canvas filling a .fig element, redrawn when its size changes.
+function Fig(id,draw){
+  const el=$(id),cv=el.querySelector('canvas')||el.appendChild(document.createElement('canvas')),ctx=cv.getContext('2d');
+  const f={el,cv,ctx,w:0,h:0,dpr:1,draw,key:''};
+  f.size=()=>{const k=[el.clientWidth,el.clientHeight,devicePixelRatio].join();if(k===f.key)return false;f.key=k;
+    f.dpr=devicePixelRatio||1;f.w=el.clientWidth;f.h=el.clientHeight;cv.width=Math.round(f.w*f.dpr);cv.height=Math.round(f.h*f.dpr);return true;};
+  f.redraw=()=>{if(!f.w)f.size();ctx.setTransform(f.dpr,0,0,f.dpr,0,0);ctx.fillStyle=COL.surf;ctx.fillRect(0,0,f.w,f.h);f.draw&&f.draw(ctx,f.w,f.h);};
+  new ResizeObserver(()=>requestAnimationFrame(()=>{if(f.size())f.redraw();})).observe(el);
+  f.size();return f;
+}
+// Segmented buttons: seg('dataSeg',[['example','Example'],...],key,onpick)
+function seg(id,opts,initial,onpick){
+  const el=$(id);el.innerHTML='';const bs={};
+  for(const [k,label] of opts){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{pick(k);onpick(k);};el.appendChild(b);bs[k]=b;}
+  const pick=k=>{for(const j in bs)bs[j].setAttribute('aria-pressed',j===String(k));};pick(initial);return pick;
+}
+// Play button + range slider over frames 0..n.
+function Player(onset,{play='play',step='step',delay=()=>60,stride=()=>1}={}){
+  const P={n:0,k:0,on:false,t:0};
+  P.set=k=>{P.k=Math.max(0,Math.min(P.n,k));$(step).value=P.k;onset(P.k);};
+  P.reset=(n,k=0)=>{P.stop();P.n=n;$(step).max=n;P.set(k);};
+  const tick=()=>{if(P.k>=P.n){P.stop();return;}P.set(P.k+stride(P.k));P.t=setTimeout(tick,delay(P.k));};
+  P.start=()=>{if(P.k>=P.n)P.set(0);P.on=true;$(play).textContent='Pause';P.t=setTimeout(tick,200);};
+  P.stop=()=>{P.on=false;clearTimeout(P.t);$(play).textContent='Play';};
+  $(play).onclick=()=>P.on?P.stop():P.start();
+  $(step).oninput=e=>{P.stop();P.set(+e.target.value);};
+  return P;
+}
+// Tooltip.
+const TIP=(()=>{const d=document.createElement('div');d.className='tip';document.body.appendChild(d);
+  return {show(e,html){d.innerHTML=html;d.style.display='block';const r=d.getBoundingClientRect();
+    let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;d.style.left=x+'px';d.style.top=y+'px';},
+    hide(){d.style.display='none';}};})();
+// Fit a W x H grid of cells into a w x h box; returns {cell,x0,y0}.
+function fitGrid(w,h,W,H,pad=8,dpr=1){const cell=Math.max(.2,Math.min((w-2*pad)/W,(h-2*pad)/H));const c=cell>=2?Math.floor(cell*dpr)/dpr:cell;
+  return {cell:c,x0:Math.floor((w-W*c)/2),y0:Math.floor((h-H*c)/2)};}
+// Paint a W x H grid with rgb(i) -> [r,g,b] (or null for background), crisp.
+const _off=document.createElement('canvas');
+function paintGrid(ctx,W,H,rgb,g){const o=_off;o.width=W;o.height=H;const ox=o.getContext('2d'),img=ox.createImageData(W,H),bg=hex2rgb(COL.surf);
+  for(let i=0;i<W*H;i++){const c=rgb(i)||bg;img.data[i*4]=c[0];img.data[i*4+1]=c[1];img.data[i*4+2]=c[2];img.data[i*4+3]=255;}
+  ox.putImageData(img,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(o,g.x0,g.y0,W*(g.cw||g.cell),H*(g.ch||g.cell));}
+// Line chart. series: [{v:[...],color,label}] ; opts {x0:1, mark:k, ylab, xlab, log, bars}
+function chart(ctx,w,h,series,o={}){
+  const L=o.L||56,R=12,T=12,B=28,n=Math.max(...series.map(s=>s.v.length)),x0=o.x0??0;
+  let lo=o.min??0,hi=o.max??series.reduce((m,s)=>s.v.reduce((a,b)=>b>a?b:a,m),-Infinity);
+  if(o.min===undefined){lo=Math.min(0,series.reduce((m,s)=>s.v.reduce((a,b)=>b<a?b:a,m),Infinity));}
+  if(hi===lo)hi=lo+1;
+  const tr=o.log?v=>Math.log10(Math.max(1,v)):v=>v,TL=tr(o.log?1:lo),TH=tr(hi);
+  const X=k=>L+(w-L-R)*(n<=1?.5:(o.bars?(k+.5)/n:k/(n-1))),Y=v=>h-B-(h-T-B)*(tr(v)-TL)/(TH-TL);
+  ctx.font='12px Barlow,sans-serif';ctx.fillStyle=COL.mute;ctx.textAlign='right';ctx.textBaseline='middle';ctx.lineWidth=1;
+  const ticks=o.log?Array.from({length:Math.floor(TH/Math.ceil(TH/5))+1},(_,i)=>10**(i*Math.ceil(TH/5))):[lo,hi-lo>20?Math.round((lo+hi)/2):(lo+hi)/2,hi];
+  for(const t of ticks){ctx.strokeStyle=COL.grid;ctx.beginPath();ctx.moveTo(L,Y(t));ctx.lineTo(w-R,Y(t));ctx.stroke();ctx.fillText(short(t),L-6,Y(t));}
+  ctx.textAlign='center';const every=niceEvery(n);for(let k=0;k<n;k+=every)ctx.fillText(fmt(k+x0),X(k),h-B+14);
+  if(o.xlab){ctx.textAlign='right';const tw=ctx.measureText(o.xlab).width;ctx.fillStyle=COL.surf;ctx.fillRect(w-R-tw-4,T-2,tw+6,16);ctx.fillStyle=COL.mute;ctx.fillText(o.xlab,w-R,T+6);}
+  if(o.ylab){ctx.textAlign='left';ctx.fillText(o.ylab,L+4,T+6);}
+  for(const s of series){ctx.strokeStyle=s.color;ctx.fillStyle=s.color;ctx.lineWidth=2;
+    if(o.bars){const bw=Math.max(1,(w-L-R)/n-(n<80?2:0));s.v.forEach((v,k)=>{const y=Y(v),y0=Y(Math.max(lo,0));ctx.fillStyle=s.colors?s.colors[k]:s.color;ctx.fillRect(X(k)-bw/2,Math.min(y,y0),bw,Math.max(1,Math.abs(y0-y)));});}
+    else{ctx.beginPath();s.v.forEach((v,k)=>k?ctx.lineTo(X(k),Y(v)):ctx.moveTo(X(k),Y(v)));ctx.stroke();}}
+  if(o.mark!=null&&o.mark>=0&&o.mark<n){ctx.strokeStyle=COL.ink;ctx.setLineDash([3,3]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(o.mark),T);ctx.lineTo(X(o.mark),h-B);ctx.stroke();ctx.setLineDash([]);
+    if(!o.bars)for(const s of series)if(o.mark<s.v.length){ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(X(o.mark),Y(s.v[o.mark]),4.5,0,7);ctx.fill();ctx.strokeStyle=COL.surf;ctx.lineWidth=2;ctx.stroke();}}
+  return {X,Y,L,R,T,B};
+}
+function niceEvery(n){for(const e of [1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,1e5,2e5,5e5,1e6])if(n/e<=10)return e;return 1e7;}
+function short(v){const a=Math.abs(v);if(a>=1e12)return (v/1e12).toFixed(a>=1e13?0:1)+'T';if(a>=1e9)return (v/1e9).toFixed(a>=1e10?0:1)+'B';if(a>=1e6)return (v/1e6).toFixed(a>=1e7?0:1)+'M';if(a>=1e4)return (v/1e3).toFixed(0)+'k';return fmt(Math.round(v*100)/100);}
+// Which dataset to start with: #example / #input / #anything
+const HASH=location.hash.slice(1);
+// ---- end kit
+
+const D=ALL.input,[SX,SY]=D.square;let part=1;
+const bf=Fig('bFig',(c,w,h)=>{
+  if(part===1){const {cell,x0,y0}=fitGrid(w,h,50,50);for(let y=0;y<50;y++)for(let x=0;x<50;x++){c.fillStyle=D.grid[y][x]==='#'?PAL[0]:COL.grid;c.fillRect(x0+x*cell,y0+y*cell,cell-(cell>5?1:0),cell-(cell>5?1:0));}
+    c.fillStyle=COL.mute;c.font='11px Barlow,sans-serif';c.textAlign='left';c.fillText('the emitter is at the top-left, (0, 0)',x0,y0+50*cell+14);return;}
+  const Y=D.edges.length,X=Math.max(...D.edges.filter(Boolean).map(e=>e[1]))+1,half=w*.58,sc=Math.min((half-20)/X,(h-40)/Y),ox=10,oy=10;
+  c.fillStyle=PAL[0];D.edges.forEach((e,y)=>{if(e)c.fillRect(ox+e[0]*sc,oy+y*sc,Math.max(1,(e[1]-e[0]+1)*sc),Math.max(1,sc));});
+  c.strokeStyle=COL.ink;c.beginPath();D.edges.forEach((e,y)=>{if(e){y?c.lineTo(ox+e[0]*sc,oy+y*sc):c.moveTo(ox+e[0]*sc,oy+y*sc);}});c.stroke();
+  c.fillStyle=PAL[1];c.fillRect(ox+SX*sc,oy+SY*sc,100*sc,100*sc);
+  // close-up around the square
+  const zx=half+20,zw=w-zx-10,pad=30,zX0=SX-pad,zY0=SY-pad,span=100+2*pad,zs=Math.min(zw/span,(h-40)/span),zy=(h-span*zs)/2;
+  c.strokeStyle=COL.edge;c.strokeRect(zx,zy,span*zs,span*zs);c.strokeRect(ox+zX0*sc,oy+zY0*sc,span*sc,span*sc);
+  for(let y=zY0;y<zY0+span;y++){const e=D.edges[y];if(!e)continue;const a=Math.max(e[0],zX0),b=Math.min(e[1],zX0+span-1);if(b>=a){c.fillStyle=PAL[0];c.fillRect(zx+(a-zX0)*zs,zy+(y-zY0)*zs,(b-a+1)*zs,zs+.5);}}
+  c.strokeStyle=PAL[1];c.lineWidth=2;c.strokeRect(zx+(SX-zX0)*zs,zy+(SY-zY0)*zs,100*zs,100*zs);c.lineWidth=1;
+  c.fillStyle=COL.ink;for(const [px,py] of [[SX,SY+99],[SX+99,SY]]){c.beginPath();c.arc(zx+(px-zX0+.5)*zs,zy+(py-zY0+.5)*zs,5,0,7);c.fill();}
+  c.fillStyle=COL.mute;c.font='11px Barlow,sans-serif';c.textAlign='left';c.fillText(`the beam down to row ${Y-1}, to scale`,ox,h-8);c.fillText('close-up: the corners tested, bottom-left and top-right',zx,h-8);});
+function show(){bf.redraw();const e=D.edges[SY];
+  $('status').innerHTML=part===1?`<h2>The 50&times;50 corner</h2><p>2,500 runs of the drone program; <b>${D.answers[0]}</b> points are pulled. Near the emitter some rows miss the beam altogether: it is narrower than a point there.</p>`:
+    `<h2>The first square that fits</h2><p>Top-left corner (${fmt(SX)}, ${SY}), so the answer is ${fmt(SX)}&times;10000 + ${SY} = <b>${fmt(D.answers[1])}</b>.</p><p>The beam's row ${SY} runs from x = ${fmt(e[0])} to ${fmt(e[1])}. Walking the left edge took <b>${fmt(D.calls)}</b> runs of the drone program in all.</p>`;}
+seg('pSeg',[['1','Part 1'],['2','Part 2']],HASH.endsWith('2')?'2':'1',k=>{part=+k;show();});
+part=HASH.endsWith('2')?2:1;
+$('a1').textContent=D.answers[0];$('a2').textContent=fmt(D.answers[1]);$('h1').textContent=D.answers[0];$('h2').textContent=`(${fmt(SX)}, ${SY})`;
+show();
+}
+</script>
+</body>
+</html>
