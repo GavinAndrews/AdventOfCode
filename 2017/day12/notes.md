@@ -1,5 +1,6 @@
 ---
 algorithms: networkx, connected-components
+puzzle: Each program lists the programs it has two-way pipes to. Part 1 counts the programs in program 0's group; part 2 counts the groups.
 ---
 
 The pipes work both ways, so they make an undirected graph, and a group is a connected component of it.

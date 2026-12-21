@@ -1,5 +1,6 @@
 ---
 algorithms: parsing
+puzzle: A long string of digits is treated as a circle. Part 1 adds up every digit that matches the next one round; part 2 every digit that matches the one halfway round.
 ---
 
 Written in Kotlin: one loop over the digits, treating the string as a circle. A function chosen per part picks the digit to compare with, and every digit that matches it is added up.

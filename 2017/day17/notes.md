@@ -1,5 +1,6 @@
 ---
 algorithms: simulation, linked-list, closed-form
+puzzle: A spinlock builds a circular buffer, stepping forward a fixed number of places before each insertion. Part 1 wants the value after 2017 once 2017 is in; part 2 the value after 0 once 50 million values are in.
 ---
 
 The spinlock steps forward a fixed number of places round a circular buffer, inserts the next value after where it stopped, and continues from the new value.

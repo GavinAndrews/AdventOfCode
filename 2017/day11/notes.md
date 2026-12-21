@@ -1,5 +1,6 @@
 ---
 algorithms: hex-grid, simulation
+puzzle: A child process wandered across a hex grid in six directions. Part 1 wants the fewest steps from the start to where it ended; part 2 the furthest it ever got.
 ---
 
 The hex grid uses cube coordinates: three numbers x, y, z with x + y + z = 0, where each of the six directions adds 1 to one coordinate and takes 1 from another. The distance from the origin is then max(|x|, |y|, |z|), so no path-finding is needed.

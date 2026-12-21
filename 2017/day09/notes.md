@@ -1,5 +1,6 @@
 ---
 algorithms: parsing, simulation
+puzzle: A stream of groups in nested braces, with garbage between < and > in which ! cancels the next character. Part 1 scores each group by its depth and adds them up; part 2 counts the characters of garbage.
 ---
 
 One pass over the stream, character by character, with a depth counter and two flags: inside garbage (between `<` and `>`), and skip the next character (after `!`, which only appears inside garbage).

@@ -1,5 +1,6 @@
 ---
 algorithms: hashing, simulation, bit-manipulation
+puzzle: The knot hash reverses spans of a circular list of 0 to 255, moving on by each length plus a growing skip size. Part 1 runs the input's numbers once and multiplies the first two elements; part 2 runs 64 rounds over the input's characters and condenses the list into a 32-digit hex hash.
 ---
 
 Written in Kotlin. A `HashString` class holds the circular list and reverses a section by copying it out backwards and writing it back, wrapping the indices round.

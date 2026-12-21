@@ -1,5 +1,6 @@
 ---
 algorithms: simulation, 3d, hash-map, manhattan-geometry
+puzzle: Particles in 3D each have a position, velocity and acceleration. Part 1 asks which stays closest to the origin in the long run; part 2 removes particles that collide and counts those left.
 ---
 
 Each tick a particle's velocity gains its acceleration, then its position gains its velocity.

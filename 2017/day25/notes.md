@@ -1,5 +1,6 @@
 ---
 algorithms: simulation, parsing, regex, sets
+puzzle: A blueprint describes a Turing machine with a tape of 0s and 1s and a few states. The answer is the number of 1s on the tape after the given number of steps.
 ---
 
 The blueprint is a Turing machine: a start state, a step count, and for every state and value under the cursor, what to write, which way to move and which state comes next. Regular expressions read it into a dict keyed by (state, value).

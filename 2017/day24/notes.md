@@ -1,5 +1,6 @@
 ---
 algorithms: dfs, backtracking, recursion
+puzzle: Components with two ports join into bridges starting from a 0 port, each port matching the next. Part 1 wants the strongest bridge; part 2 the strongest of the longest bridges.
 ---
 
 A bridge starts at a 0 port. Each next component must have a port matching the free end, and its other port becomes the new free end. Each component can be used once.

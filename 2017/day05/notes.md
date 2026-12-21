@@ -1,5 +1,6 @@
 ---
 algorithms: simulation
+puzzle: A list of jump offsets: the program jumps by the offset under it and then changes that offset, until it leaves the list. Part 1 adds 1 to each offset used; part 2 takes 1 away instead from offsets of 3 or more; both count the jumps.
 ---
 
 Written in Kotlin: a while loop over a mutable list of offsets. Jump by the offset under the pointer, then change that offset, and count the jumps until the pointer leaves the list.

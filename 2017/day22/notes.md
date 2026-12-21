@@ -1,5 +1,6 @@
 ---
 algorithms: simulation, grid, hash-map
+puzzle: A virus carrier on an infinite grid turns, changes the node it is on, and moves forward each burst. Part 1 has clean and infected nodes over 10,000 bursts; part 2 adds weakened and flagged states over ten million; both count the bursts that infect a node.
 ---
 
 The carrier walks an infinite grid, so the solution keeps only the non-clean nodes in a dict keyed by (row, column). Directions are (dr, dc): turning right is (dc, −dr), turning left (−dc, dr), and reversing negates both. One `bursts` function runs either part, given the cycle of node states as a dict.

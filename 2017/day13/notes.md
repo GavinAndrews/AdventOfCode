@@ -1,5 +1,6 @@
 ---
 algorithms: modular-arithmetic, brute-force, simulation
+puzzle: A firewall's layers each have a scanner sweeping up and down its range, and a packet crossing the top row is caught at a layer whose scanner is at the top as it arrives. Part 1 sums depth × range over the layers that catch a packet sent at once; part 2 wants the shortest delay that gets through uncaught.
 ---
 
 A scanner with range r sweeps down and back up, so it is at the top every 2(r − 1) picoseconds. The packet reaches depth d at picosecond delay + d. So the scanner there catches it exactly when (delay + d) is a multiple of 2(r − 1), and no scanner ever needs moving.

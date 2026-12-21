@@ -1,5 +1,6 @@
 ---
 algorithms: grid, hash-map, simulation
+puzzle: A fractal art program grows a 3 × 3 pattern by splitting it into 2 × 2 or 3 × 3 squares and replacing each by its rule's larger output, matching rotations and flips. Part 1 counts the pixels on after 5 iterations, part 2 after 18.
 ---
 
 The art starts as a 3 × 3 glider. Each iteration splits the grid into 2 × 2 squares if its size is even, else 3 × 3, and replaces every square with its rule's output, one size larger.

@@ -1,5 +1,6 @@
 ---
 algorithms: hashing, sets, sorting
+puzzle: Each line is a passphrase of words. Part 1 counts those with no word twice; part 2 those where no two words are anagrams of each other.
 ---
 
 Written in Kotlin. Each passphrase's words go into a set one by one; a word already in the set makes the passphrase invalid.

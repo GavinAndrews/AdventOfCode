@@ -1,5 +1,6 @@
 ---
 algorithms: simulation, parsing
+puzzle: Each instruction changes a register only if a condition on another register holds, as in b inc 5 if a > 1. Part 1 wants the largest register at the end; part 2 the highest value any register held along the way.
 ---
 
 Each line is `reg inc|dec amount if other cmp value`. The registers live in a `defaultdict(int)`, so every one starts at 0, and the six comparisons map onto Python's `operator` functions.

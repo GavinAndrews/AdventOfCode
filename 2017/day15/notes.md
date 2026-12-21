@@ -1,5 +1,6 @@
 ---
 algorithms: modular-arithmetic, bit-manipulation, brute-force
+puzzle: Two generators each multiply their last value by a factor modulo 2,147,483,647, and a judge compares the lowest 16 bits of each pair. Part 1 counts matches in 40 million pairs; part 2 has the generators hand over only multiples of 4 and 8, and counts matches in 5 million pairs.
 ---
 
 Each generator computes value × factor mod 2,147,483,647 (16807 for A, 48271 for B), and the judge compares the lowest 16 bits of each pair.

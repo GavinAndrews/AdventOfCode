@@ -1,5 +1,6 @@
 ---
 algorithms: simulation, grid, manhattan-geometry
+puzzle: Memory squares are numbered in a spiral outwards from 1. Part 1 wants the steps from the input's square back to square 1; part 2 fills the spiral with sums of the neighbours already written and wants the first value larger than the input.
 ---
 
 Written in Kotlin. The spiral is walked one square at a time: from square 1 at (0, 0), turn left whenever the square to the left is still empty, then step on. A map from position to number records the squares filled so far.

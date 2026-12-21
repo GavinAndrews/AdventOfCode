@@ -1,5 +1,6 @@
 ---
 algorithms: trees, networkx, topological-sort, recursion
+puzzle: Programs stand on each other's discs to form a tower, each line giving a program, its weight and the programs it holds. Part 1 wants the bottom program; part 2 finds the one program whose weight unbalances the tower and what it should weigh.
 ---
 
 The tower is a networkx `DiGraph` with edges from each program to those standing on it.

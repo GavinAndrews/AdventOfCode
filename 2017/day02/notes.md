@@ -1,5 +1,6 @@
 ---
 algorithms: brute-force, sorting
+puzzle: A spreadsheet of numbers. Part 1's checksum adds up each row's largest minus smallest value; part 2 finds the one pair in each row where one divides the other evenly, and adds up those quotients.
 ---
 
 Written in Kotlin. The sheet is read into a map from `Position(x, y)` to value.

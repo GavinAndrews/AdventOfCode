@@ -1,5 +1,6 @@
 ---
 algorithms: virtual-machine, deque, simulation, reverse-engineering
+puzzle: A small assembly program with snd and rcv. Part 1 reads them as sounds and wants the first frequency recovered; part 2 runs two copies that send values to each other and counts how many values program 1 sends before both are waiting.
 ---
 
 A small machine: `set`, `add`, `mul`, `mod`, `jgz` (jump if greater than zero), `snd` and `rcv`. One `Machine` class runs both parts.

@@ -1,5 +1,6 @@
 ---
 algorithms: simulation, cycle-detection, parsing
+puzzle: Sixteen programs, a to p, dance by spins, exchanges of positions and swaps of named partners. Part 1 wants the order after one dance; part 2 after a billion dances.
 ---
 
 The dance is 10,000 moves: spin (`sX`, the last X programs move to the front), exchange (`xA/B`, swap two positions) and partner (`pA/B`, swap two named programs).

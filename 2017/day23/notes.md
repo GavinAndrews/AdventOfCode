@@ -1,5 +1,6 @@
 ---
 algorithms: virtual-machine, reverse-engineering, number-theory
+puzzle: A coprocessor runs a short assembly program with registers a to h. Part 1 counts the mul instructions executed; part 2 starts with a = 1 and wants the final h, which would take far too long to run.
 ---
 
 - **Part 1:** run the program (`set`, `sub`, `mul`, `jnz`) with a = 0 and count the `mul`s. With a = 0, b is 81 and only that one number is tested: the d and e loops each run 79 times, so `mul` runs 79² = 6,241 times.
